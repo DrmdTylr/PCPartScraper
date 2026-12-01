@@ -1,0 +1,210 @@
+import { expect, test, type Page } from '@playwright/test'
+import { join } from 'node:path'
+import { CODE, demoProducts, OTHER_CODE, root, writeData } from './demo.ts'
+
+const problems: string[] = []
+test.beforeEach(({ page }) => {
+  problems.length = 0
+  page.on('pageerror', (e) => problems.push(e.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !/404/.test(m.text())) problems.push(m.text())
+  })
+  page.on('request', (r) => {
+    if (!r.url().startsWith('http://127.0.0.1') && !/^(data|blob):/.test(r.url())) problems.push(`outside request ${r.url()}`)
+  })
+})
+test.afterEach(() => expect(problems).toEqual([]))
+
+async function open(page: Page, hash = '#/', base = '') {
+  await page.goto(`${base}${hash}`)
+  await page.getByLabel('Unlock code').fill(CODE)
+  await page.getByRole('button', { name: 'Unlock' }).click()
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+}
+
+test('unlock: bad, wrong and right codes, remembered, then locked', async ({ page }) => {
+  await page.goto('')
+  await page.getByLabel('Unlock code').fill('short')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('alert')).toContainText('not an unlock code')
+  await page.getByLabel('Unlock code').fill(OTHER_CODE)
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('alert')).toContainText('does not open')
+  await page.getByLabel('Unlock code').fill(` ${CODE} `)
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Biggest price drops' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Biggest price drops' })).toBeVisible()
+  await page.getByRole('button', { name: 'Lock' }).click()
+  await page.reload()
+  await expect(page.getByLabel('Unlock code')).toBeVisible()
+})
+
+test('drops: periods and order', async ({ page }) => {
+  await open(page)
+  const items = page.locator('.drops li')
+  await expect(items.first()).toContainText('Down 12%')
+  await page.getByRole('button', { name: '90 days' }).click()
+  const pct = (await page.locator('.drops .fall').allTextContents()).map((t) => Number(t.match(/[\d.]+/)![0]))
+  expect(pct).toEqual([...pct].sort((a, b) => b - a))
+  await page.getByRole('button', { name: '24 hours' }).click()
+  await expect(page.getByText('Nothing has dropped in the last 24 hours')).toBeVisible()
+})
+
+test('drops: says so when there is not enough history yet', async ({ page }) => {
+  await open(page, '#/', 'http://127.0.0.1:4182/PCPartScraper/')
+  await page.getByRole('button', { name: '30 days' }).click()
+  await expect(page.getByText('Not enough history for 30 days yet')).toBeVisible()
+})
+
+test('filters: choose, share, go back, clear', async ({ page }) => {
+  await open(page, '#/c/gpu')
+  await expect(page.getByText('125 of 125 parts')).toBeVisible()
+  const filters = page.getByRole('region', { name: 'Filters' })
+  await filters.getByLabel(/^Alder/).check()
+  await expect(page).toHaveURL(/brand=Alder/)
+  await expect(page.getByText('42 of 125 parts')).toBeVisible()
+  await filters.getByLabel('From (€)').first().fill('500')
+  await expect(page.getByText('42 of 125 parts')).toBeHidden()
+  const url = page.url()
+  const count = await page.getByText(/of 125 parts/).textContent()
+  await page.goto('about:blank')
+  await page.goto(url)
+  await expect(page.getByText(count!)).toBeVisible()
+  await filters.getByRole('button', { name: 'Clear all' }).click()
+  await expect(page.getByText('125 of 125 parts')).toBeVisible()
+  await page.goBack()
+  await expect(page.getByText(count!)).toBeVisible()
+})
+
+test('filters: nothing found, and nonsense in a link', async ({ page }) => {
+  await open(page, '#/c/gpu?brand=Nope&vram=x&drop=9d:1&sort=__proto__')
+  await expect(page.getByText('125 of 125 parts')).toBeVisible()
+  await page.getByLabel('Search GPUs').fill('zzzz')
+  await expect(page.getByText('No parts match these filters')).toBeVisible()
+  await page.getByRole('button', { name: 'Clear all filters' }).click()
+  await expect(page.getByText('125 of 125 parts')).toBeVisible()
+})
+
+test('typing a decimal range keeps what was typed', async ({ page }) => {
+  await open(page, '#/c/gpu')
+  const from = page.getByRole('region', { name: 'Filters' }).getByLabel('From (€)').first()
+  await from.pressSequentially('300.50')
+  await expect(from).toHaveValue(/^300\.50?$/)
+})
+
+test('sort, pages and price per unit', async ({ page }) => {
+  await open(page, '#/c/gpu')
+  await page.getByRole('button', { name: 'Best price' }).click()
+  await expect(page.getByRole('columnheader', { name: /Best price/ })).toHaveAttribute('aria-sort', 'descending')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByText('Page 2 of 3')).toBeVisible()
+  await page.goto('#/c/ram')
+  await expect(page.getByRole('row', { name: /Birch 16GB/ })).toContainText('€5.63')
+})
+
+test('stale and sold out parts say so', async ({ page }) => {
+  await open(page, '#/c/gpu?q=alder s')
+  await expect(page.getByRole('row', { name: /Stale Card/ })).toContainText('Last seen')
+  await expect(page.getByRole('row', { name: /Sold Out/ })).toContainText('Out of stock')
+  await page.goto('#/p/gpu/gpu-stale')
+  await expect(page.getByText('No current price in stock')).toBeVisible()
+})
+
+test('estimate to Ireland', async ({ page }) => {
+  await open(page, '#/p/gpu/gpu-steps')
+  await expect(page.getByRole('row', { name: /Ash Parts/ })).toContainText('€568.95')
+  await expect(page.getByRole('row', { name: /Elm Hardware/ })).toContainText('Not known')
+  await page.getByRole('button', { name: 'To Ireland (estimate)' }).click()
+  await expect(page.locator('.part-top')).toContainText('€568.95')
+  await page.reload()
+  await expect(page.locator('.part-top')).toContainText('€568.95')
+})
+
+test('graph: ranges, pointer, keyboard and table', async ({ page }) => {
+  await open(page, '#/p/gpu/gpu-steps')
+  const graph = page.getByRole('img', { name: /Price history/ })
+  await expect(graph.locator('.series')).toHaveCount(3)
+  await graph.hover({ position: { x: 300, y: 100 } })
+  await expect(page.locator('.tip')).toContainText('Elm Hardware')
+  await page.mouse.move(0, 0)
+  await graph.focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.locator('.tip')).toContainText('Ash Parts')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: '7 days' }).click()
+  await page.getByRole('button', { name: 'Show table' }).click()
+  await expect(page.getByRole('cell', { name: '€449.00' }).first()).toBeVisible()
+})
+
+test('a part that no longer exists, and unknown pages', async ({ page }) => {
+  await open(page, '#/p/gpu/gone-forever')
+  await expect(page.getByText('no longer listed')).toBeVisible()
+  await page.goto('#/nope')
+  await expect(page.getByText('no page at this address')).toBeVisible()
+})
+
+test('names are text and bad links are not links', async ({ page }) => {
+  await open(page, '#/p/gpu/gpu-evil')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('<img src=x')
+  expect(await page.evaluate(() => (window as unknown as { hacked?: number }).hacked)).toBeUndefined()
+  expect(await page.locator('a[href^="javascript"]').count()).toBe(0)
+})
+
+test('status and about', async ({ page }) => {
+  await open(page, '#/status')
+  await expect(page.getByText('The shop refused (HTTP 403)')).toBeVisible()
+  await page.getByRole('link', { name: 'About these prices' }).click()
+  await expect(page.getByText('CC BY-NC-SA 4.0')).toBeVisible()
+})
+
+test('theme follows the choice', async ({ page }) => {
+  await open(page)
+  await page.getByLabel('Theme').selectOption('dark')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+
+for (const hash of ['#/', '#/c/gpu', '#/p/gpu/gpu-steps', '#/p/gpu/gpu-long', '#/status', '#/about']) {
+  test(`no sideways scroll at 360px: ${hash}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await open(page, hash)
+    await page.waitForTimeout(300)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  })
+}
+
+test('filters open as a drawer on a phone and give focus back', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await open(page, '#/c/gpu')
+  await page.getByRole('button', { name: 'Filters', exact: true }).click()
+  await page.getByLabel('In stock only').check()
+  await page.getByRole('button', { name: /^Show \d+ parts/ }).click()
+  await expect(page.getByRole('button', { name: 'Filters', exact: true })).toBeFocused()
+})
+
+test('keyboard reaches a part from the top of the page', async ({ page }) => {
+  await open(page, '#/c/gpu?q=staircase')
+  await page.getByRole('link', { name: 'Cedar Staircase' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { level: 1, name: 'Cedar Staircase' })).toBeVisible()
+})
+
+test('a publish while the page is open is picked up', async ({ page }) => {
+  await open(page)
+  await writeData(join(root, 'main'), CODE, demoProducts(Date.now()), Date.now())
+  await page.goto('#/c/ram')
+  await expect(page.getByText('6 of 6 parts')).toBeVisible()
+})
+
+test('a new code after publishing asks again', async ({ page }) => {
+  await open(page)
+  await writeData(join(root, 'main'), OTHER_CODE, demoProducts(Date.now()), Date.now())
+  try {
+    await page.reload()
+    await expect(page.getByRole('alert')).toContainText('newer one')
+  } finally {
+    await writeData(join(root, 'main'), CODE, demoProducts(Date.now()), Date.now())
+  }
+})

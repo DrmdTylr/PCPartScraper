@@ -1,6 +1,9 @@
 node_modules/
-dist/
+/dist/
 .vscode/
 probe-results.json
-data/
+/data/
 .env
+dist-e2e/
+test-results/
+playwright-report/

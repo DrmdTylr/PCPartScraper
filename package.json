@@ -4,11 +4,16 @@
   "type": "module",
   "scripts": {
     "test": "node --test \"src/**/*.test.ts\"",
-    "check": "tsc --noEmit",
+    "check": "tsc --noEmit && tsc --noEmit -p src/web",
     "scrape": "node src/cli.ts",
     "catalog:sync": "node src/catalog/sync.ts",
     "lookup": "node src/lookup-cli.ts",
-    "report": "node src/report.ts"
+    "report": "node src/report.ts",
+    "build": "vite build",
+    "e2e": "playwright test",
+    "key": "node src/publish/cli.ts key",
+    "deploy": "node src/publish/cli.ts deploy",
+    "restore": "node src/publish/cli.ts restore"
   },
   "devDependencies": {
     "@fontsource-variable/archivo": "^5.3.0",

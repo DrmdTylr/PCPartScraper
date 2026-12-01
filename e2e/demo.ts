@@ -1,0 +1,91 @@
+// Invented parts and shops, for browser tests and screenshots.
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { build } from 'vite'
+import type { Offer } from '../src/derive/prices.ts'
+import type { Product } from '../src/derive/products.ts'
+import { makeBundle } from '../src/publish/bundle.ts'
+import { importKey } from '../src/shared/crypto.ts'
+import type { Category } from '../src/shared/types.ts'
+
+export const CODE = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+export const OTHER_CODE = 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA'
+export const root = fileURLToPath(new URL('../dist-e2e/', import.meta.url))
+const DAY = 86_400_000
+const shops = [
+  { id: 'oak', name: 'Oak Computers', country: 'GB', host: 'oak.example', currency: 'GBP' },
+  { id: 'elm', name: 'Elm Hardware', country: 'DE', host: 'elm.example', currency: 'EUR' },
+  { id: 'ash', name: 'Ash Parts', country: 'IE', host: 'ash.example', currency: 'EUR' },
+] as const
+
+const offer = (shop: 'oak' | 'elm' | 'ash', sku: string, now: number, points: [number, number, boolean?][], seenHoursAgo = 2): Offer => {
+  const history = points.map(([d, price, inStock = true]) => ({ at: new Date(now - d * DAY).toISOString(), price, inStock }))
+  const last = history.at(-1)!
+  const s = shops.find((x) => x.id === shop)!
+  return {
+    shop, sku, title: `${sku} title`, url: `https://${s.host}/${sku}`, price: last.price, currency: s.currency, inStock: last.inStock,
+    lastSeen: new Date(now - seenHoursAgo * 3_600_000).toISOString(), history,
+  }
+}
+
+export function demoProducts(now: number, youngDays = 100): Product[] {
+  const age = (d: number) => Math.min(d, youngDays)
+  const gpu: Product[] = Array.from({ length: 120 }, (_, i) => {
+    const base = 30000 + i * 700
+    return {
+      id: `gpu-${String(i).padStart(3, '0')}`, category: 'gpu' as Category, brand: ['Alder', 'Birch', 'Cedar'][i % 3]!,
+      name: `${['Alder', 'Birch', 'Cedar'][i % 3]} Vortex ${100 + i}`,
+      specs: { chipset: `Chip ${i % 12}`, maker: i % 2 ? 'Maker A' : 'Maker B', vram: [8, 12, 16][i % 3]!, color: i % 4 ? 'Black' : null, length: 200 + i },
+      offers: [
+        offer('elm', `e${i}`, now, i % 10 === 0 ? [[age(95), base], [2, Math.round(base * 0.88)]] : [[age(95), base]]),
+        ...(i % 2 ? [offer('oak', `o${i}`, now, [[age(90), Math.round(base * 0.86)]])] : []),
+        ...(i % 3 === 0 ? [offer('ash', `a${i}`, now, [[age(80), base + 1500]])] : []),
+      ],
+    }
+  })
+  const special: Product[] = [
+    { id: 'gpu-stale', category: 'gpu', brand: 'Alder', name: 'Alder Stale Card', specs: { chipset: 'Chip 1' }, offers: [offer('elm', 'stale', now, [[age(50), 20000]], 60)] },
+    { id: 'gpu-gone', category: 'gpu', brand: 'Alder', name: 'Alder Sold Out Card', specs: { chipset: 'Chip 1' }, offers: [offer('elm', 'gone', now, [[age(50), 20000], [1, 20000, false]])] },
+    { id: 'gpu-evil', category: 'gpu', brand: 'Birch', name: '<img src=x onerror="window.hacked=1"> "Card" & Co', specs: { chipset: 'Chip 1' }, offers: [{ ...offer('elm', 'evil', now, [[age(50), 25000]]), url: 'javascript:window.hacked=1' }] },
+    { id: 'gpu-long', category: 'gpu', brand: 'Cedar', name: 'Cedar ' + 'Extraordinarily-Long-Unbroken-Model-Name-'.repeat(4), specs: { chipset: 'Chip 1' }, offers: [offer('ash', 'long', now, [[age(50), 26000]])] },
+    { id: 'gpu-steps', category: 'gpu', brand: 'Cedar', name: 'Cedar Staircase', specs: { chipset: 'Chip 2', vram: 16 },
+      offers: [
+        offer('elm', 'st1', now, [[age(95), 60000], [60, 57000], [40, 52000], [20, 49900], [3, 44900]]),
+        offer('oak', 'st2', now, [[age(95), 50000], [50, 48000], [30, 48000, false], [25, 47000], [4, 42000]]),
+        offer('ash', 'st3', now, [[age(70), 61900], [10, 55900]]),
+      ] },
+  ]
+  const ram: Product[] = Array.from({ length: 6 }, (_, i) => ({
+    id: `ram-00${i}`, category: 'ram' as Category, brand: 'Birch', name: `Birch ${16 * (i + 1)}GB DDR5`,
+    specs: { type: 'DDR5', capacity: 16 * (i + 1), speed: 6000 }, offers: [offer('elm', `r${i}`, now, [[age(95), 9000 * (i + 1)]])],
+  }))
+  return [...gpu, ...special, ...ram]
+}
+
+export async function writeData(out: string, code: string, products: Product[], now: number): Promise<void> {
+  const rates = Object.fromEntries(Array.from({ length: 120 }, (_, i) => [new Date(now - i * DAY).toISOString().slice(0, 10), 1.2]))
+  const files = await makeBundle(products, {
+    shops: shops.map((s) => ({ ...s })), rates,
+    delivery: { ash: { shopVat: 0.23, shipping: 995, adjustVat: false, shippingHasVat: true, note: 'Flat fee.', source: 'https://ash.example/delivery', checked: '2026-12-01' } },
+    runs: [
+      { shop: 'elm', category: 'gpu', at: new Date(now).toISOString(), complete: 1, count: 120, status: 'ok' },
+      { shop: 'oak', category: 'gpu', at: new Date(now).toISOString(), complete: 0, count: 0, status: 'refused: HTTP 403' },
+    ],
+  }, await importKey(code, true), now)
+  rmSync(join(out, 'data'), { recursive: true, force: true })
+  for (const [path, bytes] of files) {
+    mkdirSync(dirname(join(out, path)), { recursive: true })
+    writeFileSync(join(out, path), bytes)
+  }
+}
+
+export default async function setup(): Promise<void> {
+  const now = Date.now()
+  rmSync(root, { recursive: true, force: true })
+  for (const name of ['main', 'young']) {
+    const out = join(root, name)
+    await build({ configFile: fileURLToPath(new URL('../vite.config.ts', import.meta.url)), logLevel: 'error', build: { outDir: out, emptyOutDir: true } })
+    await writeData(out, CODE, demoProducts(now, name === 'young' ? 2 : 100), now)
+  }
+}

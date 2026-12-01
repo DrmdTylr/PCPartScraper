@@ -1,9 +1,25 @@
 {
   "compilerOptions": {
-    "target": "es2024", "module": "nodenext", "strict": true, "noEmit": true,
-    "allowImportingTsExtensions": true, "erasableSyntaxOnly": true,
-    "noUncheckedIndexedAccess": true, "resolveJsonModule": true, "skipLibCheck": true,
-    "types": ["node"]
+    "target": "es2024",
+    "module": "nodenext",
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "noUncheckedIndexedAccess": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "types": [
+      "node"
+    ]
   },
-  "include": ["src"]
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "src/web/**/*.tsx",
+    "src/web/data",
+    "src/web/filters",
+    "src/web/route.ts"
+  ]
 }

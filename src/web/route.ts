@@ -1,0 +1,29 @@
+import { useSyncExternalStore } from 'react'
+import { CATEGORIES, type Category } from '../shared/types.ts'
+
+export type Route =
+  | { page: 'drops' | 'status' | 'about' | 'missing' }
+  | { page: 'category'; category: Category; query: string }
+  | { page: 'part'; category: Category; id: string }
+
+export const CATEGORY_NAMES: Record<Category, string> = {
+  cpu: 'CPUs', motherboard: 'Motherboards', ram: 'RAM', storage: 'Storage', gpu: 'GPUs', psu: 'PSUs',
+}
+
+export function parseRoute(hash: string): Route {
+  const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?', 2)
+  const [head, a, b] = path.split('/')
+  const category = CATEGORIES.find((c) => c === a)
+  if (!head) return { page: 'drops' }
+  if (head === 'status' || head === 'about') return { page: head }
+  if (head === 'c' && category) return { page: 'category', category, query }
+  if (head === 'p' && category && b && /^[a-z0-9-]{4,64}$/.test(b)) return { page: 'part', category, id: b }
+  return { page: 'missing' }
+}
+
+const subscribe = (f: () => void) => {
+  addEventListener('hashchange', f)
+  return () => removeEventListener('hashchange', f)
+}
+export const useRoute = (): Route => parseRoute(useSyncExternalStore(subscribe, () => location.hash))
+export const partLink = (category: Category, id: string) => `#/p/${category}/${id}`

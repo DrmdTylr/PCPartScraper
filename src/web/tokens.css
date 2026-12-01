@@ -1,0 +1,41 @@
+@import '@fontsource-variable/archivo/wdth.css';
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --page: #f2f5f8;
+  --panel: #ffffff;
+  --ink: #14213d;
+  --muted: #52607a;
+  --line: #d3dbe6;
+  --control: #7687a3;
+  --action: #2447d8;
+  --on-action: #ffffff;
+  --drop: #0b6e45;
+  --drop-wash: #dff2e8;
+  --rise: #b3261e;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+  --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0f1729;
+  --panel: #16213a;
+  --ink: #e6ecf5;
+  --muted: #9fb0cc;
+  --line: #2b3a5a;
+  --control: #7488ad;
+  --action: #8fa8ff;
+  --on-action: #0f1729;
+  --drop: #5fd39b;
+  --drop-wash: #123a2c;
+  --rise: #ff8f86;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+  --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+}
+:root {
+  --font: 'Archivo Variable', system-ui, sans-serif;
+  --f13: 0.8125rem; --f15: 0.9375rem; --f18: 1.125rem; --f24: 1.5rem; --f34: 2.125rem;
+  --sp1: 4px; --sp2: 8px; --sp3: 12px; --sp4: 16px; --sp6: 24px; --sp8: 32px; --sp12: 48px;
+  --radius: 4px;
+}
