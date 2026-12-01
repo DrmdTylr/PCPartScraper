@@ -61,5 +61,6 @@ export async function probe(shop, fetchFn = fetch) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const results = await Promise.all(SHOPS.map((s) => probe(s)))
   console.table(results)
+  if (process.env.GITHUB_ACTIONS) console.log(`::notice title=Probe::${JSON.stringify(results)}`)
   await writeFile('probe-results.json', JSON.stringify(results, null, 2))
 }
