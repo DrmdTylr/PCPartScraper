@@ -79,6 +79,14 @@ test('a returning listing clears gone', () => {
   assert.equal(db.current('s', 'cpu').length, 1)
 })
 
+test('a listing shown in two categories keeps its first one', () => {
+  const db = openStore(':memory:')
+  db.commitRun(run(1, [item('a', 100)]))
+  db.commitRun({ ...run(2, [item('a', 100, { category: 'gpu' })]), category: 'gpu' })
+  assert.equal(db.current('s', 'cpu').length, 1)
+  assert.equal(db.current('s', 'gpu').length, 0)
+})
+
 test('an error mid-commit leaves the database unchanged', () => {
   const db = openStore(':memory:')
   db.commitRun(run(1, [item('a', 100)]))

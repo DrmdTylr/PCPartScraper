@@ -57,6 +57,7 @@ function checks(category: Category, title: string, part: Part): Check[] {
         [title.match(/DDR[45]/i)?.[0].toUpperCase() ?? null, str(part.specs.ram_type) || null],
         [gigabytes(title), num(part.specs.capacity)],
         [Number(title.match(/(?<!\d)([2-9]\d{3})(?!\d)/)?.[1]) || null, num(part.specs.speed)],
+        [/rgb/i.test(title) ? 1 : 2, /rgb/i.test(part.name) ? 1 : 2],
       ]
     case 'storage':
       return [[driveSize(title), num(part.specs.capacity), 0.05]]
@@ -70,6 +71,8 @@ function checks(category: Category, title: string, part: Part): Check[] {
 /** False if the listing's own title says it is a different product. */
 function agrees(listing: Listing, part: Part): boolean {
   if (ACCESSORY.test(listing.title) && listing.category === 'gpu') return false
+  // RAM kits differ only by part number, and OpenDB's shop ids are not always right.
+  if (listing.category === 'ram' && listing.mpn && part.mpns.length && !part.mpns.includes(normaliseMpn(listing.mpn))) return false
   return checks(listing.category, listing.title, part).every(([found, expected, tolerance]) => {
     if (found === null || expected === null) return true
     if (typeof found === 'number' && typeof expected === 'number') {

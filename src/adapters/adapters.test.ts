@@ -84,6 +84,17 @@ test('alternate: German prices, title parts, stock colour and next page', () => 
   assert.equal(page.next, `${ALT}?page=2`)
 })
 
+test('part numbers inside titles are picked up', () => {
+  const ram = alternate.parse(altBox('1', 'DIMM 32 GB DDR5-6000 (2x 16 GB) Dual-Kit, Arbeitsspeicher, CMH32GX5M2B6000C36W, Vengeance', '', '€ 1,00', 'GREEN'), ALT, 'ram')
+  assert.equal(ram.listings[0]?.mpn, 'CMH32GX5M2B6000C36W')
+  const oc = overclockers.parse(ocPage([ocTile({ sku: 'A-1', title: 'Kingston 32GB (2x16GB) DDR4 3600MHz Kit (KF436C16RB1K2/32)', price: '5', stock: 'in-stock', desc: 'Fast memory' })]), OC, 'ram')
+  assert.equal(oc.listings[0]?.mpn, 'KF436C16RB1K2/32')
+  const none = alternate.parse(altBox('1', 'DIMM 32 GB DDR5-6000, Arbeitsspeicher', '', '€ 1,00', 'GREEN'), ALT, 'ram')
+  assert.equal(none.listings[0]?.mpn, undefined)
+  const speed = overclockers.parse(ocPage([ocTile({ sku: 'A-1', title: 'Kit (2x16GB) DDR5', price: '5', stock: 'in-stock', desc: 'DDR5-6000, fast' })]), OC, 'ram')
+  assert.equal(speed.listings[0]?.mpn, undefined)
+})
+
 test('alternate: upgrade kits are skipped', () => {
   assert.equal(alternate.parse(altBox('1', 'Aufrüst-Kit Ryzen', 'x', '€ 1,00', 'GREEN'), ALT, 'cpu').listings.length, 0)
 })

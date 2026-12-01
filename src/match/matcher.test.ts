@@ -51,6 +51,17 @@ test('two signals naming different parts is a conflict', () => {
   assert.equal(run(listing('cpu', 'AMD Ryzen 5 7600', { mpn: 'ABC12345' }), parts).how, 'conflict')
 })
 
+const ramPart = part('r', 'ram', 'Kingston Fury RGB 32GB', { shopIds: { s: ['S1'] }, mpns: ['KF436C16RB1AK232'], specs: { capacity: 32 } })
+
+test('a RAM part number that the matched part does not have is a conflict', () => {
+  assert.equal(run(listing('ram', 'Kingston Fury 32GB', { mpn: 'KF436C16RB1K2/32' }), [ramPart]).how, 'conflict')
+  assert.equal(run(listing('ram', 'Kingston Fury RGB 32GB', { mpn: 'KF436C16RB1AK2/32' }), [ramPart]).how, 'shopId')
+})
+
+test('RGB and plain RAM are different products', () => {
+  assert.equal(run(listing('ram', 'Kingston Fury 32GB'), [ramPart]).how, 'conflict')
+})
+
 test('duplicate catalogue records of one product resolve to the lowest id', () => {
   const o = { mpns: ['WD10TB01'], specs: { capacity: 10000 } }
   const parts = [part('b', 'storage', 'WD Red 10TB HDD', o), part('a', 'storage', 'WD Red HDD 10TB', o)]

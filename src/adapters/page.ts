@@ -12,6 +12,10 @@ type Card = {
 
 const tidy = (s: string) => s.normalize('NFC').replace(/[\p{Cc}\p{Cf}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 300)
 
+/** One token with digits, 8+ long, that is not a speed or size such as DDR5-6000. */
+const isPartNumber = (s: string) =>
+  /^(?=.*\d)[A-Z0-9][A-Z0-9./_#-]{7,39}$/.test(s) && !/^(DDR\d|PC\d|PCIE)/.test(s)
+
 /** Validates the cards an adapter found and turns them into listings. */
 export function toPage(
   shop: Pick<Shop, 'id' | 'host' | 'currency'>,
@@ -33,7 +37,7 @@ export function toPage(
       invalid++
       continue
     }
-    const mpn = c.mpn && /^[A-Z0-9][A-Z0-9./_#-]{4,39}$/i.test(c.mpn) && /\d/.test(c.mpn) ? c.mpn : undefined
+    const mpn = [c.mpn, ...title.split(/[,()]/)].map((s) => s?.trim()).find((s) => s && isPartNumber(s))
     listings.push({
       shop: shop.id, sku: c.sku!, category, title, url: url.origin + url.pathname, price,
       currency: shop.currency, inStock: c.inStock, ...(mpn ? { mpn } : {}),

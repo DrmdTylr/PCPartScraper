@@ -9,6 +9,6 @@ export function parsePrice(text: string): number | null {
 }
 
 const EXCLUDED =
-  /\bbundle|\bb-ware\b|refurb|recondition|renewed|\bused\b|gebraucht|\bopen[ -]box\b|aufr(ü|ue)st|so-?dimm|\blaptop\b|\bnotebook\b/i
+  /\bbundle|\bb[ -](ware|grade)\b|refurb|recondition|renewed|\bused\b|gebraucht|\bopen[ -]box\b|aufr(ü|ue)st|so-?dimm|\blaptop\b|\bnotebook\b/i
 
 export const isExcluded = (title: string): boolean => EXCLUDED.test(title)

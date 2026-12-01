@@ -54,7 +54,7 @@ export function openStore(path: string) {
     INSERT INTO listing (shop, sku, category, title, url, currency, mpn, ean, first_seen)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (shop, sku) DO UPDATE SET
-      category = excluded.category, title = excluded.title, url = excluded.url, currency = excluded.currency,
+      title = excluded.title, url = excluded.url, currency = excluded.currency,
       mpn = coalesce(excluded.mpn, mpn), ean = coalesce(excluded.ean, ean), misses = 0, gone = 0`)
   const latest = db.prepare('SELECT price, in_stock FROM price WHERE shop = ? AND sku = ? ORDER BY at DESC LIMIT 1')
   const addPrice = db.prepare('INSERT INTO price (shop, sku, at, price, in_stock) VALUES (?, ?, ?, ?, ?)')
