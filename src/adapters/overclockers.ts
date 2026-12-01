@@ -1,0 +1,40 @@
+import { load } from 'cheerio'
+import type { Shop } from '../shared/types.ts'
+import { nextPage, toPage } from './page.ts'
+
+const at = (path: string) => [`https://www.overclockers.co.uk/pc-components/${path}`]
+
+export const overclockers: Shop = {
+  id: 'overclockers',
+  name: 'Overclockers UK',
+  country: 'GB',
+  host: 'www.overclockers.co.uk',
+  currency: 'GBP',
+  vat: 0.2,
+  start: {
+    cpu: at('processors'),
+    motherboard: at('motherboards'),
+    ram: at('ram-computer-memory'),
+    storage: at('computer-storage'),
+    gpu: at('graphics-cards'),
+    psu: at('pc-power-supplies'),
+  },
+  parse(html, url, category) {
+    const $ = load(html)
+    const cards = $('.product[data-pid]').toArray().map((e) => {
+      const card = $(e)
+      const name = card.find('.product-tile-product-name a').first()
+      return {
+        sku: card.attr('data-pid'),
+        title: name.text(),
+        href: name.attr('href'),
+        // Not data-tracking-product-tile: its price excludes VAT.
+        price: card.find('.js-sales .value').first().attr('content'),
+        inStock: card.find('.product-availability').attr('data-available') === 'in-stock',
+        mpn: card.find('.product-short-description').first().text().split(',')[0]?.trim(),
+      }
+    })
+    const next = nextPage($('a.page-link').toArray().map((e) => $(e).attr('href')), url)
+    return toPage(this, category, url, cards, { next })
+  },
+}

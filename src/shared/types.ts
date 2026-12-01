@@ -16,7 +16,8 @@ export type Listing = {
   ean?: string
 }
 
-export type Page = { listings: Listing[]; invalid: number; next: string | null }
+/** partial: the shop offers more listings than this page can reach. */
+export type Page = { listings: Listing[]; invalid: number; next: string | null; partial?: boolean }
 
 export type Shop = {
   id: string

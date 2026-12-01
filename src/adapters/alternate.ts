@@ -1,0 +1,38 @@
+import { load } from 'cheerio'
+import type { Shop } from '../shared/types.ts'
+import { nextPage, toPage } from './page.ts'
+
+const at = (...paths: string[]) => paths.map((p) => `https://www.alternate.de/${p}`)
+
+export const alternate: Shop = {
+  id: 'alternate',
+  name: 'Alternate',
+  country: 'DE',
+  host: 'www.alternate.de',
+  currency: 'EUR',
+  vat: 0.19,
+  start: {
+    cpu: at('CPUs'),
+    motherboard: at('Mainboards/AMD-Mainboards', 'Mainboards/Intel-Mainboards'),
+    ram: at('Arbeitsspeicher/DDR5-RAM', 'Arbeitsspeicher/DDR4-RAM'),
+    storage: at('SSD/M-2-SSD', 'SSD/SATA-SSD', 'Festplatten/SATA-Festplatten'),
+    gpu: at('Grafikkarten'),
+    psu: at('Netzteile'),
+  },
+  parse(html, url, category) {
+    const $ = load(html)
+    const cards = $('a.productBox').toArray().map((e) => {
+      const card = $(e)
+      const href = card.attr('href')
+      return {
+        sku: href?.match(/\/product\/(\d+)/)?.[1],
+        title: `${card.find('.product-name').first().text()} ${card.find('.product-name-sub').first().text()}`,
+        href,
+        price: card.find('.price').first().text(),
+        inStock: /availability-GREEN/.test(card.find('.delivery-info span').first().attr('style') ?? ''),
+      }
+    })
+    const next = nextPage($('a[href*="page="]').toArray().map((e) => $(e).attr('href')), url)
+    return toPage(this, category, url, cards, { next })
+  },
+}

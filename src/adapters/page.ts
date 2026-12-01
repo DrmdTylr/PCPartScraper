@@ -1,0 +1,57 @@
+import { isExcluded, parsePrice } from '../shared/money.ts'
+import type { Category, Listing, Page, Shop } from '../shared/types.ts'
+
+type Card = {
+  sku: string | undefined
+  title: string
+  href: string | undefined
+  price: string | undefined
+  inStock: boolean
+  mpn?: string | undefined
+}
+
+const tidy = (s: string) => s.normalize('NFC').replace(/[\p{Cc}\p{Cf}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 300)
+
+/** Validates the cards an adapter found and turns them into listings. */
+export function toPage(
+  shop: Pick<Shop, 'id' | 'host' | 'currency'>,
+  category: Category,
+  pageUrl: string,
+  cards: Card[],
+  rest: Pick<Page, 'next' | 'partial'>,
+): Page {
+  const listings: Listing[] = []
+  let invalid = 0
+  for (const c of cards) {
+    const title = tidy(c.title)
+    if (isExcluded(title)) continue
+    const url = c.href && URL.canParse(c.href, pageUrl) ? new URL(c.href, pageUrl) : null
+    const price = parsePrice(c.price ?? '')
+    const ok = title && url?.protocol === 'https:' && url.host === shop.host &&
+      c.sku && /^[\w.-]{1,64}$/.test(c.sku) && (price !== null || !c.inStock)
+    if (!ok) {
+      invalid++
+      continue
+    }
+    const mpn = c.mpn && /^[A-Z0-9][A-Z0-9./_#-]{4,39}$/i.test(c.mpn) && /\d/.test(c.mpn) ? c.mpn : undefined
+    listings.push({
+      shop: shop.id, sku: c.sku!, category, title, url: url.origin + url.pathname, price,
+      currency: shop.currency, inStock: c.inStock, ...(mpn ? { mpn } : {}),
+    })
+  }
+  return { listings, invalid, ...rest }
+}
+
+/** The link to the page after this one, for shops that use ?page=N. */
+export function nextPage(hrefs: (string | undefined)[], pageUrl: string): string | null {
+  const here = new URL(pageUrl)
+  const want = String(Number(here.searchParams.get('page') ?? '1') + 1)
+  for (const href of hrefs) {
+    if (!href || !URL.canParse(href, pageUrl)) continue
+    const u = new URL(href, pageUrl)
+    if (u.pathname !== here.pathname || u.host !== here.host || u.searchParams.get('page') !== want) continue
+    here.search = `?page=${want}`
+    return here.href
+  }
+  return null
+}
