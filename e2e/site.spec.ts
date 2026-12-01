@@ -36,6 +36,7 @@ test('unlock: bad, wrong and right codes, remembered, then locked', async ({ pag
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Biggest price drops' })).toBeVisible()
   await page.getByRole('button', { name: 'Lock' }).click()
+  await expect(page.getByLabel('Unlock code')).toBeVisible()
   await page.reload()
   await expect(page.getByLabel('Unlock code')).toBeVisible()
 })
@@ -196,6 +197,19 @@ test('a publish while the page is open is picked up', async ({ page }) => {
   await writeData(join(root, 'main'), CODE, demoProducts(Date.now()), Date.now())
   await page.goto('#/c/ram')
   await expect(page.getByText('6 of 6 parts')).toBeVisible()
+})
+
+test('missing files are reported, not retried for ever', async ({ page }) => {
+  await open(page)
+  let asked = 0
+  await page.route('**/index-cpu.bin', (r) => {
+    asked++
+    return r.fulfill({ status: 404, contentType: 'text/plain', body: 'no' })
+  })
+  await page.goto('#/c/cpu')
+  await expect(page.getByRole('alert')).toContainText('missing')
+  await page.waitForTimeout(500)
+  expect(asked).toBeLessThan(4)
 })
 
 test('a new code after publishing asks again', async ({ page }) => {

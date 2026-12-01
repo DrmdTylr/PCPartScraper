@@ -60,7 +60,7 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
     id: `ram-00${i}`, category: 'ram' as Category, brand: 'Birch', name: `Birch ${16 * (i + 1)}GB DDR5`,
     specs: { type: 'DDR5', capacity: 16 * (i + 1), speed: 6000 }, offers: [offer('elm', `r${i}`, now, [[age(95), 9000 * (i + 1)]])],
   }))
-  return [...gpu, ...special, ...ram]
+  return [...gpu, ...special.filter((p) => p.id !== 'gpu-steps' || youngDays > 90), ...ram]
 }
 
 export async function writeData(out: string, code: string, products: Product[], now: number): Promise<void> {

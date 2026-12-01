@@ -31,8 +31,8 @@ export function App() {
   const open = useCallback(async (key: CryptoKey) => {
     try {
       const manifest = await loadManifest(key)
-      await saveKey(key)
       setState({ at: 'open', key, data: new Data(key, manifest) })
+      return true
     } catch (e) {
       if (e instanceof WrongCode) {
         setState({ at: 'locked', problem: 'That code does not open the current prices. It may have been replaced by a newer one.' })
@@ -41,22 +41,27 @@ export function App() {
       } else {
         setState({ at: 'failed', key, title: 'The prices could not be loaded', detail: `Check your connection and try again. ${(e as Error).message}` })
       }
+      return false
     }
   }, [])
 
   useEffect(() => {
-    void loadKey().then((key) => (key ? open(key) : setState({ at: 'locked' })))
+    void loadKey().then((key) => {
+      if (key) void open(key)
+      else setState({ at: 'locked' })
+    })
   }, [open])
 
   const unlock = async (code: string) => {
     try {
-      await open(await importKey(code))
+      const key = await importKey(code)
+      if (await open(key)) await saveKey(key)
     } catch (e) {
       setState({ at: 'locked', problem: (e as Error).message })
     }
   }
-  const lock = () => {
-    void forgetKey()
+  const lock = async () => {
+    await forgetKey()
     setState({ at: 'locked' })
   }
   const setBasis = (b: Basis) => {
@@ -73,7 +78,7 @@ export function App() {
           <p>{state.detail}</p>
           <div className="row">
             <button className="primary" type="button" onClick={() => void open(state.key)}>Try again</button>
-            <button type="button" onClick={lock}>Use another code</button>
+            <button type="button" onClick={() => void lock()}>Use another code</button>
           </div>
         </Notice>
       </main>
@@ -83,7 +88,7 @@ export function App() {
   const props: PageProps = { data: state.data, basis, reload: () => void open(state.key) }
   const build = state.data.manifest.buildId
   return (
-    <Shell route={route} basis={basis} onBasis={setBasis} theme={theme} onTheme={setTheme} onLock={lock} builtAt={state.data.manifest.builtAt}>
+    <Shell route={route} basis={basis} onBasis={setBasis} theme={theme} onTheme={setTheme} onLock={() => void lock()} builtAt={state.data.manifest.builtAt}>
       {route.page === 'drops' && <Drops key={build} {...props} />}
       {route.page === 'category' && <CategoryPage key={build + route.category} {...props} category={route.category} query={route.query} />}
       {route.page === 'part' && <Part key={build + route.id} {...props} category={route.category} id={route.id} />}

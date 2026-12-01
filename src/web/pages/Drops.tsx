@@ -42,7 +42,7 @@ export function Drops({ data, basis, reload }: PageProps) {
             <li key={`${p.id}${o.shop}${o.sku}`}>
               <div>
                 <div className="now"><Price cents={priceOf(o, data.manifest, basis)} /></div>
-                <div className="small muted num">was {formatMoney(drop.from, o.currency)}, now {formatMoney(drop.to, o.currency)}</div>
+                <div className="small muted num">was {formatMoney(drop.from, o.currency)}{o.currency !== 'EUR' && `, now ${formatMoney(drop.to, o.currency)}`}</div>
               </div>
               <div>
                 <span className="fall num">Down {drop.pct}%</span>
