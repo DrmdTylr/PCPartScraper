@@ -1,0 +1,82 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { best, drops, isStale, lowest, type Offer, type Point } from './prices.ts'
+
+const DAY = 86_400_000
+const NOW = Date.parse('2026-06-15T12:00:00Z')
+const at = (daysAgo: number) => new Date(NOW - daysAgo * DAY).toISOString()
+const offer = (points: [daysAgo: number, price: number | null, inStock?: boolean][], o: Partial<Offer> = {}): Offer => {
+  const history: Point[] = points.map(([d, price, inStock = true]) => ({ at: at(d), price, inStock }))
+  const last = history.at(-1)!
+  return {
+    shop: 's', sku: 'a', title: 't', url: 'https://s.test/a', currency: 'GBP',
+    price: last.price, inStock: last.inStock, lastSeen: at(0.1), history, ...o,
+  }
+}
+
+test('the price in force at the window start is used', () => {
+  const d = drops(offer([[40, 10000], [5, 9000]]), NOW)
+  assert.deepEqual(d['7d'], { from: 10000, to: 9000, pct: 10 })
+  assert.equal(d['24h'], null)
+})
+test('too young for a window gives null', () => {
+  const d = drops(offer([[5, 10000], [1.5, 8000]]), NOW)
+  assert.equal(d['7d'], null)
+  assert.equal(d['24h'], null)
+  assert.equal(d['30d'], null)
+})
+test('a price put up and then cut counts only against its 30 day median', () => {
+  const d = drops(offer([[60, 10000], [3, 13000], [0.5, 10000]]), NOW)
+  assert.equal(d['24h'], null)
+})
+test('a partial cut after inflation ranks by the smaller fall', () => {
+  const d = drops(offer([[60, 10000], [3, 13000], [0.5, 9500]]), NOW)
+  assert.deepEqual(d['24h'], { from: 10000, to: 9500, pct: 5 })
+})
+test('falls under 5 in the shop currency are ignored', () => {
+  assert.equal(drops(offer([[40, 10000], [0.5, 9501]]), NOW)['24h'], null)
+  assert.notEqual(drops(offer([[40, 10000], [0.5, 9500]]), NOW)['24h'], null)
+})
+test('rises are not drops', () => assert.equal(drops(offer([[40, 10000], [0.5, 12000]]), NOW)['24h'], null))
+test('out of stock at either end gives null', () => {
+  assert.equal(drops(offer([[40, 10000], [0.5, 8000, false]]), NOW)['24h'], null)
+  assert.equal(drops(offer([[40, 10000, false], [0.5, 8000]]), NOW)['24h'], null)
+})
+test('stale offers have no drops and are never best', () => {
+  const o = offer([[40, 10000], [2, 8000]], { lastSeen: at(1.1) })
+  assert.equal(isStale(o, NOW), true)
+  assert.equal(drops(o, NOW)['7d'], null)
+  assert.equal(best([o], (p) => p, NOW), null)
+})
+test('best uses the given conversion, in stock offers only', () => {
+  const gbp = offer([[40, 10000]])
+  const eur = offer([[40, 11000]], { shop: 'e', currency: 'EUR' })
+  const gone = offer([[40, 10000], [1, 100, false]], { shop: 'x' })
+  const toEur = (p: number, c: string) => (c === 'GBP' ? Math.round(p * 1.2) : p)
+  assert.equal(best([gbp, eur, gone], toEur, NOW)?.shop, 'e')
+  assert.equal(best([gbp], () => null, NOW), null)
+})
+test('lowest needs 30 days and one higher price', () => {
+  assert.equal(lowest(offer([[29, 10000], [1, 9000]]), NOW), null)
+  assert.equal(lowest(offer([[40, 9000]]), NOW), null)
+  assert.deepEqual(lowest(offer([[40, 10000], [1, 9000]]), NOW), { price: 9000, since: at(40), matches: false })
+})
+test('equal to an earlier low is reported as matching', () => {
+  assert.equal(lowest(offer([[60, 9000], [40, 10000], [1, 9000]]), NOW)?.matches, true)
+})
+test('above its low is not lowest, and out of stock lows do not count', () => {
+  assert.equal(lowest(offer([[60, 9000], [40, 10000]]), NOW), null)
+  assert.notEqual(lowest(offer([[60, 5000, false], [50, 10000], [1, 9000]]), NOW), null)
+})
+test('windows are exact durations across a clock change', () => {
+  const now = Date.parse('2026-03-29T12:00:00Z')
+  const o: Offer = {
+    ...offer([[0, 1]]), price: 8000, lastSeen: new Date(now).toISOString(),
+    history: [{ at: '2026-01-01T00:00:00Z', price: 10000, inStock: true }, { at: '2026-03-28T12:00:01Z', price: 8000, inStock: true }],
+  }
+  assert.equal(drops(o, now)['24h']?.to, 8000)
+})
+test('history out of time order is tolerated', () => {
+  const o = offer([[5, 9000], [40, 10000]], { price: 9000, inStock: true })
+  assert.equal(drops(o, NOW)['7d']?.from, 10000)
+})

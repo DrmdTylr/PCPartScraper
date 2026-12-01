@@ -1,4 +1,5 @@
 import { load } from 'cheerio'
+import { toGtin14 } from '../catalog/catalog.ts'
 import type { Shop } from '../shared/types.ts'
 import { nextPage, toPage } from './page.ts'
 
@@ -36,5 +37,10 @@ export const overclockers: Shop = {
     })
     const next = nextPage($('a.page-link').toArray().map((e) => $(e).attr('href')), url)
     return toPage(this, category, url, cards, { next })
+  },
+  parseProduct(html) {
+    // Its "mpn" is the shop's own SKU.
+    const ean = toGtin14(html.match(/"gtin"\s*:\s*"(\d+)"/)?.[1] ?? '')
+    return ean ? { ean } : {}
   },
 }

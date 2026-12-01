@@ -29,4 +29,6 @@ export type Shop = {
   vat: number
   start: Partial<Record<Category, string[]>>
   parse(html: string, url: string, category: Category): Page
+  /** Identifiers from one product page. */
+  parseProduct?(html: string): { mpn?: string; ean?: string }
 }

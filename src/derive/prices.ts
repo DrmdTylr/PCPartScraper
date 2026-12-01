@@ -1,0 +1,90 @@
+import type { Currency } from '../shared/types.ts'
+
+export type Point = { at: string; price: number | null; inStock: boolean | null }
+export type Offer = {
+  shop: string
+  sku: string
+  title: string
+  url: string
+  price: number | null
+  currency: Currency
+  inStock: boolean | null
+  lastSeen: string
+  history: Point[]
+}
+export const WINDOWS = { '24h': 1, '7d': 7, '30d': 30, '90d': 90 } as const
+export type Window = keyof typeof WINDOWS
+export type Drop = { from: number; to: number; pct: number }
+
+const DAY = 86_400_000
+const MIN_FALL = 500
+
+export const isStale = (o: Pick<Offer, 'lastSeen'>, now: number): boolean => now - Date.parse(o.lastSeen) > DAY
+
+type Step = { t: number; price: number | null; inStock: boolean | null }
+const steps = (o: Offer): Step[] =>
+  o.history.map((p) => ({ t: Date.parse(p.at), price: p.price, inStock: p.inStock })).sort((a, b) => a.t - b.t)
+
+/** The price that was in force for longest over the last 30 days, by time-weighted median. */
+function median30(all: Step[], now: number): number | null {
+  const from = now - 30 * DAY
+  const spans: { price: number; ms: number }[] = []
+  all.forEach((s, i) => {
+    const ms = Math.min(all[i + 1]?.t ?? now, now) - Math.max(s.t, from)
+    if (ms > 0 && s.price !== null && s.inStock !== false) spans.push({ price: s.price, ms })
+  })
+  spans.sort((a, b) => a.price - b.price)
+  let left = spans.reduce((n, s) => n + s.ms, 0) / 2
+  for (const s of spans) {
+    left -= s.ms
+    if (left <= 0) return s.price
+  }
+  return null
+}
+
+/** Falls on this listing, in its own currency, per window. */
+export function drops(o: Offer, now: number): Record<Window, Drop | null> {
+  const all = steps(o)
+  const result: Record<Window, Drop | null> = { '24h': null, '7d': null, '30d': null, '90d': null }
+  if (isStale(o, now) || o.price === null || o.inStock !== true) return result
+  const usual = median30(all, now)
+  for (const key of Object.keys(WINDOWS) as Window[]) {
+    const start = now - WINDOWS[key] * DAY
+    const before = all.findLast((s) => s.t <= start)
+    if (!before || before.price === null || before.inStock !== true || usual === null) continue
+    const from = Math.min(before.price, usual)
+    // The last change must be inside the window, or nothing fell during it.
+    const changed = all.some((s) => s.t > start && s.price === o.price) && before.price !== o.price
+    if (!changed || from - o.price < MIN_FALL) continue
+    result[key] = { from, to: o.price, pct: Math.round((1000 * (from - o.price)) / from) / 10 }
+  }
+  return result
+}
+
+/** Set when today's price is the lowest in-stock price ever recorded for this listing. */
+export function lowest(o: Offer, now: number): { price: number; since: string; matches: boolean } | null {
+  if (isStale(o, now) || o.price === null || o.inStock !== true) return null
+  const priced = steps(o).filter((s) => s.price !== null && s.inStock === true)
+  const first = priced[0]
+  if (!first || now - first.t < 30 * DAY) return null
+  const others = priced.filter((s) => s.price !== o.price).map((s) => s.price!)
+  if (!others.length || Math.min(...others) < o.price) return null
+  const firstAt = priced.findIndex((s) => s.price === o.price)
+  const lastOther = priced.findLastIndex((s) => s.price !== o.price)
+  return { price: o.price, since: new Date(first.t).toISOString(), matches: firstAt < lastOther }
+}
+
+/** Cheapest current in-stock offer, after converting each price. */
+export function best(offers: Offer[], convert: (price: number, currency: Currency, o: Offer) => number | null, now: number): Offer | null {
+  let winner: Offer | null = null
+  let low = Infinity
+  for (const o of offers) {
+    if (o.price === null || o.inStock !== true || isStale(o, now)) continue
+    const value = convert(o.price, o.currency, o)
+    if (value !== null && value < low) {
+      low = value
+      winner = o
+    }
+  }
+  return winner
+}

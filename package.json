@@ -6,7 +6,9 @@
     "test": "node --test \"src/**/*.test.ts\"",
     "check": "tsc --noEmit",
     "scrape": "node src/cli.ts",
-    "catalog:sync": "node src/catalog/sync.ts"
+    "catalog:sync": "node src/catalog/sync.ts",
+    "lookup": "node src/lookup-cli.ts",
+    "report": "node src/report.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

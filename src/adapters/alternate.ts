@@ -1,4 +1,5 @@
 import { load } from 'cheerio'
+import { toGtin14 } from '../catalog/catalog.ts'
 import type { Shop } from '../shared/types.ts'
 import { nextPage, toPage } from './page.ts'
 
@@ -34,5 +35,11 @@ export const alternate: Shop = {
     })
     const next = nextPage($('a[href*="page="]').toArray().map((e) => $(e).attr('href')), url)
     return toPage(this, category, url, cards, { next })
+  },
+  parseProduct(html) {
+    const cell = (label: string) => html.match(new RegExp(`<td[^>]*>\\s*${label}\\s*</td>\\s*<td[^>]*>\\s*([^<]{3,40}?)\\s*</td>`))?.[1]
+    const ean = toGtin14(cell('EAN') ?? '')
+    const mpn = cell('Hersteller-Nr\\.')
+    return { ...(ean ? { ean } : {}), ...(mpn && /^[\w./#-]+$/.test(mpn) && /\d/.test(mpn) ? { mpn } : {}) }
   },
 }

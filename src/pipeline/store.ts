@@ -18,6 +18,11 @@ CREATE TABLE IF NOT EXISTS pending (
   shop TEXT NOT NULL, sku TEXT NOT NULL, at TEXT NOT NULL, price INTEGER NOT NULL,
   PRIMARY KEY (shop, sku)
 ) STRICT;
+CREATE TABLE IF NOT EXISTS detail (
+  shop TEXT NOT NULL, sku TEXT NOT NULL, at TEXT NOT NULL, ok INTEGER NOT NULL, mpn TEXT, ean TEXT,
+  PRIMARY KEY (shop, sku)
+) STRICT;
+CREATE TABLE IF NOT EXISTS fx (date TEXT PRIMARY KEY, gbp_eur REAL NOT NULL) STRICT;
 CREATE TABLE IF NOT EXISTS run (
   id INTEGER PRIMARY KEY, shop TEXT NOT NULL, category TEXT NOT NULL, at TEXT NOT NULL,
   complete INTEGER NOT NULL, count INTEGER NOT NULL, status TEXT NOT NULL
@@ -26,7 +31,8 @@ CREATE TABLE IF NOT EXISTS run (
 // rowid, not at: a run stamped by a wrong clock must not stay the latest for ever.
 const GONE_AFTER = 3
 const CURRENT = `
-  SELECT l.*, p.price, p.in_stock FROM listing l
+  SELECT l.*, p.price, p.in_stock, coalesce(l.mpn, d.mpn) AS found_mpn, coalesce(l.ean, d.ean) AS found_ean FROM listing l
+  LEFT JOIN detail d ON d.shop = l.shop AND d.sku = l.sku
   JOIN price p ON p.shop = l.shop AND p.sku = l.sku
    AND p.rowid = (SELECT max(rowid) FROM price WHERE shop = l.shop AND sku = l.sku)`
 
@@ -123,7 +129,7 @@ export function openStore(path: string) {
         title: r.title as string, url: r.url as string, price: r.price as number | null,
         currency: r.currency as Currency, inStock: fromBit(r.in_stock),
         lastSeen: r.last_seen as string,
-        ...(r.mpn ? { mpn: r.mpn as string } : {}), ...(r.ean ? { ean: r.ean as string } : {}),
+        ...(r.found_mpn ? { mpn: r.found_mpn as string } : {}), ...(r.found_ean ? { ean: r.found_ean as string } : {}),
       }))
     },
     history(shop: string, sku: string): HistoryPoint[] {
@@ -148,6 +154,23 @@ export function openStore(path: string) {
         SELECT count FROM run WHERE shop = ? AND category = ? AND (complete = 1 OR status = 'short') ORDER BY id DESC LIMIT ?`)
         .all(shop, category, n) as { count: number }[]
       return rows.map((r) => r.count)
+    },
+    saveDetail(d: { shop: string; sku: string; at: string; ok: boolean; mpn?: string; ean?: string }): void {
+      db.prepare(`INSERT INTO detail (shop, sku, at, ok, mpn, ean) VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT (shop, sku) DO UPDATE SET at = excluded.at, ok = excluded.ok, mpn = excluded.mpn, ean = excluded.ean`)
+        .run(d.shop, d.sku, d.at, d.ok ? 1 : 0, d.mpn ?? null, d.ean ?? null)
+    },
+    details(shop: string): Map<string, { at: string; ok: boolean }> {
+      const rows = db.prepare('SELECT sku, at, ok FROM detail WHERE shop = ?').all(shop) as { sku: string; at: string; ok: number }[]
+      return new Map(rows.map((r) => [r.sku, { at: r.at, ok: r.ok === 1 }]))
+    },
+    saveRates(rates: Record<string, number>): void {
+      const add = db.prepare('INSERT INTO fx (date, gbp_eur) VALUES (?, ?) ON CONFLICT (date) DO NOTHING')
+      for (const [date, rate] of Object.entries(rates)) add.run(date, rate)
+    },
+    rates(): Record<string, number> {
+      const rows = db.prepare('SELECT date, gbp_eur FROM fx ORDER BY date').all() as { date: string; gbp_eur: number }[]
+      return Object.fromEntries(rows.map((r) => [r.date, r.gbp_eur]))
     },
     runs(): RunRow[] {
       return db.prepare('SELECT shop, category, at, complete, count, status FROM run ORDER BY id')
