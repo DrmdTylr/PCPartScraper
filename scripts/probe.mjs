@@ -36,7 +36,10 @@ export async function probe(shop, fetchFn = fetch) {
     let url = shop.url
     for (let hop = 0; hop < 4; hop++) {
       const robotsUrl = new URL('/robots.txt', url).href
-      const r = await get(robotsUrl)
+      let r = await get(robotsUrl)
+      for (let i = 0; i < 5 && r.status >= 300 && r.status < 400 && r.headers.get('location'); i++) {
+        r = await get(new URL(r.headers.get('location'), r.url || robotsUrl).href)
+      }
       out.robots = r.status
       const rules = await r.text()
       const allowed = r.status === 404 ||

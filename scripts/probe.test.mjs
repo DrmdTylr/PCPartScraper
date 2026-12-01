@@ -50,3 +50,18 @@ test('a timeout is reported, not thrown', async () => {
   const r = await probe(shop, fake({}))
   assert.equal(r.result, 'error')
 })
+
+test('follows a redirected robots.txt', async () => {
+  const r = await probe(shop, fake({
+    'https://x.test/robots.txt': [301, '', { location: 'https://www.x.test/robots.txt' }],
+    'https://www.x.test/robots.txt': [200, 'User-agent: *\nDisallow: /cpu'],
+  }))
+  assert.equal(r.result, 'robots-blocked')
+  assert.equal(r.robots, 200)
+  const ok = await probe(shop, fake({
+    'https://x.test/robots.txt': [301, '', { location: 'https://www.x.test/robots.txt' }],
+    'https://www.x.test/robots.txt': [200, 'User-agent: *\nAllow: /'],
+    'https://x.test/cpu': [200, '"price":1,'.repeat(5)],
+  }))
+  assert.equal(ok.result, 'ok')
+})
