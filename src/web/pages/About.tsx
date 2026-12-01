@@ -1,11 +1,12 @@
 import type { PageProps } from '../App.tsx'
+import { Title } from '../components/Title.tsx'
 import { formatDay, formatMoney } from '../components/bits.tsx'
 
 export function About({ data }: PageProps) {
   const { manifest } = data
   return (
     <div className="stack">
-      <h1>About these prices</h1>
+      <Title>About these prices</Title>
       <section className="panel">
         <h2>Prices and drops</h2>
         <p>Each shop price is the one shown on its listing page, including its own VAT, converted to euro at the European Central Bank rate for the day. Check the shop before you buy.</p>

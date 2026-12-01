@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { isStale } from '../../derive/prices.ts'
 import { landed } from '../../shared/landed.ts'
 import type { Category } from '../../shared/types.ts'
@@ -6,6 +6,8 @@ import type { PageProps } from '../App.tsx'
 import { segments } from '../chart.ts'
 import { formatDay, formatEuro, formatMoney, formatTime, Notice, Price, ShopLink, StaleNote } from '../components/bits.tsx'
 import { PriceChart, type Series } from '../components/PriceChart.tsx'
+import { Title } from '../components/Title.tsx'
+import { useNow } from '../hooks.ts'
 import { useAsync } from '../data/useAsync.ts'
 import { FILTERS } from '../filters/defs.ts'
 import { CATEGORY_NAMES } from '../route.ts'
@@ -15,11 +17,11 @@ const MAX_SERIES = 8
 
 export function Part({ data, basis, reload, category, id }: PageProps & { category: Category; id: string }) {
   const { manifest } = data
-  const [now] = useState(() => Date.now())
+  const now = useNow()
   const { value, error } = useAsync(async () => {
     const product = (await data.category(category)).find((p) => p.id === id) ?? null
     return { product, history: product ? await data.history(category, id) : [] }
-  }, [data, category, id], reload)
+  }, [data, category, id], reload, manifest.buildId)
   const shop = (s: string) => manifest.shops.find((x) => x.id === s)
 
   const series = useMemo((): Series[] => {
@@ -36,16 +38,16 @@ export function Part({ data, basis, reload, category, id }: PageProps & { catego
   }, [value, manifest])
 
   if (error) return <Notice title="This part could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>
-  if (!value) return <p role="status">Loading</p>
+  if (!value) return <Notice title="Loading" />
   if (!value.product) {
-    return <Notice title="This part is no longer listed"><p>It may have been matched to another entry since the link was made. Search for it by name.</p><a href={`#/c/${category}`}>Go to {CATEGORY_NAMES[category]}</a></Notice>
+    return <div className="stack"><Title>Part not found</Title><Notice title="This part is no longer listed"><p>It may have been matched to another entry since the link was made. Search for it by name.</p><a href={`#/c/${category}`}>Go to {CATEGORY_NAMES[category]}</a></Notice></div>
   }
 
   const p = value.product
   const row = toRows([p], manifest, basis, now)[0]!
   const offers = [...p.offers].sort((a, b) => Number(isStale(a, now)) - Number(isStale(b, now)) || Number(b.inStock) - Number(a.inStock)
     || (priceOf(a, manifest, basis) ?? Infinity) - (priceOf(b, manifest, basis) ?? Infinity))
-  const low = p.offers.find((o) => o.low)?.low
+  const low = row.current.find((o) => o.low)?.low
   const since = p.offers.map((o) => o.since).sort()[0]
   const specs = FILTERS[category].filter((d) => d.key !== 'perUnit' && p.specs[d.key] !== null && p.specs[d.key] !== undefined)
 
@@ -54,7 +56,7 @@ export function Part({ data, basis, reload, category, id }: PageProps & { catego
       <div className="part-top">
         <div className="stack">
           <a href={`#/c/${category}`}>{CATEGORY_NAMES[category]}</a>
-          <h1>{p.name}</h1>
+          <Title>{p.name}</Title>
           {low && <span><span className="badge">{low.matches ? 'Matches the lowest' : 'Lowest'} since tracking began ({formatDay(low.since)})</span></span>}
         </div>
         {row.best ? (

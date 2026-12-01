@@ -1,5 +1,5 @@
 // npm run key | npm run deploy [-- --dry-run] | npm run restore -- <file>
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
@@ -8,13 +8,15 @@ import { loadCatalog } from '../catalog/catalog.ts'
 import { buildProducts } from '../derive/products.ts'
 import { createMatcher } from '../match/matcher.ts'
 import { updateRates } from '../pipeline/fx.ts'
+import { lock } from '../pipeline/lock.ts'
 import { openStore, type RunRow } from '../pipeline/store.ts'
-import { importKey, newCode } from '../shared/crypto.ts'
+import { decrypt, importKey, newCode } from '../shared/crypto.ts'
 import { delivery } from '../shared/delivery.ts'
 import { CATEGORIES } from '../shared/types.ts'
 import { backup, restore } from './backup.ts'
-import { makeBundle } from './bundle.ts'
-import { checkSite, pushSite } from './site.ts'
+import { makeBundle, type Manifest } from './bundle.ts'
+import { addLine, deployArgs, guardShrink } from './safety.ts'
+import { checkSite, published, pushSite } from './site.ts'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const envFile = join(root, '.env')
@@ -28,12 +30,25 @@ const unlockCode = () => {
   return code
 }
 
-async function deploy(dryRun: boolean): Promise<void> {
+async function publishedRows(key: CryptoKey): Promise<number | null> {
+  const path = 'data/manifest.bin'
+  const file = published(root, path)
+  if (!file) return null
+  try {
+    return (JSON.parse(new TextDecoder().decode(await decrypt(key, path, file))) as Manifest).priceRows
+  } catch {
+    throw new Error('The published site was made with another unlock code. If that is intended, use --replace-history.')
+  }
+}
+
+async function deploy({ dryRun, replace }: { dryRun: boolean; replace: boolean }): Promise<void> {
+  if (!existsSync(database)) throw new Error(`${database} does not exist: scrape first, or restore a backup`)
   const key = await importKey(unlockCode(), true)
   const store = openStore(database)
   try {
     const now = new Date()
     await updateRates(store, now.toISOString()).catch((e: Error) => console.warn(`${e.message} (using stored rates)`))
+    if (!replace) guardShrink(store.priceRows(), await publishedRows(key), replace)
     const parts = loadCatalog()
     const match = createMatcher(parts, JSON.parse(readFileSync(join(root, 'src/match/overrides.json'), 'utf8')))
     const listings = shops.flatMap((s) => CATEGORIES.flatMap((c) => store.current(s.id, c)))
@@ -42,9 +57,11 @@ async function deploy(dryRun: boolean): Promise<void> {
     const runs = [...new Map(store.runs().map((r): [string, RunRow] => [`${r.shop}|${r.category}`, { ...r }])).values()]
     const files = await makeBundle(products, {
       shops: shops.map(({ id, name, country, host, currency }) => ({ id, name, country, host, currency })),
-      rates: store.rates(), delivery, runs,
+      rates: store.rates(), delivery, runs, priceRows: store.priceRows(),
     }, key, now.getTime())
     files.set('backup.bin', await backup(database, key))
+    const previous = published(root, 'backup.bin')
+    if (previous) files.set('backup-previous.bin', previous)
 
     await build({ configFile: join(root, 'vite.config.ts'), logLevel: 'warn' })
     writeFileSync(join(dist, '.nojekyll'), '')
@@ -52,8 +69,8 @@ async function deploy(dryRun: boolean): Promise<void> {
       mkdirSync(dirname(join(dist, path)), { recursive: true })
       writeFileSync(join(dist, path), bytes)
     }
-    const titles = listings.filter((l) => l.title.length > 12).slice(0, 2000).map((l) => l.title)
-    checkSite(dist, [unlockCode(), ...titles])
+    const titles = listings.map((l) => l.title).filter((t) => t.length > 12)
+    checkSite(dist, [unlockCode(), ...titles.filter((_, i) => i % Math.ceil(titles.length / 1000) === 0)])
     const size = [...files.values()].reduce((n, b) => n + b.length, 0)
     console.log(`${products.length} products, ${files.size} data files, ${(size / 1e6).toFixed(1)} MB`)
     if (dryRun) return console.log('Dry run: not pushed')
@@ -64,16 +81,22 @@ async function deploy(dryRun: boolean): Promise<void> {
   }
 }
 
-const [command, arg] = process.argv.slice(2)
+const [command, ...args] = process.argv.slice(2)
 if (command === 'key') {
   if (process.env.UNLOCK_CODE) throw new Error('.env already holds an unlock code. Remove that line first if you want a new one.')
-  appendFileSync(envFile, `UNLOCK_CODE=${newCode()}\n`)
+  addLine(envFile, `UNLOCK_CODE=${newCode()}`)
   console.log('A new unlock code is in the .env file. Save it in a password manager.')
 } else if (command === 'deploy') {
-  await deploy(arg === '--dry-run')
-} else if (command === 'restore' && arg) {
+  await deploy(deployArgs(args))
+} else if (command === 'restore' && args.length === 1) {
   mkdirSync(dirname(database), { recursive: true })
-  await restore(arg, database, await importKey(unlockCode()))
+  const release = lock(join(root, 'data/scrape.lock'))
+  if (!release) throw new Error('a scrape or lookup is running: wait for it to finish')
+  try {
+    await restore(args[0]!, database, await importKey(unlockCode()))
+  } finally {
+    release()
+  }
   console.log(`Restored ${database}`)
 } else {
   throw new Error('use: key, deploy [--dry-run], or restore <file>')

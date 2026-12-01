@@ -37,6 +37,10 @@ async function lookupShop(shop: Shop, o: Options): Promise<void> {
         o.log(`${shop.id}: stopped, ${e.message}`)
         break
       }
+      if (!/^HTTP 4/.test((e as Error).message)) {
+        o.log(`${shop.id}: stopped, ${(e as Error).message}`)
+        break
+      }
       o.store.saveDetail({ shop: shop.id, sku: l.sku, at: o.now(), ok: false })
     }
   }

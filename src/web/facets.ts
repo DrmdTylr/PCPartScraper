@@ -35,7 +35,7 @@ function numberOf(r: Row, key: string): number | null {
 }
 
 export const bestDrop = (r: Row, window: Window) =>
-  r.product.offers.reduce<{ from: number; to: number; pct: number; shop: string } | null>((top, o) => {
+  r.current.reduce<{ from: number; to: number; pct: number; shop: string } | null>((top, o) => {
     const d = o.drops[window]
     return d && (!top || d.pct > top.pct) ? { ...d, shop: o.shop } : top
   }, null)
@@ -45,7 +45,7 @@ function tests(query: Query): Map<string, (r: Row) => boolean> {
   const all = new Map<string, (r: Row) => boolean>()
   const words = query.q.toLowerCase().split(/\s+/).filter(Boolean)
   if (words.length) all.set('q', (r) => words.every((w) => r.search.includes(w)))
-  if (query.stock) all.set('stock', (r) => r.best !== null || r.product.offers.some((o) => o.inStock && r.shops.includes(o.shop)))
+  if (query.stock) all.set('stock', (r) => r.current.some((o) => o.inStock === true))
   if (query.low) all.set('low', (r) => r.low)
   if (query.drop) {
     const [window, pct] = query.drop

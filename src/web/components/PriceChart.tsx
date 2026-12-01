@@ -14,6 +14,7 @@ export function PriceChart({ series, now }: { series: Series[]; now: number }) {
   const [table, setTable] = useState(false)
   const [width, setWidth] = useState(720)
   const [at, setAt] = useState<number | null>(null)
+  const [spoken, setSpoken] = useState('')
   const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -79,11 +80,16 @@ export function PriceChart({ series, now }: { series: Series[]; now: number }) {
   const key = (e: React.KeyboardEvent) => {
     const step = (end - start) / 40
     const base = at ?? end
-    if (e.key === 'ArrowLeft') setAt(Math.max(start, base - step))
-    else if (e.key === 'ArrowRight') setAt(Math.min(end, base + step))
-    else if (e.key === 'Escape') setAt(null)
-    else return
+    if (e.key === 'Escape') return setAt(null)
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
     e.preventDefault()
+    const t = e.key === 'ArrowLeft' ? Math.max(start, base - step) : Math.min(end, base + step)
+    setAt(t)
+    // Announced for the keyboard only: the pointer would flood a screen reader.
+    setSpoken(`${formatTime(t)}. ${view.map((s) => {
+      const v = valueAt(s.segments, t)
+      return `${s.name} ${v === null ? 'no price' : formatEuro(v)}`
+    }).join(', ')}`)
   }
   const readings = at === null ? [] : view.map((s) => ({ s, v: valueAt(s.segments, at) }))
   const summary = view.map((s) => `${s.name} ${formatEuro(s.segments.at(-1)!.eur)}`).join(', ')
@@ -109,7 +115,8 @@ export function PriceChart({ series, now }: { series: Series[]; now: number }) {
           {at !== null && <line className="cross" x1={x(at)} x2={x(at)} y1={M.top} y2={HEIGHT - M.bottom} />}
           {readings.map(({ s, v }) => v !== null && <circle key={s.id} cx={x(at!)} cy={y(v)} r="5" fill={`var(--s${s.slot})`} stroke="var(--panel)" strokeWidth="2" />)}
         </svg>
-        <div className={at === null ? 'tip off' : 'tip'} role="status" ref={(el) => {
+        <div className="sr" role="status">{spoken}</div>
+        <div className={at === null ? 'tip off' : 'tip'} aria-hidden="true" ref={(el) => {
           if (el) el.style.left = `${Math.max(0, Math.min(width - 170, (at === null ? 0 : x(at)) + 12))}px`
         }}>
           {at !== null && <><strong>{formatTime(at)}</strong>{readings.map(({ s, v }) => <div key={s.id}>{s.name}: <span className="num">{v === null ? 'no price' : formatEuro(v)}</span></div>)}</>}

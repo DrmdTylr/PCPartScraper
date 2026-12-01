@@ -172,6 +172,9 @@ export function openStore(path: string) {
       const rows = db.prepare('SELECT date, gbp_eur FROM fx ORDER BY date').all() as { date: string; gbp_eur: number }[]
       return Object.fromEntries(rows.map((r) => [r.date, r.gbp_eur]))
     },
+    priceRows(): number {
+      return (db.prepare('SELECT count(*) AS n FROM price').get() as { n: number }).n
+    },
     runs(): RunRow[] {
       return db.prepare('SELECT shop, category, at, complete, count, status FROM run ORDER BY id')
         .all() as unknown as RunRow[]

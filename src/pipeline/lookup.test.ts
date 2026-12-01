@@ -70,6 +70,13 @@ test('a failure is retried after 7 days, not before', async () => {
   await run('2026-01-08T00:00:01Z')
   assert.equal(seen.length, 2)
 })
+test('being offline stops the shop and marks nothing', async () => {
+  const { seen, run } = setup(['a', 'b'])
+  await run('2026-01-01T00:00:00Z', { fail: new Error('fetch failed') })
+  assert.equal(seen.length, 1)
+  await run('2026-01-01T01:00:00Z')
+  assert.equal(seen.length, 3)
+})
 test('a refusal stops the shop and is not held against the listing', async () => {
   const { seen, run } = setup(['a', 'b'])
   await run('2026-01-01T00:00:00Z', { fail: new Refused('HTTP 403') })

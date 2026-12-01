@@ -1,5 +1,6 @@
 import type { PageProps } from '../App.tsx'
 import { formatTime } from '../components/bits.tsx'
+import { Title } from '../components/Title.tsx'
 import { CATEGORY_NAMES } from '../route.ts'
 import type { Category } from '../../shared/types.ts'
 
@@ -14,7 +15,7 @@ export function Status({ data }: PageProps) {
   const { manifest } = data
   return (
     <div className="stack">
-      <h1>Shop status</h1>
+      <Title>Shop status</Title>
       <p className="muted">The latest check of each shop. Prices not seen for 24 hours are greyed out and left out of drops.</p>
       {manifest.shops.map((s) => (
         <section className="stack" key={s.id} aria-labelledby={`s-${s.id}`}>

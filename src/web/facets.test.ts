@@ -14,7 +14,7 @@ const product = (id: string, o: Partial<IndexProduct> = {}): IndexProduct => ({
   id, category: 'gpu', name: id, brand: 'MSI', specs: { vram: 8, chipset: 'X', rgb: true }, offers: [offer()], ...o,
 })
 const manifest: Manifest = {
-  buildId: 'b', builtAt: '', counts: {} as Manifest['counts'], rates: { '2026-06-15': 1.2 }, delivery: {}, runs: [],
+  buildId: 'b', builtAt: '', counts: {} as Manifest['counts'], rates: { '2026-06-15': 1.2 }, delivery: {}, runs: [], priceRows: 0,
   shops: [
     { id: 'a', name: 'Shop A', country: 'DE', host: 'a.test', currency: 'EUR' },
     { id: 'b', name: 'Shop B', country: 'GB', host: 'b.test', currency: 'GBP' },
@@ -74,6 +74,13 @@ test('in stock, dropped and at low', () => {
   assert.deepEqual(ids(applyFilters(r, q({ drop: ['7d', 10] }), defs)), ['2'])
   assert.deepEqual(ids(applyFilters(r, q({ drop: ['7d', 20] }), defs)), [])
   assert.deepEqual(ids(applyFilters(r, q({ low: true }), defs)), ['3'])
+})
+test('a stale drop or low does not count, and stale stock is not stock', () => {
+  const old = { lastSeen: '2026-06-01T00:00:00Z', drops: { ...none, '7d': { from: 12000, to: 10000, pct: 16.7 } } }
+  const r = rows(product('1', { offers: [offer(old)] }), product('2', { offers: [offer({ ...old, sku: 'x' }), offer({ inStock: false })] }))
+  assert.deepEqual(ids(applyFilters(r, q({ drop: ['7d', 0] }), defs)), [])
+  assert.deepEqual(ids(applyFilters(r, q({ stock: true }), defs)), [])
+  assert.deepEqual(ids(applyFilters(r, q({ choices: { shop: ['a'] } }), defs)), ['2'])
 })
 test('search needs every word, in any order, ignoring case', () => {
   const r = rows(product('1', { name: 'MSI RTX 5070 Ventus' }), product('2', { name: 'MSI RTX 5080' }))

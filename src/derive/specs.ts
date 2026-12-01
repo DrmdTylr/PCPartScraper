@@ -29,6 +29,7 @@ const BRANDS: [RegExp, string][] = [
   [/^g\.?skill\b/i, 'G.Skill'], [/^cooler master\b/i, 'Cooler Master'], [/^fractal( design)?\b/i, 'Fractal Design'],
   [/^silicon power\b/i, 'Silicon Power'], [/^lian[ -]li\b/i, 'Lian Li'], [/^v-?color\b/i, 'V-Color'], [/^seasonic\b/i, 'Seasonic'],
   [/^klevv\b/i, 'Klevv'], [/^adata\b/i, 'ADATA'], [/^pny\b/i, 'PNY'], [/^xfx\b/i, 'XFX'], [/^kfa2\b/i, 'KFA2'], [/^amd\b/i, 'AMD'],
+  [/^inno3d\b/i, 'Inno3D'], [/^powercolor\b/i, 'PowerColor'], [/^sandisk\b/i, 'SanDisk'], [/^silverstone\b/i, 'SilverStone'], [/^aorus\b/i, 'Gigabyte'],
 ]
 export function brandOf(name: string): string {
   const s = plain(name).trim()
@@ -148,9 +149,9 @@ export function inScope(category: Category, title: string, specs: Specs): boolea
     case 'storage':
       return specs.capacity !== null && !/extern|portable|enclosure|gehäuse|\bdock|\bkabel\b|\bcable\b|\bsas\b|\busb\b|tragbar/i.test(title)
     case 'gpu':
-      return specs.chipset !== null && !/riser|water ?block|backplate|halterung|bracket|\bcable\b|\bkabel\b|external|\begpu\b/i.test(title)
+      return specs.chipset !== null && !/riser|water ?block|back ?plate|halterung|bracket|\bcable\b|\bkabel\b|external|\begpu\b/i.test(title)
     case 'psu':
-      return specs.wattage !== null
+      return specs.wattage !== null && !/ohne netzteil/i.test(title)
   }
 }
 

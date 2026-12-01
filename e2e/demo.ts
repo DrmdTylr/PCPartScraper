@@ -66,7 +66,7 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
 export async function writeData(out: string, code: string, products: Product[], now: number): Promise<void> {
   const rates = Object.fromEntries(Array.from({ length: 120 }, (_, i) => [new Date(now - i * DAY).toISOString().slice(0, 10), 1.2]))
   const files = await makeBundle(products, {
-    shops: shops.map((s) => ({ ...s })), rates,
+    shops: shops.map((s) => ({ ...s })), rates, priceRows: 0,
     delivery: { ash: { shopVat: 0.23, shipping: 995, adjustVat: false, shippingHasVat: true, note: 'Flat fee.', source: 'https://ash.example/delivery', checked: '2026-12-01' } },
     runs: [
       { shop: 'elm', category: 'gpu', at: new Date(now).toISOString(), complete: 1, count: 120, status: 'ok' },

@@ -12,6 +12,8 @@ export type Manifest = {
   buildId: string
   builtAt: string
   counts: Record<Category, number>
+  /** Size of the recorded history, to notice if it is ever lost. */
+  priceRows: number
   shops: ShopInfo[]
   rates: Record<string, number>
   delivery: Record<string, Delivery>

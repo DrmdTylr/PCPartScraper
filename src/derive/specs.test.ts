@@ -40,7 +40,8 @@ for (const [category, title, expected] of [
   ['ram', 'Kingston Server Premier 32GB DDR5 RDIMM ECC Reg', false],
   ['storage', 'Samsung 990 2TB', true], ['storage', 'AXAGON SATA 6G 2.5" External Hard Drive enclosure', false],
   ['storage', 'Samsung T7 Portable SSD 2TB', false], ['storage', 'Seagate Exos 20 TB SAS 12 Gb/s', false],
-  ['psu', 'Corsair RM850x 850W', true], ['psu', 'CableMod kit', false],
+  ['psu', 'Corsair RM850x 850W', true], ['psu', 'CableMod kit', false], ['psu', 'Inter-Tech Mini-ITX PSU 160W, Adapter ohne Netzteil', false],
+  ['gpu', 'Powercolor Radeon RX 7900 XTX Red Devil Switchable Back Plate', false],
 ] as const) {
   test(`scope ${category}: ${title} is ${expected}`, () => assert.equal(inScope(category, title, titleSpecs(category, title)), expected))
 }
@@ -73,5 +74,6 @@ test('brands are tidied', () => {
   assert.equal(brandOf('Intel® Core™ i5'), 'Intel')
   assert.equal(brandOf('WD Red'), 'Western Digital')
   assert.equal(brandOf('Team Group DIMM'), 'TeamGroup')
+  assert.deepEqual(['INNO3D X', 'Inno3D X', 'Powercolor X', 'Sandisk X', 'Silverstone X', 'Aorus X'].map(brandOf), ['Inno3D', 'Inno3D', 'PowerColor', 'SanDisk', 'SilverStone', 'Gigabyte'])
   assert.equal(brandOf('Sharkoon X'), 'Sharkoon')
 })

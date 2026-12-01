@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { WINDOWS, type Window } from '../../derive/prices.ts'
 import type { FilterDef, Query, Range } from '../facets.ts'
 
 type Props = {
   defs: FilterDef[]; query: Query; counts: Record<string, Map<string, number>>; names: Record<string, string>
-  open: boolean; onClose: () => void; onChange: (q: Query) => void; onClear: () => void; showing: number
+  onChange: (q: Query) => void; onClear: () => void; done?: ReactNode
 }
 const SHOWN = 8
 const unitOf = (d: FilterDef, v: string) => (d.unit && v !== 'Unknown' ? `${v} ${d.unit}` : v)
@@ -12,6 +12,15 @@ const unitOf = (d: FilterDef, v: string) => (d.unit && v !== 'Unknown' ? `${v} $
 function ordered(counts: Map<string, number>, chosen: string[]): [string, number][] {
   const all = new Map([...chosen.map((c) => [c, 0] as const), ...counts])
   return [...all].sort(([a], [b]) => (a === 'Unknown' ? 1 : b === 'Unknown' ? -1 : a.localeCompare(b, 'en', { numeric: true })))
+}
+
+/** Opens by itself when a filter in it is set, but never closes under the reader. */
+function Group({ label, active, startOpen = false, children }: { label: string; active: boolean; startOpen?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(startOpen || active)
+  useEffect(() => {
+    if (active) setOpen(true)
+  }, [active])
+  return <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)}><summary>{label}</summary>{children}</details>
 }
 
 function Choice({ def, query, counts, names, onChange }: { def: FilterDef } & Pick<Props, 'query' | 'names' | 'onChange'> & { counts: Map<string, number> }) {
@@ -44,28 +53,52 @@ function Choice({ def, query, counts, names, onChange }: { def: FilterDef } & Pi
   )
 }
 
+const asText = (r: Range | undefined): [string, string] => [String(r?.[0] ?? ''), String(r?.[1] ?? '')]
+/** null for no limit, undefined while the text is not a number yet. */
+const asNumber = (s: string): number | null | undefined => (s.trim() === '' ? null : /^\d+(\.\d*)?$/.test(s.trim()) ? Number(s) : undefined)
+
 function RangeFilter({ label, unit, value, onChange }: { label: string; unit?: string | undefined; value: Range | undefined; onChange: (r: Range | null) => void }) {
-  const set = (i: 0 | 1, text: string) => {
-    const next: Range = [...(value ?? [null, null])] as Range
-    const n = Number(text)
-    next[i] = text === '' || !Number.isFinite(n) || n < 0 ? null : n
-    onChange(next[0] === null && next[1] === null ? null : next)
+  const [text, setText] = useState(asText(value))
+  const sent = useRef(JSON.stringify(value ?? null))
+  // Take outside changes (clear, back, a link), but not echoes of what was typed.
+  const incoming = JSON.stringify(value ?? null)
+  useEffect(() => {
+    if (incoming === sent.current) return
+    sent.current = incoming
+    setText(asText(value))
+  }, [incoming])
+
+  const [min, max] = text.map(asNumber) as [number | null | undefined, number | null | undefined]
+  const backwards = typeof min === 'number' && typeof max === 'number' && min > max
+  const type = (i: 0 | 1, s: string) => {
+    const next: [string, string] = i ? [text[0], s] : [s, text[1]]
+    setText(next)
+    const [a, b] = next.map(asNumber) as [number | null | undefined, number | null | undefined]
+    if (a === undefined || b === undefined || (a !== null && b !== null && a > b)) return
+    const range: Range | null = a === null && b === null ? null : [a, b]
+    sent.current = JSON.stringify(range)
+    onChange(range)
   }
   return (
     <fieldset>
       <legend className="sr">{label}</legend>
       <div className="range">
-        {([['From', 0], ['To', 1]] as const).map(([name, i]) => (
+        {(['From', 'To'] as const).map((name, i) => (
           <label key={name}>{name}{unit ? ` (${unit})` : ''}
-            <input type="number" min="0" step="any" inputMode="decimal" value={value?.[i] ?? ''} onChange={(e) => set(i, e.target.value)} />
+            <input type="text" inputMode="decimal" autoComplete="off" value={text[i]} aria-invalid={backwards || (i ? max : min) === undefined} onChange={(e) => type(i as 0 | 1, e.target.value)} />
           </label>
         ))}
       </div>
+      {backwards && <p className="small rise" role="status">From is more than To</p>}
     </fieldset>
   )
 }
 
-export function FilterPanel({ defs, query, counts, names, open, onClose, onChange, onClear, showing }: Props) {
+export function FilterPanel({ defs, query, counts, names, onChange, onClear, done }: Props) {
+  const [within, setWithin] = useState<Window>(query.drop?.[0] ?? '7d')
+  useEffect(() => {
+    if (query.drop) setWithin(query.drop[0])
+  }, [query.drop])
   const setRange = (key: string) => (r: Range | null) => {
     const { [key]: _old, ...rest } = query.ranges
     onChange({ ...query, page: 1, ranges: r ? { ...rest, [key]: r } : rest })
@@ -79,43 +112,48 @@ export function FilterPanel({ defs, query, counts, names, open, onClose, onChang
     // Nothing to choose between: every part shows the same unknown.
     if (d.kind === 'choice' && !active && (!options || [...options.keys()].every((k) => k === 'Unknown'))) return null
     return (
-      <details key={d.key} open={startOpen || active}>
-        <summary>{d.label}</summary>
+      <Group key={d.key} label={d.label} active={active} startOpen={startOpen}>
         {d.kind === 'choice'
           ? <Choice def={d} query={query} counts={options ?? new Map()} names={names} onChange={onChange} />
           : <RangeFilter label={d.label} unit={d.unit} value={query.ranges[d.key]} onChange={setRange(d.key)} />}
-      </details>
+      </Group>
     )
   }
-  const [window, pct] = query.drop ?? ['7d' as Window, 0]
   return (
-    <section className={open ? 'filters open' : 'filters'} aria-label="Filters" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+    <section className="filters" aria-label="Filters">
       <div className="row">
         <h2>Filters</h2>
         <button type="button" className="plain" onClick={onClear}>Clear all</button>
-        <button type="button" className="primary filter-toggle" onClick={onClose}>Show {showing} parts</button>
+        {done}
       </div>
-      <details open><summary>Price</summary><RangeFilter label="Price" unit="€" value={query.ranges.price} onChange={setRange('price')} /></details>
-      <div>
+      <Group label="Price" active={!!query.ranges.price} startOpen><RangeFilter label="Price" unit="€" value={query.ranges.price} onChange={setRange('price')} /></Group>
+      <fieldset>
+        <legend className="sr">Availability</legend>
         {flag('stock', 'In stock only')}
         {flag('low', 'At its lowest since tracking began')}
-      </div>
-      <details open={!!query.drop}>
-        <summary>Dropped by</summary>
-        <div className="range">
-          <label>At least (%)
-            <input type="number" min="0" max="99" value={query.drop ? pct : ''} onChange={(e) => {
-              const n = Math.round(Number(e.target.value))
-              onChange({ ...query, page: 1, drop: e.target.value === '' || !(n >= 0 && n <= 99) ? null : [window, n] })
-            }} />
-          </label>
-          <label>Within
-            <select value={window} onChange={(e) => onChange({ ...query, page: 1, drop: [e.target.value as Window, pct] })}>
-              {(Object.keys(WINDOWS) as Window[]).map((w) => <option key={w} value={w}>{w === '24h' ? '24 hours' : `${WINDOWS[w]} days`}</option>)}
-            </select>
-          </label>
-        </div>
-      </details>
+      </fieldset>
+      <Group label="Dropped by" active={!!query.drop}>
+        <fieldset>
+          <legend className="sr">Dropped by</legend>
+          <div className="range">
+            <label>At least (%)
+              <input type="number" min="0" max="99" step="1" value={query.drop?.[1] ?? ''} onChange={(e) => {
+                const n = Math.round(Number(e.target.value))
+                onChange({ ...query, page: 1, drop: e.target.value === '' || !(n >= 0 && n <= 99) ? null : [within, n] })
+              }} />
+            </label>
+            <label>Within
+              <select value={within} onChange={(e) => {
+                const w = e.target.value as Window
+                setWithin(w)
+                if (query.drop) onChange({ ...query, page: 1, drop: [w, query.drop[1]] })
+              }}>
+                {(Object.keys(WINDOWS) as Window[]).map((w) => <option key={w} value={w}>{w === '24h' ? '24 hours' : `${WINDOWS[w]} days`}</option>)}
+              </select>
+            </label>
+          </div>
+        </fieldset>
+      </Group>
       {group({ key: 'shop', label: 'Shop', kind: 'choice' }, true)}
       {group({ key: 'country', label: 'Shop country', kind: 'choice' }, false)}
       {group({ key: 'brand', label: 'Brand', kind: 'choice' }, true)}

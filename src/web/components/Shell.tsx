@@ -3,7 +3,8 @@ import { CATEGORIES } from '../../shared/types.ts'
 import { CATEGORY_NAMES, type Route } from '../route.ts'
 import type { Basis } from '../rows.ts'
 import type { Theme } from '../theme.ts'
-import { formatTime, Segmented } from './bits.tsx'
+import { useNow } from '../hooks.ts'
+import { formatTime, Notice, Segmented } from './bits.tsx'
 
 type Props = {
   route: Route; basis: Basis; onBasis: (b: Basis) => void; theme: Theme; onTheme: (t: Theme) => void
@@ -13,6 +14,7 @@ type Props = {
 export function Shell({ route, basis, onBasis, theme, onTheme, onLock, builtAt, children }: Props) {
   const current = (on: boolean) => (on ? { 'aria-current': 'page' as const } : {})
   const category = route.page === 'category' || route.page === 'part' ? route.category : null
+  const days = Math.floor((useNow() - Date.parse(builtAt)) / 86_400_000)
   return (
     <>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>Skip to content</a>
@@ -34,7 +36,10 @@ export function Shell({ route, basis, onBasis, theme, onTheme, onLock, builtAt, 
           <button type="button" onClick={onLock}>Lock</button>
         </div>
       </header>
-      <main id="main" tabIndex={-1}>{children}</main>
+      <main id="main" tabIndex={-1}>
+        {days >= 1 && <Notice title={`Prices have not been published for ${days} ${days === 1 ? 'day' : 'days'}`}><p>Check that your PC is on and the schedule is running. Old prices are greyed out.</p></Notice>}
+        {children}
+      </main>
       <footer className="shell-foot small muted">
         <span>Published {formatTime(builtAt)}</span>
         <a href="#/status" {...current(route.page === 'status')}>Shop status</a>

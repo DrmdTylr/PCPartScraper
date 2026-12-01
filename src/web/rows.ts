@@ -11,6 +11,8 @@ export type Row = {
   price: number | null
   /** Euro cents per GB of RAM or per TB of storage. */
   perUnit: number | null
+  /** Offers seen in the last 24 hours. Only these have drops and lows. */
+  current: IndexOffer[]
   /** Shops with a current price, in stock or not. */
   shops: string[]
   countries: string[]
@@ -37,10 +39,10 @@ export function toRows(products: IndexProduct[], m: Manifest, basis: Basis, now:
     const current = p.offers.filter((o) => !isStale(o, now))
     const shops = [...new Set(current.map((o) => o.shop))]
     return {
-      id: p.id, product: p, best: offer, price,
+      id: p.id, product: p, best: offer, price, current,
       perUnit: price !== null && unit ? Math.round(price / unit) : null,
       shops, countries: [...new Set(shops.flatMap((s) => country.get(s) ?? []))],
-      low: p.offers.some((o) => o.low !== null && !isStale(o, now)),
+      low: current.some((o) => o.low !== null),
       search: `${p.name} ${p.brand}`.toLowerCase(),
     }
   })
