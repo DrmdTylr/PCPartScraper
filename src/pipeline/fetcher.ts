@@ -30,6 +30,14 @@ async function readBody(res: Response): Promise<string> {
   return Buffer.concat(chunks).toString('utf8')
 }
 
+/** Milliseconds to wait, from seconds or an HTTP date. */
+function retryAfter(res: Response, now: number): number {
+  const value = res.headers.get('retry-after')
+  if (!value) return 0
+  const ms = /^\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - now
+  return ms > 0 ? ms : 0
+}
+
 export function createFetcher(opts: Options = {}): Get {
   const doFetch = opts.fetch ?? fetch
   const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)))
@@ -63,10 +71,14 @@ export function createFetcher(opts: Options = {}): Get {
     }
     if (res.status === 404) return { allows: () => true, gap: MIN_GAP }
     if (res.status !== 200) throw new Refused(`robots.txt returned ${res.status}`)
-    const rules = robotsParser(robotsUrl, await readBody(res))
+    const text = await readBody(res)
+    if (/^\s*</.test(text)) throw new Refused('robots.txt is a web page, probably a challenge')
+    const rules = robotsParser(robotsUrl, text)
+    const delay = rules.getCrawlDelay(USER_AGENT) ?? 0
+    if (delay > 60) throw new Refused(`Crawl-delay of ${delay}s is too slow to be useful`)
     return {
       allows: (u) => rules.isAllowed(u, USER_AGENT) !== false,
-      gap: Math.max(MIN_GAP, (rules.getCrawlDelay(USER_AGENT) ?? 0) * 1000),
+      gap: Math.max(MIN_GAP, delay * 1000),
     }
   }
 
@@ -94,13 +106,12 @@ export function createFetcher(opts: Options = {}): Get {
         continue
       }
       if ([401, 403, 429].includes(res.status)) throw (host.refused = new Refused(`HTTP ${res.status}`))
-      if (res.status === 503 && !retried) {
-        const after = Number(res.headers.get('retry-after'))
-        if (after > 0 && after <= 120) {
-          retried = true
-          host.readyAt = now() + Math.max(host.gap, after * 1000)
-          continue
-        }
+      const after = retryAfter(res, now())
+      if (after > 120_000) throw (host.refused = new Refused(`asked to wait ${Math.round(after / 1000)}s`))
+      if (after > 0) host.readyAt = now() + Math.max(host.gap, after)
+      if (res.status === 503 && after > 0 && !retried) {
+        retried = true
+        continue
       }
       if (res.status !== 200) throw new Error(`HTTP ${res.status} for ${u.pathname}`)
       const body = await readBody(res)

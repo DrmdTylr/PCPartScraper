@@ -29,7 +29,7 @@ function partPackaging(part: Part): string | null {
 }
 
 function gpuKey(s: string): string | null {
-  const m = s.match(/\b(rtx|rx|arc)[ -]?([ab]?\d{3,4})[ -]?(ti[ -]?super|ti|super|xtx|xt|gre)?(?![a-z])/i)
+  const m = plain(s).match(/\b(rtx|rx|arc)[ -]?([ab]?\d{3,4})[ -]?(ti[ -]?super|ti|super|xtx|xt|gre)?(?![a-z])/i)
   return m ? `${m[1]} ${m[2]} ${(m[3] ?? '').replace(/[ -]/g, '')}`.trim().toLowerCase() : null
 }
 function boardKey(s: string): string | null {
@@ -44,6 +44,9 @@ function driveSize(s: string): number | null {
   const m = s.match(/\b(\d{1,4}(?:[.,]\d{1,2})?)\s?(TB|GB)\b/i)
   return m ? Number(m[1]!.replace(',', '.')) * (m[2]!.toUpperCase() === 'TB' ? 1000 : 1) : null
 }
+
+const NOT_JUST_A_CPU =
+  /\+|\b(for|set|cooler|frame|pc|system|thinkpad|laptop|mainboard|motherboard|rtx|rx ?\d{4}|ddr\d|[abhxz]\d{3}e?m?)\b|für|kühler/i
 
 type Check = [found: number | string | null, expected: number | string | null, tolerance?: number]
 
@@ -69,12 +72,41 @@ function checks(category: Category, title: string, part: Part): Check[] {
   }
 }
 
+const WHITE = /\b(white|ice|snow|arctic|wit)\b/i
 /** Shops and OpenDB both use White in names; OpenDB may also only list it as a colour. */
 function whiteDiffers(title: string, part: Part): boolean {
-  const named = (s: string) => /\bwhite\b/i.test(s)
-  const partIsWhite = named(part.name) || (Array.isArray(part.specs.color) && part.specs.color.includes('WHITE'))
-  return (named(title) && !partIsWhite) || (named(part.name) && !/\b(white|ice|snow|arctic)\b|weiß|\bwit\b/i.test(title))
+  const colors = Array.isArray(part.specs.color) ? part.specs.color : []
+  const partNamed = /\bwhite\b/i.test(part.name)
+  // "schwarz/weiß" is two colours, not a white product.
+  const titleWhite = /\bwhite\b/i.test(title) || /(?<![/\p{L}])weiß(?!\s?\/)/iu.test(title)
+  const titleBlack = /schwarz|\bblack\b/i.test(title) && !/weiß|\bwhite\b/i.test(title)
+  if (titleWhite && !WHITE.test(part.name) && !colors.includes('WHITE')) return true
+  if (titleWhite && part.category === 'ram' && /\bblack\b/i.test(part.name) && !partNamed) return true
+  if (partNamed && !titleWhite && !WHITE.test(title) && !/weiß/i.test(title)) return true
+  return titleBlack && colors.length === 1 && colors[0] === 'WHITE'
 }
+
+/** Model codes such as SN5100, HC570, 990 or RM850x, ignoring sizes and wattages. */
+function modelCodes(s: string, bareNumbers: boolean): string[] {
+  return s.toLowerCase().replace(/\d+(?:[.,]\d+)?\s?(?:tb|gb|mb|w|watt|rpm)\b(?:\/s)?/g, ' ').split(/[^a-z0-9]+/)
+    .filter((t) => (/^[a-z]{1,5}\d{2,5}[a-z]{0,2}$/.test(t) && !/^(pcie?|gen|nvme|sata|atx|usb|ddr)\d/.test(t)) ||
+      (bareNumbers && /^\d{3}$/.test(t)))
+}
+function codesDiffer(category: Category, a: string, b: string): boolean {
+  if (category !== 'storage' && category !== 'psu') return false
+  const x = modelCodes(a, category === 'storage')
+  const y = modelCodes(b, category === 'storage')
+  return x.length > 0 && y.length > 0 && !x.some((code) => y.includes(code))
+}
+
+/** B650M against B650, and B650E-I against B650E-F. */
+function boardShapeDiffers(a: string, b: string): boolean {
+  const micro = (s: string) => /\b[ABHQWXZ]\d{3}E?\s?M\b/i.test(s)
+  const suffix = (s: string) => s.match(/\b[ABHQWXZ]\d{3}E?M?-([A-Z])\b/i)?.[1]?.toUpperCase()
+  if (!boardKey(a) || !boardKey(b)) return false
+  return micro(a) !== micro(b) || (!!suffix(a) && !!suffix(b) && suffix(a) !== suffix(b))
+}
+const isOverclocked = (s: string) => /\boc\b|overclocked/i.test(s)
 
 const VARIANTS: Partial<Record<Category, RegExp>> = {
   motherboard: /(?<![a-z0-9])(plus|max|pro|elite|ice|evo|ii|neo|stealth|dark|hero|apex|extreme|edge|creator|ultra|d4|wifi|ax|eagle|aorus|tomahawk|mortar|carbon|ace|strix|tuf|prime|proart|steel|taichi|nova|riptide|lightning|master|force|duo)(?![a-z])/g,
@@ -82,7 +114,7 @@ const VARIANTS: Partial<Record<Category, RegExp>> = {
 }
 /** Words such as PLUS or VENTUS that make a board or card a different product. */
 function variants(category: Category, s: string): string {
-  const words = s.toLowerCase().replace(/wi-fi/g, 'wifi').match(VARIANTS[category] ?? /$^/g) ?? []
+  const words = s.toLowerCase().replace(/wi-fi/g, 'wifi').replace(/([a-z]{4,})([23]x)/g, '$1 $2').match(VARIANTS[category] ?? /$^/g) ?? []
   return [...new Set(words)].sort().join(' ')
 }
 
@@ -91,6 +123,9 @@ function agrees(listing: Listing, part: Part): boolean {
   if (ACCESSORY.test(listing.title) && listing.category === 'gpu') return false
   if (whiteDiffers(listing.title, part)) return false
   if (variants(listing.category, listing.title) !== variants(listing.category, part.name)) return false
+  if (codesDiffer(listing.category, listing.title, part.name)) return false
+  if (listing.category === 'motherboard' && boardShapeDiffers(listing.title, part.name)) return false
+  if (listing.category === 'gpu' && isOverclocked(listing.title) !== isOverclocked(part.name)) return false
   // RAM kits differ only by part number, and OpenDB's shop ids are not always right.
   if (listing.category === 'ram' && listing.mpn && part.mpns.length && !part.mpns.includes(normaliseMpn(listing.mpn))) return false
   return checks(listing.category, listing.title, part).every(([found, expected, tolerance]) => {
@@ -159,7 +194,7 @@ export function createMatcher(parts: Part[], overrides: Record<string, string>):
         if (!candidates.length) return { partId: null, how: 'conflict' }
       }
     }
-    if (how === 'none' && l.category === 'cpu' && !/\b(rtx|rx ?\d{4}|gaming pc|desktop pc)\b/i.test(l.title)) {
+    if (how === 'none' && l.category === 'cpu' && /^(amd|intel|ryzen|core)\b/i.test(l.title) && !NOT_JUST_A_CPU.test(l.title)) {
       const key = cpuKey(l.title)
       const packaging = cpuPackaging(l.title)
       if (key && packaging) candidates = find(`model|${key}|${packaging}`)

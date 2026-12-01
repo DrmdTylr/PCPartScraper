@@ -17,9 +17,10 @@ const shop = (id: string, prices: number[]): Shop => ({
     listings: prices.map((price, i) => ({
       shop: id, sku: `${category}${i}`, category, title: 't', url: `https://${id}.test/${i}`, price, currency: 'GBP' as const, inStock: true,
     })),
+    seen: prices.map((_, i) => `${category}${i}`),
   }),
 })
-const opts = (store: ReturnType<typeof openStore>, at: string) => ({ store, at, log: () => {} })
+const opts = (store: ReturnType<typeof openStore>, at: string) => ({ store, now: () => at, log: () => {} })
 
 test('one shop refusing leaves the others stored and reports failure', async () => {
   const store = openStore(':memory:')

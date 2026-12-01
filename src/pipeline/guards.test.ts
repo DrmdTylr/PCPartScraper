@@ -8,8 +8,8 @@ const item = (sku: string, price: number | null): Listing => ({
 })
 const many = (n: number, price: (i: number) => number) =>
   Array.from({ length: n }, (_, i) => item(`p${i}`, price(i)))
-const check = (o: Partial<Parameters<typeof checkRun>[0]>) =>
-  checkRun({ previous: [], listings: [], counts: [], pending: new Map(), complete: true, invalid: 0, ...o })
+const check = ({ previous = [], ...o }: Partial<Omit<Parameters<typeof checkRun>[0], 'previous'>> & { previous?: Listing[] }) =>
+  checkRun({ previous: new Map(previous.map((l) => [l.sku, l.price!])), listings: [], counts: [], pending: new Map(), complete: true, invalid: 0, ...o })
 
 test('first run accepts everything', () => {
   const r = check({ listings: many(5, () => 100) })

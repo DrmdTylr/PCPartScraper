@@ -22,7 +22,7 @@ export function toPage(
   category: Category,
   pageUrl: string,
   cards: Card[],
-  rest: Pick<Page, 'next' | 'partial'>,
+  rest: Omit<Page, 'listings' | 'seen' | 'invalid'>,
 ): Page {
   const listings: Listing[] = []
   let invalid = 0
@@ -43,7 +43,7 @@ export function toPage(
       currency: shop.currency, inStock: c.inStock, ...(mpn ? { mpn } : {}),
     })
   }
-  return { listings, invalid, ...rest }
+  return { listings, seen: cards.flatMap((c) => c.sku ?? []), invalid, ...rest }
 }
 
 /** The link to the page after this one, for shops that use ?page=N. */

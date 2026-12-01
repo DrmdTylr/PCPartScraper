@@ -9,7 +9,7 @@ const item = (sku: string, price: number | null, extra: Partial<Listing> = {}): 
 })
 const run = (n: number, listings: Listing[], extra: { complete?: boolean; hold?: Listing[] } = {}) => ({
   shop: 's', category: 'cpu' as const, at: `2026-12-01T00:00:${String(n).padStart(2, '0')}Z`,
-  complete: true, hold: [], listings, ...extra,
+  complete: true, short: false, hold: [], seen: [], listings, ...extra,
 })
 
 test('an unchanged run adds no price row', () => {
@@ -63,9 +63,9 @@ test('held prices are pending until accepted', () => {
   const db = openStore(':memory:')
   db.commitRun(run(1, [item('a', 100)]))
   db.commitRun(run(2, [], { hold: [item('a', 10)] }))
-  assert.equal(db.pendingOf('s', 'cpu').get('a'), 10)
+  assert.equal(db.pendingOf('s').get('a'), 10)
   db.commitRun(run(3, [item('a', 10)]))
-  assert.equal(db.pendingOf('s', 'cpu').size, 0)
+  assert.equal(db.pendingOf('s').size, 0)
 })
 
 test('a returning listing clears gone', () => {

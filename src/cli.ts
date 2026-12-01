@@ -15,7 +15,7 @@ const chosen = values.shop ? shops.filter((s) => s.id === values.shop) : shops
 const category = CATEGORIES.find((c) => c === values.category)
 if (!chosen.length) throw new Error(`unknown shop, use one of: ${shops.map((s) => s.id).join(', ')}`)
 if (values.category && !category) throw new Error(`unknown category, use one of: ${CATEGORIES.join(', ')}`)
-if (values.accept && !values.shop) throw new Error('--accept needs --shop')
+if (values.accept && !(values.shop && category)) throw new Error('--accept needs --shop and --category')
 
 const data = fileURLToPath(new URL('../data/', import.meta.url))
 mkdirSync(data, { recursive: true })
@@ -27,7 +27,7 @@ if (!release) {
 const store = openStore(`${data}prices.db`)
 try {
   const ok = await scrape(chosen, {
-    store, get: createFetcher(), at: new Date().toISOString(), log: console.log, category, accept: values.accept ?? false,
+    store, get: createFetcher(), now: () => new Date().toISOString(), log: console.log, category, accept: values.accept ?? false,
   })
   process.exitCode = ok ? 0 : 1
 } finally {

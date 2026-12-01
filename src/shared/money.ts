@@ -1,6 +1,7 @@
 /** Reads a displayed price into integer minor units. Handles 1.299,00 and 1,299.00. */
 export function parsePrice(text: string): number | null {
-  const raw = text.match(/\d[\d.,\s]*/)?.[0].replace(/\s/g, '').replace(/[.,]+$/, '')
+  if ((text.match(/[€£]/g) ?? []).length > 1) return null
+  const raw = text.match(/(?<![\d.,])(?:\d{1,3}(?:[\s.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?![.,]?\d)/)?.[0].replace(/\s/g, '')
   if (!raw) return null
   const cents = raw.match(/[.,](\d{1,2})$/)
   const whole = (cents ? raw.slice(0, cents.index) : raw).replace(/[.,]/g, '')
@@ -9,6 +10,6 @@ export function parsePrice(text: string): number | null {
 }
 
 const EXCLUDED =
-  /\bbundle|\bb[ -](ware|grade)\b|refurb|delidded|recondition|renewed|\bused\b|gebraucht|\bopen[ -]box\b|aufr(ü|ue)st|so-?dimm|\blaptop\b|\bnotebook\b/i
+  /\bbundle|\bb[ -](ware|grade)\b|refurb|delidded|generalüberholt|pre-?owned|ex-?display|rückläufer|\bwie neu\b|\bgrade [a-c]\b|\bsecond[ -]hand\b|recondition|renewed|\bused\b|gebraucht|\bopen[ -]box\b|aufr(ü|ue)st|so-?dimm|\blaptop\b|\bnotebook\b/i
 
 export const isExcluded = (title: string): boolean => EXCLUDED.test(title)

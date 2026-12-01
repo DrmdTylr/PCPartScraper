@@ -17,7 +17,8 @@ export type Listing = {
 }
 
 /** partial: the shop offers more listings than this page can reach. */
-export type Page = { listings: Listing[]; invalid: number; next: string | null; partial?: boolean }
+/** seen: every sku shown, including unreadable and excluded ones. */
+export type Page = { listings: Listing[]; seen: string[]; invalid: number; next: string | null; partial?: boolean }
 
 export type Shop = {
   id: string

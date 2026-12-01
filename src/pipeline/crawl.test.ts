@@ -11,7 +11,7 @@ const shop = (pages: Record<string, Partial<Page> & { skus: string[] }>, start =
   id: 's', name: 'S', country: 'GB', host: 's.test', currency: 'GBP', vat: 0.2, start: { cpu: start },
   parse: (_html, url) => {
     const { skus, ...rest } = pages[url]!
-    return { listings: skus.map(item), invalid: 0, next: null, ...rest }
+    return { listings: skus.map(item), seen: skus, invalid: 0, next: null, ...rest }
   },
 })
 const get = async () => ''

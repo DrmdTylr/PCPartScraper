@@ -3,11 +3,12 @@ import type { Get } from './fetcher.ts'
 
 const MAX_PAGES = 100
 
-export type Crawl = { listings: Listing[]; invalid: number; complete: boolean; problem: string | null }
+export type Crawl = { listings: Listing[]; seen: string[]; invalid: number; complete: boolean; problem: string | null }
 
 /** Walks a category's pages. Throws only if nothing at all could be read. */
 export async function crawl(shop: Shop, category: Category, get: Get): Promise<Crawl> {
   const found = new Map<string, Listing>()
+  const seen = new Set<string>()
   let invalid = 0
   let complete = true
   let problem: string | null = null
@@ -25,9 +26,9 @@ export async function crawl(shop: Shop, category: Category, get: Get): Promise<C
           break
         }
         const page = shop.parse(await get(url, shop.host), url, category)
-        const fresh = page.listings.filter((l) => !found.has(l.sku))
+        const fresh = page.seen.filter((sku) => !seen.has(sku))
         invalid += page.invalid
-        if (!page.listings.length) {
+        if (!page.seen.length) {
           stop(`no listings on ${url}`)
           break
         }
@@ -35,7 +36,8 @@ export async function crawl(shop: Shop, category: Category, get: Get): Promise<C
           stop(`repeated page ${url}`)
           break
         }
-        for (const l of fresh) found.set(l.sku, l)
+        for (const sku of page.seen) seen.add(sku)
+        for (const l of page.listings) if (!found.has(l.sku)) found.set(l.sku, l)
         if (page.partial) complete = false
         url = page.next
       }
@@ -44,5 +46,5 @@ export async function crawl(shop: Shop, category: Category, get: Get): Promise<C
       stop((e as Error).message)
     }
   }
-  return { listings: [...found.values()], invalid, complete, problem }
+  return { listings: [...found.values()], seen: [...seen], invalid, complete, problem }
 }
