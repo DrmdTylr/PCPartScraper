@@ -200,9 +200,9 @@ test('a publish while the page is open is picked up', async ({ page }) => {
 })
 
 test('missing files are reported, not retried for ever', async ({ page }) => {
-  await open(page)
+  await open(page, '#/status')
   let asked = 0
-  await page.route('**/index-cpu.bin', (r) => {
+  await page.route(/index-cpu.bin/, (r) => {
     asked++
     return r.fulfill({ status: 404, contentType: 'text/plain', body: 'no' })
   })
