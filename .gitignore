@@ -2,3 +2,5 @@ node_modules/
 dist/
 .vscode/
 probe-results.json
+data/
+.env

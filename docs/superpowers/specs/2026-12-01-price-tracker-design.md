@@ -1,6 +1,6 @@
 # PC part price tracker: Ireland, UK, Europe
 
-> Approved design, 2026-12-01. Changed after approval: Megekko (crawler policy), and Caseking, Box, Coolblue and Proshop (refuse the honest user agent) are excluded. Current list: docs/terms-review.md.
+> Approved 2026-12-01, then partly replaced by [v2](2026-12-01-price-tracker-design-v2.md). See docs/terms-review.md for shop results.
 
 ## Context
 
