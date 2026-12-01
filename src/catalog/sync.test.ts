@@ -60,7 +60,7 @@ test('toPart keeps identifiers, shop ids and specs', () => {
   })
   assert.deepEqual(part, {
     id: 'x1', category: 'cpu', name: 'AMD Ryzen 7 9800X3D', brand: 'AMD',
-    mpns: ['100100001084WOF'], eans: ['00730143315289'],
+    mpns: ['100100001084WOF'], eans: ['00730143315289', '07301433152896'],
     shopIds: { overclockers: ['PRO-AMD-03517'], alternate: ['100093605'] },
     specs: { socket: 'AM5' },
   })
