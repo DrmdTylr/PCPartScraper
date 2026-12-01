@@ -1,0 +1,12 @@
+{
+  "name": "pc-part-price-tracker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test scripts/probe.test.mjs",
+    "probe": "node scripts/probe.mjs"
+  },
+  "devDependencies": {
+    "robots-parser": "^3.1.2"
+  }
+}
