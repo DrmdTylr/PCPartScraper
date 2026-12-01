@@ -12,7 +12,7 @@ for (const [text, expected] of prices) {
 }
 
 for (const t of ['Ryzen 7 CPU + Mainboard Bundle', 'B-Ware RTX 4070', 'Refurbished RTX 3080',
-  'Corsair 16GB DDR5 SODIMM', 'Crucial 8GB SO-DIMM', 'Open Box Ryzen 5', 'B GRADE AMD Ryzen 7 7700', 'B-Grade RTX 4070']) {
+  'Corsair 16GB DDR5 SODIMM', 'Crucial 8GB SO-DIMM', 'Open Box Ryzen 5', 'B GRADE AMD Ryzen 7 7700', 'B-Grade RTX 4070', 'Thermal Grizzly Delidded Ryzen 9 9950X3D']) {
   test(`excluded: ${t}`, () => assert.equal(isExcluded(t), true))
 }
 for (const t of ['Corsair 32GB Kit DDR5', 'AMD Ryzen 7 9800X3D', 'Samsung 990 PRO 2TB']) {

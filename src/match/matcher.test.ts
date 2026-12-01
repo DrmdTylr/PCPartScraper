@@ -62,6 +62,35 @@ test('RGB and plain RAM are different products', () => {
   assert.equal(run(listing('ram', 'Kingston Fury 32GB'), [ramPart]).how, 'conflict')
 })
 
+const whiteCase = (title: string, name: string, color: string[] = []) =>
+  run(listing('motherboard', title), [part('p', 'motherboard', name, { shopIds: { s: ['S1'] }, specs: { color } })]).how
+test('white variants are separate products', () => {
+  assert.equal(whiteCase('ASRock B760M-HDV/M.2 WHITE, Mainboard weiß', 'ASRock B760M-HDV/M.2', ['BLACK']), 'conflict')
+  assert.equal(whiteCase('ASRock B760M-HDV/M.2, Mainboard schwarz', 'ASRock B760M-HDV/M.2 White'), 'conflict')
+  assert.equal(whiteCase('ASRock B760M-HDV/M.2 WHITE', 'ASRock B760M-HDV/M.2 White'), 'shopId')
+  assert.equal(whiteCase('GIGABYTE X870I AORUS PRO ICE, Mainboard weiß', 'Gigabyte X870I AORUS PRO ICE'), 'shopId')
+  assert.equal(whiteCase('ASUS Prime, Mainboard weiß', 'ASUS Prime', ['WHITE']), 'shopId')
+})
+
+for (const [category, title, name, how] of [
+  ['motherboard', 'GIGABYTE Z890 EAGLE WIFI7 PLUS, Mainboard', 'Gigabyte Z890 EAGLE WIFI7 DDR5 ATX', 'conflict'],
+  ['motherboard', 'MSI MAG B850 TOMAHAWK WIFI', 'MSI B850 MAG TOMAHAWK MAX WIFI DDR5 ATX', 'conflict'],
+  ['motherboard', 'MSI MAG B850 TOMAHAWK MAX WIFI (AMD AM5) B850 ATX', 'MSI B850 MAG TOMAHAWK MAX WIFI DDR5 ATX', 'shopId'],
+  ['motherboard', 'ASUS TUF GAMING B850-PLUS WIFI, Mainboard', 'Asus B850 TUF GAMING PLUS WIFI', 'shopId'],
+  ['motherboard', 'ASUS TUF GAMING B850-PLUS', 'ASUS TUF GAMING B850-PLUS WIFI', 'conflict'],
+  ['motherboard', 'ASRock B760M-HDV/M.2 D4', 'ASRock B760M-HDV/M.2', 'conflict'],
+  ['gpu', 'MSI RTX 5070 Ti VENTUS 2X', 'MSI RTX 5070 Ti VENTUS 3X', 'conflict'],
+  ['gpu', 'Gigabyte RTX 5070 Ti Windforce SFF', 'Gigabyte WINDFORCE SFF RTX 5070 Ti', 'shopId'],
+  ['gpu', 'ASUS RTX 5090 TUF Gaming', 'ASUS ROG Strix RTX 5090', 'conflict'],
+] as const) {
+  test(`variant words: ${title} against ${name}`, () =>
+    assert.equal(run(listing(category, title), [part('p', category, name, { shopIds: { s: ['S1'] } })]).how, how))
+}
+
+test('used and bundled listings never match, even if stored before the rule existed', () => {
+  assert.equal(run(listing('cpu', 'B GRADE AMD Ryzen 7 7700 Retail'), [cpu('p', 'AMD Ryzen 7 7700', { shopIds: { s: ['S1'] } })]).how, 'none')
+})
+
 test('duplicate catalogue records of one product resolve to the lowest id', () => {
   const o = { mpns: ['WD10TB01'], specs: { capacity: 10000 } }
   const parts = [part('b', 'storage', 'WD Red 10TB HDD', o), part('a', 'storage', 'WD Red HDD 10TB', o)]

@@ -1,4 +1,5 @@
 import { normaliseMpn, toGtin14, type Part } from '../catalog/catalog.ts'
+import { isExcluded } from '../shared/money.ts'
 import type { Category, Listing } from '../shared/types.ts'
 
 export type Match = {
@@ -68,9 +69,28 @@ function checks(category: Category, title: string, part: Part): Check[] {
   }
 }
 
+/** Shops and OpenDB both use White in names; OpenDB may also only list it as a colour. */
+function whiteDiffers(title: string, part: Part): boolean {
+  const named = (s: string) => /\bwhite\b/i.test(s)
+  const partIsWhite = named(part.name) || (Array.isArray(part.specs.color) && part.specs.color.includes('WHITE'))
+  return (named(title) && !partIsWhite) || (named(part.name) && !/\b(white|ice|snow|arctic)\b|weiß|\bwit\b/i.test(title))
+}
+
+const VARIANTS: Partial<Record<Category, RegExp>> = {
+  motherboard: /(?<![a-z0-9])(plus|max|pro|elite|ice|evo|ii|neo|stealth|dark|hero|apex|extreme|edge|creator|ultra|d4|wifi|ax|eagle|aorus|tomahawk|mortar|carbon|ace|strix|tuf|prime|proart|steel|taichi|nova|riptide|lightning|master|force|duo)(?![a-z])/g,
+  gpu: /(?<![a-z0-9])(ventus|trio|suprim|vanguard|shadow|inspire|windforce|eagle|aorus|aero|sff|master|elite|ice|tuf|strix|prime|dual|proart|astral|noctua|pulse|nitro|pure|hellhound|reaper|challenger|steel|taichi|swift|mercury|quicksilver|twin|solid|amp|trinity|infinity|phantom|[23]x|x3|slim|max|evo)(?![a-z])/g,
+}
+/** Words such as PLUS or VENTUS that make a board or card a different product. */
+function variants(category: Category, s: string): string {
+  const words = s.toLowerCase().replace(/wi-fi/g, 'wifi').match(VARIANTS[category] ?? /$^/g) ?? []
+  return [...new Set(words)].sort().join(' ')
+}
+
 /** False if the listing's own title says it is a different product. */
 function agrees(listing: Listing, part: Part): boolean {
   if (ACCESSORY.test(listing.title) && listing.category === 'gpu') return false
+  if (whiteDiffers(listing.title, part)) return false
+  if (variants(listing.category, listing.title) !== variants(listing.category, part.name)) return false
   // RAM kits differ only by part number, and OpenDB's shop ids are not always right.
   if (listing.category === 'ram' && listing.mpn && part.mpns.length && !part.mpns.includes(normaliseMpn(listing.mpn))) return false
   return checks(listing.category, listing.title, part).every(([found, expected, tolerance]) => {
@@ -115,6 +135,8 @@ export function createMatcher(parts: Part[], overrides: Record<string, string>):
   return (l) => {
     const forced = overrides[`${l.shop}:${l.sku}`]
     if (forced) return { partId: forced, how: 'override' }
+
+    if (isExcluded(l.title)) return { partId: null, how: 'none' }
 
     const find = (key: string) => index.get(`${l.category}|${key}`) ?? []
     const ean = l.ean ? toGtin14(l.ean) : null
