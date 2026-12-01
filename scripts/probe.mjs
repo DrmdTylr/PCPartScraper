@@ -5,10 +5,11 @@ import robotsParser from 'robots-parser'
 const UA = 'PCPartPriceTracker/0.1 (+https://github.com/DrmdTylr/PCPartScraper)'
 const SHOPS = [
   ['Overclockers UK', 'https://www.overclockers.co.uk/pc-components/processors'],
-  ['Scan', 'https://www.scan.co.uk/shop/computer-hardware/cpu-amd-desktop/all'],
   ['LDLC', 'https://www.ldlc.com/informatique/pieces-informatique/processeur/c4300/'],
   ['Alternate', 'https://www.alternate.de/CPUs/AMD-Prozessoren'],
-  ['MemoryC', 'https://www.memoryc.ie/computer-memory/ddr5/c-251'],
+  ['Paradigit IE', 'https://www.paradigit.ie/'],
+  ['Quzo', 'https://www.quzo.co.uk/'],
+  ['Rue du Commerce', 'https://www.rueducommerce.fr/'],
 ].map(([name, url]) => ({ name, url }))
 
 export function countPrices(html) {
