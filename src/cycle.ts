@@ -1,0 +1,71 @@
+// The scheduled run: scrape, look up a few product pages, publish, send alerts. Logs to data/logs.
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { shops } from './adapters/index.ts'
+import { loadCatalog } from './catalog/catalog.ts'
+import { inScope, titleSpecs } from './derive/specs.ts'
+import { createMatcher } from './match/matcher.ts'
+import { alertItems, sendAlerts } from './pipeline/alerts.ts'
+import { createFetcher } from './pipeline/fetcher.ts'
+import { lock } from './pipeline/lock.ts'
+import { lookup } from './pipeline/lookup.ts'
+import { scrape } from './pipeline/scrape.ts'
+import { openStore } from './pipeline/store.ts'
+import { deploy } from './publish/cli.ts'
+import { isExcluded } from './shared/money.ts'
+
+const root = fileURLToPath(new URL('../', import.meta.url))
+const data = join(root, 'data')
+const SITE = 'https://drmdtylr.github.io/PCPartScraper/'
+const LOOKUPS_PER_SHOP = 25
+
+mkdirSync(join(data, 'logs'), { recursive: true })
+const logFile = join(data, 'logs', `${new Date().toISOString().slice(0, 7)}.log`)
+const log = (line: string) => {
+  const text = `${new Date().toISOString()} ${line}`
+  console.log(text)
+  appendFileSync(logFile, `${text}\n`)
+}
+if (existsSync(join(root, '.env'))) process.loadEnvFile(join(root, '.env'))
+
+const release = lock(join(data, 'scrape.lock'))
+if (!release) {
+  log('skipped: another scrape is running')
+  process.exit(0)
+}
+let failed = false
+try {
+  const store = openStore(join(data, 'prices.db'))
+  const get = createFetcher()
+  const now = () => new Date().toISOString()
+  try {
+    log('scrape started')
+    if (!(await scrape(shops, { store, get, now, log }))) failed = true
+    const match = createMatcher(loadCatalog(), JSON.parse(readFileSync(join(root, 'src/match/overrides.json'), 'utf8')))
+    await lookup(shops, {
+      store, get, now, limit: LOOKUPS_PER_SHOP, log,
+      wanted: (l) => !match(l).partId && !isExcluded(l.title) && inScope(l.category, l.title, titleSpecs(l.category, l.title)),
+    })
+  } finally {
+    store.close()
+  }
+
+  const products = await deploy({ dryRun: false, replace: false })
+  log(`published ${products.length} products`)
+
+  const alerts = openStore(join(data, 'prices.db'))
+  try {
+    const sent = await sendAlerts(alertItems(products, shops, SITE, Date.now()), { store: alerts, webhook: process.env.DISCORD_WEBHOOK_URL, now: Date.now() })
+    log(`alerts sent: ${sent}`)
+  } finally {
+    alerts.close()
+  }
+} catch (e) {
+  failed = true
+  log(`failed: ${(e as Error).message}`)
+} finally {
+  release()
+  log(failed ? 'finished with problems' : 'finished')
+  process.exitCode = failed ? 1 : 0
+}

@@ -31,9 +31,10 @@ export function checkSite(dist: string, secrets: string[]): void {
 }
 
 function run(repo: string, args: string[], extra: Record<string, string> = {}): Buffer {
-  const env: NodeJS.ProcessEnv = { ...process.env, ...extra, GIT_TERMINAL_PROMPT: '0' }
+  // Unattended: Git Credential Manager must use what it has stored, never open a sign-in window.
+  const env: NodeJS.ProcessEnv = { ...process.env, ...extra, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never' }
   for (const name of ['UNLOCK_CODE', 'GIT_DIR', 'GIT_WORK_TREE', ...(extra.GIT_INDEX_FILE ? [] : ['GIT_INDEX_FILE'])]) delete env[name]
-  return execFileSync('git', ['-c', 'core.autocrlf=false', '-c', 'core.safecrlf=false', ...args], {
+  return execFileSync('git', ['-c', 'core.autocrlf=false', '-c', 'core.safecrlf=false', '-c', 'credential.interactive=false', ...args], {
     cwd: repo, env, stdio: ['ignore', 'pipe', 'pipe'], timeout: 300_000, maxBuffer: 256 * 1024 * 1024,
   })
 }

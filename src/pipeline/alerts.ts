@@ -1,3 +1,5 @@
+import { drops, isStale } from '../derive/prices.ts'
+import type { Product } from '../derive/products.ts'
 import type { Currency } from '../shared/types.ts'
 import type { Store } from './store.ts'
 
@@ -44,6 +46,18 @@ async function post(webhook: string, content: string, o: Options): Promise<void>
     throw new Error(`Discord answered ${res.status}`)
   }
   throw new Error('Discord kept asking to wait')
+}
+
+/** In-stock falls over the last 24 hours on prices checked within the last day. */
+export function alertItems(products: Product[], shops: { id: string; name: string }[], site: string, now: number): AlertItem[] {
+  const names = new Map(shops.map((s) => [s.id, s.name]))
+  return products.flatMap((p) => p.offers.flatMap((o) => {
+    const d = isStale(o, now) ? null : drops(o, now)['24h']
+    return d ? [{
+      shop: o.shop, shopName: names.get(o.shop) ?? o.shop, sku: o.sku, name: p.name, from: d.from, to: d.to, pct: d.pct,
+      currency: o.currency, url: o.url, link: `${site}#/p/${p.category}/${p.id}`,
+    }] : []
+  }))
 }
 
 /** Posts new drops of 10% or more. Returns how many alerts were sent. */

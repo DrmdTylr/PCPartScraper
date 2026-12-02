@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 import { shops } from '../adapters/index.ts'
 import { loadCatalog } from '../catalog/catalog.ts'
-import { buildProducts } from '../derive/products.ts'
+import { buildProducts, type Product } from '../derive/products.ts'
 import { createMatcher } from '../match/matcher.ts'
 import { updateRates } from '../pipeline/fx.ts'
 import { lock } from '../pipeline/lock.ts'
@@ -41,7 +41,7 @@ async function publishedRows(key: CryptoKey): Promise<number | null> {
   }
 }
 
-async function deploy({ dryRun, replace }: { dryRun: boolean; replace: boolean }): Promise<void> {
+export async function deploy({ dryRun, replace }: { dryRun: boolean; replace: boolean }): Promise<Product[]> {
   if (!existsSync(database)) throw new Error(`${database} does not exist: scrape first, or restore a backup`)
   const key = await importKey(unlockCode(), true)
   const store = openStore(database)
@@ -73,16 +73,22 @@ async function deploy({ dryRun, replace }: { dryRun: boolean; replace: boolean }
     checkSite(dist, [unlockCode(), ...titles.filter((_, i) => i % Math.ceil(titles.length / 1000) === 0)])
     const size = [...files.values()].reduce((n, b) => n + b.length, 0)
     console.log(`${products.length} products, ${files.size} data files, ${(size / 1e6).toFixed(1)} MB`)
-    if (dryRun) return console.log('Dry run: not pushed')
+    if (dryRun) {
+      console.log('Dry run: not pushed')
+      return products
+    }
     pushSite(root, dist)
     console.log('Pushed to gh-pages')
+    return products
   } finally {
     store.close()
   }
 }
 
 const [command, ...args] = process.argv.slice(2)
-if (command === 'key') {
+if (!import.meta.main) {
+  // Imported by the scheduled cycle.
+} else if (command === 'key') {
   if (process.env.UNLOCK_CODE) throw new Error('.env already holds an unlock code. Remove that line first if you want a new one.')
   addLine(envFile, `UNLOCK_CODE=${newCode()}`)
   console.log('A new unlock code is in the .env file. Save it in a password manager.')

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { sendAlerts, type AlertItem } from './alerts.ts'
+import { alertItems, sendAlerts, type AlertItem } from './alerts.ts'
+import type { Product } from '../derive/products.ts'
 import { openStore } from './store.ts'
 
 const HOUR = 3_600_000
@@ -83,6 +84,19 @@ test('a rate limit is waited out once', async () => {
   })
   assert.equal(await send([item('a', 20)], 80), 1)
   assert.equal(posts.length, 2)
+})
+test('alert items come from fresh 24 hour drops, with links', () => {
+  const now = Date.parse('2026-06-15T12:00:00Z')
+  const at = (h: number) => new Date(now - h * HOUR).toISOString()
+  const product = (id: string, points: [number, number][], seenHours = 1): Product => ({
+    id, category: 'gpu', name: `Card ${id}`, brand: 'B', specs: {},
+    offers: [{ shop: 's', sku: id, title: 't', url: `https://s.test/${id}`, price: points.at(-1)![1], currency: 'GBP', inStock: true,
+      lastSeen: at(seenHours), history: points.map(([h, price]) => ({ at: at(h), price, inStock: true })) }],
+  })
+  const items = alertItems([
+    product('a', [[100, 10000], [5, 8000]]), product('b', [[100, 10000], [50, 8000]]), product('c', [[100, 10000], [5, 8000]], 30),
+  ], [{ id: 's', name: 'Shop' }], 'https://me.github.io/x/', now)
+  assert.deepEqual(items.map((i) => [i.sku, i.pct, i.link, i.shopName]), [['a', 20, 'https://me.github.io/x/#/p/gpu/a', 'Shop']])
 })
 test('no webhook, no sending', async () => {
   const { store } = setup()

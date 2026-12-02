@@ -54,6 +54,14 @@ test('binary files are stored byte for byte', () => {
   pushSite(repo, dist)
   assert.deepEqual(execFileSync('git', ['show', 'gh-pages:data/manifest.bin'], { cwd: remote }), bytes)
 })
+test('git is never allowed to stop and ask for a password', () => {
+  const { repo, dist } = setup()
+  const seen = join(repo, 'env.txt').replaceAll('\\', '/')
+  mkdirSync(join(repo, '.git/hooks'), { recursive: true })
+  writeFileSync(join(repo, '.git/hooks/pre-push'), `#!/bin/sh\necho "$GCM_INTERACTIVE $GIT_TERMINAL_PROMPT" > "${seen}"\n`, { mode: 0o755 })
+  pushSite(repo, dist)
+  if (existsSync(seen)) assert.equal(readFileSync(seen, 'utf8').trim(), 'never 0')
+})
 test('a failed push leaves the published site as it was', () => {
   const { repo, remote, dist } = setup()
   pushSite(repo, dist)
