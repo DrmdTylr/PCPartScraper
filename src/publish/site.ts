@@ -47,6 +47,12 @@ export function published(repo: string, path: string): Buffer | null {
   return run(repo, ['cat-file', 'blob', `refs/published/gh-pages:${path}`])
 }
 
+/** With two GitHub accounts signed in, naming the owner stops the wrong one from being used. */
+export function pushUrl(origin: string): string {
+  const m = origin.match(/^https:\/\/github\.com\/([\w.-]+)\//)
+  return m ? origin.replace('https://github.com/', `https://${m[1]}@github.com/`) : origin
+}
+
 /** Replaces the gh-pages branch with one commit, without touching the checkout. */
 export function pushSite(repo: string, dist: string): void {
   const dir = mkdtempSync(join(tmpdir(), 'pages-'))
@@ -55,7 +61,7 @@ export function pushSite(repo: string, dist: string): void {
     git('--work-tree', dist, 'add', '--all', '--force', '.')
     const tree = git('write-tree')
     const commit = git('commit-tree', tree, '-m', 'Publish')
-    git('push', '--force', '--quiet', 'origin', `${commit}:refs/heads/gh-pages`)
+    git('push', '--force', '--quiet', pushUrl(git('remote', 'get-url', 'origin')), `${commit}:refs/heads/gh-pages`)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

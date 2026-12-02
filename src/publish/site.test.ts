@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { checkSite, pushSite } from './site.ts'
+import { checkSite, pushSite, pushUrl } from './site.ts'
 
 const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
 
@@ -61,6 +61,12 @@ test('git is never allowed to stop and ask for a password', () => {
   writeFileSync(join(repo, '.git/hooks/pre-push'), `#!/bin/sh\necho "$GCM_INTERACTIVE $GIT_TERMINAL_PROMPT" > "${seen}"\n`, { mode: 0o755 })
   pushSite(repo, dist)
   if (existsSync(seen)) assert.equal(readFileSync(seen, 'utf8').trim(), 'never 0')
+})
+test('GitHub pushes name the repository owner, so the right account signs in', () => {
+  assert.equal(pushUrl('https://github.com/DrmdTylr/PCPartScraper.git'), 'https://DrmdTylr@github.com/DrmdTylr/PCPartScraper.git')
+  assert.equal(pushUrl('https://someone@github.com/DrmdTylr/PCPartScraper.git'), 'https://someone@github.com/DrmdTylr/PCPartScraper.git')
+  assert.equal(pushUrl('C:/repos/remote.git'), 'C:/repos/remote.git')
+  assert.equal(pushUrl('git@github.com:DrmdTylr/PCPartScraper.git'), 'git@github.com:DrmdTylr/PCPartScraper.git')
 })
 test('a failed push leaves the published site as it was', () => {
   const { repo, remote, dist } = setup()
