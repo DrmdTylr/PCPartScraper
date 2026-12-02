@@ -22,6 +22,21 @@ function setup(routes: Record<string, Route>) {
   return { get, seen, sleeps }
 }
 
+test('extra headers go with the page request, never replacing the user agent', async () => {
+  const sent: Record<string, string>[] = []
+  const get = createFetcher({
+    fetch: (async (url: string, init: RequestInit) => {
+      sent.push(init.headers as Record<string, string>)
+      return new Response(url.endsWith('robots.txt') ? '' : 'hi', { status: url.endsWith('robots.txt') ? 404 : 200 })
+    }) as unknown as typeof fetch,
+    sleep: async () => {}, now: () => 0,
+  })
+  await get('https://x.test/a', 'x.test', { cookie: 'i18n-prefs=EUR', 'user-agent': 'Mozilla' })
+  assert.equal(sent[1]?.cookie, 'i18n-prefs=EUR')
+  assert.match(sent[1]?.['user-agent'] ?? '', /^PCPartPriceTracker/)
+  assert.equal(sent[0]?.cookie, undefined)
+})
+
 test('returns the page', async () => {
   const { get } = setup({ 'https://x.test/robots.txt': OK_ROBOTS, 'https://x.test/a': [200, 'hi'] })
   assert.equal(await get('https://x.test/a', 'x.test'), 'hi')

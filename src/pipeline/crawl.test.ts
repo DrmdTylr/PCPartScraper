@@ -28,6 +28,17 @@ test('follows pages and several starting points', async () => {
   assert.equal(r.invalid, 1)
 })
 
+test('a shop with a page limit stops there quietly, as incomplete', async () => {
+  const pages: Record<string, { skus: string[]; next?: string }> = {}
+  for (let i = 1; i <= 12; i++) pages[`https://s.test/${i}`] = { skus: [`p${i}`], next: `https://s.test/${i + 1}` }
+  const fetched: string[] = []
+  const r = await crawl({ ...shop(pages), maxPages: 8 }, 'cpu', async (url) => { fetched.push(url); return '' })
+  assert.equal(fetched.length, 8)
+  assert.equal(r.listings.length, 8)
+  assert.equal(r.complete, false)
+  assert.equal(r.problem, null)
+})
+
 test('a repeated page stops the crawl as incomplete', async () => {
   const s = shop({
     'https://s.test/1': { skus: ['a'], next: 'https://s.test/2' },

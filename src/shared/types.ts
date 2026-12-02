@@ -28,6 +28,10 @@ export type Shop = {
   currency: Currency
   vat: number
   start: Partial<Record<Category, string[]>>
+  /** Pages to read per starting point, for shops whose lists run on far past the useful parts. */
+  maxPages?: number
+  /** Sent with page requests, for example a currency preference. */
+  headers?: Record<string, string>
   parse(html: string, url: string, category: Category): Page
   /** Identifiers from one product page. */
   parseProduct?(html: string): { mpn?: string; ean?: string }

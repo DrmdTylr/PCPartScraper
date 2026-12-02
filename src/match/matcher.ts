@@ -9,7 +9,8 @@ export type Match = {
 
 const num = (v: unknown): number | null => (typeof v === 'number' && v > 0 ? v : null)
 const str = (v: unknown): string => (typeof v === 'string' ? v : '')
-const plain = (s: string) => s.replace(/[™®©]/g, '').replace(/\s+/g, ' ')
+/** Also joins Amazon's "9800X 3D". */
+const plain = (s: string) => s.replace(/[™®©]/g, '').replace(/\s+/g, ' ').replace(/(\d{4}X) 3D\b/i, '$13D')
 const ACCESSORY = /water ?block|backplate|riser|bracket|halterung|wasserkühl(er|block)|adapter/i
 
 const CPU = /\b(ryzen (?:ai )?[3579]|ryzen threadripper|core (?:ultra )?i?[3579]|athlon|pentium|celeron)[ -]+((?:pro )?[a-z]?\d{3,5}(?:x3d|[a-z]{0,2})\b(?: plus\b)?)/i

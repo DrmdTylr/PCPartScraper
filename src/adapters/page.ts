@@ -6,7 +6,7 @@ type Card = {
   title: string
   href: string | undefined
   price: string | undefined
-  inStock: boolean
+  inStock: boolean | null
   mpn?: string | undefined
 }
 

@@ -12,6 +12,14 @@ export const delivery: Record<string, Delivery> = {
     note: 'Flat delivery fee on all orders. Listed prices already include 23% VAT.',
     source: 'https://www.paradigit.ie/customer-service/shopping-at-paradigit/how-can-i-have-my-order-delivered-or-collected/', checked: '2026-12-01',
   },
+  'amazon-uk': {
+    shopVat: 0.2, shipping: null, adjustVat: true, shippingHasVat: true,
+    note: 'Delivery to Ireland depends on the seller and is not checked.', source: 'https://www.amazon.co.uk/', checked: '2026-12-02',
+  },
+  'amazon-de': {
+    shopVat: 0.19, shipping: null, adjustVat: true, shippingHasVat: true,
+    note: 'Delivery to Ireland depends on the seller and is not checked.', source: 'https://www.amazon.de/', checked: '2026-12-02',
+  },
   alternate: {
     shopVat: 0.19, shipping: null, adjustVat: true, shippingHasVat: true,
     note: 'Its delivery page does not say whether it delivers to Ireland.',

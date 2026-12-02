@@ -21,11 +21,15 @@ export async function crawl(shop: Shop, category: Category, get: Get): Promise<C
     let url: string | null = start
     try {
       for (let n = 1; url; n++) {
+        if (shop.maxPages && n > shop.maxPages) {
+          complete = false
+          break
+        }
         if (n > MAX_PAGES) {
           stop(`more than ${MAX_PAGES} pages`)
           break
         }
-        const page = shop.parse(await get(url, shop.host), url, category)
+        const page = shop.parse(await get(url, shop.host, shop.headers), url, category)
         const fresh = page.seen.filter((sku) => !seen.has(sku))
         invalid += page.invalid
         if (!page.seen.length) {

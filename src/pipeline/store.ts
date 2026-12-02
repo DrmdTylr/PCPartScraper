@@ -23,6 +23,9 @@ CREATE TABLE IF NOT EXISTS detail (
   PRIMARY KEY (shop, sku)
 ) STRICT;
 CREATE TABLE IF NOT EXISTS fx (date TEXT PRIMARY KEY, gbp_eur REAL NOT NULL) STRICT;
+CREATE TABLE IF NOT EXISTS alert (
+  shop TEXT NOT NULL, sku TEXT NOT NULL, pct REAL NOT NULL, at TEXT NOT NULL, PRIMARY KEY (shop, sku)
+) STRICT;
 CREATE TABLE IF NOT EXISTS run (
   id INTEGER PRIMARY KEY, shop TEXT NOT NULL, category TEXT NOT NULL, at TEXT NOT NULL,
   complete INTEGER NOT NULL, count INTEGER NOT NULL, status TEXT NOT NULL
@@ -174,6 +177,16 @@ export function openStore(path: string) {
     },
     priceRows(): number {
       return (db.prepare('SELECT count(*) AS n FROM price').get() as { n: number }).n
+    },
+    firstRunAt(): string | null {
+      return (db.prepare('SELECT min(at) AS at FROM run').get() as { at: string | null }).at
+    },
+    lastAlert(shop: string, sku: string): { pct: number; at: string } | undefined {
+      return db.prepare('SELECT pct, at FROM alert WHERE shop = ? AND sku = ?').get(shop, sku) as { pct: number; at: string } | undefined
+    },
+    saveAlert(shop: string, sku: string, pct: number, at: string): void {
+      db.prepare(`INSERT INTO alert (shop, sku, pct, at) VALUES (?, ?, ?, ?)
+        ON CONFLICT (shop, sku) DO UPDATE SET pct = excluded.pct, at = excluded.at`).run(shop, sku, pct, at)
     },
     runs(): RunRow[] {
       return db.prepare('SELECT shop, category, at, complete, count, status FROM run ORDER BY id')
