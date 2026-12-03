@@ -9,8 +9,9 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
-
 ## Open
+
+- [ ] T-040 **(ask)** Nothing flags new misc parts as they appear. Owner picks how: a misc list (part, shop, which filter put it there) in each run's log and `npm run report`, and/or a Discord message when the count rises.
 
 - [ ] T-036 The SPL sheet's last revision is 17.0g (March 2023), so newer supplies have no tier. Check now and then for a new revision and rerun `node scripts/spl-tiers.mjs` (and update SPL_REVISION in About.tsx; a test checks they agree).
 - [ ] T-022 **(ask)** Owner reviews the chosen filter options in `src/shared/filters.ts` (brands, chipsets, size and speed groups) once they are live, and says what to add, drop or regroup.
@@ -21,6 +22,18 @@ Read at the start of every prompt and checked again before the reply ends.
 - [ ] T-012 Browser extension for the shops that refuse the scraper (after the nine shops work).
 
 ## Done
+
+- [x] T-044 Misc drives 120 → 0 (1,489 → 1,363). Fixed: catalogue "SATA 3.0 Gb/s" reads as SATA III, "M.2 22330" as 2230, Seagate ranges (SkyHawk, IronWolf, BarraCuda, FireCuda, Exos) and Ultrastar (WD) without the maker. Out of scope: Phison Pascari, Ultrastar DC, Seagate Enterprise/Constellation, E3.S/EDSFF, adapters; the scope check now also covers catalogue drives (so SAS ones go). Drives from makers not on the list are left out, as for PSUs and RAM. Also removed: 9 WD Ultrastar DC SATA drives and a Constellation ES.3 that were not misc. Tests added. (03 Dec)
+
+- [x] T-043 Misc RAM 54 → 0 (2,049 → 2,002 kits). "Viper" reads as Patriot (9 Amazon kits). "R-DIMM" counts as registered, so all four V-Color workstation kits (256GB–1TB) are out of scope. Memory from a maker not on the list is left out at publish time, as for PSUs (43 kits). Tests added. (03 Dec)
+
+- [x] T-042 Misc PSUs 56 → 0 (1,495 → 1,448 supplies). "In-Win" and "FSP1200-…" read as In Win and FSP; Noctua and CWT added to the maker list. A supply from a maker not on the list is now left out at publish time (budget brands, UPS units, server and network supplies). Spares for office PCs ("Kompatibel mit Lenovo …", "for DELL Optiplex") are out of scope. Tests added. (03 Dec)
+
+- [x] T-041 Misc GPUs 22 → 0. "DDR6/DDR7" on cards reads as GDDR6/GDDR7; a type that does not exist ("GDDR16") is unknown, not misc. MSI's naming (VENTUS, GAMING TRIO, SUPRIM, INSPIRE, SHADOW 2X/3X, "8G GAMING", "LP E 6G") is MSI; "DUAL OC/EVO" is ASUS; plain "Intel Arc …" is Intel. SOYO and Khadas cards are out of scope. Tests added. (03 Dec)
+
+- [x] T-039 Misc motherboards 5 → 0. The ASUS PRIME B760M-K D4's catalogue chipset typo ("B76") now gives way to the name (B760). Amazon titles without a maker: "<chipset> GAMING PLUS" and "<chipset> GAMING WIFI" are MSI (owner confirmed), "Aura Sync" is ASUS. Tests added. (03 Dec)
+
+- [x] T-038 Ryzen 1000 and 2000 chips are out of scope (owner's call: too old, not added to the filters). `inScope` in `src/derive/specs.ts` drops them for shop listings and catalogue parts, with tests. They leave the site at the next publish. Any other too-old parts seen later get removed the same way. (03 Dec)
 
 - [x] T-037 Ticking Misc now shows only the misc parts (other makers and types); unticked, they stay hidden. Its count is how many misc parts match the other filters. Committed and published. (03 Dec)
 - [x] T-023 Committed everything as `80beb15`, pushed to `origin/main`, and published the site: 8,358 products, 105 data files. (03 Dec)

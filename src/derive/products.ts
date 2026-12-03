@@ -27,7 +27,8 @@ function contradicts(a: Specs, b: Specs): boolean {
  * Listings the catalogue knows are grouped by part; the rest by barcode; the rest stand alone.
  * shortcut: an unmatched product's id changes if it is matched later, which breaks saved links.
  */
-const SCOPED = new Set<Category>(['cpu', 'gpu', 'ram', 'motherboard'])
+const MAKER_LIST_ONLY = new Set<Category>(['psu', 'ram', 'storage'])
+const SCOPED = new Set<Category>(['cpu', 'gpu', 'ram', 'motherboard', 'storage'])
 const scopeOf = new Map<string, boolean>()
 function inCurrentScope(part: Part): boolean {
   if (!SCOPED.has(part.category)) return true
@@ -92,6 +93,12 @@ export function buildProducts(
   for (const p of products.values()) {
     const texts = [p.name, ...p.offers.map((o) => o.title)].map(plainText)
     const { choices, numbers } = classify(p.category, { specs: p.specs, texts })
+    // The owner tracks supplies, memory and drives from the makers on the list only; the rest (budget brands, NAS memory,
+    // UPS units, server and OEM spares) are left out.
+    if (MAKER_LIST_ONLY.has(p.category) && !choices.brand) {
+      products.delete(p.id)
+      continue
+    }
     if (p.category === 'psu') {
       const tier = splTier(choices.brand?.[0] ?? null, texts, typeof p.specs.wattage === 'number' ? p.specs.wattage : null)
       if (tier) {

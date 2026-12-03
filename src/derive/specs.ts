@@ -113,7 +113,8 @@ export function titleSpecs(category: Category, title: string): Specs {
       const m = s.match(/\b(\d{1,4}(?:[.,]\d{1,2})?)\s?(TB|GB|To)\b(?!\/s)/i) ?? s.match(/-(\d{1,2})(T)\b/)
       const pcie = pick(s, /pci-?e\s?(?:express )?([345]\.0)/i)
       const sata = /\bsata\b/i.test(s)
-      const m2 = s.match(/M\.?2[ -]?(22\d{2,3})/i)?.[1]
+      // "22330" is a typo for 2230 seen in Amazon titles.
+      const m2 = s.match(/M\.?2[ -]?(22\d{2,3})/i)?.[1]?.replace(/^22330$/, '2230')
       const ssd = /\bssd\b|solid state|nvme/i.test(s)
       return {
         type: ssd ? 'SSD' : /\bhdd\b|festplatte|hard drive|rpm/i.test(s) ? 'HDD' : null,
@@ -144,21 +145,29 @@ export function inScope(category: Category, title: string, specs: Specs): boolea
   switch (category) {
     case 'cpu':
       // A processor names its line; frames, coolers and trays only name a socket.
+      // Ryzen 1000 and 2000 (2017–2018) fit AM4 but are older than the owner tracks.
       return RECENT_SOCKETS.has(String(specs.socket)) && specs.line !== null && !/epyc|xeon|threadripper/i.test(title)
+        && !/\bryzen\s?[3579]\s?(?:pro\s)?[12]\d{3}(?!\d)/i.test(title)
         && !/contact frame|clamshell|protector|air cooler|luftk(ü|ue)hler|liquid cooler|wasserk(ü|ue)hl|heatsink|k(ü|ue)hlk(ö|oe)rper(?! enthalten)/i.test(title)
     case 'motherboard':
       return RECENT_SOCKETS.has(String(specs.socket)) && !/water ?block|monoblock|wasserk(ü|ue)hl/i.test(title)
     case 'ram':
-      return /^DDR[45]$/.test(String(specs.type)) && specs.capacity !== null && !/\brdimm\b|registered|ecc reg|so-?dimm/i.test(title)
+      return /^DDR[45]$/.test(String(specs.type)) && specs.capacity !== null && !/\br-?dimm\b|registered|ecc reg|so-?dimm/i.test(title)
     case 'storage':
       // Not diskless NAS boxes or cards that hold drives ("4 x NVMe M.2 SSD Slots").
       return specs.capacity !== null && !/extern|portable|enclosure|gehäuse|\bdock|\bkabel\b|\bcable\b|\bsas\b|\busb\b|tragbar|diskless|\d-bay\b|\bslots\b/i.test(title)
+        // Server drives and adapters: Phison's Pascari range, data-centre Ultrastars, E3.S/EDSFF modules.
+        && !/pascari|ultrastar dc|\bseagate enterprise\b|\bconstellation\b|\be3\.s\b|\bedsff\b|\badapter\b/i.test(title)
     case 'gpu':
       // The owner's generations: GeForce RTX 30 to 50, Radeon RX 6000 to 9000, Intel Arc.
       return /^(GeForce RTX [345]0[5-9]0|Radeon RX [6-9]\d{3}|Arc [AB]\d{3})\b/.test(String(specs.chipset ?? ''))
         && !/riser|water ?block|back ?plate|halterung|bracket|\bcable\b|\bkabel\b|external|\begpu\b/i.test(title)
+        // Makers the owner does not track: SOYO, and Khadas's modules for its mini PC.
+        && !/\bsoyo\b|\bkhadas\b/i.test(title)
     case 'psu':
+      // Not spares for a branded office PC ("Kompatibel mit Lenovo M410", "for DELL Optiplex").
       return specs.wattage !== null && !/ohne netzteil/i.test(title) && isPowerSupplyUnit(title)
+        && !/\b(kompatibel mit|compatible with|replacement for|for) (dell|lenovo|hp|acer|fujitsu)\b|optiplex|thinkcentre|prodesk/i.test(title)
   }
 }
 

@@ -210,7 +210,9 @@ const CPU: FilterSet[] = [
 
 /** The owner's list of board makers; any other maker is misc. Shown as tiles in this order, the rest by name. */
 const BOARD_MAKERS: Brand[] = [
-  brand('ASUS', /\basus\b|\brog\b|\btuf\b/), brand('Gigabyte', /gigabyte|aorus/), brand('MSI', /\bmsi\b|^(pro|mag|mpg|meg) /), brand('ASRock'),
+  // Amazon titles sometimes leave the maker out: "Aura Sync" is ASUS lighting, "B860 GAMING PLUS WIFI" and "Z890 GAMING WIFI" are MSI's naming.
+  brand('ASUS', /\basus\b|\brog\b|\btuf\b|aura sync/), brand('Gigabyte', /gigabyte|aorus/),
+  brand('MSI', /\bmsi\b|^(pro|mag|mpg|meg) |^[abhxz]\d{3}e? gaming (plus|wifi)\b/), brand('ASRock'),
   brand('Biostar'), brand('Colorful'), brand('ECS'), brand('EVGA'), brand('Foxconn'), brand('Intel'), brand('Jetway'), brand('MAXSUN'), brand('NZXT'),
   brand('Sapphire'), brand('Supermicro'), brand('Zotac'),
 ]
@@ -247,7 +249,10 @@ const MOTHERBOARD: FilterSet[] = [
     classify: (f) => {
       // "B650A" and "AMD B650" are the B650.
       const c = String(f.specs.chipset ?? '').toUpperCase().replace(/^(AMD|INTEL)\s+/, '').replace(/(?<=\d)A$/, '')
-      return c ? listed(BOARD_CHIPSETS, c) : fromText(f, (t) => t.match(/(?<![a-z0-9])([abhqwxz]\d{3}e?)(?![0-9])/)?.[1]?.toUpperCase() ?? null)
+      const read = fromText(f, (t) => t.match(/(?<![a-z0-9])([abhqwxz]\d{3}e?)(?![0-9])/)?.[1]?.toUpperCase() ?? null)
+      // The name outranks a catalogue typo such as "B76" for a B760 board.
+      if (c && BOARD_CHIPSETS.includes(c)) return c
+      return read && BOARD_CHIPSETS.includes(read) ? read : c ? listed(BOARD_CHIPSETS, c) : read
     },
   },
   {
@@ -310,7 +315,7 @@ const RAM_MAKERS: Brand[] = ['Acer', 'ADATA', 'Addlink', 'AMD', 'Apacer', 'Avexi
   .map((b) => ({
     ADATA: brand(b, /\badata\b|\bxpg\b/), 'G.SKILL': brand(b, /g\.? ?skill/), TEAMGROUP: brand(b, /team ?group|\bt-?force\b|\bteam\b/),
     // Corsair's catalogue names often give only the range.
-    Corsair: brand(b, /\bcorsair\b|\bvengeance\b|\bdominator\b/), 'v-color': brand(b, /v-?colou?r/), 'SK Hynix': brand(b, /\bsk ?hynix\b|\bhynix\b/), GIGABYTE: brand(b, /gigabyte|aorus/),
+    Corsair: brand(b, /\bcorsair\b|\bvengeance\b|\bdominator\b/), Patriot: brand(b, /\bpatriot\b|\bviper\b/), 'v-color': brand(b, /v-?colou?r/), 'SK Hynix': brand(b, /\bsk ?hynix\b|\bhynix\b/), GIGABYTE: brand(b, /gigabyte|aorus/),
   } as Record<string, Brand>)[b] ?? brand(b))
 const RAM_TYPES = ['DDR5', 'DDR4', 'DDR3', 'DDR2', 'DDR1']
 /** The six shown as tiles first, then the rest by size. */
@@ -400,7 +405,9 @@ const DRIVE_MAKERS: Brand[] = [
   'Silicon Power', 'SK Hynix', 'Solidigm', 'Supermicro', 'Synology', 'TC SUNBOW', 'TEAMGROUP', 'Timetec', 'Titanium Micro', 'Toshiba', 'Transcend',
   'V7', 'Verbatim', 'VisionTek', 'Water Panther', 'Western Digital', 'XOC', 'XPG', 'YMTC', 'Zalman', 'Zotac',
 ].map((b) => ({
-  'Western Digital': brand(b, /western digital|\bwd\b|\bwd_?black|\bwd ?(red|blue|green|purple|gold)\b/),
+  'Western Digital': brand(b, /western digital|\bwd\b|\bwd_?black|\bwd ?(red|blue|green|purple|gold)\b|\bultrastar\b/),
+  // Titles that give only the range.
+  Seagate: brand(b, /\bseagate\b|\bskyhawk\b|\bironwolf\b|\bbarracuda\b|\bfirecuda\b|\bexos\b/),
   TEAMGROUP: brand(b, /team ?group|\bt-?force\b|\bteam\b/), 'G.Skill': brand(b, /g\.? ?skill/), ASUS: brand(b, /\basus\b|\brog\b/),
   Gigabyte: brand(b, /gigabyte|aorus/), Hitachi: brand(b, /hitachi|\bhgst\b/), 'SK Hynix': brand(b, /sk ?hynix|\bhynix\b/),
   'TC SUNBOW': brand(b, /tc ?sunbow/), 'Hyundai Technology': brand(b, /\bhyundai\b/), 'Oyen Digital': brand(b, /\boyen\b/),
@@ -437,7 +444,8 @@ const STORAGE: FilterSet[] = [
   {
     key: 'interface', label: 'Interface', options: DRIVE_LINKS, order: 'popular',
     help: 'How the drive connects. PCIe 5.0 is the fastest, then 4.0 and 3.0; SATA is slower.',
-    classify: (f) => (typeof f.specs.interface === 'string' && f.specs.interface ? f.specs.interface : null),
+    // "SATA 3.0" is SATA III, 6 Gb/s; the catalogue sometimes writes it as "SATA 3.0 Gb/s" for current drives.
+    classify: (f) => (typeof f.specs.interface === 'string' && f.specs.interface ? f.specs.interface.replace(/^SATA 3\.0 Gb\/s$/, 'SATA 6.0 Gb/s') : null),
   },
   {
     key: 'nvme', label: 'NVMe', options: ['Yes', 'No'], help: 'NVMe drives use PCIe and are much faster than SATA.',
@@ -481,7 +489,10 @@ function coolingSaid(t: string): string | null {
 const GPU_MAKERS: Brand[] = ['Acer', 'ARKN', 'ASRock', 'ASUS', 'ATI', 'Biostar', 'Club 3D', 'Colorful', 'Corsair', 'Dell', 'Diamond', 'EVGA',
   'Gainward', 'GALAX', 'Gigabyte', 'GUNNIR', 'HP', 'Inno3D', 'KFA2', 'Lenovo', 'MAXSUN', 'MSI', 'ONIX', 'Palit', 'PNY', 'PowerColor', 'Sapphire',
   'SONNET Technologies', 'Sparkle', 'VisionTek', 'XFX', 'Yeston', 'Zotac']
-  .map((b) => (b === 'ASUS' ? brand(b, /\basus\b|\brog\b|\btuf\b/) : b === 'Gigabyte' ? brand(b, /gigabyte|aorus/) : b === 'Club 3D' ? brand(b, /club ?3d/)
+  // Amazon titles sometimes leave the maker out. "DUAL OC" is ASUS's naming; MSI's puts the memory before the line ("12G GAMING TRIO OC").
+  .map((b) => (b === 'ASUS' ? brand(b, /\basus\b|\brog\b|\btuf\b|\bdual (oc|evo)\b/)
+    : b === 'MSI' ? brand(b, /\bmsi\b|\b(ventus|gaming trio|suprim|inspire)\b|\bshadow [23]x\b|\b\d{1,2}g (gaming|lp e)\b|\blp e \d{1,2}g\b/)
+    : b === 'Gigabyte' ? brand(b, /gigabyte|aorus/) : b === 'Club 3D' ? brand(b, /club ?3d/)
     : b === 'SONNET Technologies' ? brand(b, /\bsonnet\b/) : brand(b)))
 const GPU: FilterSet[] = [
   {
@@ -490,7 +501,7 @@ const GPU: FilterSet[] = [
   },
   {
     // The chip makers are named in most titles, so they count as the card's maker only when no card maker is.
-    ...brandFilter(GPU_MAKERS, [brand('NVIDIA', /founders edition/), brand('AMD', /\bamd\b.*\b(reference|made by amd)\b/), brand('Intel', /\bintel\b.*limited edition/)]),
+    ...brandFilter(GPU_MAKERS, [brand('NVIDIA', /founders edition/), brand('AMD', /\bamd\b.*\b(reference|made by amd)\b/), brand('Intel', /\bintel arc\b|\bintel\b.*limited edition/)]),
     label: 'Manufacturer', display: 'tiles', tiles: 4, order: 'popular', help: 'Who made the card. Cards from other makers are under Misc at the bottom.',
   },
   {
@@ -515,7 +526,12 @@ const GPU: FilterSet[] = [
   },
   {
     key: 'vramType', label: 'Memory Type', options: MEMORY_TYPES, help: 'The kind of video memory.',
-    classify: (f) => listed(MEMORY_TYPES, typeof f.specs.vramType === 'string' ? f.specs.vramType : fromText(f, (t) => t.match(/\b(g?ddr\dx?|hbm\d?)\b/)?.[1] ?? null)),
+    classify: (f) => {
+      const said = typeof f.specs.vramType === 'string' ? f.specs.vramType : fromText(f, (t) => t.match(/\b(g?ddr\dx?|hbm\d?)\b/)?.[1] ?? null)
+      // Titles write GDDR6 and GDDR7 as "DDR6" and "DDR7"; a type that does not exist (a typo such as "GDDR16") is unknown.
+      const v = said?.replace(/^ddr([67])/i, 'GDDR$1') ?? null
+      return v && MEMORY_TYPES.some((o) => o.toLowerCase() === v.toLowerCase()) ? listed(MEMORY_TYPES, v) : null
+    },
   },
   {
     key: 'interface', label: 'Interface', options: INTERFACES, help: 'The slot the card plugs into, and how many lanes it uses.',
@@ -532,17 +548,18 @@ const GPU: FilterSet[] = [
 
 /** The owner's list of supply makers, in their spelling; any other maker is misc. */
 const PSU_MAKERS: Brand[] = ['1STPLAYER', 'ABS', 'ADATA', 'Aerocool', 'Antec', 'Apevia', 'Apex', 'ARESGAME', 'ASRock', 'Asus', 'Athena Power', 'Azza',
-  'be quiet!', 'BFG', 'BitFenix', 'Chieftec', 'Cooler Master', 'CoolMax', 'Corsair', 'Cougar', 'Cyonic', 'DeepCool', 'Diablotek', 'Dynapower',
+  'be quiet!', 'BFG', 'BitFenix', 'Chieftec', 'Cooler Master', 'CoolMax', 'Corsair', 'Cougar', 'CWT', 'Cyonic', 'DeepCool', 'Diablotek', 'Dynapower',
   'E-Power', 'ENDORFY', 'Enermax', 'Enhance', 'EVGA', 'FirePower', 'Fractal Design', 'FSP Group', 'G.Skill', 'GALAX', 'GAMDIAS', 'GameMax',
   'Gigabyte', 'HEC', 'High Power', 'In Win', 'Insignia', 'Inter-Tech', 'iStarUSA', 'iTek', 'Kingwin', 'KOLINK', 'Kuroutoshikou', 'LC-Power',
-  'LEPA', 'Lian Li', 'Linkworld', 'Logisys', 'Mars Gaming', 'Mistel', 'Montech', 'MSI', 'Mushkin', 'Nexus', 'Nfortec', 'Noua', 'NOX', 'NZXT',
+  'LEPA', 'Lian Li', 'Linkworld', 'Logisys', 'Mars Gaming', 'Mistel', 'Montech', 'MSI', 'Mushkin', 'Nexus', 'Nfortec', 'Noctua', 'Noua', 'NOX', 'NZXT',
   'OCZ', 'PC Cooler', 'PC Power & Cooling', 'Phanteks', 'PowerSpec', 'PREYON', 'Raidmax', 'RAIJINTEK', 'Razer', 'Replace Power', 'RIOTORO',
   'Rocketfish', 'Rosewill', 'SAMA', 'SeaSonic', 'Segotep', 'Sentey', 'SHARKOON', 'SilentiumPC', 'Silverstone', 'sohoo', 'Solid Gear', 'Sparkle',
   'StarTech', 'Sunbeam', 'Super Flower', 'Tacens', 'Tecnoware', 'Thermalright', 'Thermaltake', 'Thortech', 'Topower', 'TUNIQ', 'Ultra', 'Vetroo',
   'Vida', 'VisionTek', 'VIVO', 'XClio', 'XFX', 'Xigmatek', 'Xilence', 'Xion', 'YEYIAN', 'Zalman']
   .map((b) => ({
     ADATA: brand(b, /\badata\b|\bxpg\b/), Asus: brand(b, /\basus\b|\brog\b|\btuf\b/), Gigabyte: brand(b, /gigabyte|aorus/), 'be quiet!': brand(b, /be ?quiet/),
-    'FSP Group': brand(b, /\bfsp\b/), Silverstone: brand(b, /silver ?stone/), 'G.Skill': brand(b, /g\.? ?skill/), 'In Win': brand(b, /\bin ?win\b/),
+    // "FSP1200-50FS" joins the maker to the model; Scan writes "In-Win".
+    'FSP Group': brand(b, /\bfsp(?![a-z])/), Silverstone: brand(b, /silver ?stone/), 'G.Skill': brand(b, /g\.? ?skill/), 'In Win': brand(b, /\bin[ -]?win\b/),
     'PC Power & Cooling': brand(b, /pc power (&|and) cooling/), ENDORFY: brand(b, /\bendorfy\b/),
     // Common words that are also makers count only at the start of a name.
     Ultra: brand(b, /^ultra\b/), Apex: brand(b, /^apex\b/), Enhance: brand(b, /^enhance\b/), ABS: brand(b, /^abs\b/), 'High Power': brand(b, /^high power\b/),

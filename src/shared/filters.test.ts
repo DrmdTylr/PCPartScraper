@@ -100,6 +100,19 @@ test('ram: the catalogue first, then titles; unlisted values make the kit misc',
   assert.equal(place('ram', { capacity: 32 }, 'kingston 32gb ddr5').misc, undefined)
 })
 
+test('gpu: maker and memory type from Amazon-style titles', () => {
+  for (const t of ['GeForce RTX 5070 12G GAMING TRIO OC', 'GeForce RTX 3050 VENTUS 2X E 6G OC', 'GeForce RTX 3050 LP E 6G OC',
+    'GeForce RTX 5050 8G GAMING OC', 'GeForce RTX 5080 16G INSPIRE 3X OC BLACK']) assert.equal(place('gpu', {}, t).brand, 'MSI', t)
+  assert.equal(place('gpu', {}, 'GIGABYTE GeForce RTX 5050 GAMING OC 8G').brand, 'Gigabyte')
+  assert.equal(place('gpu', {}, 'NVIDIA GeForce RTX 5060 DUAL OC 8GB GDDR7').brand, 'ASUS')
+  assert.equal(place('gpu', {}, 'Palit GeForce RTX 4060 Dual OC 8GB').brand, 'Palit')
+  assert.equal(place('gpu', {}, 'Intel Arc A750 8GB Graphics Card').brand, 'Intel')
+  assert.equal(place('gpu', {}, 'ASUS DUAL RX7600 EVO OC, 8GB DDR6, HDMI').vramType, 'GDDR6')
+  assert.equal(place('gpu', {}, 'ASUS DUAL RTX5070 OC, 12GB DDR7').vramType, 'GDDR7')
+  assert.equal(place('gpu', { vramType: 'GDDR1' }, 'ASUS GeForce RTX 5060 Ti 8GB GDDR16').vramType, undefined)
+  assert.equal(place('gpu', { vramType: 'GDDR1' }, 'ASUS GeForce RTX 5060 Ti 8GB GDDR16').misc, undefined)
+})
+
 test('gpu: the catalogue first, then titles; unlisted values make the card misc', () => {
   assert.deepEqual(place('gpu', { chipset: 'GeForce RTX 5070 Ti', maker: 'NVIDIA', vram: 16, vramType: 'GDDR7', interface: 'PCIe 5.0 x16',
     cooling: '3 Fans', color: 'Black / Grey', tdp: 300, length: 304 }, 'msi geforce rtx 5070 ti ventus 3x oc'), {
@@ -116,6 +129,10 @@ test('gpu: the catalogue first, then titles; unlisted values make the card misc'
   assert.equal(place('gpu', { color: 'Rgb / White' }, 'x').colour, 'RGB | White')
 })
 
+test('storage: "SATA 3.0 Gb/s" in the catalogue is SATA III', () => {
+  assert.equal(place('storage', { interface: 'SATA 3.0 Gb/s' }, 'Western Digital WD Blue 6TB HDD').interface, 'SATA 6.0 Gb/s')
+})
+
 test('storage: the owner\'s makers with their spellings merged; old connections are misc', () => {
   assert.equal(place('storage', {}, 'WD_BLACK SN850X 2TB').brand, 'Western Digital')
   assert.equal(place('storage', {}, 'HGST Ultrastar He10 10TB').brand, 'Hitachi')
@@ -123,7 +140,7 @@ test('storage: the owner\'s makers with their spellings merged; old connections 
   assert.equal(place('storage', {}, 'Fikwot FX991 1TB').misc, 'Yes')
   const ssd = place('storage', { type: 'SSD', capacity: 2000, formFactor: 'M.2-2280', interface: 'M.2 PCIe 5.0 x4', nvme: true }, 'Samsung 9100 PRO 2TB')
   assert.deepEqual([ssd.type, ssd.capacity, ssd.formFactor, ssd.interface, ssd.nvme, ssd.misc], ['SSD', 2000, 'M.2-2280', 'M.2 PCIe 5.0 x4', 'Yes', undefined])
-  assert.equal(place('storage', { type: 'HDD', interface: 'SATA 3.0 Gb/s' }, 'Seagate Barracuda 500GB').misc, 'Yes')
+  assert.equal(place('storage', { type: 'HDD', interface: 'PATA 100' }, 'Seagate Barracuda 500GB').misc, 'Yes')
   assert.equal(place('storage', { capacity: 6 }, 'Seagate 6TB').capacity, 6000)
 })
 
@@ -132,4 +149,15 @@ test('motherboard chipset: catalogue spellings are joined; titles fill gaps; oth
   assert.equal(place('motherboard', { chipset: 'AMD X870E' }, 'asus x870e').chipset, 'X870E')
   assert.equal(place('motherboard', {}, 'msi mag b850 tomahawk wifi').chipset, 'B850')
   assert.equal(place('motherboard', { chipset: 'TRX50' }, 'asus pro ws trx50').misc, 'Yes')
+  // A catalogue typo gives way to the name.
+  assert.equal(place('motherboard', { chipset: 'B76' }, 'ASUS PRIME B760M-K D4').chipset, 'B760')
+  assert.equal(place('motherboard', { chipset: 'B76' }, 'ASUS PRIME B760M-K D4').misc, undefined)
+})
+
+test('motherboard maker from Amazon titles that leave it out', () => {
+  assert.equal(place('motherboard', {}, 'B860 GAMING PLUS WIFI').brand, 'MSI')
+  assert.equal(place('motherboard', {}, 'Z790 GAMING PLUS WIFI').brand, 'MSI')
+  assert.equal(place('motherboard', {}, 'Z890 GAMING WIFI').brand, 'MSI')
+  assert.equal(place('motherboard', {}, 'AMD B850 Micro-ATX motherboard, Wi-Fi 7, DisplayPort, HDMI, Aura Sync').brand, 'ASUS')
+  assert.equal(place('motherboard', {}, 'GIGABYTE B650 GAMING X AX').brand, 'Gigabyte')
 })

@@ -45,6 +45,25 @@ test('a matched product also takes unmatched listings with its barcode only thro
 test('excluded and out of scope listings are left out', () => {
   assert.equal(build([listing({ title: 'B-Ware Corsair RM850x 850W' }), listing({ title: 'PSU cable' })]).length, 0)
 })
+test('supplies from makers not on the list are left out', () => {
+  const titles = ['JUSTOP Black 750W PSU, ATX Power Supply', 'CiT FX Pro 600W ATX 80+ Bronze Power Supply PSU', 'Ocypus Iota P850 Black, PC-Netzteil schwarz, 850 Watt']
+  assert.equal(build(titles.map((title, i) => listing({ sku: `n${i}`, title }))).length, 0)
+  const kept = ['Noctua PRIME TX-1600 Noctua Edition, PC-Netzteil, 1600 Watt', 'CWT CSZ1000V5 1000W ATX 80+ Gold Power Supply', '500W In-Win DELTA 1U Power Supply', 'FSP1200-50FS 1.200 Watt Power Supply']
+  assert.deepEqual(build(kept.map((title, i) => listing({ sku: `k${i}`, title }))).map((p) => p.brand).sort(), ['CWT', 'FSP Group', 'In Win', 'Noctua'])
+})
+test('memory from makers not on the list is left out; Viper is Patriot', () => {
+  const ram = (title: string, sku: string) => listing({ category: 'ram', title, sku })
+  assert.equal(build([ram('Integral 16GB DDR5 RAM 5600MHz DIMM', 'a'), ram('DDR4 2666MHz 32GB Kit (16GBx2) Desktop RAM', 'b')]).length, 0)
+  assert.deepEqual(build([ram('Viper Venom DDR5 32GB (2x16) 6000MHz CL36', 'c')]).map((p) => p.brand), ['Patriot'])
+})
+test('drives from makers not on the list are left out; ranges and typos are read', () => {
+  const drive = (title: string, sku: string) => listing({ category: 'storage', title, sku })
+  assert.equal(build([drive('Ediloca EN870 SSD 1TB PCIe Gen4, NVMe M.2 2280', 'a'), drive('1TB SATA III SSD 2.5\'\' 6 Gb/s', 'b')]).length, 0)
+  const [sky] = build([drive('SkyHawk 2TB Internal Hard Drive HDD', 'c')])
+  assert.equal(sky?.brand, 'Seagate')
+  const [kioxia] = build([drive('KIOXIA BG4 256GB SSD Internal NVMe PCIe M.2 22330 M.2 NVMe PCIe 3.0 x4', 'd')])
+  assert.deepEqual([kioxia?.filters.formFactor, kioxia?.filters.misc], [['M.2-2230'], undefined])
+})
 test('out of scope titles are kept when the catalogue identifies them', () => {
   assert.equal(build([listing({ title: 'Corsair RM850x', mpn: 'CP9020200' })]).length, 1)
 })
