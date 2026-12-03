@@ -177,7 +177,18 @@ test('theme follows the choice', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
 
-for (const hash of ['#/', '#/c/gpu', '#/p/gpu/gpu-steps', '#/p/gpu/gpu-long', '#/status', '#/about']) {
+test('the misc page lists misc parts with their shops and reasons', async ({ page }) => {
+  await open(page, '#/c/gpu')
+  await page.getByRole('link', { name: 'Misc parts' }).click()
+  await expect(page.getByRole('heading', { name: 'Misc parts' })).toBeVisible()
+  const row = page.getByRole('row', { name: /Unknownco/ })
+  await expect(row).toContainText('Elm Hardware')
+  await expect(row).toContainText('Manufacturer: not on the list or not recognised')
+  await row.getByRole('link').click()
+  await expect(page).toHaveURL(/#\/p\/psu\/psu-misc$/)
+})
+
+for (const hash of ['#/', '#/c/gpu', '#/p/gpu/gpu-steps', '#/p/gpu/gpu-long', '#/status', '#/about', '#/misc']) {
   test(`no sideways scroll at 360px: ${hash}`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 })
     await open(page, hash)

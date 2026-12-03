@@ -55,6 +55,8 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
     }
   })
   const special: Unplaced[] = [
+    // A maker not on the list, so the supply is misc and listed on the misc page.
+    { id: 'psu-misc', category: 'psu', brand: 'Unknownco', name: 'Unknownco 650W Power Supply', specs: { wattage: 650 }, offers: [offer('elm', 'old', now, [[age(50), 5000]])] },
     { id: 'gpu-stale', category: 'gpu', brand: 'Zotac', name: 'Zotac Stale Card', specs: { chipset: 'GeForce RTX 5070' }, offers: [offer('elm', 'stale', now, [[age(50), 20000]], 60)] },
     { id: 'gpu-gone', category: 'gpu', brand: 'Zotac', name: 'Zotac Sold Out Card', specs: { chipset: 'GeForce RTX 5070' }, offers: [offer('elm', 'gone', now, [[age(50), 20000], [1, 20000, false]])] },
     { id: 'gpu-evil', category: 'gpu', brand: 'Palit', name: 'Palit <img src=x onerror="window.hacked=1"> "Card" & Co', specs: { chipset: 'GeForce RTX 5070' }, offers: [{ ...offer('elm', 'evil', now, [[age(50), 25000]]), url: 'javascript:window.hacked=1' }] },
@@ -75,7 +77,10 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
   }))
   // Placed in the filters' options the way publishing does it.
   return [...gpu, ...special.filter((p) => p.id !== 'gpu-steps' || youngDays > 90), ...ram]
-    .map((p) => ({ ...p, filters: classify(p.category, { specs: p.specs, texts: [p.name, ...p.offers.map((o) => o.title)].map(plainText) }).choices }))
+    .map((p) => {
+      const { choices, why } = classify(p.category, { specs: p.specs, texts: [p.name, ...p.offers.map((o) => o.title)].map(plainText) })
+      return { ...p, filters: choices, ...(why.length ? { miscWhy: why } : {}) }
+    })
 }
 
 export async function writeData(out: string, code: string, products: Product[], now: number): Promise<void> {

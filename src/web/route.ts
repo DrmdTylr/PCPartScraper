@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { CATEGORIES, type Category } from '../shared/types.ts'
 
 export type Route =
-  | { page: 'drops' | 'status' | 'about' | 'missing' }
+  | { page: 'drops' | 'status' | 'about' | 'misc' | 'missing' }
   | { page: 'category'; category: Category; query: string }
   | { page: 'part'; category: Category; id: string }
 
@@ -15,7 +15,7 @@ export function parseRoute(hash: string): Route {
   const [head, a, b] = path.split('/')
   const category = CATEGORIES.find((c) => c === a)
   if (!head) return { page: 'drops' }
-  if (head === 'status' || head === 'about') return { page: head }
+  if (head === 'status' || head === 'about' || head === 'misc') return { page: head }
   if (head === 'c' && category) return { page: 'category', category, query }
   if (head === 'p' && category && b && /^[a-z0-9-]{4,64}$/.test(b)) return { page: 'part', category, id: b }
   return { page: 'missing' }

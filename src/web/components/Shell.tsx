@@ -43,6 +43,7 @@ export function Shell({ route, basis, onBasis, theme, onTheme, onLock, builtAt, 
       <footer className="shell-foot small muted">
         <span>Published {formatTime(builtAt)}</span>
         <a href="#/status" {...current(route.page === 'status')}>Shop status</a>
+        <a href="#/misc" {...current(route.page === 'misc')}>Misc parts</a>
         <a href="#/about" {...current(route.page === 'about')}>About these prices</a>
       </footer>
     </>

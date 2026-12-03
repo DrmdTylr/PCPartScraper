@@ -633,9 +633,11 @@ export const FILTER_SETS: Record<Category, FilterSet[]> = { cpu: CPU, motherboar
  * but that falls outside a filter's chosen options, such as a maker not on the list, is marked misc: the site hides
  * it unless the reader asks for misc parts.
  */
-export function classify(category: Category, facts: Facts): { choices: Record<string, string[]>; numbers: Record<string, number> } {
+export function classify(category: Category, facts: Facts): { choices: Record<string, string[]>; numbers: Record<string, number>; why: string[] } {
   const choices: Record<string, string[]> = {}
   const numbers: Record<string, number> = {}
+  /** Why the part is misc, one line per filter that put it there. */
+  const why: string[] = []
   for (const set of FILTER_SETS[category]) {
     if (set.kind === 'range') {
       const n = set.value(facts)
@@ -646,7 +648,11 @@ export function classify(category: Category, facts: Facts): { choices: Record<st
     const given = Array.isArray(v) ? v : v === null ? [] : [v]
     const placed = given.filter((o) => set.options.includes(o))
     if (placed.length) choices[set.key] = placed
-    else if (given.length || set.key === 'brand') choices.misc = ['Yes']
+    else if (given.length || set.key === 'brand') {
+      choices.misc = ['Yes']
+      const named = given.filter((g) => g !== 'Other')
+      why.push(named.length ? `${set.label}: ${named.map((g) => `"${g}"`).join(', ')} ${named.length > 1 ? 'are' : 'is'} not one of the options` : `${set.label}: not on the list or not recognised`)
+    }
   }
-  return { choices, numbers }
+  return { choices, numbers, why }
 }

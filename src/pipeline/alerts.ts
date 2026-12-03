@@ -19,13 +19,13 @@ type Options = { store: Store; webhook: string | undefined; now: number; fetch?:
 const money = (minor: number, currency: Currency) =>
   new Intl.NumberFormat('en-IE', { style: 'currency', currency }).format(minor / 100)
 /** Shop text cannot ping anyone or change the formatting. */
-const safe = (s: string) => s.replace(/[\\*_~`|>#[\]()]/g, (c) => `\\${c}`).replace(/@/g, '@​').slice(0, 200)
+export const safe = (s: string) => s.replace(/[\\*_~`|>#[\]()]/g, (c) => `\\${c}`).replace(/@/g, '@​').slice(0, 200)
 
 function message(a: AlertItem): string {
   return `**${safe(a.name)}** is down ${a.pct}% at ${safe(a.shopName)}: ${money(a.from, a.currency)} → ${money(a.to, a.currency)}\n<${a.url}> · [history](<${a.link}>)`
 }
 
-async function post(webhook: string, content: string, o: Options): Promise<void> {
+export async function post(webhook: string, content: string, o: Pick<Options, 'fetch' | 'sleep'>): Promise<void> {
   const doFetch = o.fetch ?? fetch
   for (let attempt = 0; attempt < 2; attempt++) {
     let res: Response

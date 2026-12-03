@@ -161,3 +161,10 @@ test('motherboard maker from Amazon titles that leave it out', () => {
   assert.equal(place('motherboard', {}, 'AMD B850 Micro-ATX motherboard, Wi-Fi 7, DisplayPort, HDMI, Aura Sync').brand, 'ASUS')
   assert.equal(place('motherboard', {}, 'GIGABYTE B650 GAMING X AX').brand, 'Gigabyte')
 })
+
+test('a misc part says why: the filter, and the value that is not one of its options', () => {
+  const why = (category: Category, specs: Record<string, string | number | boolean | null>, title: string) => classify(category, { specs, texts: [plainText(title)] }).why
+  assert.deepEqual(why('psu', { wattage: 1000 }, '1000W Unknownco Power Supply'), ['Manufacturer: not on the list or not recognised'])
+  assert.deepEqual(why('motherboard', { chipset: 'B76' }, 'ASUS PRIME board'), ['Chipset: "B76" is not one of the options'])
+  assert.deepEqual(why('psu', { wattage: 1000 }, 'Seasonic Focus 1000W'), [])
+})

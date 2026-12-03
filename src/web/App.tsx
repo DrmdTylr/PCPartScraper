@@ -10,6 +10,7 @@ import { Data, loadManifest, NotFound, WrongCode } from './data/store.ts'
 import { About } from './pages/About.tsx'
 import { CategoryPage } from './pages/Category.tsx'
 import { Drops } from './pages/Drops.tsx'
+import { Misc } from './pages/Misc.tsx'
 import { Part } from './pages/Part.tsx'
 import { Status } from './pages/Status.tsx'
 import { useRoute } from './route.ts'
@@ -103,6 +104,7 @@ export function App() {
       {route.page === 'part' && <Part key={build + route.id} {...props} category={route.category} id={route.id} />}
       {route.page === 'status' && <Status {...props} />}
       {route.page === 'about' && <About {...props} />}
+      {route.page === 'misc' && <Misc key={build} {...props} />}
       {route.page === 'missing' && <div className="stack"><Title>Page not found</Title><Notice title="There is no page at this address"><a href="#/">Go to drops</a></Notice></div>}
       </Boundary>
     </Shell>

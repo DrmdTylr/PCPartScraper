@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS fx (date TEXT PRIMARY KEY, gbp_eur REAL NOT NULL) STR
 CREATE TABLE IF NOT EXISTS alert (
   shop TEXT NOT NULL, sku TEXT NOT NULL, pct REAL NOT NULL, at TEXT NOT NULL, PRIMARY KEY (shop, sku)
 ) STRICT;
+CREATE TABLE IF NOT EXISTS setting (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT;
 CREATE TABLE IF NOT EXISTS run (
   id INTEGER PRIMARY KEY, shop TEXT NOT NULL, category TEXT NOT NULL, at TEXT NOT NULL,
   complete INTEGER NOT NULL, count INTEGER NOT NULL, status TEXT NOT NULL
@@ -199,6 +200,13 @@ export function openStore(path: string) {
     saveAlert(shop: string, sku: string, pct: number, at: string): void {
       db.prepare(`INSERT INTO alert (shop, sku, pct, at) VALUES (?, ?, ?, ?)
         ON CONFLICT (shop, sku) DO UPDATE SET pct = excluded.pct, at = excluded.at`).run(shop, sku, pct, at)
+    },
+    /** A small value kept between runs, such as what the last misc summary covered. */
+    setting(key: string): string | undefined {
+      return (db.prepare('SELECT value FROM setting WHERE key = ?').get(key) as { value: string } | undefined)?.value
+    },
+    saveSetting(key: string, value: string): void {
+      db.prepare('INSERT INTO setting (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value').run(key, value)
     },
     runs(): RunRow[] {
       return db.prepare('SELECT shop, category, at, complete, count, status FROM run ORDER BY id')

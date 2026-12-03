@@ -22,6 +22,8 @@ export type Product = {
   family?: string
   familyCore?: string
   version?: string
+  /** Why the part is misc (outside a filter's options), one line per filter; absent when it is not. */
+  miscWhy?: string[]
 }
 
 const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16)
@@ -100,7 +102,7 @@ export function buildProducts(
   }
   for (const p of products.values()) {
     const texts = [p.name, ...p.offers.map((o) => o.title)].map(plainText)
-    const { choices, numbers } = classify(p.category, { specs: p.specs, texts })
+    const { choices, numbers, why } = classify(p.category, { specs: p.specs, texts })
     // The owner tracks supplies, memory and drives from the makers on the list only; the rest (budget brands, NAS memory,
     // UPS units, server and OEM spares) are left out.
     if (MAKER_LIST_ONLY.has(p.category) && !choices.brand) {
@@ -115,6 +117,7 @@ export function buildProducts(
       }
     }
     p.filters = choices
+    if (why.length) p.miscWhy = why
     // Numbers read from titles fill only what the catalogue left blank.
     for (const [key, n] of Object.entries(numbers)) if (typeof p.specs[key] !== 'number') p.specs[key] = n
     const brand = choices.brand?.[0]

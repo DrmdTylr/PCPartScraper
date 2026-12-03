@@ -1,4 +1,4 @@
-// The scheduled run: scrape, look up a few product pages, publish, send alerts. Logs to data/logs.
+// The scheduled run: scrape, look up a few product pages, publish, send alerts and the misc summary. Logs to data/logs.
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -10,6 +10,7 @@ import { alertItems, sendAlerts } from './pipeline/alerts.ts'
 import { createFetcher } from './pipeline/fetcher.ts'
 import { lock } from './pipeline/lock.ts'
 import { lookup } from './pipeline/lookup.ts'
+import { sendMiscSummary } from './pipeline/misc.ts'
 import { scrape } from './pipeline/scrape.ts'
 import { openStore } from './pipeline/store.ts'
 import { deploy } from './publish/cli.ts'
@@ -58,6 +59,11 @@ try {
   try {
     const sent = await sendAlerts(alertItems(products, shops, SITE, Date.now()), { store: alerts, webhook: process.env.DISCORD_WEBHOOK_URL, now: Date.now() })
     log(`alerts sent: ${sent}`)
+    const misc = products.filter((p) => p.miscWhy?.length).length
+    // A failed summary is logged but does not fail the run: the prices are already published.
+    const told = await sendMiscSummary(products, { store: alerts, webhook: process.env.DISCORD_WEBHOOK_URL, site: SITE })
+      .catch((e: Error) => (log(`misc summary not sent: ${e.message}`), false))
+    log(`misc parts: ${misc}${told ? ', summary sent' : ''}`)
   } finally {
     alerts.close()
   }
