@@ -1,5 +1,8 @@
 import { normaliseMpn, toGtin14, type Part } from '../catalog/catalog.ts'
 import { isExcluded } from '../shared/money.ts'
+
+/** A normalised part number without a region code after its digits: CP9020285UK and CP9020285EU are both CP9020285. */
+export const baseMpn = (mpn: string): string => mpn.replace(/(?<=\d)(?:UK|EU|NA|US|AU|CN|JP|KR|WW|ROW|INT)$/, '')
 import type { Category, Listing } from '../shared/types.ts'
 
 export type Match = {
@@ -162,6 +165,7 @@ export function createMatcher(parts: Part[], overrides: Record<string, string>):
     for (const [shop, ids] of Object.entries(p.shopIds)) for (const id of ids) add(`${p.category}|shopId|${shop}|${id}`, p)
     for (const ean of p.eans) add(`${p.category}|ean|${ean}`, p)
     for (const mpn of p.mpns) add(`${p.category}|mpn|${mpn}`, p)
+    for (const mpn of new Set(p.mpns.map(baseMpn))) add(`${p.category}|mpnBase|${mpn}`, p)
     const key = p.category === 'cpu' ? cpuKey(p.name) : null
     if (key) add(`cpu|model|${key}|${partPackaging(p)}`, p)
   }
@@ -179,7 +183,8 @@ export function createMatcher(parts: Part[], overrides: Record<string, string>):
     const routes = [
       ['shopId', find(`shopId|${l.shop}|${l.sku}`)],
       ['ean', ean ? find(`ean|${ean}`) : []],
-      ['mpn', l.mpn ? find(`mpn|${normaliseMpn(l.mpn)}`) : []],
+      // A part number with a region code (CP-9020285-UK) is the same part as the one without it, or with another region.
+      ['mpn', l.mpn ? (find(`mpn|${normaliseMpn(l.mpn)}`).length ? find(`mpn|${normaliseMpn(l.mpn)}`) : find(`mpnBase|${baseMpn(normaliseMpn(l.mpn))}`)) : []],
     ] as const
     let how: Match['how'] = 'none'
     let candidates: Part[] = []

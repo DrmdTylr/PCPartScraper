@@ -231,3 +231,16 @@ test('a new code after publishing asks again', async ({ page }) => {
     await writeData(join(root, 'main'), CODE, demoProducts(Date.now()), Date.now())
   }
 })
+
+test('versions of one part are one card, with a versions list on its page', async ({ page }) => {
+  await open(page, '#/c/gpu?q=staircase')
+  const card = page.getByRole('listitem').filter({ hasText: 'Staircase' })
+  await expect(card).toHaveCount(1)
+  await expect(card).toContainText('2 versions')
+  await card.getByRole('link').first().click()
+  const versions = page.getByRole('navigation', { name: /Versions/ })
+  await expect(versions.getByRole('link')).toHaveCount(2)
+  await versions.getByRole('link', { name: /White/ }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sapphire Staircase White')
+  await expect(versions.getByRole('link', { name: /White/ })).toHaveAttribute('aria-current', 'page')
+})

@@ -7,6 +7,7 @@ import { splTier } from '../shared/spl.ts'
 import { isExcluded } from '../shared/money.ts'
 import type { Category, Listing } from '../shared/types.ts'
 import type { Offer, Point } from './prices.ts'
+import { assignFamilies } from './families.ts'
 import { nameParts } from './naming.ts'
 import { brandOf, flattenSpecs, inScope, titleSpecs, type Specs } from './specs.ts'
 
@@ -17,6 +18,10 @@ export type Product = {
   offers: Offer[]
   /** The model words at the end of the name, shown plain after the bold maker and facts (derive/naming.ts). */
   model?: string
+  /** Versions of one supply share a family (derive/families.ts): its id, the core model it is named by, and this version's label. */
+  family?: string
+  familyCore?: string
+  version?: string
 }
 
 const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16)
@@ -116,13 +121,35 @@ export function buildProducts(
     if (brand && brand !== 'Other') p.brand = brand
   }
   const merged = mergeByCode([...products.values()])
-  for (const p of merged) {
-    const { lead, model } = nameParts(p.category, p.brand, p.name, p.specs, p.filters)
+  const sources = new Map<Product, string>()
+  const name = (p: Product) => {
+    const { lead, model } = nameParts(p.category, p.brand, sources.get(p)!, p.specs, p.filters)
     p.name = model ? `${lead} ${model}` : lead
     if (model) p.model = model
+    else delete p.model
+  }
+  for (const p of merged) {
+    sources.set(p, p.name)
+    name(p)
   }
   fillGpuTdp(merged)
-  return mergeSameCpus(merged)
+  assignFamilies(merged, (p) => sources.get(p)!)
+  // Versions of a family with the same label are one part sold by several shops, when nothing they say disagrees.
+  const sameVersion = new Map<string, Product[]>()
+  for (const p of merged) if (p.family) sameVersion.set(`${p.family}|${p.version}`, [...(sameVersion.get(`${p.family}|${p.version}`) ?? []), p])
+  const joined = joinGroups(merged, sameVersion.values())
+  for (const p of joined) if (p.family && sameVersion.get(`${p.family}|${p.version}`)!.length > 1) name(p)
+  // A family left with one version is no family.
+  const sizes = new Map<string, number>()
+  for (const p of joined) if (p.family) sizes.set(p.family, (sizes.get(p.family) ?? 0) + 1)
+  for (const p of joined) {
+    if (p.family && sizes.get(p.family)! < 2) {
+      delete p.family
+      delete p.familyCore
+      delete p.version
+    }
+  }
+  return mergeSameCpus(joined)
 }
 
 /** The facts two listings must share, besides maker and model code, to be the same part. */
@@ -150,6 +177,23 @@ export function modelCodes(texts: string[]): string[] {
  * than four products is too common to trust. The kept product fills what it lacks from the others.
  */
 export function mergeByCode(products: Product[]): Product[] {
+  const byKey = new Map<string, Product[]>()
+  for (const p of products) {
+    const facts = CODE_FACTS[p.category]?.map((k) => p.filters[k]?.join('/') ?? (p.specs[k] === null || p.specs[k] === undefined ? '' : String(p.specs[k])))
+    if (!facts || facts.some((f) => !f) || !p.brand) continue
+    for (const code of modelCodes([p.name, ...p.offers.map((o) => o.title)])) {
+      const key = [p.category, p.brand.toLowerCase(), ...facts, code].join('|')
+      byKey.set(key, [...(byKey.get(key) ?? []), p])
+    }
+  }
+  return joinGroups(products, byKey.values(), 4)
+}
+
+/**
+ * Joins the products in each group that are the same part, under the rules above; groups larger than max are skipped.
+ * Returns the products left, the kept one of each join having taken the others' offers and filled its gaps from them.
+ */
+export function joinGroups(products: Product[], groups: Iterable<Product[]>, max = Infinity): Product[] {
   const parent = new Map<Product, Product>()
   const root = (p: Product): Product => {
     let r = p
@@ -160,15 +204,6 @@ export function mergeByCode(products: Product[]): Product[] {
   for (const p of products) {
     parent.set(p, p)
     members.set(p, [p])
-  }
-  const byKey = new Map<string, Product[]>()
-  for (const p of products) {
-    const facts = CODE_FACTS[p.category]?.map((k) => p.filters[k]?.join('/') ?? (p.specs[k] === null || p.specs[k] === undefined ? '' : String(p.specs[k])))
-    if (!facts || facts.some((f) => !f) || !p.brand) continue
-    for (const code of modelCodes([p.name, ...p.offers.map((o) => o.title)])) {
-      const key = [p.category, p.brand.toLowerCase(), ...facts, code].join('|')
-      byKey.set(key, [...(byKey.get(key) ?? []), p])
-    }
   }
   // A version marker names a different part (Focus GX-1000 and Focus V4 GX-1000; VENTUS 3X OC and VENTUS 3X OC PLUS).
   const marks = (ps: Product[]) => [...new Set(ps.flatMap((p) => [p.name, ...p.offers.map((o) => o.title)])
@@ -182,8 +217,8 @@ export function mergeByCode(products: Product[]): Product[] {
     return a.every((x) => b.every((y) => !contradicts(x.specs, y.specs)
       && Object.entries(x.filters).every(([k, v]) => k === 'misc' || !y.filters[k] || v.some((o) => y.filters[k]!.includes(o)))))
   }
-  for (const group of byKey.values()) {
-    if (group.length < 2 || group.length > 4) continue
+  for (const group of groups) {
+    if (group.length < 2 || group.length > max) continue
     for (const p of group.slice(1)) {
       const a = root(group[0]!), b = root(p)
       if (a === b || !agree(members.get(a)!, members.get(b)!)) continue

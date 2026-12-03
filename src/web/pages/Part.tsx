@@ -10,7 +10,7 @@ import { Title } from '../components/Title.tsx'
 import { useNow } from '../hooks.ts'
 import { useAsync } from '../data/useAsync.ts'
 import { COLUMNS, SPECS } from '../filters/defs.ts'
-import { CATEGORY_NAMES } from '../route.ts'
+import { CATEGORY_NAMES, partLink } from '../route.ts'
 import { priceOf, toRows } from '../rows.ts'
 
 const MAX_SERIES = 8
@@ -19,8 +19,10 @@ export function Part({ data, basis, reload, category, id }: PageProps & { catego
   const { manifest } = data
   const now = useNow()
   const { value, error } = useAsync(async () => {
-    const product = (await data.category(category)).find((p) => p.id === id) ?? null
-    return { product, history: product ? await data.history(category, id) : [] }
+    const all = await data.category(category)
+    const product = all.find((p) => p.id === id) ?? null
+    const versions = product?.family ? all.filter((p) => p.family === product.family) : []
+    return { product, versions, history: product ? await data.history(category, id) : [] }
   }, [data, category, id], reload, manifest.buildId)
   const shop = (s: string) => manifest.shops.find((x) => x.id === s)
 
@@ -44,6 +46,9 @@ export function Part({ data, basis, reload, category, id }: PageProps & { catego
   }
 
   const p = value.product
+  // Cheapest first; versions with no current price last.
+  const versions = toRows(value.versions, manifest, basis, now).map((row) => ({ row }))
+    .sort((a, b) => (a.row.price ?? Infinity) - (b.row.price ?? Infinity) || String(a.row.product.version).localeCompare(String(b.row.product.version)))
   const row = toRows([p], manifest, basis, now)[0]!
   const offers = [...p.offers].sort((a, b) => Number(isStale(a, now)) - Number(isStale(b, now)) || Number(b.inStock) - Number(a.inStock)
     || (priceOf(a, manifest, basis) ?? Infinity) - (priceOf(b, manifest, basis) ?? Infinity))
@@ -63,6 +68,22 @@ export function Part({ data, basis, reload, category, id }: PageProps & { catego
   return (
     <div className="part">
       <div className="part-side">
+        {versions.length > 1 && (
+          <nav className="part-box" aria-labelledby="versions">
+            <h2 id="versions" className="part-box-head">Versions ({versions.length})</h2>
+            <ul className="versions">
+              {versions.map((v) => (
+                <li key={v.row.id}>
+                  <a href={partLink(category, v.row.id)} aria-current={v.row.id === p.id ? 'page' : undefined}>
+                    <span className="version-name">{v.row.product.version}</span>
+                    <span className="small muted">{v.row.shops.map((s) => shop(s)?.name ?? s).join(', ') || 'No current price'}</span>
+                  </a>
+                  <Price cents={v.row.price} />
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         <details className="part-box" open>
           <summary>General specifications</summary>
           <dl className="part-specs">

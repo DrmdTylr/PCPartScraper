@@ -55,7 +55,10 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
     { id: 'gpu-gone', category: 'gpu', brand: 'Zotac', name: 'Zotac Sold Out Card', specs: { chipset: 'GeForce RTX 5070' }, offers: [offer('elm', 'gone', now, [[age(50), 20000], [1, 20000, false]])] },
     { id: 'gpu-evil', category: 'gpu', brand: 'Palit', name: 'Palit <img src=x onerror="window.hacked=1"> "Card" & Co', specs: { chipset: 'GeForce RTX 5070' }, offers: [{ ...offer('elm', 'evil', now, [[age(50), 25000]]), url: 'javascript:window.hacked=1' }] },
     { id: 'gpu-long', category: 'gpu', brand: 'Sapphire', name: 'Sapphire ' + 'Extraordinarily-Long-Unbroken-Model-Name-'.repeat(4), specs: { chipset: 'GeForce RTX 5070' }, offers: [offer('ash', 'long', now, [[age(50), 26000]])] },
-    { id: 'gpu-steps', category: 'gpu', brand: 'Sapphire', name: 'Sapphire Staircase', specs: { chipset: 'GeForce RTX 5080', vram: 16 },
+    // Two versions of one card, shown as one card with a versions list on its page.
+    { id: 'gpu-steps-white', category: 'gpu', brand: 'Sapphire', name: 'Sapphire Staircase White', model: 'Staircase White', family: 'stairs', familyCore: 'Staircase', version: 'White',
+      specs: { chipset: 'GeForce RTX 5080', vram: 16 }, offers: [offer('oak', 'stw', now, [[age(30), 61000]])] },
+    { id: 'gpu-steps', category: 'gpu', brand: 'Sapphire', name: 'Sapphire Staircase', model: 'Staircase', family: 'stairs', familyCore: 'Staircase', version: 'Standard', specs: { chipset: 'GeForce RTX 5080', vram: 16 },
       offers: [
         offer('elm', 'st1', now, [[age(95), 60000], [60, 57000], [40, 52000], [20, 49900], [3, 44900]]),
         offer('oak', 'st2', now, [[age(95), 50000], [50, 48000], [30, 48000, false], [25, 47000], [4, 42000]]),

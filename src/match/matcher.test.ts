@@ -143,3 +143,11 @@ for (const [category, title, name, specs, how] of [
 ] as const) {
   test(`${category}: "${title}" against ${JSON.stringify(specs)} is ${how}`, () => assert.equal(agree(category, title, name, specs), how))
 }
+
+test('a part number with another region code is the same part', () => {
+  const rm = part('rm', 'psu', 'Corsair RM750x (2024) ATX 750W Fully Modular', { mpns: ['CP9020285UK'], specs: { wattage: 750 } })
+  const old = part('old', 'psu', 'Corsair RM750x (2018) 750W Fully Modular', { mpns: ['CP9020179UK'], specs: { wattage: 750 } })
+  assert.equal(run(listing('psu', 'Corsair RM750x 750W', { mpn: 'CP-9020285-EU' }), [rm, old]).partId, 'rm')
+  assert.equal(run(listing('psu', 'Corsair RM750x 750W', { mpn: 'CP-9020285-NA' }), [rm, old]).partId, 'rm')
+  assert.equal(run(listing('psu', 'Corsair RM750x 750W', { mpn: 'CP-9020251-EU' }), [rm, old]).partId, null)
+})

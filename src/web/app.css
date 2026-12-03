@@ -210,6 +210,16 @@ tbody tr:hover { background: color-mix(in srgb, var(--action) 5%, transparent); 
 .part-box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .part-box summary { cursor: pointer; padding: var(--sp2) var(--sp3); font-size: var(--f13); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); list-style-position: inside; }
 .part-box:not([open]) summary { border-bottom: 0; }
+.part-box-head { padding: var(--sp2) var(--sp3); font-size: var(--f13); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.versions { list-style: none; max-height: 420px; overflow-y: auto; }
+.versions li { display: flex; align-items: center; gap: var(--sp3); padding: var(--sp2) var(--sp3); border-bottom: 1px solid var(--line); }
+.versions li:last-child { border-bottom: 0; }
+.versions a { flex: 1; min-width: 0; display: grid; color: var(--ink); text-decoration: none; }
+.versions a:hover .version-name { text-decoration: underline; }
+.versions a[aria-current] .version-name { color: var(--action); }
+.versions li:has(a[aria-current]) { box-shadow: inset 3px 0 0 var(--action); }
+.version-name { font-weight: 600; }
+.versions .price { color: var(--drop); }
 .part-specs { display: grid; grid-template-columns: 1fr 1fr; }
 .part-specs div { padding: var(--sp2) var(--sp3); border-bottom: 1px solid var(--line); min-width: 0; }
 .part-specs dt { color: var(--muted); font-size: var(--f13); }

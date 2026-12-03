@@ -34,7 +34,9 @@ export function CategoryPage({ data, basis, reload, category, query: text }: Pag
   const counts = useMemo(() => facetCounts(rows, query, defs), [rows, query, defs])
   const bounds = useMemo(() => rangeBounds(rows, ['price', ...defs.filter((d) => d.kind === 'range').map((d) => d.key)]), [rows, defs])
   const found = useMemo(() => sortRows(applyFilters(rows, query, defs), query.sort), [rows, query, defs])
-  const pages = Math.max(1, Math.ceil(found.length / PAGE_SIZE))
+  const cards = useMemo(() => byFamily(found), [found])
+  const total = useMemo(() => byFamily(rows).length, [rows])
+  const pages = Math.max(1, Math.ceil(cards.length / PAGE_SIZE))
   const page = Math.min(query.page, pages)
   const names = useMemo(() => Object.fromEntries([
     ...data.manifest.shops.map((s) => [`shop:${s.id}`, s.name]), ...Object.entries(COUNTRIES).map(([k, v]) => [`country:${k}`, v]),
@@ -61,12 +63,12 @@ export function CategoryPage({ data, basis, reload, category, query: text }: Pag
   return (
     <div className="category">
       {narrow ? (
-        <dialog ref={dialog} className="drawer" aria-label="Filters">{panel(<button type="button" className="primary" onClick={() => dialog.current?.close()}>Show {found.length} parts</button>)}</dialog>
+        <dialog ref={dialog} className="drawer" aria-label="Filters">{panel(<button type="button" className="primary" onClick={() => dialog.current?.close()}>Show {cards.length} parts</button>)}</dialog>
       ) : panel()}
       <div className="stack">
         <div className="row">
           <Title>{CATEGORY_NAMES[category]}</Title>
-          {value && <span className="muted num" role="status">{found.length} of {rows.length} parts</span>}
+          {value && <span className="muted num" role="status">{cards.length} of {total} parts</span>}
           {narrow && <button type="button" onClick={() => dialog.current?.showModal()}>Filters</button>}
           <label className="sort">Sort by <select value={query.sort} onChange={(e) => go({ ...query, page: 1, sort: e.target.value })}>
               <option value="price">Lowest price</option><option value="-price">Highest price</option><option value="-drop">Biggest 30 day drop</option>
@@ -86,7 +88,7 @@ export function CategoryPage({ data, basis, reload, category, query: text }: Pag
         )}
         {found.length > 0 && (
           <ul className="cards">
-            {found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((r) => <PartCard key={r.id} row={r} category={category} data={data} basis={basis} now={now} unit={unit} names={names} />)}
+            {cards.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(({ row: r, versions }) => <PartCard key={r.id} row={r} versions={versions} category={category} data={data} basis={basis} now={now} unit={unit} names={names} />)}
           </ul>
         )}
         {pages > 1 && (
@@ -101,7 +103,24 @@ export function CategoryPage({ data, basis, reload, category, query: text }: Pag
   )
 }
 
-function PartCard({ row, category, data, basis, now, unit, names }: Pick<PageProps, 'data' | 'basis'> & { row: Row; category: Category; now: number; unit?: string; names: Record<string, string> }) {
+/** One card per family of versions (derive/families.ts), shown by its first row in the current order; other parts stand alone. */
+function byFamily(rows: Row[]): { row: Row; versions: number }[] {
+  const out: { row: Row; versions: number }[] = []
+  const seen = new Map<string, { row: Row; versions: number }>()
+  for (const row of rows) {
+    const family = row.product.family
+    const known = family ? seen.get(family) : undefined
+    if (known) known.versions++
+    else {
+      const card = { row, versions: 1 }
+      out.push(card)
+      if (family) seen.set(family, card)
+    }
+  }
+  return out
+}
+
+function PartCard({ row, versions, category, data, basis, now, unit, names }: Pick<PageProps, 'data' | 'basis'> & { row: Row; versions: number; category: Category; now: number; unit?: string; names: Record<string, string> }) {
   const { product: p, best } = row
   const last = p.offers.reduce((a, b) => (a.lastSeen > b.lastSeen ? a : b))
   const drop = bestDrop(row, '30d')?.pct ?? null
@@ -109,8 +128,11 @@ function PartCard({ row, category, data, basis, now, unit, names }: Pick<PagePro
   return (
     <li className="card">
       <a className="name" href={partLink(category, p.id)}>
-        {p.model && p.name.endsWith(` ${p.model}`) ? <><strong>{p.name.slice(0, -p.model.length - 1)}</strong> {p.model}</> : <strong>{p.name}</strong>}
+        {p.model && p.name.endsWith(` ${p.model}`)
+          ? <><strong>{p.name.slice(0, -p.model.length - 1)}</strong> {versions > 1 && p.familyCore ? p.familyCore : p.model}</>
+          : <strong>{p.name}</strong>}
       </a>
+      {versions > 1 && <span className="small muted">{versions} versions</span>}
       <div className="card-price">
         {best ? <><Price cents={row.price} /> <span className="small muted">at {names[`shop:${best.shop}`]}</span></>
           : isStale(last, now) ? <><Price cents={priceOf(last, data.manifest, basis)} stale /> <StaleNote at={last.lastSeen} /></>

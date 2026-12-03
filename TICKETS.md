@@ -11,6 +11,9 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
+- [ ] T-058 Corsair "Elite Premium Universal PCIe Cable" listings (Scan) are on the site as 600W supplies; T-020's cable filter misses them. Leave them out.
+- [ ] T-059 Check the PSU families by hand after publishing (142 families, 404 versions): wrong versions grouped, or the same supply split under two labels. The catalogue calls both RM750x SHIFT supplies non-modular, which shows in their labels. Switch on other categories once PSUs look right (`GROUPED` in `src/derive/families.ts`).
+
 - [ ] T-053 Around 06 Dec, check the Amazon product-page lookups: how many Amazon.de pages gave a barcode, how many listings then joined another shop's or matched the catalogue, and whether Amazon refused any (the lookup stops a shop on a refusal). Amazon.co.uk pages show no barcode, only the maker's part number; if that rarely matches, stop reading UK pages.
 - [ ] T-054 One catalogue board name drops its model prefix ("Gigabyte A520 DDR4 M K V2" for the A520M K V2), as the catalogue writes it oddly. Fix if more turn up.
 
@@ -30,6 +33,8 @@ Read at the start of every prompt and checked again before the reply ends.
 - [ ] T-012 Browser extension for the shops that refuse the scraper (after the nine shops work).
 
 ## Done
+
+- [x] T-057 Versions of one supply are one card on the PSU page ("N versions", the first in the current order, so the cheapest when sorted by price) and the part page has a Versions list (label, shops, price; cheapest first). A family is the same maker, wattage and core model once version words (year, colour, SHIFT, V2, ATX 3.1…) are taken out; the label is those words plus a year in the name and any efficiency or modularity that differs within the family. Versions with the same label are joined as one part with several shops (same rules as the code merge): 1,363 → 1,095 supplies, 833 cards. Part numbers with a region code (CP-9020285-UK / -EU / -NA) now match the same catalogue part. PSUs only, as the owner chose. Not committed or published. (03 Dec)
 
 - [x] T-056 Committed T-050, T-052 and T-055 as `540a14e` and published the site: 7,587 products, 105 data files. Saved links to CPUs and listings that were merged into another product now show "Part not found". Not pushed to `origin/main` (not asked). (03 Dec)
 
