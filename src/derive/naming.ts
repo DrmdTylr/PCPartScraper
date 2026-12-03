@@ -37,7 +37,9 @@ export function nameParts(category: Category, brand: string, source: string, spe
     const wifi = pick('wifi')
     const facts = [chipset, pick('memoryType') ?? str(specs.memoryType),
       !wifi || wifi === 'None' ? null : wifi.startsWith('Wi-Fi,') ? 'WiFi' : wifi.replace('Wi-Fi', 'WiFi')]
-    return { lead: join([brand, ...facts]), model: model(source, brand, [...(chipset ? [word(chipset)] : []), ...BOARD_WORDS]) }
+    // The catalogue writes some boards "A520 M K V2" or "X570 I AORUS" for the A520M K V2 and X570I AORUS.
+    const joined = chipset ? source.replace(new RegExp(`(?<![\\w-])(${escape(chipset)})\\s+([MI])(?=[\\s/-]|$)`, 'i'), '$1$2') : source
+    return { lead: join([brand, ...facts]), model: model(joined, brand, [...(chipset ? [word(chipset)] : []), ...BOARD_WORDS]) }
   }
   if (category === 'ram') {
     const capacity = num(specs.capacity)

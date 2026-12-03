@@ -24,6 +24,14 @@ test('motherboard: maker, chipset, memory, WiFi, model', () => {
   )
 })
 
+test('motherboard: the catalogue\'s "A520 M K" keeps the model as A520M K', () => {
+  const board = (source: string, chipset: string) => partName('motherboard', 'Gigabyte', source, {}, { chipset: [chipset], memoryType: ['DDR4'], wifi: ['None'] })
+  assert.equal(board('Gigabyte A520 M K V2 AM4 DDR4 Micro ATX', 'A520'), 'Gigabyte A520 DDR4 A520M K V2')
+  assert.equal(board('Gigabyte X570 I AORUS PRO WIFI Mini ITX AM4', 'X570'), 'Gigabyte X570 DDR4 X570I AORUS PRO')
+  assert.equal(board('Gigabyte A320 M-A PRO AM4 DDR4 Micro ATX', 'A320'), 'Gigabyte A320 DDR4 A320M-A PRO')
+  assert.equal(board('Gigabyte B650 M.2 Edition', 'B650'), 'Gigabyte B650 DDR4 M.2')
+})
+
 test('RAM: maker, modules x size, type, speed, model', () => {
   assert.equal(
     partName('ram', 'TEAMGROUP', 'TEAMGROUP T-Create Expert Black / Gold DDR5-6400 CL32 48GB (2x24GB)', { modules: '2 x 24 GB', capacity: 48, speed: 6400 }, { type: ['DDR5'] }),
