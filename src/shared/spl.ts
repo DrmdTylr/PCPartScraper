@@ -50,11 +50,30 @@ const GRADES = /(?<![a-z])(bronze|silver|gold|platinum|plat\.|titanium)(?![a-z])
 const GENERATIONS = /(?<![a-z0-9])(ii|iii|iv|v[2-9]|gen ?[2-9]|mk ?[2-9])(?![a-z0-9])/g
 const found = (re: RegExp, text: string) => new Set([...text.matchAll(re)].map((m) => m[1]!.replace('plat.', 'platinum').replace(' ', '')))
 
-type Prepared = { unit: SplUnit; brands: string[][]; must: RegExp[]; may: RegExp[]; grades: Set<string>; generations: Set<string> }
+type Prepared = { unit: SplUnit; brands: string[][]; must: RegExp[]; near: boolean[]; may: RegExp[]; grades: Set<string>; generations: Set<string> }
+
+/** How far past the series name its short naming parts may be ("Pure Power" then "13 M"). */
+const NEAR = 30
+/** A part this short ("12", "M", "13 M", "FM") is found all over titles, so it counts only next to the series name. */
+const SHORT = /^(\d{1,2}|[a-z]{1,2}|\d{1,2} [a-z]{1,2})$/
+/**
+ * Every required part is in the text, and the short ones just after the series name in one title. Read anywhere, the
+ * "12" of "1x 12-Pin" and the M of "13 M" would make a Pure Power 13 M a Pure Power 12 M.
+ */
+function namedIn(p: Prepared, texts: string[], text: string): boolean {
+  if (!p.must.every((re) => re.test(text))) return false
+  if (!p.near.some(Boolean)) return true
+  const all = new RegExp(p.must[0]!.source, 'g')
+  return texts.some((t) => [...t.matchAll(all)].some((m) => {
+    const after = t.slice(m.index, m.index + m[0].length + NEAR)
+    return p.must.every((re, i) => !p.near[i] || re.test(after))
+  }))
+}
 let prepared: Prepared[] | null = null
 function prepare(): Prepared[] {
   return (prepared ??= SPL.units.map((unit) => {
     const must: RegExp[] = []
+    const near: boolean[] = []
     const may: RegExp[] = []
     for (const part of [unit.lineup, unit.sub, unit.sub2]) {
       // A part like "2018 / v2" is optional as a whole; the lineup itself always counts.
@@ -62,10 +81,13 @@ function prepare(): Prepared[] {
       const re = partPattern(part)
       if (!re) continue
       if (part !== unit.lineup && words.every((w) => OPTIONAL.test(w))) may.push(re)
-      else must.push(re)
+      else {
+        must.push(re)
+        near.push(part !== unit.lineup && SHORT.test(part.trim().toLowerCase()))
+      }
     }
     const named = [unit.lineup, unit.sub, unit.sub2].join(' ').toLowerCase()
-    return { unit, brands: unit.brands.map(words), must, may, grades: found(GRADES, named), generations: found(GENERATIONS, named) }
+    return { unit, brands: unit.brands.map(words), must, near, may, grades: found(GRADES, named), generations: found(GENERATIONS, named) }
   }))
 }
 
@@ -91,7 +113,7 @@ export function splTier(brand: string | null, texts: string[], wattage: number |
   let best = -1
   let tiers = new Set<string>()
   for (const p of prepare()) {
-    if (!p.brands.some((b) => makerFits(b, maker)) || !wattsFit(p.unit.watts, wattage) || !p.must.every((re) => re.test(text))) continue
+    if (!p.brands.some((b) => makerFits(b, maker)) || !wattsFit(p.unit.watts, wattage) || !namedIn(p, texts, text)) continue
     if (p.grades.size && grades.size && ![...p.grades].some((g) => grades.has(g))) continue
     if ([...generations].some((g) => !p.generations.has(g))) continue
     // More naming parts matched, and optional ones present, make a closer fit.

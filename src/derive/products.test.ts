@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildProducts, fillFromSeries, type Product } from './products.ts'
+import { buildProducts, fillFromSeries, joinGroups, type Product } from './products.ts'
 import type { Part } from '../catalog/catalog.ts'
 import { createMatcher } from '../match/matcher.ts'
 import type { StoredListing } from '../pipeline/store.ts'
@@ -128,4 +128,23 @@ test('a supply without efficiency or modularity takes it from catalogue supplies
   assert.equal(other!.filters.efficiency, undefined)
   assert.equal(sys!.filters.efficiency, undefined)
   assert.deepEqual([said!.filters.efficiency, said!.filters.modular], [['80+ Platinum'], ['Full']])
+})
+
+test('a version that disagrees with the rest does not keep the others of its group apart', () => {
+  const p = (id: string, shop: string, tier: string) =>
+    ({ id: `x-${id}`, category: 'psu', name: 'be quiet! 750W Pure Power 13 M', brand: 'be quiet!', specs: { wattage: 750 }, filters: { tier: [tier] },
+      offers: [{ shop, sku: id, title: id, url: '', price: 1, currency: 'EUR', inStock: true, lastSeen: '', history: [] }] }) as Product
+  const [a, b, c] = [p('a', 's1', 'A'), p('b', 's2', 'B'), p('c', 's3', 'B')]
+  const joined = joinGroups([a, b, c], [[a, b, c]])
+  assert.deepEqual(joined.map((x) => x.offers.map((o) => o.shop).sort()), [['s1'], ['s2', 's3']])
+})
+
+test('the same Amazon product code on Amazon.co.uk and Amazon.de is one part', () => {
+  const out = build([
+    listing({ shop: 'amazon-uk', sku: 'B0CVTJ4964', title: 'ASUS TUF Gaming 1000W Gold Power Supply - White' }),
+    listing({ shop: 'amazon-de', sku: 'B0CVTJ4964', title: 'ASUS TUF Gaming 1000W Gold Gaming Netzteil' }),
+    listing({ shop: 'amazon-de', sku: 'B0BK55S2T5', title: 'ASUS TUF Gaming 1000W Gold Netzteil' }),
+  ], [])
+  assert.deepEqual(out.map((p) => p.offers.map((o) => `${o.shop}:${o.sku}`).sort()).sort(),
+    [['amazon-de:B0BK55S2T5'], ['amazon-de:B0CVTJ4964', 'amazon-uk:B0CVTJ4964']])
 })

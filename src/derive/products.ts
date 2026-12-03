@@ -179,11 +179,16 @@ export function modelCodes(texts: string[]): string[] {
  * Shops rarely give a barcode, so one part is often several products. Products with the same maker, key facts and a model
  * code are joined when nothing they say disagrees (specs, or a filter where they share no option, such as colour or
  * modularity), no shop is in both twice, and at most one is a catalogue part, which keeps its id. A code shared by more
- * than four products is too common to trust. The kept product fills what it lacks from the others.
+ * than four products is too common to trust. The kept product fills what it lacks from the others. Listings with the
+ * same Amazon product code on two Amazon stores join under the same rules.
  */
 export function mergeByCode(products: Product[]): Product[] {
   const byKey = new Map<string, Product[]>()
   for (const p of products) {
+    // Amazon.co.uk and Amazon.de give one product the same code (ASIN), though their titles may differ.
+    for (const o of p.offers) {
+      if (o.shop.startsWith('amazon-')) byKey.set(`asin|${o.sku}`, [...(byKey.get(`asin|${o.sku}`) ?? []), p])
+    }
     const facts = CODE_FACTS[p.category]?.map((k) => p.filters[k]?.join('/') ?? (p.specs[k] === null || p.specs[k] === undefined ? '' : String(p.specs[k])))
     if (!facts || facts.some((f) => !f) || !p.brand) continue
     for (const code of modelCodes([p.name, ...p.offers.map((o) => o.title)])) {
@@ -224,12 +229,17 @@ export function joinGroups(products: Product[], groups: Iterable<Product[]>, max
   }
   for (const group of groups) {
     if (group.length < 2 || group.length > max) continue
-    for (const p of group.slice(1)) {
-      const a = root(group[0]!), b = root(p)
-      if (a === b || !agree(members.get(a)!, members.get(b)!)) continue
-      parent.set(b, a)
-      members.set(a, [...members.get(a)!, ...members.get(b)!])
-    }
+    // Each one joins the first earlier one it agrees with, so one that disagrees with all keeps no others apart.
+    group.forEach((p, i) => {
+      for (const q of group.slice(0, i)) {
+        const a = root(q), b = root(p)
+        if (a === b) return
+        if (!agree(members.get(a)!, members.get(b)!)) continue
+        parent.set(b, a)
+        members.set(a, [...members.get(a)!, ...members.get(b)!])
+        return
+      }
+    })
   }
   const out: Product[] = []
   for (const p of products) {

@@ -118,3 +118,8 @@ test('"PC" and "PSU" are not part of a supply model', () => {
   assert.equal(partName('psu', 'be quiet!', 'be quiet! Pure Power 12 750W 80+ Gold Gaming PSU', { wattage: 750 }, { efficiency: ['80+ Gold'] }), 'be quiet! 750W 80+ Gold Pure Power 12')
   assert.equal(partName('psu', 'Thermaltake', 'Thermaltake Toughpower GT 850W PC', { wattage: 850 }, {}), 'Thermaltake 850W Toughpower GT')
 })
+
+test('PSU: "ATX 3.1-1200W" leaves nothing behind in the model', () => {
+  assert.equal(partName('psu', 'NZXT', 'NZXT C1200 Gold ATX 3.1-1200W Fully Modular Power Supply', { wattage: 1200 }, { efficiency: ['80+ Gold'], modular: ['Full'] }),
+    'NZXT 1200W 80+ Gold Fully Modular C1200')
+})

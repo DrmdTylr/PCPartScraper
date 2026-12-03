@@ -20,6 +20,12 @@ test('override wins', () => {
   assert.deepEqual(r, { partId: 'p1', how: 'override' })
 })
 
+test('an override of "none" keeps a listing unmatched, though the catalogue gives it as a shop id of a part', () => {
+  const p = part('p1', 'psu', 'Lian Li SP Platinum 1000W White SP1000P', { shopIds: { s: ['S1'] } })
+  assert.equal(run(listing('psu', 'Lian Li SP Platinum 1000W White'), [p]).partId, 'p1')
+  assert.deepEqual(run(listing('psu', 'Lian Li SX Platinum 1000W White'), [p], { 's:S1': 'none' }), { partId: null, how: 'override' })
+})
+
 test('an override to an unknown part is an error', () => {
   assert.throws(() => createMatcher([], { 's:S1': 'nope' }), /nope/)
 })

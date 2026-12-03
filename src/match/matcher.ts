@@ -170,11 +170,12 @@ export function createMatcher(parts: Part[], overrides: Record<string, string>):
     if (key) add(`cpu|model|${key}|${partPackaging(p)}`, p)
   }
   const known = new Set(parts.map((p) => p.id))
-  for (const id of Object.values(overrides)) if (!known.has(id)) throw new Error(`override to unknown part ${id}`)
+  // "none" keeps a listing unmatched where the catalogue gives it to the wrong part.
+  for (const id of Object.values(overrides)) if (id !== 'none' && !known.has(id)) throw new Error(`override to unknown part ${id}`)
 
   return (l) => {
     const forced = overrides[`${l.shop}:${l.sku}`]
-    if (forced) return { partId: forced, how: 'override' }
+    if (forced) return { partId: forced === 'none' ? null : forced, how: 'override' }
 
     if (isExcluded(l.title)) return { partId: null, how: 'none' }
 

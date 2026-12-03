@@ -37,3 +37,9 @@ test('spl: the About page names the revision in the table', () => {
   const about = readFileSync(new URL('../web/pages/About.tsx', import.meta.url), 'utf8')
   assert.match(about, new RegExp(`SPL_REVISION = '${SPL.revision.replace('.', '\\.')}'`))
 })
+
+test('spl: a series\' naming parts are read next to its name, not anywhere in the title', () => {
+  // "1x 12-Pin" and the M of "13 M" once made this a Pure Power 12 M (tier A).
+  assert.equal(tier('be quiet!', 'be quiet! Pure Power 13 M 750W, PC-Netzteil schwarz, 1x 12-Pin High Power GPU, 4x PCIe, Kabel-Management, 750 Watt', 750), 'B')
+  assert.equal(tier('be quiet!', 'be quiet! Pure Power 12 M 750W ATX 3.0', 750), 'A')
+})

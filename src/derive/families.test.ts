@@ -39,3 +39,45 @@ test('a wattage is not taken for a year', () => {
   assignFamilies(list, (p) => p.source)
   assert.deepEqual(list.map((p) => p.version), ['Standard', '2023'])
 })
+
+test('one supply written several ways is one family: wattage in the model, hyphens, repeated words, stray marks', () => {
+  const family = (models: [string, number][]) => {
+    const list = models.map(([m, w]) => psu(m, `Maker ${m}`, {}, w))
+    assignFamilies(list, (p) => p.source)
+    return list
+  }
+  const focus = family([['FOCUS GX-750 V4 White', 750], ['Focus GX V4', 750], ['FOCUS GX', 750]])
+  assert.ok(focus[0]!.family && focus.every((p) => p.family === focus[0]!.family))
+  assert.deepEqual(focus.map((p) => p.version), ['V4 White', 'V4', 'Standard'])
+  const core = family([['CORE GX-850-V2', 850], ['CORE GX', 850]])
+  assert.equal(core[0]!.family, core[1]!.family)
+  assert.deepEqual(core.map((p) => p.version), ['V2', 'Standard'])
+  const tuf = family([['TUF Gaming', 1000], ['TUF Gaming Gaming', 1000], ['TUF Gaming 1000G', 1000]])
+  assert.ok(tuf[0]!.family && tuf.every((p) => p.family === tuf[0]!.family))
+  assert.equal(tuf[0]!.familyCore, 'TUF Gaming')
+  const nzxt = family([['C1200 .1-', 1200], ['C1200', 1200]])
+  assert.equal(nzxt[0]!.family, nzxt[1]!.family)
+  // The wattage in a name is not a year, and the family keeps its full name.
+  const mighty = family([['X Mighty 2000', 2000], ['X Mighty', 2000]])
+  assert.equal(mighty[0]!.family, mighty[1]!.family)
+  assert.deepEqual(mighty.map((p) => p.version), ['Standard', 'Standard'])
+  const rm = family([['RM750x', 750], ['RM750x SHIFT', 750]])
+  assert.equal(rm[0]!.familyCore, 'RM750x')
+  // Different series stay apart.
+  const pp = family([['Pure Power 13 M', 750], ['Pure Power 12 M', 750]])
+  assert.equal(pp[0]!.family, undefined)
+})
+
+test('versions that differ only in colour say so; a colour already in the name is not repeated', () => {
+  const list = [
+    psu('GX-850W Pro', 'GameMax GX-850W Pro - Black', { colour: ['Black'] }, 850),
+    psu('GX-850W Pro', 'GameMax GX-850W Pro - White', { colour: ['White'] }, 850),
+    psu('GX-850W Pro Snow', 'GameMax GX-850W Pro Snow', { colour: ['White'] }, 850),
+    psu('GX-850W Pro', 'GameMax GX-850W Pro', {}, 850),
+  ]
+  assignFamilies(list, (p) => p.source)
+  assert.deepEqual(list.map((p) => p.version), ['Black', 'White', 'Snow', 'Standard'])
+  const lit = [psu('VP700', 'VP700 Black', { colour: ['Black', 'RGB'] }, 700), psu('VP700', 'VP700 White', { colour: ['White', 'RGB'] }, 700), psu('VP700', 'VP700 RGB', { colour: ['RGB'] }, 700)]
+  assignFamilies(lit, (p) => p.source)
+  assert.deepEqual(lit.map((p) => p.version), ['Black', 'White', 'Standard'])
+})

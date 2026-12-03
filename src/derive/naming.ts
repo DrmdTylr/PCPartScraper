@@ -93,7 +93,7 @@ const GPU_WORDS = [/\b(?:amd|nvidia|intel)\b/gi, /\b\d{1,2}\s?gb?\b/gi, /\bg?ddr
 const PSU_WORDS = [
   /\b(?:gaming\s+)?(?:psu|pc)\b/gi,
   /\b\d{3,4}\s?w(?:att)?\b/gi, /\b80\s?(?:\+|plus)(?:\s?(?:titanium|platinum|gold|silver|bronze|white|standard))?/gi,
-  /\b(?:titanium|platinum|gold|silver|bronze)\b/gi, /\b(?:fully|full|semi|non)[- ]?modular\b|\bmodular\b/gi, /(?<![\w-])atx(?:\s?3(?:\.\d)?)?(?![\w-])/gi, /\bpcie\s?5(?:\.\d)?\b/gi,
+  /\b(?:titanium|platinum|gold|silver|bronze)\b/gi, /\b(?:fully|full|semi|non)[- ]?modular\b|\bmodular\b/gi, /(?<![\w-])atx(?:\s?3(?:\.\d)?)?(?!\w)(?!-[a-z])/gi, /\bpcie\s?5(?:\.\d)?\b/gi,
 ]
 
 /** What is left of the name once the maker and the facts shown before it are taken out: at most five words. */
