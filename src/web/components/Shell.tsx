@@ -19,6 +19,7 @@ export function Shell({ route, basis, onBasis, theme, onTheme, onLock, builtAt, 
     <>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>Skip to content</a>
       <header className="shell-head">
+        <a className="brand" href="#/">Part prices</a>
         <nav aria-label="Main">
           <a href="#/" {...current(route.page === 'drops')}>Drops</a>
           {CATEGORIES.map((c) => <a key={c} href={`#/c/${c}`} {...current(category === c)}>{CATEGORY_NAMES[c]}</a>)}
