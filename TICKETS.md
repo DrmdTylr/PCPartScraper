@@ -34,6 +34,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-060 Committed T-057 as `465ae04` and published the site: 7,319 products, 105 data files. Saved links to PSU listings joined into another version now show "Part not found". Not pushed to `origin/main` (not asked). (03 Dec)
+
 - [x] T-057 Versions of one supply are one card on the PSU page ("N versions", the first in the current order, so the cheapest when sorted by price) and the part page has a Versions list (label, shops, price; cheapest first). A family is the same maker, wattage and core model once version words (year, colour, SHIFT, V2, ATX 3.1…) are taken out; the label is those words plus a year in the name and any efficiency or modularity that differs within the family. Versions with the same label are joined as one part with several shops (same rules as the code merge): 1,363 → 1,095 supplies, 833 cards. Part numbers with a region code (CP-9020285-UK / -EU / -NA) now match the same catalogue part. PSUs only, as the owner chose. Not committed or published. (03 Dec)
 
 - [x] T-056 Committed T-050, T-052 and T-055 as `540a14e` and published the site: 7,587 products, 105 data files. Saved links to CPUs and listings that were merged into another product now show "Part not found". Not pushed to `origin/main` (not asked). (03 Dec)
