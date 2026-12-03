@@ -81,7 +81,12 @@ test('an allowed site passes', () => {
   const { dist } = setup()
   checkSite(dist, ['Secret title'])
 })
-for (const path of ['.env', 'data/prices.db', 'data/x.json', 'assets/app.js.map', 'notes.txt', 'data/b1/.env']) {
+test('logo pictures may be published', () => {
+  const { dist } = setup()
+  writeFileSync(join(dist, 'assets/amd-dark-D80XjZRo.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47]))
+  checkSite(dist, [])
+})
+for (const path of ['.env', 'data/prices.db', 'data/x.json', 'assets/app.js.map', 'assets/x.svg', 'data/logo.png', 'notes.txt', 'data/b1/.env']) {
   test(`refuses to publish ${path}`, () => {
     const { dist } = setup()
     writeFileSync(join(dist, path), 'x')
