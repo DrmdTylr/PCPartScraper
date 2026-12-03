@@ -1,4 +1,5 @@
 import { load } from 'cheerio'
+import { toGtin14 } from '../catalog/catalog.ts'
 import type { Category, Currency, Shop } from '../shared/types.ts'
 import { toPage } from './page.ts'
 
@@ -38,6 +39,14 @@ function amazon(s: Setup): Shop {
       const next = href && URL.canParse(href, url) && new URL(href, url).host === s.host ? new URL(href, url).href : null
       // Search results are capped and reordered, so a missing product does not mean it was removed.
       return toPage(this, category, url, cards, { next, partial: true })
+    },
+    // Product pages are read only for listings the catalogue does not match, a few per run (docs/terms-review.md).
+    parseProduct(html) {
+      const $ = load(html)
+      const row = (label: RegExp) => $('th').filter((_, e) => label.test($(e).text().trim())).first().next('td').text().trim()
+      const ean = toGtin14(row(/^(Global Trade Identification Number|EAN)$/i).replace(/\D/g, ''))
+      const mpn = row(/^(Hersteller-Teilenummer|Manufacturer Part Number|Part Number|Item model number|Hersteller-Modellnummer|Modellnummer)$/i).replace(/^‎/, '')
+      return { ...(ean ? { ean } : {}), ...(mpn ? { mpn } : {}) }
     },
   }
 }

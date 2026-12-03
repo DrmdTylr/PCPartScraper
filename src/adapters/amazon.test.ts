@@ -72,3 +72,11 @@ test('Amazon title spellings still agree with the catalogue', () => {
   const l = amazonUk.parse(page([card({ asin: 'B0DKFMSMYK', title: 'AMD RYZEN ™ 7 9800X 3D Desktop Processor', price: '£299.99' })]), UK, 'cpu').listings[0]!
   assert.deepEqual(match(l), { partId: 'p', how: 'shopId' })
 })
+
+test('a product page gives its barcode and part number', () => {
+  const html = `<table id="productDetails_techSpec_section_1">
+    <tr><th class="a-color-secondary"> Hersteller-Teilenummer </th><td> &lrm;306-7ZP8B11-CE0 </td></tr>
+    <tr><th> Global Trade Identification Number   </th><td> 04711377084284 </td></tr></table>`
+  assert.deepEqual(amazonDe.parseProduct!(html), { ean: '04711377084284', mpn: '306-7ZP8B11-CE0' })
+  assert.deepEqual(amazonUk.parseProduct!('<table><tr><th>Brand</th><td>MSI</td></tr></table>'), {})
+})

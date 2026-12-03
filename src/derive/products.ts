@@ -7,7 +7,7 @@ import { splTier } from '../shared/spl.ts'
 import { isExcluded } from '../shared/money.ts'
 import type { Category, Listing } from '../shared/types.ts'
 import type { Offer, Point } from './prices.ts'
-import { partName } from './naming.ts'
+import { nameParts } from './naming.ts'
 import { brandOf, flattenSpecs, inScope, titleSpecs, type Specs } from './specs.ts'
 
 export type Product = {
@@ -15,6 +15,8 @@ export type Product = {
   /** The options each of the site's filters puts this part in (see shared/filters.ts). */
   filters: Record<string, string[]>
   offers: Offer[]
+  /** The model words at the end of the name, shown plain after the bold maker and facts (derive/naming.ts). */
+  model?: string
 }
 
 const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16)
@@ -112,10 +114,96 @@ export function buildProducts(
     for (const [key, n] of Object.entries(numbers)) if (typeof p.specs[key] !== 'number') p.specs[key] = n
     const brand = choices.brand?.[0]
     if (brand && brand !== 'Other') p.brand = brand
-    p.name = partName(p.category, p.brand, p.name, p.specs, choices)
   }
-  fillGpuTdp([...products.values()])
-  return [...products.values()]
+  const merged = mergeByCode([...products.values()])
+  for (const p of merged) {
+    const { lead, model } = nameParts(p.category, p.brand, p.name, p.specs, p.filters)
+    p.name = model ? `${lead} ${model}` : lead
+    if (model) p.model = model
+  }
+  fillGpuTdp(merged)
+  return mergeSameCpus(merged)
+}
+
+/** The facts two listings must share, besides maker and model code, to be the same part. */
+const CODE_FACTS: Partial<Record<Category, string[]>> = {
+  psu: ['wattage'], gpu: ['chipset', 'vram'], motherboard: ['chipset', 'memoryType'], ram: ['type', 'capacity', 'speed'], storage: ['capacity'],
+}
+/** Words with letters and digits that are specs or connectors, not a model code. */
+const NOT_CODE = /^(?:\d+(?:W|WATTS?|GB|TB|G|T|MHZ|MT|MM|RPM|A|V|NM|MBS?|CM|PIN|P|X|K)|G?DDR\d\w*|PCIE\w*|12VHPWR|12V\w*|ATX\w*|SFX\w*|CL\d+|\d+X\d+\w*|X\d+|GEN\d\w*|M2\w*|NVME\w*|SATA\w*|HDMI\w*|DP\d\w*|USB\w*|WIFI\w*|AX\d+|BE\d+|AM\d|LGA\d+|[ABHQWXZ]\d{3}E?|(?:RTX|GTX|RX|ARC)\d+\w*|80PLUS\w*|C\d{2})$/
+
+/** Model codes in a part's name and titles, such as A750GL, GX-1000 (as GX1000) or CMK32GX5M2B6000C36. */
+export function modelCodes(texts: string[]): string[] {
+  const out = new Set<string>()
+  for (const token of texts.join(' ').toUpperCase().replace(/[™®©]/g, '').split(/[^A-Z0-9-]+/)) {
+    for (const t of [token.replace(/-/g, ''), ...token.split('-')]) {
+      if (t.length >= 4 && /\d/.test(t) && /[A-Z]/.test(t) && !/[A-Z]{6}/.test(t) && !NOT_CODE.test(t)) out.add(t)
+    }
+  }
+  return [...out]
+}
+
+/**
+ * Shops rarely give a barcode, so one part is often several products. Products with the same maker, key facts and a model
+ * code are joined when nothing they say disagrees (specs, or a filter where they share no option, such as colour or
+ * modularity), no shop is in both twice, and at most one is a catalogue part, which keeps its id. A code shared by more
+ * than four products is too common to trust. The kept product fills what it lacks from the others.
+ */
+export function mergeByCode(products: Product[]): Product[] {
+  const parent = new Map<Product, Product>()
+  const root = (p: Product): Product => {
+    let r = p
+    while (parent.get(r) !== r) r = parent.get(r)!
+    return r
+  }
+  const members = new Map<Product, Product[]>()
+  for (const p of products) {
+    parent.set(p, p)
+    members.set(p, [p])
+  }
+  const byKey = new Map<string, Product[]>()
+  for (const p of products) {
+    const facts = CODE_FACTS[p.category]?.map((k) => p.filters[k]?.join('/') ?? (p.specs[k] === null || p.specs[k] === undefined ? '' : String(p.specs[k])))
+    if (!facts || facts.some((f) => !f) || !p.brand) continue
+    for (const code of modelCodes([p.name, ...p.offers.map((o) => o.title)])) {
+      const key = [p.category, p.brand.toLowerCase(), ...facts, code].join('|')
+      byKey.set(key, [...(byKey.get(key) ?? []), p])
+    }
+  }
+  // A version marker names a different part (Focus GX-1000 and Focus V4 GX-1000; VENTUS 3X OC and VENTUS 3X OC PLUS).
+  const marks = (ps: Product[]) => [...new Set(ps.flatMap((p) => [p.name, ...p.offers.map((o) => o.title)])
+    .flatMap((t) => t.toLowerCase().match(p0(ps).category === 'gpu' ? /\b(?:ii|iii|iv|v[2-5]|plus)\b/g : /\b(?:ii|iii|iv|v[2-5])\b/g) ?? []))].sort().join()
+  const p0 = (ps: Product[]) => ps[0]!
+  const agree = (a: Product[], b: Product[]) => {
+    if (marks(a) !== marks(b)) return false
+    if (a.filter((p) => !p.id.startsWith('x-')).length + b.filter((p) => !p.id.startsWith('x-')).length > 1) return false
+    const shops = new Set(a.flatMap((p) => p.offers.map((o) => o.shop)))
+    if (b.some((p) => p.offers.some((o) => shops.has(o.shop)))) return false
+    return a.every((x) => b.every((y) => !contradicts(x.specs, y.specs)
+      && Object.entries(x.filters).every(([k, v]) => k === 'misc' || !y.filters[k] || v.some((o) => y.filters[k]!.includes(o)))))
+  }
+  for (const group of byKey.values()) {
+    if (group.length < 2 || group.length > 4) continue
+    for (const p of group.slice(1)) {
+      const a = root(group[0]!), b = root(p)
+      if (a === b || !agree(members.get(a)!, members.get(b)!)) continue
+      parent.set(b, a)
+      members.set(a, [...members.get(a)!, ...members.get(b)!])
+    }
+  }
+  const out: Product[] = []
+  for (const p of products) {
+    if (root(p) !== p) continue
+    const [keep, ...rest] = [...members.get(p)!].sort((x, y) => Number(!y.id.startsWith('x-')) - Number(!x.id.startsWith('x-'))
+      || y.offers.length - x.offers.length || (x.id < y.id ? -1 : 1))
+    for (const q of rest) {
+      keep!.offers.push(...q.offers)
+      for (const [k, v] of Object.entries(q.specs)) if ((keep!.specs[k] === null || keep!.specs[k] === undefined) && v !== null && v !== undefined) keep!.specs[k] = v
+      for (const [k, v] of Object.entries(q.filters)) if (!keep!.filters[k] && k !== 'misc') keep!.filters[k] = v
+    }
+    out.push(keep!)
+  }
+  return out
 }
 
 /** Cards without a TDP take the middle figure of the catalogue's cards with the same chip, so the TDP slider finds them. */
@@ -130,4 +218,27 @@ export function fillGpuTdp(products: Product[]): void {
     const known = typeof p.specs.chipset === 'string' ? byChip.get(p.specs.chipset)?.sort((a, b) => a - b) : undefined
     if (typeof p.specs.tdp !== 'number' && known?.length) p.specs.tdp = known[Math.floor(known.length / 2)]!
   }
+}
+
+/**
+ * CPU names are only maker, series and model number, so one chip sold boxed and as a tray, or listed by a shop the
+ * catalogue does not match, gives several products with the same name. The owner wants them as one: the catalogue part
+ * with the most offers takes the others' offers, and fills specs it lacks from them.
+ */
+export function mergeSameCpus(products: Product[]): Product[] {
+  const groups = new Map<string, Product[]>()
+  for (const p of products) if (p.category === 'cpu') groups.set(p.name, [...(groups.get(p.name) ?? []), p])
+  const gone = new Set<Product>()
+  for (const group of groups.values()) {
+    if (group.length < 2) continue
+    const [first, ...rest] = [...group].sort((a, b) =>
+      Number(b.id.startsWith('x-') ? 0 : 1) - Number(a.id.startsWith('x-') ? 0 : 1) || b.offers.length - a.offers.length || (a.id < b.id ? -1 : 1))
+    const keep = first!
+    for (const p of rest) {
+      for (const o of p.offers) if (!keep.offers.some((k) => k.shop === o.shop && k.sku === o.sku)) keep.offers.push(o)
+      for (const [k, v] of Object.entries(p.specs)) if ((keep.specs[k] === null || keep.specs[k] === undefined) && v !== null && v !== undefined) keep.specs[k] = v
+      gone.add(p)
+    }
+  }
+  return products.filter((p) => !gone.has(p))
 }

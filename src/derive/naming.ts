@@ -13,6 +13,12 @@ import type { Specs } from './specs.ts'
  *   PSU          maker, wattage, efficiency, modularity, model    Montech 850W 80+ Gold Fully Modular CENTURY
  */
 export function partName(category: Category, brand: string, source: string, specs: Specs, filters: Record<string, string[]>): string {
+  const { lead, model } = nameParts(category, brand, source, specs, filters)
+  return join([lead, model])
+}
+
+/** The name in two parts: the maker and facts (shown bold), and the model words after them (shown plain; empty for CPUs). */
+export function nameParts(category: Category, brand: string, source: string, specs: Specs, filters: Record<string, string[]>): { lead: string; model: string } {
   const str = (v: unknown) => (typeof v === 'string' && v ? v : null)
   const num = (v: unknown) => (typeof v === 'number' && v > 0 ? v : null)
   const pick = (key: string) => filters[key]?.[0] ?? null
@@ -22,41 +28,42 @@ export function partName(category: Category, brand: string, source: string, spec
     if (m) {
       const name = `${m.number}${m.letters.toUpperCase()}`
       const series = m.family === 'Ryzen' ? `Ryzen ${m.tier} ${name}` : m.family === 'Ultra' ? `Core Ultra ${m.tier} ${name}` : `Core i${m.tier}-${name}`
-      return `${m.maker} ${series}`
+      return { lead: `${m.maker} ${series}`, model: '' }
     }
-    return join([brand, model(source, brand, CPU_WORDS)])
+    return { lead: join([brand, model(source, brand, CPU_WORDS)]), model: '' }
   }
   if (category === 'motherboard') {
     const chipset = pick('chipset') ?? str(specs.chipset)
     const wifi = pick('wifi')
     const facts = [chipset, pick('memoryType') ?? str(specs.memoryType),
       !wifi || wifi === 'None' ? null : wifi.startsWith('Wi-Fi,') ? 'WiFi' : wifi.replace('Wi-Fi', 'WiFi')]
-    return join([brand, ...facts, model(source, brand, [...(chipset ? [word(chipset)] : []), ...BOARD_WORDS])])
+    return { lead: join([brand, ...facts]), model: model(source, brand, [...(chipset ? [word(chipset)] : []), ...BOARD_WORDS]) }
   }
   if (category === 'ram') {
     const capacity = num(specs.capacity)
     const sticks = Number(String(specs.modules ?? '').match(/^(\d+) x/)?.[1] ?? pick('sticks') ?? 0)
     const size = String(specs.modules ?? '').match(/x (\d+) GB/)?.[1] ?? (sticks && capacity ? String(capacity / sticks) : null)
     const speed = num(specs.speed)
-    const facts = [sticks && size ? `${sticks}x${size}GB` : capacity ? `${capacity}GB` : null, pick('type') ?? str(specs.type), speed ? `${speed}MHz` : null]
-    return join([brand, ...facts, model(source, brand, RAM_WORDS)])
+    // A kit that does not say how many sticks it has is taken as one stick.
+    const facts = [sticks && size ? `${sticks}x${size}GB` : capacity ? `1x${capacity}GB` : null, pick('type') ?? str(specs.type), speed ? `${speed}MHz` : null]
+    return { lead: join([brand, ...facts]), model: model(source, brand, RAM_WORDS) }
   }
   if (category === 'storage') {
     const gb = num(specs.capacity)
     const facts = [gb ? (gb >= 1000 ? `${+(gb / 1000).toFixed(2)}TB` : `${gb}GB`) : null, str(specs.formFactor) ?? pick('formFactor'), str(specs.type) ?? pick('type')]
-    return join([brand, ...facts, model(source, brand, DRIVE_WORDS)])
+    return { lead: join([brand, ...facts]), model: model(source, brand, DRIVE_WORDS) }
   }
   if (category === 'gpu') {
     const chipset = pick('chipset') ?? str(specs.chipset)
     const vram = num(specs.vram)
     const facts = [chipset, vram ? `${vram}GB` : null, pick('vramType') ?? str(specs.vramType)]
     const chip = chipset ? [new RegExp(`\\b(?:geforce\\s*|radeon\\s*|arc\\s*)?${chipset.replace(/^(GeForce|Radeon|Arc)\s+/, '').split(/\s+/).map(escape).join('\\s*')}\\b`, 'gi')] : []
-    return join([brand, ...facts, model(source, brand, [...chip, ...GPU_WORDS])])
+    return { lead: join([brand, ...facts]), model: model(source, brand, [...chip, ...GPU_WORDS]) }
   }
   const watts = num(specs.wattage)
   const modular = pick('modular')
   const facts = [watts ? `${watts}W` : null, pick('efficiency'), modular === 'Full' ? 'Fully Modular' : modular]
-  return join([brand, ...facts, model(source, brand, PSU_WORDS)])
+  return { lead: join([brand, ...facts]), model: model(source, brand, PSU_WORDS) }
 }
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -82,6 +89,7 @@ const DRIVE_WORDS = [
 ]
 const GPU_WORDS = [/\b(?:amd|nvidia|intel)\b/gi, /\b\d{1,2}\s?gb?\b/gi, /\bg?ddr\dx?\b/gi, /\bpci-?e(?:xpress)?(?:\s?\d(?:\.\d)?)?\b/gi]
 const PSU_WORDS = [
+  /\b(?:gaming\s+)?(?:psu|pc)\b/gi,
   /\b\d{3,4}\s?w(?:att)?\b/gi, /\b80\s?(?:\+|plus)(?:\s?(?:titanium|platinum|gold|silver|bronze|white|standard))?/gi,
   /\b(?:titanium|platinum|gold|silver|bronze)\b/gi, /\b(?:fully|full|semi|non)[- ]?modular\b|\bmodular\b/gi, /(?<![\w-])atx(?:\s?3(?:\.\d)?)?(?![\w-])/gi, /\bpcie\s?5(?:\.\d)?\b/gi,
 ]

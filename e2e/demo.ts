@@ -41,7 +41,7 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
     const base = 30000 + i * 700
     return {
       id: `gpu-${String(i).padStart(3, '0')}`, category: 'gpu' as Category, brand: ['Zotac', 'Palit', 'Sapphire'][i % 3]!,
-      name: `${['Zotac', 'Palit', 'Sapphire'][i % 3]} Vortex ${100 + i}`,
+      name: `${['Zotac', 'Palit', 'Sapphire'][i % 3]} Vortex ${100 + i}`, model: `${100 + i}`,
       specs: { chipset: CHIPS[i % 12]!, maker: i % 12 < 7 ? 'NVIDIA' : 'AMD', vram: [8, 12, 16][i % 3]!, color: i % 4 ? 'Black' : null, length: 200 + i },
       offers: [
         offer('elm', `e${i}`, now, i % 10 === 0 ? [[age(95), base], [2, Math.round(base * 0.88)]] : [[age(95), base]]),

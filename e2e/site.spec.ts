@@ -125,9 +125,9 @@ test('estimate to Ireland', async ({ page }) => {
   await expect(page.getByRole('row', { name: /Ash Parts/ })).toContainText('€568.95')
   await expect(page.getByRole('row', { name: /Elm Hardware/ })).toContainText('Not known')
   await page.getByRole('button', { name: 'To Ireland (estimate)' }).click()
-  await expect(page.locator('.part-top')).toContainText('€568.95')
+  await expect(page.locator('.part-best')).toContainText('€568.95')
   await page.reload()
-  await expect(page.locator('.part-top')).toContainText('€568.95')
+  await expect(page.locator('.part-best')).toContainText('€568.95')
 })
 
 test('graph: ranges, pointer, keyboard and table', async ({ page }) => {

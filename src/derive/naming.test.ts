@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { partName } from './naming.ts'
+import { nameParts, partName } from './naming.ts'
 
 test('CPU: maker, series, name', () => {
   assert.equal(partName('cpu', 'AMD', 'AMD Ryzen 7 9800X3D 8-Core Processor', {}, {}), 'AMD Ryzen 7 9800X3D')
@@ -94,4 +94,19 @@ test('shop-title noise is left out of the model', () => {
   assert.equal(partName('ram', 'ADATA', 'ADATA XPG LANCER 32GB DDR5 6000MHz EXPO/XMP C30 Dual-Channel Kit', { capacity: 32, speed: 6000 }, { type: ['DDR5'], sticks: ['2'] }), 'ADATA 2x16GB DDR5 6000MHz XPG LANCER')
   assert.equal(partName('storage', 'Samsung', 'Samsung 990 PRO 4TB NVMe 7450MB/s Read 6900MB/s Write', { capacity: 4000, type: 'SSD' }, {}), 'Samsung 4TB SSD 990 PRO')
   assert.equal(partName('gpu', 'MSI', 'MSI GeForce RTX 5080 16GB GDDR7 Ventus 3X OC White PCI-Express 5.0', { chipset: 'GeForce RTX 5080', vram: 16, vramType: 'GDDR7' }, {}), 'MSI GeForce RTX 5080 16GB GDDR7 Ventus 3X OC White')
+})
+
+test('RAM that does not say how many sticks is one stick', () => {
+  assert.equal(partName('ram', 'G.SKILL', 'G.SKILL Value 4GB DDR4 2133MHz', { capacity: 4, speed: 2133 }, { type: ['DDR4'] }), 'G.SKILL 1x4GB DDR4 2133MHz Value')
+})
+
+test('the model is kept apart so the site can show it plain; CPUs have none', () => {
+  assert.deepEqual(nameParts('psu', 'Montech', 'Montech CENTURY 850W', { wattage: 850 }, { efficiency: ['80+ Gold'], modular: ['Full'] }),
+    { lead: 'Montech 850W 80+ Gold Fully Modular', model: 'CENTURY' })
+  assert.deepEqual(nameParts('cpu', 'Intel', 'Intel Core i3-12100F Boxed Processor 4 Cores', {}, {}), { lead: 'Intel Core i3-12100F', model: '' })
+})
+
+test('"PC" and "PSU" are not part of a supply model', () => {
+  assert.equal(partName('psu', 'be quiet!', 'be quiet! Pure Power 12 750W 80+ Gold Gaming PSU', { wattage: 750 }, { efficiency: ['80+ Gold'] }), 'be quiet! 750W 80+ Gold Pure Power 12')
+  assert.equal(partName('psu', 'Thermaltake', 'Thermaltake Toughpower GT 850W PC', { wattage: 850 }, {}), 'Thermaltake 850W Toughpower GT')
 })

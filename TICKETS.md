@@ -11,6 +11,11 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
+- [ ] T-053 Around 06 Dec, check the Amazon product-page lookups: how many Amazon.de pages gave a barcode, how many listings then joined another shop's or matched the catalogue, and whether Amazon refused any (the lookup stops a shop on a refusal). Amazon.co.uk pages show no barcode, only the maker's part number; if that rarely matches, stop reading UK pages.
+- [ ] T-054 One catalogue board name drops its model prefix ("Gigabyte A520 DDR4 M K V2" for the A520M K V2), as the catalogue writes it oddly. Fix if more turn up.
+
+- [ ] T-051 **(ask)** After merging by model code, 401 of 1,363 PSUs still have no efficiency in the name and 972 no modularity (was 442 / 1,048 of 1,448). Nearly all are shop listings the catalogue does not match whose titles do not say it (Alternate: 359 / 439 of 439; AWD-IT and Overclockers write the grade but almost never modularity; Paradigit and Aquatuning neither). Only 4 catalogue supplies lack efficiency (Xilence XP500R6, XP600R6, Tecnoware Free Silent, Corsair RM650e: the catalogue leaves it blank). Owner picks a fix: read it from the shop's product page, take it from a catalogue supply of the same maker, series and wattage, or leave it.
+
 - [ ] T-047 Part cards on category pages get a picture at the top, as in the owner's screenshot (an empty space is not kept for it yet). Needs a source for images (shop listing images or the catalogue) and a decision on storing or linking them.
 - [ ] T-048 Search on a category page now looks only at the new short names, so words dropped from them (form factor, socket, "Graphics Card", words after the fifth model word) no longer match. Check after publishing whether that is missed; if so, publish the original name for search too.
 
@@ -25,6 +30,12 @@ Read at the start of every prompt and checked again before the reply ends.
 - [ ] T-012 Browser extension for the shops that refuse the scraper (after the nine shops work).
 
 ## Done
+
+- [x] T-055 Part pages follow the owner's screenshot: on the left, folding "General specifications" (every spec in two columns, "Unknown" where not known) and "Product information" (maker, model, category, shops, tracked since); on the right, a category tag, the name, a box with the category's key facts, the best price in green with its shop and "Open at shop", the shops table (availability tag, last checked, estimate to Ireland, price, "Go to shop" per shop), then the price history. On a phone the left panels go below and each shop is a small block. Variants left out as asked; the picture waits on T-047. Not committed or published. (03 Dec)
+
+- [x] T-052 The same part from several shops is one listing more often. (1) Listings with the same maker, key facts (PSU wattage; GPU chip and memory; board chipset and memory; RAM type, size and speed; drive capacity) and a model code (A750GL, GX-1000, UD1300GM) join when nothing they say disagrees: specs, filter options such as colour or modularity, version markers (V4, II, OC PLUS), no shop twice, at most one catalogue part. A code on more than four products is ignored. 7,974 → 7,606 products; PSUs with 2+ shops 68 → 122. Joined listings fill each other's gaps, so names gain efficiency and modularity. (2) Amazon product pages are now read for listings the catalogue does not match (25 per store per run, once each), for the barcode ("Global Trade Identification Number", Amazon.de only) and part number; the owner allowed this and the terms note says so. Not committed or published. (03 Dec)
+
+- [x] T-050 Card names show the maker and facts in bold and the model words plain (`model` is published with each part). RAM that does not say how many sticks is named 1x<size>. CPU names are maker, series and model number only, and CPUs with the same name are one part with every shop (the catalogue part with most offers keeps its id; 171 CPUs, was about 320; links saved to the others break). "PC" and "PSU" are dropped from supply models. Not committed or published. (03 Dec)
 
 - [x] T-049 Committed the cards and new names as `7dd97f1` and published the site: 8,125 products, 105 data files. Shop-title leftovers ("Dual-Channel", "C30", "EXPO/XMP", read speeds, "PCI-Express") are taken out of names first. Not pushed to `origin/main` (not asked). (03 Dec)
 

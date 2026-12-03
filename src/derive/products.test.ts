@@ -23,11 +23,33 @@ test('matched listings from two shops are one product with catalogue specs', () 
   assert.equal(p?.specs.modular, 'Full')
   assert.equal(p?.offers[0]?.history.length, 1)
 })
-test('unmatched listings join only on the same valid barcode', () => {
+test('unmatched listings without a model code join only on the same valid barcode', () => {
   const ean = '00730143315289'
-  assert.equal(build([listing({ ean }), listing({ shop: 't', ean })]).length, 1)
-  assert.equal(build([listing({}), listing({ shop: 't' })]).length, 2)
-  assert.equal(build([listing({ ean: '1' }), listing({ shop: 't', ean: '1' })]).length, 2)
+  const plain = { title: 'Corsair 850W Gold' }
+  assert.equal(build([listing({ ...plain, ean }), listing({ ...plain, shop: 't', ean })]).length, 1)
+  assert.equal(build([listing(plain), listing({ ...plain, shop: 't' })]).length, 2)
+  assert.equal(build([listing({ ...plain, ean: '1' }), listing({ ...plain, shop: 't', ean: '1' })]).length, 2)
+})
+test('unmatched listings from different shops join on maker, key facts and model code', () => {
+  const merged = build([
+    listing({ shop: 'a', sku: '1', title: 'MSI MAG A750GL PCIE5 - 750W 80 Plus Gold Netzteil' }),
+    listing({ shop: 'b', sku: '2', title: 'MSI MAG A750GL PCIE5 750W, PC-Netzteil schwarz' }),
+    listing({ shop: 'c', sku: '3', title: 'MSI MAG A750GL 750W Fully Modular Power Supply' }),
+  ])
+  assert.equal(merged.length, 1)
+  assert.equal(merged[0]!.offers.length, 3)
+  // Each listing filled in what the others lacked.
+  assert.equal(merged[0]!.name, 'MSI 750W 80+ Gold Fully Modular MAG A750GL')
+})
+test('a model code does not join different wattages, colours, modularity or two listings from one shop', () => {
+  const two = (a: string, b: string, shop = 'b') => build([listing({ shop: 'a', sku: '1', title: a }), listing({ shop, sku: '2', title: b })]).length
+  assert.equal(two('MSI MAG A750GL 750W', 'MSI MAG A750GL 850W'), 2)
+  assert.equal(two('Corsair RM850x 850W White', 'Corsair RM850x 850W Black'), 2)
+  assert.equal(two('Corsair RM850x 850W Fully Modular', 'Corsair RM850x 850W Semi-Modular'), 2)
+  assert.equal(two('MSI MAG A750GL 750W', 'MSI MAG A750GL 750W', 'a'), 2)
+  assert.equal(two('SeaSonic Focus GX-1000 1000W', 'SeaSonic Focus V4 GX-1000 1000W'), 2)
+  // Connector names are not model codes.
+  assert.equal(two('Asus ROG Strix 1000W 12VHPWR', 'Asus TUF Gaming 1000W 12VHPWR'), 2)
 })
 test('the same barcode in two categories stays apart', () => {
   const ean = '00730143315289'
@@ -74,4 +96,15 @@ test('ids are stable, safe and unique', () => {
   assert.deepEqual([...a].sort(), b)
   assert.equal(new Set(a).size, a.length)
   for (const id of a) assert.match(id, /^[a-z0-9-]{4,64}$/)
+})
+
+test('CPUs with the same name are one product with every shop', async () => {
+  const { mergeSameCpus } = await import('./products.ts')
+  const cpu = (id: string, shop: string, specs = {}) => ({ id, category: 'cpu' as const, name: 'Intel Core i3-12100F', brand: 'Intel', specs, filters: {},
+    offers: [{ shop, sku: shop, title: '', url: '', price: 100, currency: 'GBP' as const, inStock: true, lastSeen: '2026-01-01T00:00:00Z', history: [] }] })
+  const out = mergeSameCpus([cpu('x-1', 'amazon', { cores: 4 }), cpu('part-a', 'scan', { cores: null }), cpu('x-2', 'alternate'),
+    { ...cpu('part-b', 'scan'), name: 'Intel Core i3-12100' }])
+  assert.deepEqual(out.map((p) => p.id), ['part-a', 'part-b'])
+  assert.deepEqual(out[0]!.offers.map((o) => o.shop).sort(), ['alternate', 'amazon', 'scan'])
+  assert.equal(out[0]!.specs.cores, 4)
 })

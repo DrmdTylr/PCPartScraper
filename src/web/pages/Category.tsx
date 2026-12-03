@@ -108,7 +108,9 @@ function PartCard({ row, category, data, basis, now, unit, names }: Pick<PagePro
   const specs = COLUMNS[category].map((k) => [SPECS[category].find((d) => d.key === k), p.specs[k]] as const).filter(([, v]) => v !== null && v !== undefined)
   return (
     <li className="card">
-      <a className="name" href={partLink(category, p.id)}>{p.name}</a>
+      <a className="name" href={partLink(category, p.id)}>
+        {p.model && p.name.endsWith(` ${p.model}`) ? <><strong>{p.name.slice(0, -p.model.length - 1)}</strong> {p.model}</> : <strong>{p.name}</strong>}
+      </a>
       <div className="card-price">
         {best ? <><Price cents={row.price} /> <span className="small muted">at {names[`shop:${best.shop}`]}</span></>
           : isStale(last, now) ? <><Price cents={priceOf(last, data.manifest, basis)} stale /> <StaleNote at={last.lastSeen} /></>

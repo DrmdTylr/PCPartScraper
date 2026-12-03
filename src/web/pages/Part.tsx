@@ -9,7 +9,7 @@ import { PriceChart, type Series } from '../components/PriceChart.tsx'
 import { Title } from '../components/Title.tsx'
 import { useNow } from '../hooks.ts'
 import { useAsync } from '../data/useAsync.ts'
-import { SPECS } from '../filters/defs.ts'
+import { COLUMNS, SPECS } from '../filters/defs.ts'
 import { CATEGORY_NAMES } from '../route.ts'
 import { priceOf, toRows } from '../rows.ts'
 
@@ -49,65 +49,90 @@ export function Part({ data, basis, reload, category, id }: PageProps & { catego
     || (priceOf(a, manifest, basis) ?? Infinity) - (priceOf(b, manifest, basis) ?? Infinity))
   const low = row.current.find((o) => o.low)?.low
   const since = p.offers.map((o) => o.since).sort()[0]
-  const specs = SPECS[category].filter((d) => d.key !== 'perUnit' && p.specs[d.key] !== null && p.specs[d.key] !== undefined)
+
+  const shown = (key: string, unit?: string): string | null => {
+    const v = p.specs[key] ?? p.filters[key]?.join(', ') ?? null
+    return v === null || v === undefined || v === '' ? null : v === true ? 'Yes' : v === false ? 'No' : `${v}${unit && typeof v === 'number' ? ` ${unit}` : ''}`
+  }
+  const facts = COLUMNS[category].map((k) => SPECS[category].find((d) => d.key === k)!).filter(Boolean)
+  const info: [string, string | null][] = [
+    ['Manufacturer', p.brand || null], ['Model', p.model ?? null], ['Category', CATEGORY_NAMES[category]],
+    ['Shops', String(new Set(p.offers.map((o) => o.shop)).size)], ['Tracked since', since ? formatDay(since) : null],
+  ]
 
   return (
-    <div className="stack">
-      <div className="part-top">
-        <div className="stack">
-          <a href={`#/c/${category}`}>{CATEGORY_NAMES[category]}</a>
-          <Title>{p.name}</Title>
-          {low && <span><span className="badge">{low.matches ? 'Matches the lowest' : 'Lowest'} since tracking began ({formatDay(low.since)})</span></span>}
-        </div>
-        {row.best ? (
-          <div className="row">
-            <div><div className="now"><Price cents={row.price} /></div><div className="small muted">{basis === 'landed' ? 'estimate to Ireland, from ' : 'at '}{shop(row.best.shop)?.name}</div></div>
-            <ShopLink className="button primary" url={row.best.url} host={shop(row.best.shop)?.host ?? ''}>Open at shop</ShopLink>
-          </div>
-        ) : <span className="muted">{basis === 'landed' ? 'No estimate available' : 'No current price in stock'}</span>}
-      </div>
-
-      <section className="panel" aria-labelledby="history">
-        <div><h2 id="history">Price history</h2><p className="small muted">In euro, at the exchange rate of the day each price was recorded.{since ? ` Recorded since ${formatDay(since)}.` : ''}</p></div>
-        {series.length ? <PriceChart series={series} now={now} /> : <p className="muted">No price has been recorded for this part yet.</p>}
-      </section>
-
-      <section className="stack" aria-labelledby="shops">
-        <h2 id="shops">Shops</h2>
-        <div className="table-scroll">
-          <table>
-            <thead><tr><th>Shop</th><th className="right">Shop price</th><th className="right">To Ireland (estimate)</th><th>Stock</th><th>Last checked</th></tr></thead>
-            <tbody>
-              {offers.map((o) => {
-                const stale = isStale(o, now)
-                const estimate = o.price === null ? null : landed(o.price, o.currency, o.lastSeen, manifest.delivery[o.shop], manifest.rates)
-                return (
-                  <tr key={`${o.shop}${o.sku}`}>
-                    <td><ShopLink url={o.url} host={shop(o.shop)?.host ?? ''}>{shop(o.shop)?.name ?? o.shop}</ShopLink></td>
-                    <td className="right"><Price cents={priceOf(o, manifest, 'shop')} stale={stale} />{o.currency !== 'EUR' && o.price !== null && <div className="small muted num">{formatMoney(o.price, o.currency)}</div>}</td>
-                    <td className="right">{estimate ? <><Price cents={estimate.total} stale={stale} /><div className="small muted num">{estimate.lines.slice(1).map(([l, v]) => `${l} ${formatEuro(v)}`).join(', ')}</div></> : <span className="muted">Not known</span>}</td>
-                    <td>{o.inStock === null ? 'Not stated' : o.inStock ? 'In stock' : 'Out of stock'}</td>
-                    <td>{stale ? <StaleNote at={o.lastSeen} /> : formatTime(o.lastSeen)}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-        <p className="small muted"><a href="#/about">How the estimate to Ireland works</a></p>
-      </section>
-
-      {specs.length > 0 && (
-        <section className="panel" aria-labelledby="specs">
-          <h2 id="specs">Specifications</h2>
-          <dl className="specs">
-            {specs.map((d) => {
-              const v = p.specs[d.key]
-              return <div key={d.key}><dt>{d.label}</dt><dd className="num">{v === true ? 'Yes' : v === false ? 'No' : `${v}${d.unit ? ` ${d.unit}` : ''}`}</dd></div>
+    <div className="part">
+      <div className="part-side">
+        <details className="part-box" open>
+          <summary>General specifications</summary>
+          <dl className="part-specs">
+            {SPECS[category].filter((d) => d.key !== 'perUnit').map((d) => {
+              const v = shown(d.key, d.unit)
+              return <div key={d.key}><dt>{d.label}</dt><dd className={v === null ? 'muted' : 'num'}>{v ?? 'Unknown'}</dd></div>
             })}
           </dl>
+        </details>
+        <details className="part-box" open>
+          <summary>Product information</summary>
+          <dl className="part-specs">
+            {info.map(([label, v]) => <div key={label}><dt>{label}</dt><dd className={v === null ? 'muted' : ''}>{v ?? 'Unknown'}</dd></div>)}
+          </dl>
+        </details>
+      </div>
+
+      <div className="part-main">
+        <div className="stack part-head">
+          <a className="chip" href={`#/c/${category}`}>{CATEGORY_NAMES[category]}</a>
+          <Title>{p.name}</Title>
+          <dl className="facts">
+            {facts.map((d) => <div key={d.key}><dt>{d.label}</dt><dd className="num">{shown(d.key, d.unit) ?? <span className="muted">Unknown</span>}</dd></div>)}
+          </dl>
+        </div>
+
+        <div className="part-best">
+          {row.best ? (
+            <div>
+              <div className="small muted">{basis === 'landed' ? 'Best estimate to Ireland' : 'Best price'}</div>
+              <div className="now"><Price cents={row.price} /></div>
+              <div className="small muted">via {shop(row.best.shop)?.name}</div>
+            </div>
+          ) : <span className="muted">{basis === 'landed' ? 'No estimate available' : 'No current price in stock'}</span>}
+          {low && <span className="badge">{low.matches ? 'Matches the lowest' : 'Lowest'} since tracking began ({formatDay(low.since)})</span>}
+          {row.best && <ShopLink className="button primary" url={row.best.url} host={shop(row.best.shop)?.host ?? ''}>Open at shop</ShopLink>}
+        </div>
+
+        <section className="stack" aria-labelledby="shops">
+          <h2 id="shops" className="sr">Shops</h2>
+          <div className="table-scroll merchants">
+            <table>
+              <thead><tr><th>Shop</th><th>Availability</th><th>Last checked</th><th className="right">To Ireland (estimate)</th><th className="right">Price</th><th><span className="sr">Link</span></th></tr></thead>
+              <tbody>
+                {offers.map((o) => {
+                  const stale = isStale(o, now)
+                  const estimate = o.price === null ? null : landed(o.price, o.currency, o.lastSeen, manifest.delivery[o.shop], manifest.rates)
+                  const s = shop(o.shop)
+                  return (
+                    <tr key={`${o.shop}${o.sku}`}>
+                      <td className="merchant">{s?.name ?? o.shop}</td>
+                      <td><span className={`stock ${o.inStock ? 'in' : o.inStock === false ? 'out' : ''}`}>{o.inStock === null ? 'Not stated' : o.inStock ? 'In stock' : 'Out of stock'}</span></td>
+                      <td className="small">{stale ? <StaleNote at={o.lastSeen} /> : formatTime(o.lastSeen)}</td>
+                      <td className="right"><span className="m-label small muted">To Ireland: </span>{estimate ? <><Price cents={estimate.total} stale={stale} /><div className="small muted num">{estimate.lines.slice(1).map(([l, v]) => `${l} ${formatEuro(v)}`).join(', ')}</div></> : <span className="muted">Not known</span>}</td>
+                      <td className="right total"><Price cents={priceOf(o, manifest, 'shop')} stale={stale} />{o.currency !== 'EUR' && o.price !== null && <div className="small muted num">{formatMoney(o.price, o.currency)}</div>}</td>
+                      <td className="right"><ShopLink className="button primary small-button" url={o.url} host={s?.host ?? ''}>Go to shop</ShopLink></td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="small muted"><a href="#/about">How the estimate to Ireland works</a></p>
         </section>
-      )}
+
+        <section className="panel" aria-labelledby="history">
+          <div><h2 id="history">Price history</h2><p className="small muted">In euro, at the exchange rate of the day each price was recorded.{since ? ` Recorded since ${formatDay(since)}.` : ''}</p></div>
+          {series.length ? <PriceChart series={series} now={now} /> : <p className="muted">No price has been recorded for this part yet.</p>}
+        </section>
+      </div>
     </div>
   )
 }
