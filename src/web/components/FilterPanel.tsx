@@ -26,15 +26,18 @@ const CHECK = icon(<path d="M20 6 9 17l-5-5" />, 14)
 const CLOSE = icon(<path d="M18 6 6 18M6 6l12 12" />, 20)
 const SEARCH = icon(<><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></>)
 
-/** Makers shown as their name in their own lettering on a large button; others show their name plainly. */
+/** The makers' own logos (supplied by the owner), with a copy for dark mode whose black lettering is light. */
+const LOGOS = import.meta.glob<string>('../logos/*.png', { eager: true, import: 'default' })
+const logo = (file: string) => (
+  <span className="mark logo">
+    <img className="logo-light" src={LOGOS[`../logos/${file}.png`]} alt="" />
+    <img className="logo-dark" src={LOGOS[`../logos/${file}-dark.png`]} alt="" />
+  </span>
+)
+/** Makers shown as their logo on a large button; others show their name plainly. */
 const MARKS: Record<string, ReactNode> = {
-  AMD: <span className="mark mark-amd">AMD<span aria-hidden="true">◣</span></span>,
-  Intel: <span className="mark mark-intel">intel<span aria-hidden="true">.</span></span>,
-  NVIDIA: <span className="mark mark-nvidia"><span aria-hidden="true">◉</span> NVIDIA</span>,
-  ASUS: <span className="mark mark-asus">ASUS</span>,
-  Gigabyte: <span className="mark mark-gigabyte"><span aria-hidden="true">G</span>GIGABYTE</span>,
-  MSI: <span className="mark mark-msi"><span aria-hidden="true">◆</span>msi</span>,
-  ASRock: <span className="mark mark-asrock">ASRock</span>,
+  AMD: logo('amd'), Intel: logo('intel'), NVIDIA: logo('nvidia'), ASUS: logo('asus'), Gigabyte: logo('gigabyte'),
+  MSI: logo('msi'), ASRock: logo('asrock'), Palit: logo('palit'),
   // SPL tiers, coloured from best to worst.
   ...Object.fromEntries(['A', 'B', 'C', 'D', 'E', 'F'].map((t) => [t, <span className={`mark tier tier-${t}`}>{t}</span>])),
 }

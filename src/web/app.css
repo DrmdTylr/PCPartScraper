@@ -112,16 +112,10 @@ main { padding: var(--sp6); max-width: 1500px; }
 .filters .tile:hover { border-color: var(--control); }
 .filters .tile[aria-pressed='true'] { border-color: var(--action); box-shadow: inset 0 0 0 1px var(--action); }
 .filters .tile .mark { font-weight: 600; font-size: var(--f15); color: var(--ink); }
-.filters .tile .mark-amd, .filters .tile .mark-intel { font-size: 1.6rem; }
-.mark-nvidia { color: #76b900 !important; font-weight: 800 !important; letter-spacing: 0.04em; }
-.mark-asus { color: #2d3b9c !important; font-size: 1.5rem !important; font-weight: 900 !important; font-style: italic; letter-spacing: 0.06em; transform: scaleX(1.2); }
-:root[data-theme='dark'] .mark-asus { color: #4c5dd8 !important; }
-.mark-gigabyte { display: grid; justify-items: center; color: #3b4fb8 !important; font-size: 0.7rem !important; font-weight: 700 !important; letter-spacing: 0.08em; }
-.mark-gigabyte span { font-size: 1.6rem; font-weight: 900; line-height: 1; color: #3b4fb8; }
-:root[data-theme='dark'] .mark-gigabyte, :root[data-theme='dark'] .mark-gigabyte span { color: #6b7fe6 !important; }
-.mark-msi { font-size: 1.6rem !important; font-weight: 800 !important; font-style: italic; }
-.mark-msi span { color: #e0202e; font-size: 0.8em; margin-right: 4px; font-style: normal; }
-.mark-asrock { color: #77b82a !important; font-size: 1.35rem !important; font-weight: 900 !important; font-style: italic; }
+.filters .tile .logo { display: grid; place-items: center; width: 100%; height: 100%; padding: 14px 12px; }
+.filters .tile .logo img { max-width: 100%; max-height: 40px; object-fit: contain; }
+.filters .tile .logo .logo-dark, :root[data-theme='dark'] .filters .tile .logo .logo-light { display: none; }
+:root[data-theme='dark'] .filters .tile .logo .logo-dark { display: block; }
 .filters .tile .tier { font-size: 1.6rem; font-weight: 800; }
 .tier-A { color: #2e9d4f !important; } .tier-B { color: #7cb342 !important; } .tier-C { color: #c9a227 !important; }
 .tier-D { color: #e68a00 !important; } .tier-E { color: #e5532d !important; } .tier-F { color: #c62828 !important; }
@@ -144,10 +138,6 @@ main { padding: var(--sp6); max-width: 1500px; }
 .filters .swatch .count { position: static; margin-top: -4px; }
 .filters label.misc { border-top: 1px solid var(--line); padding-top: var(--sp4); margin-top: var(--sp2); }
 .filters label.misc .num { margin-left: auto; font-size: var(--f13); }
-.mark-amd { font-size: 1.6rem; font-weight: 900; letter-spacing: 0.02em; color: var(--ink); font-stretch: 112%; }
-.mark-amd span { font-size: 0.8em; margin-left: 2px; }
-.mark-intel { font-size: 1.7rem; font-weight: 500; letter-spacing: -0.02em; color: #2d6cdf; }
-:root[data-theme='dark'] .mark-intel { color: #4f8bf0; }
 
 .filters .slider-box { padding: 0 2px; }
 .filters .slider { position: relative; height: 20px; }
