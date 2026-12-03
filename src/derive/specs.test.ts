@@ -33,6 +33,12 @@ has('storage', 'WD Purple 3.5" SATA 6Gb/s 3TB 5400rpm HDD', { capacity: 3000 })
 has('storage', 'Western Digital WD Red Plus 2To SATA 6Gb/s HDD', { capacity: 2000 })
 has('psu', 'Seasonic Core GX-650-V2 650W ATX 3.1 80 Plus Gold Modular', { wattage: 650, efficiency: '80+ Gold' })
 has('psu', 'be quiet! System Power, 450 Watt', { wattage: 450, efficiency: null })
+// A white supply is not an 80+ White one: the grade is the word after "80 Plus", and White counts only there.
+has('psu', 'MSI MAG A850GL PCIE5 WHITE - 850W 80 Plus Gold Netzteil', { wattage: 850, efficiency: '80+ Gold' })
+has('psu', '1000W Thermaltake Dockpower FI Snow PSU, White, Fully Modular, 80PLUS Gold, Single Rail', { efficiency: '80+ Gold' })
+has('psu', 'Seasonic CORE GX White ATX3.1, Gold 850W, 80 Plus certified', { efficiency: '80+ Gold' })
+has('psu', 'MSI MAG A600DN 600W 80 Plus White', { efficiency: '80+ White' })
+has('psu', 'MSI MAG A650BNL White 650W 80+ Bronze', { efficiency: '80+ Bronze' })
 
 for (const [category, title, expected] of [
   ['cpu', 'AMD Ryzen 5 7600 Boxed', true], ['cpu', 'AMD EPYC 9554 Tray', false], ['cpu', 'AMD Ryzen Threadripper 7960X', false],

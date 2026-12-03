@@ -130,7 +130,8 @@ export function titleSpecs(category: Category, title: string): Specs {
       return { chipset: chip?.chipset ?? null, maker: chip?.maker ?? null, vram: sizes.length ? Math.max(...sizes) : null, vramType: s.match(/GDDR\dX?/i)?.[0].toUpperCase() ?? null }
     }
     case 'psu': {
-      const grade = s.match(/(?:80\s?(?:\+|plus)\s?)?\b(Bronze|Silver|Gold|Platinum|Titanium|White)\b/i)
+      // "White" is often the supply's colour, so it is a grade only straight after "80 Plus".
+      const grade = s.match(/80\s?(?:\+|plus)\s?(Bronze|Silver|Gold|Platinum|Titanium|White)\b/i) ?? s.match(/\b(Bronze|Silver|Gold|Platinum|Titanium)\b/i)
       return {
         wattage: pickNum(s, /(?<!\d)(\d{3,4})\s?(?:W|Watt)\b/i),
         efficiency: grade && /80\s?(\+|plus)/i.test(s) ? `80+ ${capital(grade[1]!)}` : null,
