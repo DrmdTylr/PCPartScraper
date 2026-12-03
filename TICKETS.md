@@ -11,6 +11,9 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
+- [ ] T-047 Part cards on category pages get a picture at the top, as in the owner's screenshot (an empty space is not kept for it yet). Needs a source for images (shop listing images or the catalogue) and a decision on storing or linking them.
+- [ ] T-048 Search on a category page now looks only at the new short names, so words dropped from them (form factor, socket, "Graphics Card", words after the fifth model word) no longer match. Check after publishing whether that is missed; if so, publish the original name for search too.
+
 - [ ] T-040 **(ask)** Nothing flags new misc parts as they appear. Owner picks how: a misc list (part, shop, which filter put it there) in each run's log and `npm run report`, and/or a Discord message when the count rises.
 
 - [ ] T-036 The SPL sheet's last revision is 17.0g (March 2023), so newer supplies have no tier. Check now and then for a new revision and rerun `node scripts/spl-tiers.mjs` (and update SPL_REVISION in About.tsx; a test checks they agree).
@@ -22,6 +25,10 @@ Read at the start of every prompt and checked again before the reply ends.
 - [ ] T-012 Browser extension for the shops that refuse the scraper (after the nine shops work).
 
 ## Done
+
+- [x] T-046 Category pages show parts as cards (name, price and shop, drop and lowest badges, two or three specs, shop count, trend) in place of the table; sorting is the "Sort by" menu at every width. Names follow the owner's scheme (`src/derive/naming.ts`, tested): CPU maker, series, name; board maker, chipset, memory type, WiFi, model; RAM maker, modules x size, type, speed, model; drive maker, capacity, form factor, type, model; GPU maker, chipset, memory, memory type, model; PSU maker, wattage, efficiency, modularity, model. Model is what is left of the name, at most five words. Shows on the site at the next publish. (03 Dec)
+
+- [x] T-045 Committed the misc fixes (T-038 to T-044) as `1c9b619` and published the site: 8,125 products, 105 data files. Not pushed to `origin/main` (not asked). (03 Dec)
 
 - [x] T-044 Misc drives 120 → 0 (1,489 → 1,363). Fixed: catalogue "SATA 3.0 Gb/s" reads as SATA III, "M.2 22330" as 2230, Seagate ranges (SkyHawk, IronWolf, BarraCuda, FireCuda, Exos) and Ultrastar (WD) without the maker. Out of scope: Phison Pascari, Ultrastar DC, Seagate Enterprise/Constellation, E3.S/EDSFF, adapters; the scope check now also covers catalogue drives (so SAS ones go). Drives from makers not on the list are left out, as for PSUs and RAM. Also removed: 9 WD Ultrastar DC SATA drives and a Constellation ES.3 that were not misc. Tests added. (03 Dec)
 

@@ -1,0 +1,97 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { partName } from './naming.ts'
+
+test('CPU: maker, series, name', () => {
+  assert.equal(partName('cpu', 'AMD', 'AMD Ryzen 7 9800X3D 8-Core Processor', {}, {}), 'AMD Ryzen 7 9800X3D')
+  assert.equal(partName('cpu', 'Intel', 'Intel Core i5 14400F', {}, {}), 'Intel Core i5-14400F')
+  assert.equal(partName('cpu', 'Intel', 'Intel Core Ultra 7 265K Desktop Processor', {}, {}), 'Intel Core Ultra 7 265K')
+  assert.equal(partName('cpu', 'Intel', 'Intel Core i9 13900T OEM/Tray', {}, {}), 'Intel Core i9-13900T')
+})
+
+test('motherboard: maker, chipset, memory, WiFi, model', () => {
+  assert.equal(
+    partName('motherboard', 'MSI', 'MSI B850 PRO B850M-VC WIFI6E AM5 DDR5 Micro ATX', {}, { chipset: ['B850'], memoryType: ['DDR5'], wifi: ['Wi-Fi 6E'] }),
+    'MSI B850 DDR5 WiFi 6E PRO B850M-VC',
+  )
+  assert.equal(
+    partName('motherboard', 'Gigabyte', 'GIGABYTE B550 AORUS ELITE V2 AM4 DDR4 ATX', {}, { chipset: ['B550'], memoryType: ['DDR4'], wifi: ['None'] }),
+    'Gigabyte B550 DDR4 AORUS ELITE V2',
+  )
+  assert.equal(
+    partName('motherboard', 'ASUS', 'ASUS B760M-AYW WIFI D4 LGA1700 DDR4 Micro-ATX', {}, { chipset: ['B760'], memoryType: ['DDR4'], wifi: ['Wi-Fi, version not stated'] }),
+    'ASUS B760 DDR4 WiFi B760M-AYW',
+  )
+})
+
+test('RAM: maker, modules x size, type, speed, model', () => {
+  assert.equal(
+    partName('ram', 'TEAMGROUP', 'TEAMGROUP T-Create Expert Black / Gold DDR5-6400 CL32 48GB (2x24GB)', { modules: '2 x 24 GB', capacity: 48, speed: 6400 }, { type: ['DDR5'] }),
+    'TEAMGROUP 2x24GB DDR5 6400MHz T-Create Expert Black / Gold',
+  )
+  assert.equal(
+    partName('ram', 'Corsair', 'Corsair Vengeance RGB Pro 32 GB (2 x 16 GB) DDR4-3200 CL16', { capacity: 32, speed: 3200 }, { type: ['DDR4'], sticks: ['2'] }),
+    'Corsair 2x16GB DDR4 3200MHz Vengeance RGB Pro',
+  )
+})
+
+test('storage: maker, capacity, form factor, type, model', () => {
+  assert.equal(
+    partName('storage', 'Patriot', 'Patriot P300 512GB M.2-2280 PCIe 3.0 x4 NVMe', { capacity: 512, formFactor: 'M.2-2280', type: 'SSD', interface: 'M.2 PCIe 3.0 x4' }, {}),
+    'Patriot 512GB M.2-2280 SSD P300',
+  )
+  assert.equal(
+    partName('storage', 'Western Digital', 'Western Digital SE 2TB HDD 3.5" 7200RPM SATA 6.0 Gb/s Internal', { capacity: 2000, formFactor: '3.5"', type: 'HDD' }, {}),
+    'Western Digital 2TB 3.5" HDD SE',
+  )
+  assert.equal(
+    partName('storage', 'Inland', 'Inland Premium 512GB SSD M.2 2280 PCIe NVMe 3.0 x4 3D NAND Internal Solid State Drive, High-Speed Read/Write', { capacity: 512, formFactor: 'M.2-2280', type: 'SSD' }, {}),
+    'Inland 512GB M.2-2280 SSD Premium',
+  )
+  assert.equal(partName('storage', 'Western Digital', 'Western Digital RE3 750GB HDD 3.5" 7200RPM SATA 3.0 Gb/s', { capacity: 750, formFactor: '3.5"', type: 'HDD' }, {}), 'Western Digital 750GB 3.5" HDD RE3')
+})
+
+test('GPU: maker, chipset, memory, memory type, model', () => {
+  assert.equal(
+    partName('gpu', 'Gigabyte', 'Gigabyte AORUS MASTER GeForce RTX 5090 32 GB', { chipset: 'GeForce RTX 5090', vram: 32, vramType: 'GDDR7' }, {}),
+    'Gigabyte GeForce RTX 5090 32GB GDDR7 AORUS MASTER',
+  )
+  assert.equal(
+    partName('gpu', 'MSI', 'MSI GeForce RTX 4070 VENTUS 2X WHITE 12G OC GDDR6X', { chipset: 'GeForce RTX 4070', vram: 12, vramType: 'GDDR6X' }, {}),
+    'MSI GeForce RTX 4070 12GB GDDR6X VENTUS 2X WHITE OC',
+  )
+  assert.equal(
+    partName('gpu', 'XFX', 'XFX Quicksilver AMD Radeon RX 9070 XT White Magnetic Air Edition 16GB GDDR6', { chipset: 'Radeon RX 9070 XT', vram: 16, vramType: 'GDDR6' }, {}),
+    'XFX Radeon RX 9070 XT 16GB GDDR6 Quicksilver White Magnetic Air',
+  )
+})
+
+test('PSU: maker, wattage, efficiency, modularity, model', () => {
+  assert.equal(
+    partName('psu', 'Montech', 'Montech CENTURY 850W 80+ Gold Certified Fully Modular', { wattage: 850 }, { efficiency: ['80+ Gold'], modular: ['Full'] }),
+    'Montech 850W 80+ Gold Fully Modular CENTURY',
+  )
+  assert.equal(
+    partName('psu', 'Cougar', 'Cougar GEX X2 Black 1000W Fully Modular 80+ Gold Certified', { wattage: 1000 }, { efficiency: ['80+ Gold'], modular: ['Full'] }),
+    'Cougar 1000W 80+ Gold Fully Modular GEX X2 Black',
+  )
+  assert.equal(
+    partName('psu', 'Antec', 'Antec Earthwatts 550W 80 PLUS Bronze Non-Modular ATX Power Supply', { wattage: 550 }, { efficiency: ['80+ Bronze'], modular: ['Non-Modular'] }),
+    'Antec 550W 80+ Bronze Non-Modular Earthwatts',
+  )
+  assert.equal(partName('psu', 'Apevia', 'Apevia ATX-AS680W-BL 680W Non-Modular', { wattage: 680 }, { modular: ['Non-Modular'] }), 'Apevia 680W Non-Modular ATX-AS680W-BL')
+})
+
+test('missing facts are left out, and a long shop title keeps only the first few model words', () => {
+  assert.equal(partName('psu', 'Corsair', 'Corsair RM850x', {}, {}), 'Corsair RM850x')
+  assert.equal(
+    partName('gpu', 'ASUS', 'ASUS TUF Gaming GeForce RTX 5070 Ti OC Edition 16GB GDDR7 Graphics Card with extra long words here', { chipset: 'GeForce RTX 5070 Ti', vram: 16, vramType: 'GDDR7' }, {}),
+    'ASUS GeForce RTX 5070 Ti 16GB GDDR7 TUF Gaming OC',
+  )
+})
+
+test('shop-title noise is left out of the model', () => {
+  assert.equal(partName('ram', 'ADATA', 'ADATA XPG LANCER 32GB DDR5 6000MHz EXPO/XMP C30 Dual-Channel Kit', { capacity: 32, speed: 6000 }, { type: ['DDR5'], sticks: ['2'] }), 'ADATA 2x16GB DDR5 6000MHz XPG LANCER')
+  assert.equal(partName('storage', 'Samsung', 'Samsung 990 PRO 4TB NVMe 7450MB/s Read 6900MB/s Write', { capacity: 4000, type: 'SSD' }, {}), 'Samsung 4TB SSD 990 PRO')
+  assert.equal(partName('gpu', 'MSI', 'MSI GeForce RTX 5080 16GB GDDR7 Ventus 3X OC White PCI-Express 5.0', { chipset: 'GeForce RTX 5080', vram: 16, vramType: 'GDDR7' }, {}), 'MSI GeForce RTX 5080 16GB GDDR7 Ventus 3X OC White')
+})

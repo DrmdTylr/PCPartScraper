@@ -7,6 +7,7 @@ import { splTier } from '../shared/spl.ts'
 import { isExcluded } from '../shared/money.ts'
 import type { Category, Listing } from '../shared/types.ts'
 import type { Offer, Point } from './prices.ts'
+import { partName } from './naming.ts'
 import { brandOf, flattenSpecs, inScope, titleSpecs, type Specs } from './specs.ts'
 
 export type Product = {
@@ -111,6 +112,7 @@ export function buildProducts(
     for (const [key, n] of Object.entries(numbers)) if (typeof p.specs[key] !== 'number') p.specs[key] = n
     const brand = choices.brand?.[0]
     if (brand && brand !== 'Other') p.brand = brand
+    p.name = partName(p.category, p.brand, p.name, p.specs, choices)
   }
   fillGpuTdp([...products.values()])
   return [...products.values()]

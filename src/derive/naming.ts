@@ -1,0 +1,95 @@
+import { cpuModel } from '../shared/filters.ts'
+import type { Category } from '../shared/types.ts'
+import type { Specs } from './specs.ts'
+
+/**
+ * The name the site shows: the maker, then the facts that tell parts apart in a fixed order for each category, then the
+ * model words left in the catalogue name or shop title once those facts are taken out. Facts not known are left out.
+ *   CPU          maker, series, name                              AMD Ryzen 7 9800X3D
+ *   Motherboard  maker, chipset, memory type, WiFi, model         ASUS B760 DDR5 WiFi 6E TUF GAMING PLUS
+ *   RAM          maker, modules x size, type, speed, model        Corsair 2x16GB DDR4 3200MHz Vengeance RGB Pro
+ *   Storage      maker, capacity, form factor, type, model        Patriot 512GB M.2-2280 SSD P300
+ *   GPU          maker, chipset, memory, memory type, model       Gigabyte GeForce RTX 5090 32GB GDDR7 AORUS MASTER
+ *   PSU          maker, wattage, efficiency, modularity, model    Montech 850W 80+ Gold Fully Modular CENTURY
+ */
+export function partName(category: Category, brand: string, source: string, specs: Specs, filters: Record<string, string[]>): string {
+  const str = (v: unknown) => (typeof v === 'string' && v ? v : null)
+  const num = (v: unknown) => (typeof v === 'number' && v > 0 ? v : null)
+  const pick = (key: string) => filters[key]?.[0] ?? null
+
+  if (category === 'cpu') {
+    const m = cpuModel(source.toLowerCase())
+    if (m) {
+      const name = `${m.number}${m.letters.toUpperCase()}`
+      const series = m.family === 'Ryzen' ? `Ryzen ${m.tier} ${name}` : m.family === 'Ultra' ? `Core Ultra ${m.tier} ${name}` : `Core i${m.tier}-${name}`
+      return `${m.maker} ${series}`
+    }
+    return join([brand, model(source, brand, CPU_WORDS)])
+  }
+  if (category === 'motherboard') {
+    const chipset = pick('chipset') ?? str(specs.chipset)
+    const wifi = pick('wifi')
+    const facts = [chipset, pick('memoryType') ?? str(specs.memoryType),
+      !wifi || wifi === 'None' ? null : wifi.startsWith('Wi-Fi,') ? 'WiFi' : wifi.replace('Wi-Fi', 'WiFi')]
+    return join([brand, ...facts, model(source, brand, [...(chipset ? [word(chipset)] : []), ...BOARD_WORDS])])
+  }
+  if (category === 'ram') {
+    const capacity = num(specs.capacity)
+    const sticks = Number(String(specs.modules ?? '').match(/^(\d+) x/)?.[1] ?? pick('sticks') ?? 0)
+    const size = String(specs.modules ?? '').match(/x (\d+) GB/)?.[1] ?? (sticks && capacity ? String(capacity / sticks) : null)
+    const speed = num(specs.speed)
+    const facts = [sticks && size ? `${sticks}x${size}GB` : capacity ? `${capacity}GB` : null, pick('type') ?? str(specs.type), speed ? `${speed}MHz` : null]
+    return join([brand, ...facts, model(source, brand, RAM_WORDS)])
+  }
+  if (category === 'storage') {
+    const gb = num(specs.capacity)
+    const facts = [gb ? (gb >= 1000 ? `${+(gb / 1000).toFixed(2)}TB` : `${gb}GB`) : null, str(specs.formFactor) ?? pick('formFactor'), str(specs.type) ?? pick('type')]
+    return join([brand, ...facts, model(source, brand, DRIVE_WORDS)])
+  }
+  if (category === 'gpu') {
+    const chipset = pick('chipset') ?? str(specs.chipset)
+    const vram = num(specs.vram)
+    const facts = [chipset, vram ? `${vram}GB` : null, pick('vramType') ?? str(specs.vramType)]
+    const chip = chipset ? [new RegExp(`\\b(?:geforce\\s*|radeon\\s*|arc\\s*)?${chipset.replace(/^(GeForce|Radeon|Arc)\s+/, '').split(/\s+/).map(escape).join('\\s*')}\\b`, 'gi')] : []
+    return join([brand, ...facts, model(source, brand, [...chip, ...GPU_WORDS])])
+  }
+  const watts = num(specs.wattage)
+  const modular = pick('modular')
+  const facts = [watts ? `${watts}W` : null, pick('efficiency'), modular === 'Full' ? 'Fully Modular' : modular]
+  return join([brand, ...facts, model(source, brand, PSU_WORDS)])
+}
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const word = (s: string) => new RegExp(`(?<![\\w-])${escape(s)}(?![\\w-])`, 'gi')
+const join = (parts: (string | null)[]) => parts.filter(Boolean).join(' ')
+
+/** A shop title goes on to describe the part ("… Graphics Card with …"); the model ends where that starts. */
+const CUT = /,|\s[-–|]\s|\b(?:with|for|graphics card|grafikkarte|video card|power supply|netzteil|motherboard|mainboard|processor|prozessor|desktop|internal|interne|solid state|hard drive|festplatte|memory|arbeitsspeicher|gaming pc)\b/i
+const COMMON = [/\b(?:certified|edition|kit|retail|boxed|oem|tray)\b/gi, /\((?:[^()]*)\)/g, /[™®©]/g]
+const CPU_WORDS = [/\b\d+[- ]core\b/gi]
+const BOARD_WORDS = [
+  /\b(?:amd|intel)\b/gi, /\b(?:socket\s*)?(?:am[45]|lga\s?1[78]\d\d)\b/gi, /\bd?dr[45]\b|\bd[45]\b/gi,
+  /(?<![\w-])(?:e-?atx|(?:micro|m|µ|u)[- ]?atx|mini[- ]?itx|itx|atx)(?![\w-])/gi, /\bwi-?fi\s?(?:[67]e?|7)?\b/gi, /\bwifi[67]e?\b/gi,
+]
+const RAM_WORDS = [
+  /\bddr[45](?:[- ]\d{4})?\b/gi, /\b\d{4}\s?(?:mhz|mt\/s)\b/gi, /\bcl\s?\d{2}\b/gi, /\b\d+\s?x\s?\d+\s?gb\b/gi, /\b\d+\s?gb\b/gi,
+  /\b(?:u?dimm|288-pin|desktop|ram)\b/gi, /\b(?:xmp|expo)(?:\s?\/\s?(?:xmp|expo))?\b/gi, /\b(?:dual|quad)(?:[- ]?(?:channel|kit))?(?:-|\b)/gi, /\bc\d{2}\b/gi,
+]
+const DRIVE_WORDS = [
+  /\bsata(?:\s?(?:\d(?:\.\d)?\s?gb\/s|iii|ii|3))?(?![\w/])/gi,/\b\d+(?:[.,]\d+)?\s?(?:gb|tb|to)\b/gi, /\b(?:ssd|hdd|sshd)\b/gi, /\bm\.2(?:[- ]?22\d{2,3})?\b/gi, /\b22(?:30|42|60|80|110)\b/g,
+  /\b[23]\.5(?:"|''|\s?inch\b|\s?zoll\b)?/gi, /\b(?:pcie|pci express|nvme|gen\s?\d)\b/gi, /\b\d\.\d\b/g, /\bx[1-4]\b/gi,
+  /\b\d{4,5}\s?rpm\b/gi, /\b3d\s?nand\b/gi, /\b\d{3,5}\s?mb\/s(?!\w)/gi, /\b(?:read|write)\b/gi,
+]
+const GPU_WORDS = [/\b(?:amd|nvidia|intel)\b/gi, /\b\d{1,2}\s?gb?\b/gi, /\bg?ddr\dx?\b/gi, /\bpci-?e(?:xpress)?(?:\s?\d(?:\.\d)?)?\b/gi]
+const PSU_WORDS = [
+  /\b\d{3,4}\s?w(?:att)?\b/gi, /\b80\s?(?:\+|plus)(?:\s?(?:titanium|platinum|gold|silver|bronze|white|standard))?/gi,
+  /\b(?:titanium|platinum|gold|silver|bronze)\b/gi, /\b(?:fully|full|semi|non)[- ]?modular\b|\bmodular\b/gi, /(?<![\w-])atx(?:\s?3(?:\.\d)?)?(?![\w-])/gi, /\bpcie\s?5(?:\.\d)?\b/gi,
+]
+
+/** What is left of the name once the maker and the facts shown before it are taken out: at most five words. */
+function model(source: string, brand: string, words: RegExp[]): string {
+  let s = source.split(CUT)[0] ?? ''
+  for (const re of [word(brand), word(brand.replace(/[\s-]/g, '')), ...words, ...COMMON]) s = s.replace(re, ' ')
+  const words5 = s.replace(/(^|\s)[-–|,+]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 5).join(' ')
+  return words5.replace(/^(?:\/\s*)+|(?:\s*\/)+$/g, '').replace(/(?:\s\/)+(?=\s\/)/g, '').trim()
+}

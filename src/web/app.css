@@ -183,10 +183,24 @@ thead th { border-top: 0; font-size: var(--f13); font-weight: 600; white-space: 
 thead button { border: 0; background: none; padding: 0; min-height: 28px; font-weight: 600; font-size: var(--f13); color: var(--muted); }
 thead button:hover { color: var(--ink); text-decoration: underline; }
 td.right, th.right { text-align: right; }
-.parts td.right, .parts td.spec { white-space: nowrap; }
 td .name { color: var(--ink); text-decoration: none; font-weight: 500; overflow-wrap: anywhere; }
 td .name:hover { text-decoration: underline; }
 tbody tr:hover { background: color-mix(in srgb, var(--action) 5%, transparent); }
+
+/* Part cards on a category page */
+.category .row .sort { margin-left: auto; }
+.cards { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--sp4); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: var(--sp4); display: flex; flex-direction: column; gap: var(--sp2); min-width: 0; }
+.card:hover { border-color: var(--control); }
+.card .name { color: var(--ink); text-decoration: none; font-weight: 600; overflow-wrap: anywhere; line-height: 1.3; }
+.card .name:hover { text-decoration: underline; }
+.card-price .price { color: var(--drop); font-size: var(--f18); }
+.card-price .price.stale { color: var(--muted); }
+.card-specs { display: grid; gap: var(--sp2); }
+.card-specs dt { color: var(--muted); font-size: var(--f13); }
+.card-specs dd { margin: 0; }
+.card-foot { display: flex; justify-content: space-between; align-items: end; gap: var(--sp2); margin-top: auto; padding-top: var(--sp2); border-top: 1px solid var(--line); }
+.card-foot .spark { width: 96px; height: 28px; }
 
 /* Part */
 .part-top { display: flex; flex-wrap: wrap; gap: var(--sp4) var(--sp8); justify-content: space-between; align-items: end; }
@@ -217,10 +231,4 @@ tbody tr:hover { background: color-mix(in srgb, var(--action) 5%, transparent); 
   .drops li { grid-template-columns: minmax(0, 1fr) 7rem; }
   .drops li > :last-child { grid-column: 1 / -1; }
 }
-@media (max-width: 620px) {
-  .parts thead { display: none; }
-  .parts, .parts tbody { display: block; }
-  .parts tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: var(--sp2) 0; border-top: 1px solid var(--line); }
-  .parts td { display: block; border: 0; padding: 2px var(--sp3); }
-  .parts td.spec, .parts td.shops { display: none; }
-}
+

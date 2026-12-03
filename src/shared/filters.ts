@@ -78,8 +78,8 @@ const socket: ChoiceSet = {
 }
 
 /** Tier, model number and letters: "ryzen 7 7800x3d" gives 7, 7800, "x3d"; "core i5-14600kf" gives 5, 14600, "kf". */
-type CpuModel = { maker: 'AMD' | 'Intel'; family: 'Ryzen' | 'Core' | 'Ultra'; tier: number; number: number; letters: string }
-function cpuModel(t: string): CpuModel | null {
+export type CpuModel = { maker: 'AMD' | 'Intel'; family: 'Ryzen' | 'Core' | 'Ultra'; tier: number; number: number; letters: string }
+export function cpuModel(t: string): CpuModel | null {
   const ryzen = t.match(/\bryzen\w*\s?([3579])\s?(?:pro\s)?(\d{4})\s?([a-z0-9]*)/)
   if (ryzen) return { maker: 'AMD', family: 'Ryzen', tier: Number(ryzen[1]), number: Number(ryzen[2]), letters: ryzen[3]! }
   const ultra = t.match(/\bultra\s?([3579])\s?(2\d\d)\s?([a-z]*)/)

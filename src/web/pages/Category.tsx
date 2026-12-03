@@ -58,16 +58,6 @@ export function CategoryPage({ data, basis, reload, category, query: text }: Pag
       onClear={() => go({ ...emptyQuery(), sort: query.sort })} done={done} />
   )
   const unit = UNIT_NAMES[category]
-  const sortable = (key: string, label: string, right = false) => {
-    const active = query.sort.replace('-', '') === key
-    const down = query.sort.startsWith('-')
-    return (
-      <th className={right ? 'right' : ''} aria-sort={active ? (down ? 'descending' : 'ascending') : undefined}>
-        <button type="button" onClick={() => go({ ...query, page: 1, sort: active && !down ? `-${key}` : key })}>{label}{active ? (down ? ' ↓' : ' ↑') : ''}</button>
-      </th>
-    )
-  }
-
   return (
     <div className="category">
       {narrow ? (
@@ -78,13 +68,11 @@ export function CategoryPage({ data, basis, reload, category, query: text }: Pag
           <Title>{CATEGORY_NAMES[category]}</Title>
           {value && <span className="muted num" role="status">{found.length} of {rows.length} parts</span>}
           {narrow && <button type="button" onClick={() => dialog.current?.showModal()}>Filters</button>}
-          {narrow && (
-            <label>Sort by <select value={query.sort} onChange={(e) => go({ ...query, page: 1, sort: e.target.value })}>
+          <label className="sort">Sort by <select value={query.sort} onChange={(e) => go({ ...query, page: 1, sort: e.target.value })}>
               <option value="price">Lowest price</option><option value="-price">Highest price</option><option value="-drop">Biggest 30 day drop</option>
               <option value="name">Name</option><option value="-shops">Most shops</option>{unit && <option value="perUnit">{unit}</option>}
               {!["price", "-price", "-drop", "name", "-shops", ...(unit ? ["perUnit"] : [])].includes(query.sort) && <option value={query.sort}>Other</option>}
             </select></label>
-          )}
         </div>
         <form role="search" onSubmit={(e) => { e.preventDefault(); go({ ...query, page: 1, q: typed.trim() }) }} className="row">
           <label className="sr" htmlFor="q">Search {CATEGORY_NAMES[category]}</label>
@@ -97,24 +85,9 @@ export function CategoryPage({ data, basis, reload, category, query: text }: Pag
           <Notice title="No parts match these filters"><button type="button" onClick={() => go(emptyQuery())}>Clear all filters</button></Notice>
         )}
         {found.length > 0 && (
-          <div className="table-scroll">
-            <table className="parts">
-              <thead>
-                <tr>
-                  {sortable('name', 'Part')}
-                  {COLUMNS[category].map((k) => <th key={k}>{SPECS[category].find((d) => d.key === k)?.label}</th>)}
-                  {sortable('price', 'Best price', true)}
-                  {unit && sortable('perUnit', unit, true)}
-                  {sortable('drop', '30 day drop', true)}
-                  {sortable('shops', 'Shops', true)}
-                  <th>Trend</th>
-                </tr>
-              </thead>
-              <tbody>
-                {found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((r) => <PartRow key={r.id} row={r} category={category} data={data} basis={basis} now={now} unit={!!unit} names={names} />)}
-              </tbody>
-            </table>
-          </div>
+          <ul className="cards">
+            {found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((r) => <PartCard key={r.id} row={r} category={category} data={data} basis={basis} now={now} unit={unit} names={names} />)}
+          </ul>
         )}
         {pages > 1 && (
           <nav className="row" aria-label="Pages">
@@ -128,23 +101,32 @@ export function CategoryPage({ data, basis, reload, category, query: text }: Pag
   )
 }
 
-function PartRow({ row, category, data, basis, now, unit, names }: Pick<PageProps, 'data' | 'basis'> & { row: Row; category: Category; now: number; unit: boolean; names: Record<string, string> }) {
+function PartCard({ row, category, data, basis, now, unit, names }: Pick<PageProps, 'data' | 'basis'> & { row: Row; category: Category; now: number; unit?: string; names: Record<string, string> }) {
   const { product: p, best } = row
   const last = p.offers.reduce((a, b) => (a.lastSeen > b.lastSeen ? a : b))
   const drop = bestDrop(row, '30d')?.pct ?? null
+  const specs = COLUMNS[category].map((k) => [SPECS[category].find((d) => d.key === k), p.specs[k]] as const).filter(([, v]) => v !== null && v !== undefined)
   return (
-    <tr>
-      <td><a className="name" href={partLink(category, p.id)}>{p.name}</a>{row.low && <> <span className="badge">Lowest tracked</span></>}</td>
-      {COLUMNS[category].map((k) => <td className="spec num" key={k}>{show(p.specs[k], SPECS[category].find((d) => d.key === k)?.unit)}</td>)}
-      <td className="right">
-        {best ? <><Price cents={row.price} /><div className="small muted">{names[`shop:${best.shop}`]}</div></>
-          : isStale(last, now) ? <><Price cents={priceOf(last, data.manifest, basis)} stale /><div><StaleNote at={last.lastSeen} /></div></>
+    <li className="card">
+      <a className="name" href={partLink(category, p.id)}>{p.name}</a>
+      <div className="card-price">
+        {best ? <><Price cents={row.price} /> <span className="small muted">at {names[`shop:${best.shop}`]}</span></>
+          : isStale(last, now) ? <><Price cents={priceOf(last, data.manifest, basis)} stale /> <StaleNote at={last.lastSeen} /></>
             : <span className="muted">{last.inStock === false ? 'Out of stock' : basis === 'landed' ? 'No estimate' : 'No price'}</span>}
-      </td>
-      {unit && <td className="right num spec">{row.perUnit === null ? '' : formatEuro(row.perUnit)}</td>}
-      <td className="right spec">{drop !== null && <span className="fall num">Down {drop}%</span>}</td>
-      <td className="right num shops">{row.shops.length || ''}</td>
-      <td className="spec"><Spark trend={(best ?? last).trend} end={(best ?? last).lastSeen} down={drop !== null} /></td>
-    </tr>
+      </div>
+      {(drop !== null || row.low) && (
+        <div className="row small">{drop !== null && <span className="fall num">Down {drop}%</span>}{row.low && <span className="badge">Lowest tracked</span>}</div>
+      )}
+      {specs.length > 0 && (
+        <dl className="card-specs">
+          {specs.map(([d, v]) => <div key={d?.key}><dt>{d?.label}</dt><dd className="num">{show(v, d?.unit)}</dd></div>)}
+          {unit && row.perUnit !== null && <div><dt>{unit}</dt><dd className="num">{formatEuro(row.perUnit)}</dd></div>}
+        </dl>
+      )}
+      <div className="card-foot">
+        <span className="small muted num">{row.shops.length ? `${row.shops.length} ${row.shops.length === 1 ? 'shop' : 'shops'}` : ''}</span>
+        <Spark trend={(best ?? last).trend} end={(best ?? last).lastSeen} down={drop !== null} />
+      </div>
+    </li>
   )
 }

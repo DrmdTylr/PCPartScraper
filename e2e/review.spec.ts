@@ -114,7 +114,7 @@ test('phones can sort', async ({ page }) => {
 test('opening a part starts at its heading, with a title', async ({ page }) => {
   await open(page, '#/c/gpu')
   await expect(page).toHaveTitle(/GPUs/)
-  await page.locator('td .name').nth(40).click()
+  await page.locator('.card .name').nth(40).click()
   const h1 = page.getByRole('heading', { level: 1 })
   await expect(h1).toBeFocused()
   expect(await page.evaluate(() => scrollY)).toBe(0)

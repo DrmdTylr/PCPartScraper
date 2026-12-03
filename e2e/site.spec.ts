@@ -104,18 +104,18 @@ test('choices and the in stock button show what is chosen; show all lists every 
 
 test('sort, pages and price per unit', async ({ page }) => {
   await open(page, '#/c/gpu')
-  await page.getByRole('button', { name: 'Best price' }).click()
-  await expect(page.getByRole('columnheader', { name: /Best price/ })).toHaveAttribute('aria-sort', 'descending')
+  await page.getByLabel('Sort by').selectOption('-price')
+  await expect(page).toHaveURL(/sort=-price/)
   await page.getByRole('button', { name: 'Next' }).click()
   await expect(page.getByText('Page 2 of 3')).toBeVisible()
   await page.goto('#/c/ram')
-  await expect(page.getByRole('row', { name: /Corsair 16GB/ })).toContainText('€5.63')
+  await expect(page.getByRole('listitem').filter({ hasText: 'Corsair 16GB' })).toContainText('€5.63')
 })
 
 test('stale and sold out parts say so', async ({ page }) => {
   await open(page, '#/c/gpu?q=zotac s')
-  await expect(page.getByRole('row', { name: /Stale Card/ })).toContainText('Last seen')
-  await expect(page.getByRole('row', { name: /Sold Out/ })).toContainText('Out of stock')
+  await expect(page.getByRole('listitem').filter({ hasText: 'Stale Card' })).toContainText('Last seen')
+  await expect(page.getByRole('listitem').filter({ hasText: 'Sold Out' })).toContainText('Out of stock')
   await page.goto('#/p/gpu/gpu-stale')
   await expect(page.getByText('No current price in stock')).toBeVisible()
 })
