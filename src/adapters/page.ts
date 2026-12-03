@@ -46,15 +46,15 @@ export function toPage(
   return { listings, seen: cards.flatMap((c) => c.sku ?? []), invalid, ...rest }
 }
 
-/** The link to the page after this one, for shops that use ?page=N. */
-export function nextPage(hrefs: (string | undefined)[], pageUrl: string): string | null {
+/** The link to the page after this one, for shops that use ?page=N (or another name for page). */
+export function nextPage(hrefs: (string | undefined)[], pageUrl: string, param = 'page'): string | null {
   const here = new URL(pageUrl)
-  const want = String(Number(here.searchParams.get('page') ?? '1') + 1)
+  const want = String(Number(here.searchParams.get(param) ?? '1') + 1)
   for (const href of hrefs) {
     if (!href || !URL.canParse(href, pageUrl)) continue
     const u = new URL(href, pageUrl)
-    if (u.pathname !== here.pathname || u.host !== here.host || u.searchParams.get('page') !== want) continue
-    here.search = `?page=${want}`
+    if (u.pathname !== here.pathname || u.host !== here.host || u.searchParams.get(param) !== want) continue
+    here.search = `?${param}=${want}`
     return here.href
   }
   return null

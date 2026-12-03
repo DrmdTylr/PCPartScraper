@@ -1,0 +1,59 @@
+import { load } from 'cheerio'
+import type { Shop } from '../shared/types.ts'
+import { nextPage, toPage } from './page.ts'
+
+const at = (path: string) => [`https://www.awd-it.co.uk/components/${path}.html`]
+
+export const awdIt: Shop = {
+  id: 'awd-it',
+  name: 'AWD-IT',
+  country: 'GB',
+  host: 'www.awd-it.co.uk',
+  currency: 'GBP',
+  vat: 0.2,
+  start: {
+    cpu: at('cpu-processors'),
+    motherboard: at('motherboards'),
+    ram: at('memory'),
+    storage: [...at('solid-state-drives-ssd'), ...at('hard-disk-drives')],
+    gpu: at('graphics-cards'),
+    psu: at('power-supplies'),
+  },
+  parse(html, url, category) {
+    const $ = load(html)
+    // Only the category's own list: the page also carries menus and suggestions built from the same pieces.
+    const cards = $('li.item.product.product-item').toArray().map((e) => {
+      const card = $(e)
+      const link = card.find('a.product-item-link').first()
+      const title = link.text()
+      return {
+        sku: card.find('.price-box[data-product-id]').attr('data-product-id'),
+        title,
+        href: link.attr('href'),
+        price: card.find('[data-price-type="finalPrice"]').first().attr('data-price-amount'),
+        inStock: card.find('.stock-status').first().hasClass('available'),
+        // Titles end with the maker's part number: "... CPU - Retail - 100-100001405WOF".
+        mpn: title.split(' - ').at(-1)?.trim(),
+      }
+    })
+    // robots.txt allows ?p= but no other query.
+    const next = isLastPage($('#toolbar-amount').first().text(), url) ? null
+      : nextPage($('a[href*="?p="]').toArray().map((e) => $(e).attr('href')), url, 'p')
+    return toPage(this, category, url, cards, { next })
+  },
+}
+
+const PAGE_SIZE = 32
+
+/**
+ * The shop's total counts products it hides, so its last page can link to one more page,
+ * which shows the last page again. A page with fewer items than a full one is the last.
+ */
+function isLastPage(amount: string, url: string): boolean {
+  const m = amount.match(/(\d+)\s*-\s*(\d+)\s+of\s+(\d+)/)
+  if (!m) return false
+  const [first, last, total] = m.slice(1).map(Number) as [number, number, number]
+  const page = Number(new URL(url).searchParams.get('p') ?? '1')
+  const size = page > 1 ? (first - 1) / (page - 1) : PAGE_SIZE
+  return last >= total || last - first + 1 < size
+}
