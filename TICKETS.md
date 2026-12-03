@@ -13,11 +13,12 @@ Read at the start of every prompt and checked again before the reply ends.
 
 - [ ] T-064 Check that the 06:07 run on 04 Dec ran on time with the PC asleep (task.log, and Kernel-Power wake events). If the PC does not wake, check BIOS wake settings or turn off Fast Startup and hibernate. A full shutdown never wakes.
 
-- [ ] T-058 Corsair "Elite Premium Universal PCIe Cable" listings (Scan) are on the site as 600W supplies; T-020's cable filter misses them. Leave them out.
-- [ ] T-059 Check the PSU families by hand after publishing (142 families, 404 versions): wrong versions grouped, or the same supply split under two labels. The catalogue calls both RM750x SHIFT supplies non-modular, which shows in their labels. Switch on other categories once PSUs look right (`GROUPED` in `src/derive/families.ts`).
+- [ ] T-065 Black and white versions of a supply often get the same label ("Standard" twice) when the colour is only at the end of the shop title ("- White", "PC-Netzteil weiß"): GameMax GX-850 Pro, Lian Li RS, EG1300 and EDGE V2 USB Hub, Corsair CX650, Seasonic CORE GX-650, Zalman GigaMax III, Mars Gaming MPIII750. Put the colour in the label when a family's versions differ in colour.
+- [ ] T-066 Versions with the same label and colour are still separate cards: be quiet! Pure Power 13 M 750W (6 "Standard"), Dark Power 14 1000W (5), Lian Li RS 1000W (5). Find which merge rule refuses them (same shop twice?) and join them where they are the same supply.
+- [ ] T-067 One supply split over two or three families: Seasonic Focus GX-750 V4 (two families), NZXT C1200 (".1-" left in the model from "ATX 3.1-1200W"), ASUS TUF Gaming 1000W ("TUF Gaming", "TUF Gaming Gaming", "TUF Gaming 1000G"), Seasonic CORE GX next to CORE GX-850-V2.
+- [ ] T-068 Wrong joins and labels in the families: Lian Li SX Platinum 1000W White listings (ATX) joined into the SP1000P White (SFX); X Mighty 2000's "2000" read as a year. Switch on other categories once T-065 to T-068 are done (`GROUPED` in `src/derive/families.ts`).
 
 - [ ] T-053 Around 06 Dec, check the Amazon product-page lookups: how many Amazon.de pages gave a barcode, how many listings then joined another shop's or matched the catalogue, and whether Amazon refused any (the lookup stops a shop on a refusal). Amazon.co.uk pages show no barcode, only the maker's part number; if that rarely matches, stop reading UK pages.
-- [ ] T-054 One catalogue board name drops its model prefix ("Gigabyte A520 DDR4 M K V2" for the A520M K V2), as the catalogue writes it oddly. Fix if more turn up.
 
 - [ ] T-051 **(ask)** After merging by model code, 401 of 1,363 PSUs still have no efficiency in the name and 972 no modularity (was 442 / 1,048 of 1,448). Nearly all are shop listings the catalogue does not match whose titles do not say it (Alternate: 359 / 439 of 439; AWD-IT and Overclockers write the grade but almost never modularity; Paradigit and Aquatuning neither). Only 4 catalogue supplies lack efficiency (Xilence XP500R6, XP600R6, Tecnoware Free Silent, Corsair RM650e: the catalogue leaves it blank). Owner picks a fix: read it from the shop's product page, take it from a catalogue supply of the same maker, series and wattage, or leave it.
 
@@ -28,14 +29,18 @@ Read at the start of every prompt and checked again before the reply ends.
 
 - [ ] T-036 Tiers come from SPL's PSU Tier List (psutierlist.org sheet, version 3.0 of 01 Dec 2026). Check now and then for a new version and rerun `node scripts/spl-tiers.mjs` (and update SPL_REVISION in About.tsx; a test checks they agree).
 - [ ] T-061 **(ask)** The new tier sheet states no licence, unlike the old CC BY-NC-SA list. Fine for the private home site? Ask the authors (discord.gg/psutierlist) before sharing the site more widely.
-- [ ] T-062 Publish the new tiers (data rebuild and site publish), then compare how many PSUs carry a tier before and after.
+- [ ] T-062 Publish the new tiers and the fixes in `9f74f70`, `be03847`, `6f38711`. On today's data, 284 of 1,095 PSUs had a tier with the old sheet and 429 of 1,106 have one with the new sheet (A 227, B 141, C 32, D 2, E 19, F 8). The publish (`npm run deploy`) was blocked by a permission check on 03 Dec; the 06:07 run on 04 Dec publishes them anyway. Check after that run that the site shows them.
 - [ ] T-022 **(ask)** Owner reviews the chosen filter options in `src/shared/filters.ts` (brands, chipsets, size and speed groups) once they are live, and says what to add, drop or regroup.
 - [ ] T-018 Scan's product-page backfill: about 1,000 unmatched Scan listings still to read at 25 per run (about 10 days). Check match rates around 13 Dec. Do not speed it up with an all-shop `npm run lookup`: a 100-page trial on 03 Dec got HTTP 429 from Alternate.
-- [ ] T-013 Listings from shops whose runs are never complete (Amazon) are never marked gone, so anything that drops out of the first 8 pages stays on the site forever. Retire them after a set time unseen (for example 3 days).
 - [ ] T-006 Confirm the first Discord alert arrives and looks right (alerts start about 00:00 on 04 Dec).
 - [ ] T-012 Browser extension for the shops that refuse the scraper (after the nine shops work).
 
 ## Done
+
+- [x] T-059 Checked the PSU families by hand (146 families, 420 versions on today's data). Fixed: a white supply was read as 80+ White ("A850GL WHITE - 850W 80 Plus Gold"); 13 supplies were affected, and the 4 left are really 80+ White. Other problems are T-065 to T-068. Committed as `6f38711`. (03 Dec)
+- [x] T-054 78 catalogue boards are written "B450 M S2H" or "X570 I AORUS"; the model now keeps the chipset ("B450M S2H", "X570I AORUS"). No board model starts with a stray M or I. Committed as `be03847`. (03 Dec)
+- [x] T-013 When a run does not get through a shop's whole list (Amazon), listings in that shop and category not seen for 3 days are marked gone; a gone listing comes back when it is seen again. Runs with fewer listings than usual still remove nothing. Nothing is old enough yet (tracking began 02 Dec), so the first ones go around 05 Dec. Committed as `9f74f70`. (03 Dec)
+- [x] T-058 The "PSU Universal PCIe Cable" titles (3 Scan listings) are left out as cables. Committed as `9f74f70`. (03 Dec)
 
 - [x] T-017 The task now wakes the PC from sleep (`-WakeToRun`) and runs through `scripts/run-cycle.ps1`, which keeps the PC awake until the run ends and waits for the network after a wake. A run started by hand finished cleanly (19:17–19:24). The 06:07 run on 03 Dec was missed because the PC was asleep 00:31–10:58. (03 Dec)
 - [x] T-063 Switched the PSU tiers to the updated sheet: 1,106 rated units from the main list, maker names matched across spellings (1STPLAYER, FSP Group), plain "RM" no longer matches RM850x, "Gen N" optional. Tests updated to the new list's tiers. (03 Dec)
