@@ -11,7 +11,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
-- [ ] T-060 Check that the 06:07 run on 04 Dec ran on time with the PC asleep (task.log, and Kernel-Power wake events). If the PC does not wake, check BIOS wake settings or turn off Fast Startup and hibernate. A full shutdown never wakes.
+- [ ] T-061 Check that the 06:07 run on 04 Dec ran on time with the PC asleep (task.log, and Kernel-Power wake events). If the PC does not wake, check BIOS wake settings or turn off Fast Startup and hibernate. A full shutdown never wakes.
 
 - [ ] T-058 Corsair "Elite Premium Universal PCIe Cable" listings (Scan) are on the site as 600W supplies; T-020's cable filter misses them. Leave them out.
 - [ ] T-059 Check the PSU families by hand after publishing (142 families, 404 versions): wrong versions grouped, or the same supply split under two labels. The catalogue calls both RM750x SHIFT supplies non-modular, which shows in their labels. Switch on other categories once PSUs look right (`GROUPED` in `src/derive/families.ts`).

@@ -3,7 +3,7 @@ import { Title } from '../components/Title.tsx'
 import { formatDay, formatMoney } from '../components/bits.tsx'
 
 /** Kept in step with src/shared/spl-tiers.json by hand when the list is refreshed (scripts/spl-tiers.mjs). */
-const SPL_REVISION = '17.0g'
+const SPL_REVISION = '3.0'
 
 export function About({ data }: PageProps) {
   const { manifest } = data
@@ -44,7 +44,7 @@ export function About({ data }: PageProps) {
       </section>
       <section className="panel">
         <h2>Power supply tiers</h2>
-        <p>Tiers from the <a href="https://cultists.network/" target="_blank" rel="noopener noreferrer">SPL PSU Tier List by Cultists Network</a> (revision {SPL_REVISION}), licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>. Changed here: reduced to maker, series, wattages and tier; sub-tiers (such as A+ or B*) folded into their letter; discontinued and unrated units left out; supplies matched to the list by name, and given no tier when the match is not certain.</p>
+        <p>Tiers from <a href="https://psutierlist.org/" target="_blank" rel="noopener noreferrer">SPL's PSU Tier List</a> (version {SPL_REVISION}), main list only, without its limited-confidence ratings. Changed here: reduced to maker, series, wattages and tier; sub-tiers (such as A+ or B-) folded into their letter; supplies matched to the list by name, and given no tier when the match is not certain.</p>
       </section>
     </div>
   )

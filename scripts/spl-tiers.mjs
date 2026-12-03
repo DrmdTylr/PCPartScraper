@@ -1,12 +1,13 @@
-// Refreshes src/shared/spl-tiers.json from the SPL PSU Tier List (Cultists Network), licensed CC BY-NC-SA 4.0.
-// Run by hand when a new revision comes out: node scripts/spl-tiers.mjs
-// Only brand, series, wattages and tier are kept; tiers are folded to their letter (A+ and A* become A).
+// Refreshes src/shared/spl-tiers.json from SPL's PSU Tier List (https://psutierlist.org/), tab "Main List (Proper Ratings Only)".
+// The sheet states no licence. Run by hand when a new version comes out: node scripts/spl-tiers.mjs
+// Only brand, series, wattages and tier are kept; tiers are folded to their letter (A+ and B- become A and B).
+// The plain CSV export needs a Google sign-in; the gviz CSV endpoint does not.
 import { writeFileSync } from 'node:fs'
 
-const SHEET = '1eL0893Ramlwk6E3s3uSvH1_juom7SMG5SCNzP2Uov8w'
-const UNITS = '1529225916' // "Units Index" tab
+const SHEET = '1akCHL7Vhzk_EhrpIGkz8zTEvYfLDcaSpZRB6Xt6JWkc'
+const UNITS = '1078495601' // "Main List (Proper Ratings Only)"; the Full List adds speculative ratings
 const CHANGELOG = '954805662'
-const csvUrl = (gid) => `https://docs.google.com/spreadsheets/d/${SHEET}/export?format=csv&gid=${gid}`
+const csvUrl = (gid) => `https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv&gid=${gid}`
 
 /** RFC 4180: quoted fields may hold commas, quotes and line breaks. */
 function parseCsv(text) {
@@ -36,8 +37,9 @@ const get = async (gid) => {
 }
 
 const clean = (s) => s.replace(/\s+/g, ' ').trim()
-const revision = (await get(CHANGELOG)).match(/revision\s+([0-9][0-9.]*[a-z]?)\s*\(([^)]*)\)/i)
-const rows = parseCsv(await get(UNITS)).slice(3)
+// The changelog's first line: "Version 3.0 - 12/1/26".
+const revision = (await get(CHANGELOG)).match(/version\s+([0-9][0-9.]*[a-z]?)\s*-\s*([0-9/]+)/i)
+const rows = parseCsv(await get(UNITS)).slice(1)
 const units = []
 let brand = ''
 let lineup = ''
@@ -49,15 +51,17 @@ for (const r of rows) {
   if (r[1]) { lineup = clean(r[1]); sub = ''; sub2 = '' }
   if (r[2]) { sub = clean(r[2]); sub2 = '' }
   if (r[3]) sub2 = clean(r[3])
-  const tier = clean(r[6] ?? '').match(/^([A-F])/)?.[1]
-  // X is a discontinued unit, N not rated: neither gets a tier here.
-  if (!brand || !lineup || !tier) continue
-  units.push({ brand, lineup, sub, sub2, watts: clean(r[7] ?? ''), tier, raw: clean(r[6]) })
+  const tier = clean(r[5] ?? '').match(/^([A-F])/)?.[1]
+  // "All PSUs" rows rate a whole maker and name no series a title could carry.
+  if (!brand || !lineup || !tier || /^all psus$/i.test(lineup)) continue
+  // "FSP (Fortron/Sparkle)", "Antec/Atom": each name the maker goes by.
+  const brands = [brand, ...brand.split(/[()/]/).map(clean)].filter((b, i, all) => b && all.indexOf(b) === i)
+  units.push({ brand, brands, lineup, sub, sub2, watts: clean(r[4] ?? ''), tier, raw: clean(r[5]) })
 }
 const out = {
-  source: 'SPL PSU Tier List, Cultists Network (https://cultists.network/), sheet "PSU tier list sources & info", tab "Units Index"',
-  licence: 'CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)',
-  changes: 'Reduced to brand, series, wattages and tier; sub-tiers folded to their letter; discontinued (X) and unrated (N) units left out.',
+  source: "SPL's PSU Tier List (https://psutierlist.org/), tab \"Main List (Proper Ratings Only)\"",
+  licence: 'None stated in the sheet',
+  changes: 'Reduced to brand, series, wattages and tier; sub-tiers folded to their letter; whole-maker ("All PSUs") rows left out.',
   revision: revision ? `${revision[1]} (${revision[2]})` : 'unknown',
   fetched: new Date().toISOString().slice(0, 10),
   units,
