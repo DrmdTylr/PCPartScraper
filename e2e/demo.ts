@@ -54,6 +54,15 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
       ],
     }
   })
+  // Supplies with each SPL tier, and boards with 2 and 4 memory slots, for the tier tiles and the slot bars.
+  const psus: Unplaced[] = ['A', 'B', 'C', 'D', 'E', 'F'].map((tier, i) => ({
+    id: `psu-${tier}`, category: 'psu', brand: 'Corsair', name: `Corsair RM${750 + i * 50}x`, specs: { wattage: 750 + i * 50, splTier: tier },
+    offers: [offer('elm', `p${tier}`, now, [[age(60), 9000 + i * 1000]])],
+  }))
+  const boards: Unplaced[] = [2, 4, 4].map((slots, i) => ({
+    id: `board-${i}`, category: 'motherboard', brand: 'ASUS', name: `ASUS PRIME B650-${i}`, specs: { socket: 'AM5', chipset: 'B650', memorySlots: slots },
+    offers: [offer('elm', `b${i}`, now, [[age(60), 15000 + i * 1000]])],
+  }))
   const special: Unplaced[] = [
     // A maker not on the list, so the supply is misc and listed on the misc page.
     { id: 'psu-misc', category: 'psu', brand: 'Unknownco', name: 'Unknownco 650W Power Supply', specs: { wattage: 650 }, offers: [offer('elm', 'old', now, [[age(50), 5000]])] },
@@ -76,9 +85,11 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
     specs: { type: 'DDR5', capacity: [16, 32, 48, 64, 96, 128][i]!, speed: 6000 }, offers: [offer('elm', `r${i}`, now, [[age(95), 9000 * (i + 1) - 1000 * i]])],
   }))
   // Placed in the filters' options the way publishing does it.
-  return [...gpu, ...special.filter((p) => p.id !== 'gpu-steps' || youngDays > 90), ...ram]
+  return [...gpu, ...special.filter((p) => p.id !== 'gpu-steps' || youngDays > 90), ...ram, ...psus, ...boards]
     .map((p) => {
       const { choices, why } = classify(p.category, { specs: p.specs, texts: [p.name, ...p.offers.map((o) => o.title)].map(plainText) })
+      // Publishing adds the tier after the other filters (derive/products.ts).
+      if (typeof p.specs.splTier === 'string') choices.tier = [p.specs.splTier]
       return { ...p, filters: choices, ...(why.length ? { miscWhy: why } : {}) }
     })
 }

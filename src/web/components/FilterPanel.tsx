@@ -11,6 +11,8 @@ type Props = {
 }
 /** Options shown before "Show all". */
 const SHOWN = 8
+/** Memory slots are drawn as this many bars, whatever the boards on the page have. */
+const SLOT_BARS: [number, number] = [1, 16]
 
 const icon = (d: ReactNode, size = 16) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
@@ -249,7 +251,7 @@ export function FilterPanel({ defs, query, counts, names, bounds, onChange, onCl
   )
 
   const slider = (key: string, label: string, unit: string | undefined, money: boolean, help?: string, slots = false) => {
-    const b = bounds[key]
+    const b = slots && bounds[key] ? SLOT_BARS : bounds[key]
     if (!b || !(b[1] > b[0])) return null
     return section(key, label, <Slider label={label} bounds={b} value={query.ranges[key]} log={money && b[1] / Math.max(b[0], 1) > 20}
       format={formatter(unit, money)} slots={slots && b[1] - b[0] <= 24} onChange={setRange(key)} />, help)
@@ -263,7 +265,7 @@ export function FilterPanel({ defs, query, counts, names, bounds, onChange, onCl
     return section(d.key, d.label, <Choice def={d} query={query} counts={options ?? new Map()} names={names} onChange={onChange} />, d.help)
   }
   const sections = [
-    'price', ...defs.map((d) => d.key), 'shop', 'country', 'deals',
+    'shop', 'country', 'deals', 'price', ...defs.map((d) => d.key),
   ]
   const allClosed = sections.every((s) => closed.has(s))
 
@@ -282,8 +284,7 @@ export function FilterPanel({ defs, query, counts, names, bounds, onChange, onCl
         <button type="button" className="plain" onClick={onClear}>Clear all</button>
         {done}
       </div>
-      {slider('price', 'Price', undefined, true, 'The best current price, in euro.')}
-      {defs.map(group)}
+      {/* Where and how to buy come first, then what the part is. */}
       {group({ key: 'shop', label: 'Shop', kind: 'choice' })}
       {group({ key: 'country', label: 'Shop country', kind: 'choice' })}
       {section('deals', 'Deals', (
@@ -309,6 +310,8 @@ export function FilterPanel({ defs, query, counts, names, bounds, onChange, onCl
           </div>
         </fieldset>
       ), 'Parts at their lowest price so far, or that have dropped in price recently.')}
+      {slider('price', 'Price', undefined, true, 'The best current price, in euro.')}
+      {defs.map(group)}
       {(query.misc || (counts.misc?.get('Yes') ?? 0) > 0) && (
         <label className="check misc">
           <input type="checkbox" checked={query.misc} onChange={(e) => onChange({ ...query, page: 1, misc: e.target.checked })} />

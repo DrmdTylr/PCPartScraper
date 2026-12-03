@@ -125,8 +125,11 @@ main { padding: var(--sp6); max-width: 1500px; }
 .filters .tile .tier { font-size: 1.6rem; font-weight: 800; }
 .tier-A { color: #2e9d4f !important; } .tier-B { color: #7cb342 !important; } .tier-C { color: #c9a227 !important; }
 .tier-D { color: #e68a00 !important; } .tier-E { color: #e5532d !important; } .tier-F { color: #c62828 !important; }
-.filters .tiles:has(.tier) { grid-template-columns: repeat(3, 1fr); }
+/* Tiers side by side in one row; they wrap only when the panel is too narrow for six. */
+.filters .tiles:has(.tier) { grid-template-columns: repeat(auto-fit, minmax(32px, 1fr)); gap: 4px; }
 .filters .tiles:has(.tier) .tile { height: 56px; }
+.filters .tiles:has(.tier) .tile .tier { font-size: 1.3rem; padding-top: 8px; }
+.filters .tiles:has(.tier) .tile .count { right: 4px; }
 .filters .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp2); }
 .filters .swatch { display: grid; justify-items: center; gap: 6px; padding: var(--sp2) 2px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); font-size: var(--f13); font-weight: 600; }
 .filters .swatch:hover { border-color: var(--control); }
