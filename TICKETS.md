@@ -10,10 +10,21 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
+- [ ] T-012 Browser extension for the shops that refuse the scraper. Plan agreed 03 Dec: pages the owner opens plus a "Visit my list" button, Chrome/Edge MV3, a local ingest server that runs the adapters; first shops Caseking, Mindfactory, Currys.ie, Currys UK, Box, Newegg UK. Done when T-073 to T-078 are done.
+
 ## Open
 
+- [ ] T-074 Caseking through the extension: samples, adapter, tests, one visit pass; owner's OK before its first publish.
+- [ ] T-075 Mindfactory through the extension (as T-074).
+- [ ] T-076 Currys.ie and Currys UK through the extension (as T-074).
+- [ ] T-077 Box through the extension (as T-074).
+- [ ] T-078 Newegg UK through the extension (as T-074).
+- [ ] T-079 CompuMail and ComputerUniverse through the extension (after T-074 to T-078).
+- [ ] T-080 Landed prices to Ireland for the extension shops (as T-015).
+- [ ] T-081 **(ask)** Extension shops are read only when the owner browses or clicks "Visit my list", so their prices age. The site already greys prices not seen for 24 hours and leaves them out of drops. Is that enough, or should they be hidden after some days?
+- [ ] T-082 **(ask)** Register the "PC part prices ingest" logon task (`scripts/schedule-ingest.ps1`), or keep starting the server by hand with `npm run ingest`. Then load `extension/` unpacked and paste the token (`extension/README.md`).
+
 - [ ] T-072 **(ask)** PSU families left as they are (33 repeated labels in 132 families): mostly one shop's two listings with different part numbers that titles do not tell apart (MSI A850GN 306-7ZPBX11 / -X18, Lian Li RS Hub, Edge EG1000 EU / UK), which are never joined; Amazon.co.uk's two listings of the Power Zone 2 1000W; MPG A1000G and A1000G PCIE5 labelled alike because names drop "PCIE5". Owner says whether to switch on families for other categories (`GROUPED` in `src/derive/families.ts`).
-- [ ] T-012 Browser extension for the shops that refuse the scraper (after the nine shops work).
 
 ## Waiting on a date
 
@@ -21,7 +32,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 - [ ] T-064 Check that the 06:07 run on 04 Dec ran on time with the PC asleep (task.log, and Kernel-Power wake events). If the PC does not wake, check BIOS wake settings or turn off Fast Startup and hibernate. A full shutdown never wakes.
 - [ ] T-006 Confirm the first Discord alert arrives and looks right (alerts start about 00:00 on 04 Dec).
-- [ ] T-062 Publish the new tiers and the fixes in `9f74f70`, `be03847`, `6f38711`, `959bb93`, `65ab4a9`, `7fcbefc`, `3d13c7f`, `afd3e7a`, `6680f26`, `0ee4436`, `c328a8a`. On today's data, 284 of 1,095 PSUs had a tier with the old sheet and 429 of 1,106 have one with the new sheet (A 227, B 141, C 32, D 2, E 19, F 8). The publish (`npm run deploy`) was blocked by a permission check on 03 Dec; the 06:07 run on 04 Dec publishes them anyway. Check after that run that the site shows them.
 - [ ] T-048 Search on a category page now looks only at the new short names, so words dropped from them (form factor, socket, "Graphics Card", words after the fifth model word) no longer match. Check after the 04 Dec publish whether that is missed; if so, publish the original name for search too.
 - [ ] T-069 After the 04 Dec 06:07 run, check that part cards show the shops' pictures (they come in as each shop is read again) and that none are blocked by the page's security policy (browser console). Check `misc parts:` in the run log and that a Discord misc summary arrives when one appears.
 
@@ -35,6 +45,9 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-073 Extension groundwork. `extension/` (Chrome/Edge MV3, loaded unpacked) sends shop pages to a local server, `npm run ingest` (127.0.0.1:4182, token in `data/ingest-token`, log in `data/logs/ingest.log`). The server runs them through the same adapters, guards and store as the scraper. A page the owner opens is stored as one page that removes nothing and does not count towards the usual size; the Status page says "One page opened in the browser". "Visit my list" reads each category page by page, 10–20 s apart, in one tab, and is stored like a scraper run, so listings it stops showing go after three visits. A bot check or HTTP error stops that shop; Stop or closing the tab keeps what was read. Product pages add barcodes to stored listings. Shops without a reader yet save pages as samples (`data/samples/`). Shops marked `capture` are skipped by the cycle, `npm run scrape` and `npm run lookup`. Crawl paging moved into an accumulator that both use (existing tests unchanged). Checked: 528 tests, type check, the server's token and host checks by hand, and the extension loaded in Chromium (popup in light and dark, a page sent and kept as a sample). The full visit is covered by unit tests only, until a shop has a reader. Terms note added. (03 Dec)
+
+- [x] T-062 Published everything up to `2dc3cb6` from a clean copy of that commit (the other session's uncommitted extension work left out): 7,037 products, 105 data files; the live site serves the new build. The site check now allows PNG assets (the logos). Pushed to `gh-pages` only; `main` not pushed. Tier counts on the day's data: 284 of 1,095 PSUs had a tier with the old sheet, 412 of 1,085 with the new one before T-071's joins. (03 Dec)
 - [x] T-071 PSU families tidied: an unmarked listing next to a white one from the same shop is the black one (Lian Li RS Hub, EDGE V2 USB Hub); a year is in a label only when the family has several (Focus GX-750 "2024 V4" and "V4" are one); joins refuse two series of one maker as the tier sheet names them (the CORE GX-850 White listing left Focus GX-850 for CORE GX); "12" in a tier row no longer matches the 12 of 1200W (Pure Power 13 M 1200W: A to B, and its shops now join); fanless only when a name or title says so (the catalogue marked Dark Power 14, Toughpower GT, SF600 and others, whose fans stop at low load); "WHITE" in labels reads White. Also: "80 Plus White" is plain 80+ (the "80+ White" option is gone; 4 supplies, none with a family to take a grade from), and a version that only says 80+ takes its family's grade. On today's data: supplies 1,047 → 1,019, families 136 → 132, repeated labels 45 → 33. Committed as `0ee4436`, `c328a8a`. (03 Dec)
 - [x] T-065 to T-068 PSU families: one supply written several ways is one family (the wattage in a model, hyphens, repeated words and stray marks are ignored: Focus GX-750 V4 = Focus GX V4, CORE GX-850-V2 = CORE GX V2, TUF Gaming 1000G and "TUF Gaming Gaming" = TUF Gaming, NZXT C1200's ".1-" gone); labels name the colour when versions differ in it (RGB aside) and a wattage is never a year (X Mighty 2000); a version that disagrees with the rest no longer keeps the others of its group apart; the same Amazon code on both Amazon stores is one part; tier naming parts as short as "12" or "M" count only next to the series name (Alternate's Pure Power 13 M had tier A as a "12 M"; all six shops' 750W are now one part, tier B); the two SX 1000W White listings OpenDB gives to the SP1000P White are unmatched by an override of "none". On today's data: supplies 1,098 → 1,047, cards 832 → 766, repeated labels within a family 131 → 45. The rest is T-071. Committed as `6680f26`. (03 Dec)
 - [x] T-070 Maker tiles show the owner's logos (AMD, Intel, NVIDIA, ASUS, Gigabyte, MSI, ASRock, Palit), with dark-mode copies whose black lettering is light; other makers show their name. Committed as `afd3e7a`. (03 Dec)

@@ -7,6 +7,7 @@ import type { Category } from '../../shared/types.ts'
 function meaning(status: string, complete: number): string {
   if (status === 'ok') return complete ? 'Up to date' : 'Partly read: some listings may be missing'
   if (status === 'short') return 'Fewer listings than usual: none were removed'
+  if (status === 'page') return 'One page opened in the browser: none were removed'
   if (status.startsWith('refused')) return `The shop refused (${status.replace('refused: ', '')})`
   return `Not stored (${status.replace(/^(rejected|error): /, '')})`
 }

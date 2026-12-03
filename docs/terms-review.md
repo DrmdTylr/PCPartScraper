@@ -40,3 +40,15 @@ Amazon's Conditions of Use exclude data mining, robots and similar data-gatherin
 ## Product pictures, all shops (2026-12-03)
 
 The owner chose to show each shop's own picture on the part cards (T-047). Pictures are **linked, not copied**: the site stores only the picture's address, read from the same category pages it already reads, and the visitor's browser loads it from the shop (or its image server: `m.media-amazon.com`, `aquatuning.shop-cdn.com`). The page sends no referrer, so shops do not learn the site's address, and its content security policy allows pictures only from the shops' own hosts. The site stays private and non-commercial. If a shop objects to its pictures being shown this way, drop its hosts from `img-src` in `src/web/index.html` and its picture selector from its adapter.
+
+## Shops read through the browser extension (2026-12-03, T-012)
+
+Caseking, Mindfactory, Currys.ie, Currys UK, Box and Newegg UK refuse the scraper, or were left for the extension, so the scraper does not read them. The owner chose to read them in their own Chrome or Edge with the extension in `extension/`, on these limits:
+
+- **Pages the owner opens.** With "Send shop pages I open" switched on, a category or product page the owner opens is sent to the tracker on this PC (`npm run ingest`, listening on 127.0.0.1 only). Nothing is sent from incognito windows.
+- **"Visit my list", only on a click and while the owner is at the PC.** It opens the shop's category pages one at a time in one tab, 10 to 20 seconds apart, up to the adapter's page limit, and stops when the owner presses Stop or closes the tab or window.
+- **No getting around a refusal.** The extension never clicks, fills in or solves anything on a page. A bot check, a block page or an HTTP error stops that shop for the rest of the visit.
+- **The same data as the other shops.** The same adapters read the same fields (title, price, stock, link, picture address, and the barcode and part number from product pages). Pictures are linked, not copied, and the site stays private.
+- **Before any of these shops' prices are first published,** the owner is asked again (T-074 to T-078).
+
+No terms review has been done for these shops yet. Each shop's ticket should search its terms as for the shops above.

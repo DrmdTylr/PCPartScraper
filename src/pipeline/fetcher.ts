@@ -5,6 +5,9 @@ const MIN_GAP = 2000
 const MAX_BYTES = 20 * 1024 * 1024
 const CHALLENGE = /<title>\s*(verifying your connection|just a moment|access denied|attention required)/i
 
+/** A bot check or block page in place of the page asked for. */
+export const isChallenge = (html: string) => CHALLENGE.test(html)
+
 /** The shop does not want this request made. Never retried or worked around. */
 export class Refused extends Error {}
 

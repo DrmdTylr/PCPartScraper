@@ -14,7 +14,8 @@
     "key": "node src/publish/cli.ts key",
     "deploy": "node src/publish/cli.ts deploy",
     "restore": "node src/publish/cli.ts restore",
-    "cycle": "node src/cycle.ts"
+    "cycle": "node src/cycle.ts",
+    "ingest": "node src/ingest/server.ts"
   },
   "devDependencies": {
     "@fontsource-variable/archivo": "^5.3.0",

@@ -2,7 +2,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { shops } from './adapters/index.ts'
+import { scraped, shops } from './adapters/index.ts'
 import { loadCatalog } from './catalog/catalog.ts'
 import { inScope, titleSpecs } from './derive/specs.ts'
 import { createMatcher } from './match/matcher.ts'
@@ -42,9 +42,9 @@ try {
   const now = () => new Date().toISOString()
   try {
     log('scrape started')
-    if (!(await scrape(shops, { store, get, now, log }))) failed = true
+    if (!(await scrape(scraped, { store, get, now, log }))) failed = true
     const match = createMatcher(loadCatalog(), JSON.parse(readFileSync(join(root, 'src/match/overrides.json'), 'utf8')))
-    await lookup(shops, {
+    await lookup(scraped, {
       store, get, now, limit: LOOKUPS_PER_SHOP, log,
       wanted: (l) => !match(l).partId && !isExcluded(l.title) && inScope(l.category, l.title, titleSpecs(l.category, l.title)),
     })

@@ -49,6 +49,8 @@ export type CommitRun = {
   complete: boolean
   /** Fully paged but smaller than usual: counts towards the usual size, removes nothing. */
   short: boolean
+  /** One page the owner opened in the browser: removes nothing and does not count towards the usual size. */
+  page?: boolean
   listings: Listing[]
   /** Seen this run, but with a price not trusted until a later run repeats it. */
   hold: Listing[]
@@ -116,14 +118,14 @@ export function openStore(path: string) {
         for (const { sku } of active.all(run.shop, run.category) as { sku: string }[]) {
           if (!seen.has(sku)) miss.run(run.shop, sku)
         }
-      } else if (!run.short) {
+      } else if (!run.short && !run.page) {
         const cutoff = Date.parse(run.at) - UNSEEN_DAYS * 86_400_000
         for (const r of activeSince.all(run.shop, run.category) as { sku: string; last_seen: string }[]) {
           if (!seen.has(r.sku) && Date.parse(r.last_seen) < cutoff) retire.run(run.shop, r.sku)
         }
       }
       const count = run.listings.length + run.hold.length
-      addRun.run(run.shop, run.category, run.at, run.complete ? 1 : 0, count, run.short ? 'short' : 'ok')
+      addRun.run(run.shop, run.category, run.at, run.complete ? 1 : 0, count, run.page ? 'page' : run.short ? 'short' : 'ok')
       db.exec('COMMIT')
     } catch (e) {
       db.exec('ROLLBACK')
@@ -175,6 +177,10 @@ export function openStore(path: string) {
       db.prepare(`INSERT INTO detail (shop, sku, at, ok, mpn, ean) VALUES (?, ?, ?, ?, ?, ?)
         ON CONFLICT (shop, sku) DO UPDATE SET at = excluded.at, ok = excluded.ok, mpn = excluded.mpn, ean = excluded.ean`)
         .run(d.shop, d.sku, d.at, d.ok ? 1 : 0, d.mpn ?? null, d.ean ?? null)
+    },
+    /** The listing stored with this address (origin and path), if any. */
+    skuAt(shop: string, url: string): string | undefined {
+      return (db.prepare('SELECT sku FROM listing WHERE shop = ? AND url = ? LIMIT 1').get(shop, url) as { sku: string } | undefined)?.sku
     },
     details(shop: string): Map<string, { at: string; ok: boolean }> {
       const rows = db.prepare('SELECT sku, at, ok FROM detail WHERE shop = ?').all(shop) as { sku: string; at: string; ok: number }[]

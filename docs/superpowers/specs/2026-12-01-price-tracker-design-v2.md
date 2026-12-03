@@ -8,7 +8,7 @@ site pages and filters still apply.
 
 - Non-commercial, home use. Scrape each shop on the owner's list individually.
 - React site on GitHub Pages that only the owner can read: data is encrypted before publishing.
-- Browser extension for shops that refuse, after the first nine shops work.
+- Browser extension for shops that refuse, after the first nine shops work. Built 03 Dec (T-012): `extension/` sends pages to `npm run ingest`; the shops get readers in T-074 to T-079.
 - Built natively in one session, with one independent review at the end.
 - Unchanged from v1: six categories, recent generations, every 6 hours, price history graphs,
   drops page, Discord alerts, listed/landed price toggle.

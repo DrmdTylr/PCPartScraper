@@ -36,6 +36,8 @@ export type Shop = {
   maxPages?: number
   /** Sent with page requests, for example a currency preference. */
   headers?: Record<string, string>
+  /** Read only through the browser extension (the shop refuses the scraper): the scheduled run skips it. */
+  capture?: true
   parse(html: string, url: string, category: Category): Page
   /** Identifiers from one product page. */
   parseProduct?(html: string): { mpn?: string; ean?: string }

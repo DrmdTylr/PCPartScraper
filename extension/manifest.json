@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "PC part prices: shop pages",
+  "version": "0.1.0",
+  "description": "Sends pages of the shops that refuse the price tracker's scraper to the tracker running on this PC.",
+  "permissions": ["storage", "tabs"],
+  "host_permissions": [
+    "https://www.caseking.de/*",
+    "https://www.mindfactory.de/*",
+    "https://www.currys.ie/*",
+    "https://www.currys.co.uk/*",
+    "https://www.box.co.uk/*",
+    "https://www.newegg.com/global/uk-en/*",
+    "http://127.0.0.1:4182/*"
+  ],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.caseking.de/*",
+        "https://www.mindfactory.de/*",
+        "https://www.currys.ie/*",
+        "https://www.currys.co.uk/*",
+        "https://www.box.co.uk/*",
+        "https://www.newegg.com/global/uk-en/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": { "default_popup": "popup.html", "default_title": "PC part prices" },
+  "incognito": "not_allowed"
+}

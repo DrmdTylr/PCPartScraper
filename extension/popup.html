@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8">
+  <title>PC part prices</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="stack">
+    <h1>PC part prices</h1>
+    <p id="problem" class="problem" hidden></p>
+
+    <fieldset class="stack-tight">
+      <label class="check"><input type="checkbox" id="capture">Send shop pages I open</label>
+      <label class="check"><input type="checkbox" id="samples">Save pages as samples (for writing a shop's reader)</label>
+    </fieldset>
+
+    <div class="row">
+      <button type="button" id="visit" class="primary">Visit my list</button>
+      <button type="button" id="stop" class="plain" hidden>Stop</button>
+    </div>
+    <p id="visiting" class="muted small"></p>
+
+    <section class="stack-tight" aria-labelledby="shops-title">
+      <h2 id="shops-title">Shops</h2>
+      <ul id="shops" class="shops"></ul>
+    </section>
+
+    <details>
+      <summary class="small">Connection</summary>
+      <label class="stack-tight small">Token, from data/ingest-token
+        <input type="password" id="token" autocomplete="off">
+      </label>
+    </details>
+  </main>
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

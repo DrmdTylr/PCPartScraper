@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { shops } from './adapters/index.ts'
+import { scraped as shops } from './adapters/index.ts'
 import { createFetcher } from './pipeline/fetcher.ts'
 import { lock } from './pipeline/lock.ts'
 import { scrape } from './pipeline/scrape.ts'

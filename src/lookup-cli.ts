@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { shops } from './adapters/index.ts'
+import { scraped as shops } from './adapters/index.ts'
 import { loadCatalog } from './catalog/catalog.ts'
 import { inScope, titleSpecs } from './derive/specs.ts'
 import { createMatcher } from './match/matcher.ts'
