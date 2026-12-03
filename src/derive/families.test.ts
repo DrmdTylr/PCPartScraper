@@ -108,3 +108,68 @@ test('versions that differ only in colour say so; a colour already in the name i
   assignFamilies(lit, (p) => p.source)
   assert.deepEqual(lit.map((p) => p.version), ['Black', 'White', 'Standard'])
 })
+
+type Any = { category: 'gpu' | 'ram' | 'storage'; brand: string; specs: Record<string, unknown>; filters: Record<string, string[]>; model: string; family?: string; familyCore?: string; version?: string }
+const make = (category: Any['category'], brand: string, specs: Record<string, unknown>) =>
+  (model: string, filters: Record<string, string[]> = {}): Any => ({ category, brand, specs: { ...specs }, filters, model })
+const run = (list: Any[]) => {
+  assignFamilies(list, (p) => p.model)
+  return list
+}
+
+test('versions of one graphics card are one family: OC, colour and revision tell them apart, title filler does not', () => {
+  const ventus = make('gpu', 'MSI', { chipset: 'GeForce RTX 5070 Ti', vram: 16 })
+  const list = run([
+    ventus('VENTUS 3X OC'), ventus('Ventus 3X OC White'), ventus('VENTUS 3X OC Ray-Tracing Graphics'), ventus('Gaming Ventus 3X'),
+    ventus('VENTUS 3X OC PLUS'), ventus('White OC VENTUS 3X V2'),
+  ])
+  const [oc, white, filler, plain, plus, v2] = list
+  assert.ok(oc!.family && [white, filler, plain, v2].every((p) => p!.family === oc!.family))
+  assert.equal(oc!.familyCore, 'VENTUS 3X')
+  // PLUS is another card; the label words come in one order whatever order the shop wrote them in.
+  assert.equal(plus!.family, undefined)
+  assert.deepEqual([oc, white, filler, plain, v2].map((p) => p!.version), ['OC', 'OC White', 'OC', 'Standard', 'OC White V2'])
+  // Another chip or memory size, or a maker's line named only by "Gaming", is another family.
+  const gaming = make('gpu', 'Gigabyte', { chipset: 'Radeon RX 9070 XT', vram: 16 })
+  const g = run([gaming('GAMING OC'), gaming('Gaming OC ICE'), gaming('AORUS ELITE')])
+  assert.equal(g[0]!.family, g[1]!.family)
+  assert.deepEqual(g.map((p) => p.version), ['OC', 'OC Ice', undefined])
+  const other = run([make('gpu', 'MSI', { chipset: 'GeForce RTX 5070 Ti', vram: 16 })('VENTUS 3X OC'), make('gpu', 'MSI', { chipset: 'GeForce RTX 5070', vram: 12 })('VENTUS 3X')])
+  assert.equal(other[0]!.family, undefined)
+})
+
+test('a card family states the fan count when its versions differ in it', () => {
+  const swift = make('gpu', 'XFX', { chipset: 'Radeon RX 9060 XT', vram: 16 })
+  const list = run([swift('Swift OC Triple Fan Gaming', { cooling: ['3 Fans'] }), swift('Swift OC Gaming', { cooling: ['2 Fans'] })])
+  assert.deepEqual(list.map((p) => p.version), ['OC 3 Fans', 'OC 2 Fans'])
+})
+
+test('versions of one memory kit are one family: colour and lighting; a different speed, latency or line is not', () => {
+  const kit = (speed: number, cl: number) => make('ram', 'Corsair', { type: 'DDR5', capacity: 32, modules: '2 x 16 GB', speed, cl })
+  const k = kit(6000, 30)
+  const list = run([k('Vengeance Black'), k('Vengeance RGB White'), k('VENGEANCE RGB Black / Gray'), k('Vengeance PC5-48000'), k('Dominator Titanium Black'), kit(6000, 36)('Vengeance White')])
+  const [black, rgbWhite, rgbGray, plain, dominator, slower] = list
+  assert.ok(black!.family && [rgbWhite, rgbGray, plain].every((p) => p!.family === black!.family))
+  assert.equal(black!.familyCore, 'Vengeance')
+  // Black is said: black and white kits are both everyday choices.
+  assert.deepEqual([black, rgbWhite, rgbGray, plain].map((p) => p!.version), ['Black', 'RGB White', 'RGB Black Gray', 'Standard'])
+  assert.equal(dominator!.family, undefined)
+  assert.equal(slower!.family, undefined)
+  const gskill = make('ram', 'G.SKILL', { type: 'DDR5', capacity: 64, modules: '2 x 32 GB', speed: 6400, cl: 32 })
+  const z5 = run([gskill('Trident Z5 RGB Black Matte'), gskill('Trident Z5 RGB Matte White'), gskill('Trident Z5 Royal Silver')])
+  assert.deepEqual(z5.map((p) => p.version), ['RGB Matte Black', 'RGB Matte White', undefined])
+})
+
+test('versions of one drive are one family: heatsink and PS5 editions; wording that names no version is ignored', () => {
+  const drive = make('storage', 'Samsung', { type: 'SSD', capacity: 2000 })
+  const list = run([drive('990 PRO'), drive('990 Pro w/Heatsink'), drive('990 PRO with Heatsink'), drive('990 EVO Plus')])
+  assert.ok(list[0]!.family && list.slice(0, 3).every((p) => p.family === list[0]!.family))
+  assert.deepEqual(list.map((p) => p.version), ['Standard', 'Heatsink', 'Heatsink', undefined])
+  const wd = make('storage', 'Western Digital', { type: 'HDD', capacity: 4000 })
+  const red = run([wd('WD Red Plus NAS'), wd('Red Plus WD40EFZZ'), wd('Red Pro')])
+  assert.equal(red[0]!.family, red[1]!.family)
+  assert.equal(red[2]!.family, undefined)
+  // Another capacity is another drive.
+  const sizes = run([drive('MP600 ELITE'), make('storage', 'Samsung', { type: 'SSD', capacity: 1000 })('MP600 ELITE PS5')])
+  assert.equal(sizes[0]!.family, undefined)
+})

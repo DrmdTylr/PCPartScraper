@@ -18,7 +18,7 @@ export type Product = {
   offers: Offer[]
   /** The model words at the end of the name, shown plain after the bold maker and facts (derive/naming.ts). */
   model?: string
-  /** Versions of one supply share a family (derive/families.ts): its id, the core model it is named by, and this version's label. */
+  /** Versions of one supply, card, kit or drive share a family (derive/families.ts): its id, the core model it is named by, and this version's label. */
   family?: string
   familyCore?: string
   version?: string
@@ -144,11 +144,14 @@ export function buildProducts(
   for (const p of merged) if (p.family) sameVersion.set(`${p.family}|${p.version}`, [...(sameVersion.get(`${p.family}|${p.version}`) ?? []), p])
   const joined = joinGroups(merged, sameVersion.values())
   for (const p of joined) if (p.family && sameVersion.get(`${p.family}|${p.version}`)!.length > 1) name(p)
-  // A family left with one version is no family.
-  const sizes = new Map<string, number>()
-  for (const p of joined) if (p.family) sizes.set(p.family, (sizes.get(p.family) ?? 0) + 1)
+  // A family left with one version is no family. Outside supplies, nor is one whose versions all read alike: one drive
+  // listed twice, both "Standard", is not two versions (the owner kept supply families as they were, T-072).
+  const sizes = new Map<string, Set<string>>()
   for (const p of joined) {
-    if (p.family && sizes.get(p.family)! < 2) {
+    if (p.family) sizes.set(p.family, (sizes.get(p.family) ?? new Set()).add(p.category === 'psu' ? p.id : p.version!))
+  }
+  for (const p of joined) {
+    if (p.family && sizes.get(p.family)!.size < 2) {
       delete p.family
       delete p.familyCore
       delete p.version

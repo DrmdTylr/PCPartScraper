@@ -159,3 +159,14 @@ test('products that name two different series of one maker are not joined', () =
   assert.equal(joinGroups([focus, core], [[focus, core]]).length, 2)
   assert.equal(joinGroups([focus, plain], [[focus, plain]]).length, 1)
 })
+
+test('a drive listed twice by one shop is not two versions; a heatsink edition is', () => {
+  const drive = (sku: string, title: string) => listing({ category: 'storage', sku, title })
+  const twice = build([drive('1', 'Samsung 990 PRO 2TB M.2 NVMe SSD'), drive('2', 'Samsung 990 PRO 2TB M.2 NVMe Solid State Drive')], [])
+  assert.equal(twice.length, 2)
+  assert.ok(twice.every((p) => !p.family))
+  const editions = build([drive('1', 'Samsung 990 PRO 2TB M.2 NVMe SSD'), drive('2', 'Samsung 990 PRO 2TB M.2 NVMe SSD with Heatsink')], [])
+  assert.equal(editions.length, 2)
+  assert.ok(editions[0]!.family && editions[0]!.family === editions[1]!.family)
+  assert.deepEqual(editions.map((p) => p.version).sort(), ['Heatsink', 'Standard'])
+})
