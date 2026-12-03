@@ -42,4 +42,6 @@ test('spl: a series\' naming parts are read next to its name, not anywhere in th
   // "1x 12-Pin" and the M of "13 M" once made this a Pure Power 12 M (tier A).
   assert.equal(tier('be quiet!', 'be quiet! Pure Power 13 M 750W, PC-Netzteil schwarz, 1x 12-Pin High Power GPU, 4x PCIe, Kabel-Management, 750 Watt', 750), 'B')
   assert.equal(tier('be quiet!', 'be quiet! Pure Power 12 M 750W ATX 3.0', 750), 'A')
+  // Nor is the 12 of 1200W.
+  assert.equal(tier('be quiet!', 'be quiet! Pure Power 13 M 1200W, PC-Netzteil schwarz, 1x 12-Pin High Power GPU', 1200), 'B')
 })

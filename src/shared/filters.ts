@@ -608,7 +608,8 @@ const PSU: FilterSet[] = [
   {
     // Fanless supplies always say so.
     key: 'fanless', label: 'Fanless', options: ['No', 'Yes'], help: 'Fanless supplies are silent but come in lower wattages.',
-    classify: (f) => (f.texts.some((t) => /fanless|\bpassive\b|passiv gek(ü|ue)hlt|l(ü|ue)fterlos/.test(t)) ? 'Yes' : yesNo(f.specs.fanless) ?? 'No'),
+    // Only what the name or a title says: the catalogue also marks supplies whose fan stops at low load (Dark Power 14).
+    classify: (f) => (f.texts.some((t) => /fanless|\bpassive\b|passiv gek(ü|ue)hlt|l(ü|ue)fterlos/.test(t)) ? 'Yes' : 'No'),
   },
   {
     key: 'colour', label: 'Colors', options: COLOURS, display: 'swatches', tiles: 4, help: 'The colours of the supply. RGB means it has lighting.',

@@ -29,7 +29,9 @@ function partPattern(part: string): RegExp | null {
   const words = part.toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[\s/]+/).filter(Boolean)
   if (!words.length) return null
   // A wattage with letters after it belongs to another series: plain "RM" is RM850, not RM850x (that is "RM-x").
-  return new RegExp(`(?<![a-z0-9])${words.map(wordPattern).join('[\\s-]*')}(?![a-z])(?!-?\\d{3,4}[a-z])`)
+  // A part ending in a number is not the start of a longer one: "12" is not the 12 of 1200W.
+  const end = /\d$/.test(words.at(-1)!) ? '(?!\\d)' : ''
+  return new RegExp(`(?<![a-z0-9])${words.map(wordPattern).join('[\\s-]*')}(?![a-z])${end}(?!-?\\d{3,4}[a-z])`)
 }
 /** The sheet's wattage column: "650/750/850W", "550-850W", "<=550W", "X50W" (any size ending 50), or empty for all. */
 function wattsFit(watts: string, w: number | null): boolean {
@@ -101,6 +103,21 @@ function makerFits(sheet: string[], maker: string[]): boolean {
   if (sheet.join('') === maker.join('')) return true
   const [short, long] = sheet.length < maker.length ? [sheet, maker] : [maker, sheet]
   return short.every((w, i) => w === long[i])
+}
+
+/**
+ * The series of the maker's (as the sheet names them: Focus, Core, Pure Power) that the texts name. Two products that
+ * each name one, but not the same one, are different supplies, though they share a code such as GX-850.
+ */
+export function seriesNamed(brand: string | null, texts: string[]): Set<string> {
+  const out = new Set<string>()
+  if (!brand) return out
+  const maker = words(brand)
+  const text = texts.join(' | ')
+  for (const p of prepare()) {
+    if (p.brands.some((b) => makerFits(b, maker)) && p.must[0]?.test(text)) out.add(p.unit.lineup.toLowerCase())
+  }
+  return out
 }
 
 /** brand: the maker the PSU filters found; texts: lower-case name and titles; wattage in W. */

@@ -148,3 +148,14 @@ test('the same Amazon product code on Amazon.co.uk and Amazon.de is one part', (
   assert.deepEqual(out.map((p) => p.offers.map((o) => `${o.shop}:${o.sku}`).sort()).sort(),
     [['amazon-de:B0BK55S2T5'], ['amazon-de:B0CVTJ4964', 'amazon-uk:B0CVTJ4964']])
 })
+
+test('products that name two different series of one maker are not joined', () => {
+  const p = (id: string, shop: string, title: string) =>
+    ({ id: `x-${id}`, category: 'psu', name: title, brand: 'SeaSonic', specs: { wattage: 850 }, filters: { brand: ['SeaSonic'] },
+      offers: [{ shop, sku: id, title, url: '', price: 1, currency: 'EUR', inStock: true, lastSeen: '', history: [] }] }) as Product
+  const focus = p('a', 's1', 'Seasonic Focus GX-850 850W ATX 3.1 80 Plus Gold')
+  const core = p('b', 's2', 'Seasonic CORE GX-850 850W ATX 80+ Gold Power Supply')
+  const plain = p('c', 's3', 'Seasonic GX-850 850W Gold')
+  assert.equal(joinGroups([focus, core], [[focus, core]]).length, 2)
+  assert.equal(joinGroups([focus, plain], [[focus, plain]]).length, 1)
+})

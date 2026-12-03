@@ -162,6 +162,12 @@ test('motherboard maker from Amazon titles that leave it out', () => {
   assert.equal(place('motherboard', {}, 'GIGABYTE B650 GAMING X AX').brand, 'Gigabyte')
 })
 
+test('psu: fanless only when the name or a title says so; the catalogue also marks supplies whose fan stops at low load', () => {
+  assert.equal(place('psu', { wattage: 1200, fanless: true }, 'be quiet! DARK POWER 14 1200W').fanless, 'No')
+  assert.equal(place('psu', { wattage: 700, fanless: true }, 'SeaSonic PRIME Fanless Black 700W').fanless, 'Yes')
+  assert.equal(place('psu', { wattage: 500 }, 'FSP Group ZEN 500W passiv gekühlt').fanless, 'Yes')
+})
+
 test('psu: 80 Plus White is plain 80+', () => {
   assert.equal(place('psu', { wattage: 500 }, 'DeepCool PF500 500W Non Modular 80 PLUS White Power Supply').efficiency, '80+')
   assert.equal(place('psu', { wattage: 450, efficiency: '80+ White' }, 'VS450').efficiency, '80+')

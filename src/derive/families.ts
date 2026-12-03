@@ -10,7 +10,7 @@ const COLOUR_WORD = /^(?:black|white|snow|ice|pink|grey|gray|silver|schwarz|wei(
 
 type Member = {
   category: Category; brand: string; specs: Record<string, unknown>; filters: Record<string, string[]>; model?: string
-  family?: string; familyCore?: string; version?: string
+  family?: string; familyCore?: string; version?: string; offers?: { shop: string }[]
 }
 
 /**
@@ -55,6 +55,10 @@ export function assignFamilies<T extends Member>(products: T[], sourceOf: (p: T)
     if (grades.size === 1) {
       for (const m of members) if (m.filters.efficiency?.join() === '80+') m.filters.efficiency = [...grades]
     }
+    // A shop that sells a supply black and white often marks only the white one ("- White"): the other is black.
+    const plain = (m: T) => !m.filters.colour?.some((c) => c !== 'RGB')
+    const whiteAt = new Set(members.filter((m) => m.filters.colour?.includes('White')).flatMap((m) => m.offers?.map((o) => o.shop) ?? []))
+    for (const m of members) if (plain(m) && m.offers?.some((o) => whiteAt.has(o.shop))) m.filters.colour = ['Black', ...(m.filters.colour ?? [])]
     const id = createHash('sha256').update(key).digest('hex').slice(0, 12)
     // Facts that differ between the versions go in the label too (CX550 Bronze and CX550 Silver); not stated is no difference.
     // Colour is the plain colour only: lighting (RGB) is not what tells a black supply from a white one.
@@ -62,16 +66,21 @@ export function assignFamilies<T extends Member>(products: T[], sourceOf: (p: T)
     const differ = ['efficiency', 'modular', 'colour'].filter((k) => new Set(members.flatMap((m) => fact(m, k) ?? [])).size > 1)
     // The family is named by its plainest version: "TUF Gaming", not "TUF Gaming Gaming" or "TUF Gaming 1000G".
     const core = members.map(named).reduce((a, b) => (b.length < a.length ? b : a)).join(' ')
+    // A year tells versions apart only when the family has several (CX 2023 and 2026); one alone (a catalogue's
+    // "(2024)") would split it from the same supply written without it.
+    const yearOf = (p: T) => [...sourceOf(p).matchAll(/(?<![\d.])(?:19|20)\d\d(?![\d.,]|\s?w\b)/gi)].map((m) => m[0]).find((y) => Number(y) !== p.specs.wattage)
+    const years = new Set(members.flatMap((m) => yearOf(m) ?? []))
     for (const p of members) {
       const wattage = p.specs.wattage as number
       const words = modelWords(p.model!, wattage).filter((w) => VERSION_WORD.test(w) && !/^(?:(?:19|20)\d\d|black|schwarz)$/i.test(w))
-      const year = [...sourceOf(p).matchAll(/(?<![\d.])(?:19|20)\d\d(?![\d.,]|\s?w\b)/gi)].map((m) => m[0]).find((y) => Number(y) !== wattage)
+      const year = years.size > 1 ? yearOf(p) : undefined
       p.family = id
       p.familyCore = core
       // A colour the name already gives (White, Snow) is not said twice.
       const facts = differ.filter((k) => k !== 'colour' || !words.some((w) => COLOUR_WORD.test(w)))
         .map((k) => fact(p, k)).map((v) => (v === 'Full' ? 'Fully Modular' : v))
-      p.version = [year, ...words.map((w) => (/^3\.\d$/.test(w) && !words.some((x) => /^atx$/i.test(x)) ? `ATX ${w}` : w)), ...facts].filter(Boolean).join(' ') || 'Standard'
+      // Colour words read one way (WHITE and white are White).
+      p.version = [year, ...words.map((w) => (COLOUR_WORD.test(w) ? w[0]!.toUpperCase() + w.slice(1).toLowerCase() : w)).map((w) => (/^3\.\d$/.test(w) && !words.some((x) => /^atx$/i.test(x)) ? `ATX ${w}` : w)), ...facts].filter(Boolean).join(' ') || 'Standard'
     }
   }
 }

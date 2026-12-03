@@ -37,7 +37,24 @@ test('a wattage is not taken for a year', () => {
   const list = [psu('HX', 'Corsair HX 2000W'), psu('HX', 'Corsair HX (2023) 2000W')]
   for (const p of list) p.specs.wattage = 2000
   assignFamilies(list, (p) => p.source)
-  assert.deepEqual(list.map((p) => p.version), ['Standard', '2023'])
+  assert.deepEqual(list.map((p) => p.version), ['Standard', 'Standard'])
+})
+
+test('a year is in the label only when the family has versions of different years', () => {
+  const one = [psu('Focus GX V4', 'SeaSonic Focus GX V4 (2024) 750W'), psu('FOCUS GX-750 V4', 'Seasonic FOCUS GX-750 V4 750W')]
+  assignFamilies(one, (p) => p.source)
+  assert.deepEqual(one.map((p) => p.version), ['V4', 'V4'])
+  const two = [psu('CX', 'Corsair CX (2023) 650W', {}, 650), psu('CX', 'Corsair CX (2026) 650W', {}, 650), psu('CX', 'Corsair CX 650W', {}, 650)]
+  assignFamilies(two, (p) => p.source)
+  assert.deepEqual(two.map((p) => p.version), ['2023', '2026', 'Standard'])
+})
+
+test('an unmarked listing next to a white one from the same shop is the black one', () => {
+  const at = (shop: string, model: string, colour?: string) =>
+    Object.assign(psu(model, model, colour ? { colour: [colour] } : {}, 1000), { offers: [{ shop }] })
+  const list = [at('oc', 'RS Hub'), at('oc', 'RS Hub', 'White'), at('scan', 'RS Hub')]
+  assignFamilies(list, (p) => p.source)
+  assert.deepEqual(list.map((p) => p.version), ['Black', 'White', 'Standard'])
 })
 
 test('one supply written several ways is one family: wattage in the model, hyphens, repeated words, stray marks', () => {
@@ -84,6 +101,9 @@ test('versions that differ only in colour say so; a colour already in the name i
   ]
   assignFamilies(list, (p) => p.source)
   assert.deepEqual(list.map((p) => p.version), ['Black', 'White', 'Snow', 'Standard'])
+  const caps = [psu('CORE GX V2 WHITE', 'x', {}, 850), psu('CORE GX V2', 'y', {}, 850)]
+  assignFamilies(caps, (p) => p.source)
+  assert.equal(caps[0]!.version, 'V2 White')
   const lit = [psu('VP700', 'VP700 Black', { colour: ['Black', 'RGB'] }, 700), psu('VP700', 'VP700 White', { colour: ['White', 'RGB'] }, 700), psu('VP700', 'VP700 RGB', { colour: ['RGB'] }, 700)]
   assignFamilies(lit, (p) => p.source)
   assert.deepEqual(lit.map((p) => p.version), ['Black', 'White', 'Standard'])

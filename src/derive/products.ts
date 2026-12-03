@@ -3,7 +3,7 @@ import { toGtin14, type Part } from '../catalog/catalog.ts'
 import type { Match } from '../match/matcher.ts'
 import type { StoredListing } from '../pipeline/store.ts'
 import { classify, plainText } from '../shared/filters.ts'
-import { splTier } from '../shared/spl.ts'
+import { seriesNamed, splTier } from '../shared/spl.ts'
 import { isExcluded } from '../shared/money.ts'
 import type { Category, Listing } from '../shared/types.ts'
 import type { Offer, Point } from './prices.ts'
@@ -224,6 +224,11 @@ export function joinGroups(products: Product[], groups: Iterable<Product[]>, max
     if (a.filter((p) => !p.id.startsWith('x-')).length + b.filter((p) => !p.id.startsWith('x-')).length > 1) return false
     const shops = new Set(a.flatMap((p) => p.offers.map((o) => o.shop)))
     if (b.some((p) => p.offers.some((o) => shops.has(o.shop)))) return false
+    if (p0(a).category === 'psu') {
+      const series = (ps: Product[]) => new Set(ps.flatMap((p) => [...seriesNamed(p.filters.brand?.[0] ?? p.brand, [p.name, ...p.offers.map((o) => o.title)].map(plainText))]))
+      const x = series(a), y = series(b)
+      if (x.size && y.size && ![...x].some((s) => y.has(s))) return false
+    }
     return a.every((x) => b.every((y) => !contradicts(x.specs, y.specs)
       && Object.entries(x.filters).every(([k, v]) => k === 'misc' || !y.filters[k] || v.some((o) => y.filters[k]!.includes(o)))))
   }
