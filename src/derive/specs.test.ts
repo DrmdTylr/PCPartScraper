@@ -61,6 +61,7 @@ for (const [category, title, expected] of [
   ['gpu', 'Powercolor Radeon RX 7900 XTX Red Devil Switchable Back Plate', false],
   // Sold under power supplies by real shops (03 Dec), but not one.
   ['psu', 'CORSAIR Elite Premium PSU Cable, 8-pin to 12V-2x6 600W, Type-4, Individually Sleeved, Black', false],
+  ['psu', 'CORSAIR Elite Premium PSU Universal PCIe Cable, 12V-2x6 600W, Two-Tone Connector, Individually Sleeved, Black', false],
   ['psu', 'Akasa G-Nexus P16, 90 Degree 12VHPWR Adapter, 12+4-Pin Male to 12+4-Pin Female, upto 600W of Power', false],
   ['psu', '620mm Xclio 6-pin to PCIE 8-pin (6+2) Power Supply Cable, Male to Male, 18AWG, 150W Power Delivery', false],
   ['psu', '2m Tower Mains Extension Lead, Black, 4x UK Outlets, Switched, Surge Protected, 3120W / 13A', false],

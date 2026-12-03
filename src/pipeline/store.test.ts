@@ -52,6 +52,19 @@ test('incomplete runs never remove', () => {
   assert.equal(db.current('s', 'cpu').length, 2)
 })
 
+test('a shop that is never complete retires listings unseen for 3 days, and they return when seen', () => {
+  const db = openStore(':memory:')
+  const at = (iso: string, listings: Listing[], extra: { hold?: Listing[]; seen?: string[] } = {}) =>
+    db.commitRun({ ...run(0, listings, { complete: false, ...extra }), at: iso })
+  at('2026-12-01T00:00:00.000Z', [item('a', 100), item('b', 100), item('c', 100), item('d', 100)])
+  at('2026-12-03T23:00:00.000Z', [item('b', 100)])
+  assert.equal(db.current('s', 'cpu').length, 4)
+  at('2026-12-04T01:00:00.000Z', [item('b', 100)], { hold: [item('c', 10)], seen: ['d'] })
+  assert.deepEqual(db.current('s', 'cpu').map((l) => l.sku), ['b', 'c', 'd'])
+  at('2026-12-04T07:00:00.000Z', [item('a', 90)], { seen: ['b', 'c', 'd'] })
+  assert.deepEqual(db.current('s', 'cpu').map((l) => l.sku), ['a', 'b', 'c', 'd'])
+})
+
 test('a held listing was seen, so it does not count as missing', () => {
   const db = openStore(':memory:')
   db.commitRun(run(1, [item('a', 100)]))

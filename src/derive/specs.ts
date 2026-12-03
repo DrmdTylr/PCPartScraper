@@ -174,7 +174,7 @@ export function inScope(category: Category, title: string, specs: Specs): boolea
 /** Not a UPS, charger, mains lead, DC or PoE adapter: things sold under power supplies that do not power a PC. */
 const NOT_PC_PSU = /uninterruptible|\bups\b|\busv\b|ladeger(ä|ae)t|charger|\bpoe\b|usb-?c\b|usb-?pd|\bmains\b|steckdosenleiste|\bsurge\b|nanopsu|picopsu|\b\d+(?:[.,]\d+)?\s?V\s+\d+(?:[.,]\d+)?\s?A\b|\b\d+(?:[.,]\d+)?\s?A\s+\d+(?:[.,]\d+)?\s?V\b/i
 /** The supply itself, but not "PSU cable" or "power supply adapter". */
-const PSU_ITSELF = /power supply(?! (?:cable|kabel|adapter|lead|extension))|\bpsu\b(?! (?:cable|kabel|adapter|extension))|netzteil(?!kabel|-?adapter|-?verl)/i
+const PSU_ITSELF = /power supply(?! (?:cable|kabel|adapter|lead|extension))|\bpsu\b(?! (?:universal (?:pcie )?)?(?:cable|kabel|adapter|extension))|netzteil(?!kabel|-?adapter|-?verl)/i
 const ACCESSORY = /\b(?:cables?|kabel|adapters?|leads?|extensions?|verlängerung\w*|splitter|sleeved? kit|bracket)\b/i
 
 /**

@@ -33,6 +33,8 @@ CREATE TABLE IF NOT EXISTS run (
 `
 // rowid, not at: a run stamped by a wrong clock must not stay the latest for ever.
 const GONE_AFTER = 3
+/** An incomplete run cannot tell what left the shop, so a listing it does not show goes once unseen this long. */
+const UNSEEN_DAYS = 3
 const CURRENT = `
   SELECT l.*, p.price, p.in_stock, coalesce(l.mpn, d.mpn) AS found_mpn, coalesce(l.ean, d.ean) AS found_ean FROM listing l
   LEFT JOIN detail d ON d.shop = l.shop AND d.sku = l.sku
@@ -87,6 +89,8 @@ export function openStore(path: string) {
   const miss = db.prepare(`
     UPDATE listing SET misses = misses + 1, gone = (misses + 1 >= ${GONE_AFTER}) WHERE shop = ? AND sku = ?`)
   const seenAgain = db.prepare('UPDATE listing SET misses = 0 WHERE shop = ? AND sku = ?')
+  const activeSince = db.prepare('SELECT sku, last_seen FROM listing WHERE shop = ? AND category = ? AND gone = 0')
+  const retire = db.prepare('UPDATE listing SET gone = 1 WHERE shop = ? AND sku = ?')
   const addRun = db.prepare('INSERT INTO run (shop, category, at, complete, count, status) VALUES (?, ?, ?, ?, ?, ?)')
 
   function commitRun(run: CommitRun): void {
@@ -104,10 +108,15 @@ export function openStore(path: string) {
         if (l.price !== null) addPending.run(l.shop, l.sku, run.at, l.price)
         seenAgain.run(l.shop, l.sku)
       }
+      const seen = new Set([...run.seen, ...[...run.listings, ...run.hold].map((l) => l.sku)])
       if (run.complete) {
-        const seen = new Set([...run.seen, ...[...run.listings, ...run.hold].map((l) => l.sku)])
         for (const { sku } of active.all(run.shop, run.category) as { sku: string }[]) {
           if (!seen.has(sku)) miss.run(run.shop, sku)
+        }
+      } else if (!run.short) {
+        const cutoff = Date.parse(run.at) - UNSEEN_DAYS * 86_400_000
+        for (const r of activeSince.all(run.shop, run.category) as { sku: string; last_seen: string }[]) {
+          if (!seen.has(r.sku) && Date.parse(r.last_seen) < cutoff) retire.run(run.shop, r.sku)
         }
       }
       const count = run.listings.length + run.hold.length
