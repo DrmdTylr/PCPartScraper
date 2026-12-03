@@ -13,7 +13,7 @@ function amazon(s: Setup): Shop {
   const start = Object.fromEntries(Object.entries(s.nodes).map(([c, ids]) => [c, ids.map((n) => `https://${s.host}/b?node=${n}`)]))
   return {
     maxPages: 8,
-    id: s.id, name: s.name, country: s.country, host: s.host, currency: s.currency, vat: s.vat, start,
+    id: s.id, name: s.name, country: s.country, host: s.host, imageHosts: ['m.media-amazon.com'], currency: s.currency, vat: s.vat, start,
     ...(s.headers ? { headers: s.headers } : {}),
     parse(html, url, category) {
       const $ = load(html)
@@ -33,6 +33,7 @@ function amazon(s: Setup): Shop {
           price,
           // Amazon shows no price when nobody is selling it new right now.
           inStock: price ? true : null,
+          image: card.find('img.s-image').first().attr('src'),
         }]
       })
       const href = $('a.s-pagination-next').attr('href')

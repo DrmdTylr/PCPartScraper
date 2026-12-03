@@ -32,6 +32,7 @@ export const laptopsDirect: Shop = {
         price: card.find('.offerprice [id^="offerprice-"]').first().text(),
         // Stock is filled in by a script after the page loads.
         inStock: null,
+        image: card.find('img.offerImage').first().attr('src'),
         // Its "SKU" is the maker's part number.
         mpn: card.find('.OfferBoxTitle p').filter((_, p) => /^\s*SKU:/.test($(p).text())).find('span').first().text(),
       }

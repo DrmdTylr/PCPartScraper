@@ -30,6 +30,7 @@ export const alternate: Shop = {
         title: `${card.find('.product-name').first().text()} ${card.find('.product-name-sub').first().text()}`,
         href,
         price: card.find('.price').first().text(),
+        image: card.find('img.productPicture').first().attr('src'),
         inStock: /availability-GREEN/.test(card.find('.delivery-info span').first().attr('style') ?? ''),
       }
     })

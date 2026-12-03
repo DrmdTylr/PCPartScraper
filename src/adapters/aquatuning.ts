@@ -10,6 +10,7 @@ export const aquatuning: Shop = {
   name: 'Aquatuning',
   country: 'DE',
   host: 'www.aquatuning.com',
+  imageHosts: ['aquatuning.shop-cdn.com'],
   currency: 'EUR',
   vat: 0.19,
   // It sells no processors, memory or drives.
@@ -31,6 +32,7 @@ export const aquatuning: Shop = {
         price: card.find('.price--default').first().text(),
         // Green is "Auf Lager"; red is "Demnächst verfügbar: Vorbestellbar".
         inStock: card.find('.delivery .stockg').length > 0,
+        image: card.find('img.im-lazy').first().attr('src'),
       }
     })
     const next = nextPage($('a[href*="?p="]').toArray().map((e) => $(e).attr('href')), url, 'p')

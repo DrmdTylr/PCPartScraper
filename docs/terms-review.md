@@ -36,3 +36,7 @@ Amazon's Conditions of Use exclude data mining, robots and similar data-gatherin
 - **Amazon.de sends the cookie `i18n-prefs=EUR`**, so prices come in euros and are not converted into the visitor's currency.
 - Adverts are skipped, and stored links are the plain `/dp/<ASIN>` address with no tracking.
 - Amazon search results are capped and reordered, so a missing listing is never taken to mean the product was removed (`partial: true`).
+
+## Product pictures, all shops (2026-12-03)
+
+The owner chose to show each shop's own picture on the part cards (T-047). Pictures are **linked, not copied**: the site stores only the picture's address, read from the same category pages it already reads, and the visitor's browser loads it from the shop (or its image server: `m.media-amazon.com`, `aquatuning.shop-cdn.com`). The page sends no referrer, so shops do not learn the site's address, and its content security policy allows pictures only from the shops' own hosts. The site stays private and non-commercial. If a shop objects to its pictures being shown this way, drop its hosts from `img-src` in `src/web/index.html` and its picture selector from its adapter.

@@ -32,6 +32,7 @@ export const awdIt: Shop = {
         href: link.attr('href'),
         price: card.find('[data-price-type="finalPrice"]').first().attr('data-price-amount'),
         inStock: card.find('.stock-status').first().hasClass('available'),
+        image: card.find('img.product-image-photo').first().attr('src'),
         // Titles end with the maker's part number: "... CPU - Retail - 100-100001405WOF".
         mpn: title.split(' - ').at(-1)?.trim(),
       }

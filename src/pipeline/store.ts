@@ -70,13 +70,15 @@ export function openStore(path: string) {
   if (!columns.some((c) => c.name === 'last_seen')) {
     db.exec("ALTER TABLE listing ADD COLUMN last_seen TEXT NOT NULL DEFAULT ''; UPDATE listing SET last_seen = first_seen")
   }
+  if (!columns.some((c) => c.name === 'image')) db.exec('ALTER TABLE listing ADD COLUMN image TEXT')
 
   const upsert = db.prepare(`
-    INSERT INTO listing (shop, sku, category, title, url, currency, mpn, ean, first_seen, last_seen)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO listing (shop, sku, category, title, url, currency, mpn, ean, first_seen, last_seen, image)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (shop, sku) DO UPDATE SET
       title = excluded.title, url = excluded.url, currency = excluded.currency,
-      mpn = excluded.mpn, ean = excluded.ean, last_seen = excluded.last_seen, misses = 0, gone = 0`)
+      mpn = excluded.mpn, ean = excluded.ean, last_seen = excluded.last_seen, misses = 0, gone = 0,
+      image = coalesce(excluded.image, image)`)
   const latest = db.prepare('SELECT price, in_stock FROM price WHERE shop = ? AND sku = ? ORDER BY rowid DESC LIMIT 1')
   const addPrice = db.prepare(`
     INSERT INTO price (shop, sku, at, price, in_stock) VALUES (?, ?, ?, ?, ?)
@@ -97,7 +99,7 @@ export function openStore(path: string) {
     db.exec('BEGIN IMMEDIATE')
     try {
       for (const l of run.listings) {
-        upsert.run(l.shop, l.sku, l.category, l.title, l.url, l.currency, l.mpn ?? null, l.ean ?? null, run.at, run.at)
+        upsert.run(l.shop, l.sku, l.category, l.title, l.url, l.currency, l.mpn ?? null, l.ean ?? null, run.at, run.at, l.image ?? null)
         const old = latest.get(l.shop, l.sku) as { price: number | null; in_stock: number | null } | undefined
         const price = l.price ?? old?.price ?? null
         const stock = toBit(l.inStock)
@@ -141,6 +143,7 @@ export function openStore(path: string) {
         title: r.title as string, url: r.url as string, price: r.price as number | null,
         currency: r.currency as Currency, inStock: fromBit(r.in_stock),
         lastSeen: r.last_seen as string,
+        ...(r.image ? { image: r.image as string } : {}),
         ...(r.found_mpn ? { mpn: r.found_mpn as string } : {}), ...(r.found_ean ? { ean: r.found_ean as string } : {}),
       }))
     },

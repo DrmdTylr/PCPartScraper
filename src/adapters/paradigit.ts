@@ -30,6 +30,8 @@ export const paradigit: Shop = {
         title: link.text(),
         href: link.attr('href'),
         price: card.find('.productlist-huidigeprijs').first().text(),
+        // The picture loads by script; src is a placeholder.
+        image: card.find('img[data-original]').first().attr('data-original'),
         inStock: /#2FB502/i.test(card.find('.productlist-stock span').first().attr('style') ?? ''),
         mpn: ids.eq(1).text().trim(),
       }

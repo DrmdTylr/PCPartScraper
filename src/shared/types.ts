@@ -14,6 +14,8 @@ export type Listing = {
   inStock: boolean | null
   mpn?: string
   ean?: string
+  /** The shop's picture of the part, linked, not copied. */
+  image?: string
 }
 
 /** partial: the shop offers more listings than this page can reach. */
@@ -25,6 +27,8 @@ export type Shop = {
   name: string
   country: 'GB' | 'IE' | 'DE'
   host: string
+  /** Other hosts the shop serves its pictures from. */
+  imageHosts?: string[]
   currency: Currency
   vat: number
   start: Partial<Record<Category, string[]>>

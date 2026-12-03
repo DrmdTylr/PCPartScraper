@@ -65,6 +65,13 @@ test('a shop that is never complete retires listings unseen for 3 days, and they
   assert.deepEqual(db.current('s', 'cpu').map((l) => l.sku), ['a', 'b', 'c', 'd'])
 })
 
+test('the picture link is kept, and a run without one does not lose it', () => {
+  const db = openStore(':memory:')
+  db.commitRun(run(1, [item('a', 100, { image: 'https://s.test/a.jpg' })]))
+  db.commitRun(run(2, [item('a', 90)]))
+  assert.equal(db.current('s', 'cpu')[0]?.image, 'https://s.test/a.jpg')
+})
+
 test('a held listing was seen, so it does not count as missing', () => {
   const db = openStore(':memory:')
   db.commitRun(run(1, [item('a', 100)]))

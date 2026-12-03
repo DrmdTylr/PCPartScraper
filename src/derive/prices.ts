@@ -11,6 +11,8 @@ export type Offer = {
   inStock: boolean | null
   lastSeen: string
   history: Point[]
+  /** The shop's picture of the part (a link to the shop's site). */
+  image?: string
 }
 export const WINDOWS = { '24h': 1, '7d': 7, '30d': 30, '90d': 90 } as const
 export type Window = keyof typeof WINDOWS

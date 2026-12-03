@@ -124,9 +124,16 @@ function PartCard({ row, versions, category, data, basis, now, unit, names }: Pi
   const { product: p, best } = row
   const last = p.offers.reduce((a, b) => (a.lastSeen > b.lastSeen ? a : b))
   const drop = bestDrop(row, '30d')?.pct ?? null
+  const image = best?.image ?? p.offers.find((o) => o.image)?.image
   const specs = COLUMNS[category].map((k) => [SPECS[category].find((d) => d.key === k), p.specs[k]] as const).filter(([, v]) => v !== null && v !== undefined)
   return (
     <li className="card">
+      {/* The shop's own picture, linked rather than copied; no referrer, so shops do not learn this site's address. */}
+      {image && (
+        <a className="card-image" href={partLink(category, p.id)} tabIndex={-1} aria-hidden="true">
+          <img src={image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.parentElement!.hidden = true }} />
+        </a>
+      )}
       <a className="name" href={partLink(category, p.id)}>
         {p.model && p.name.endsWith(` ${p.model}`)
           ? <><strong>{p.name.slice(0, -p.model.length - 1)}</strong> {versions > 1 && p.familyCore ? p.familyCore : p.model}</>

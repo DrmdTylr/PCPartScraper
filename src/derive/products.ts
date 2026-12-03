@@ -56,7 +56,7 @@ export function buildProducts(
   const byBarcode = new Map<string, Product>()
   const toOffer = (l: StoredListing): Offer => ({
     shop: l.shop, sku: l.sku, title: l.title, url: l.url, price: l.price, currency: l.currency,
-    inStock: l.inStock, lastSeen: l.lastSeen, history: history(l),
+    inStock: l.inStock, lastSeen: l.lastSeen, history: history(l), ...(l.image ? { image: l.image } : {}),
   })
   const barcode = (l: Listing) => {
     const gtin = l.ean ? toGtin14(l.ean) : null

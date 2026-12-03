@@ -164,8 +164,9 @@ test('status and about', async ({ page }) => {
   await open(page, '#/status')
   await expect(page.getByText('The shop refused (HTTP 403)')).toBeVisible()
   await page.getByRole('link', { name: 'About these prices' }).click()
-  await expect(page.getByText('CC BY-NC-SA 4.0')).toHaveCount(2)
-  await expect(page.getByText(/SPL PSU Tier List/)).toBeVisible()
+  // OpenDB's licence; the tier sheet states none (T-061).
+  await expect(page.getByText('CC BY-NC-SA 4.0')).toHaveCount(1)
+  await expect(page.getByText(/SPL's PSU Tier List/)).toBeVisible()
 })
 
 test('theme follows the choice', async ({ page }) => {

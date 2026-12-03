@@ -31,6 +31,7 @@ export const overclockers: Shop = {
         href: name.attr('href'),
         // Not data-tracking-product-tile: its price excludes VAT.
         price: Number(card.find('.js-sales .value').first().attr('content')).toFixed(2),
+        image: card.find('img[src*="/images/data/product/"]').first().attr('src'),
         inStock: card.find('.product-availability').attr('data-available') === 'in-stock',
         mpn: card.find('.product-short-description').first().text().split(',')[0]?.trim(),
       }

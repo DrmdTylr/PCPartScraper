@@ -32,6 +32,7 @@ export const scan: Shop = {
         href: link.attr('href'),
         price: card.attr('data-price'),
         inStock: card.find('.priceAvailability .stock').first().hasClass('in'),
+        image: card.find('img.image-std').first().attr('src'),
       }
     })
     // Each category is one page.

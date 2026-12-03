@@ -8,6 +8,7 @@ type Card = {
   price: string | undefined
   inStock: boolean | null
   mpn?: string | undefined
+  image?: string | undefined
 }
 
 const tidy = (s: string) => s.normalize('NFC').replace(/[\p{Cc}\p{Cf}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 300)
@@ -18,7 +19,7 @@ const isPartNumber = (s: string) =>
 
 /** Validates the cards an adapter found and turns them into listings. */
 export function toPage(
-  shop: Pick<Shop, 'id' | 'host' | 'currency'>,
+  shop: Pick<Shop, 'id' | 'host' | 'currency' | 'imageHosts'>,
   category: Category,
   pageUrl: string,
   cards: Card[],
@@ -38,9 +39,11 @@ export function toPage(
       continue
     }
     const mpn = [c.mpn, ...title.split(/[,()]/)].map((s) => s?.trim()).find((s) => s && isPartNumber(s))
+    const image = c.image && URL.canParse(c.image, pageUrl) ? new URL(c.image, pageUrl) : null
+    const imageOk = image?.protocol === 'https:' && (image.host === shop.host || !!shop.imageHosts?.includes(image.host)) && image.href.length <= 500
     listings.push({
       shop: shop.id, sku: c.sku!, category, title, url: url.origin + url.pathname, price,
-      currency: shop.currency, inStock: c.inStock, ...(mpn ? { mpn } : {}),
+      currency: shop.currency, inStock: c.inStock, ...(mpn ? { mpn } : {}), ...(imageOk ? { image: image!.href } : {}),
     })
   }
   return { listings, seen: cards.flatMap((c) => c.sku ?? []), invalid, ...rest }

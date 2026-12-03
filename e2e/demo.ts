@@ -27,8 +27,12 @@ const offer = (shop: 'oak' | 'elm' | 'ash', sku: string, now: number, points: [n
   return {
     shop, sku, title: `${sku} title`, url: `https://${s.host}/${sku}`, price: last.price, currency: s.currency, inStock: last.inStock,
     lastSeen: new Date(now - seenHoursAgo * 3_600_000).toISOString(), history,
+    // Every other offer has a picture, so cards with and without one are both shown.
+    ...(sku.length % 2 ? { image: PICTURE } : {}),
   }
 }
+/** A stand-in for a shop's product picture (the page allows data: pictures). */
+const PICTURE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150"><rect x="30" y="35" width="140" height="80" rx="6" fill="#2b2f36"/><circle cx="100" cy="75" r="28" fill="#555b66"/></svg>')}`
 
 type Unplaced = Omit<Product, 'filters'>
 /** Real chips, so the cards are not misc. */
