@@ -11,3 +11,28 @@ Automated keyword search of published terms for scraping clauses. Not legal advi
 | Megekko | **Excluded.** `/info/scrapers` permits at most one automated request per hour |
 
 Paradigit (2026-12-01): keyword search only. Terms allow copying content for personal use; publishing is not allowed. No scraping clause found.
+
+## AWD-IT, Laptops Direct, Aquatuning (2026-12-02)
+
+The same keyword search (scrap, crawl, robot, spider, automat, data mining, harvest), with the same limits.
+
+| Shop | Page searched | Result |
+|---|---|---|
+| AWD-IT | `/terms-and-conditions` | No scraping clause found. robots.txt blocks every query except `?p=` page numbers, so the adapter uses only those |
+| Laptops Direct (.ie) | `/content/terms-and-conditions`, which redirects to `/help-and-advice/terms/commercial` | No scraping clause found. Only these commercial terms were searched |
+| Aquatuning | `/agb` (aquatuning.de now redirects to aquatuning.com) | No scraping clause found. robots.txt asks AI crawlers to stay out and signals `ai-train=no`; this tracker trains nothing and uses its own user agent, which robots.txt allows |
+
+All three robots.txt files allow the category pages the adapters read.
+
+CUSTOMPCPARTS: custompcparts.ie is a buying-guide site that sells nothing, so it was not added. Waiting for the owner to confirm which shop was meant.
+
+## Amazon.co.uk and Amazon.de (2026-12-02)
+
+Amazon's Conditions of Use exclude data mining, robots and similar data-gathering tools from the licence to use the site. The owner read this and **accepted the risk** for home use, on these limits:
+
+- **Category pages only.** The scraper reads the browse pages for each category (`/b?node=…`) and never opens product pages.
+- **At most 8 pages per category** on each run (`maxPages: 8` in `src/adapters/amazon.ts`), about 180 listings per category. The first run, before the limit, read every page of CPUs and motherboards; those 4,010 extra listings were deleted on 2026-12-02 (T-005).
+- **Runs every 6 hours**, with the same polite fetcher, user agent and robots.txt check as the other shops.
+- **Amazon.de sends the cookie `i18n-prefs=EUR`**, so prices come in euros and are not converted into the visitor's currency.
+- Adverts are skipped, and stored links are the plain `/dp/<ASIN>` address with no tracking.
+- Amazon search results are capped and reordered, so a missing listing is never taken to mean the product was removed (`partial: true`).
