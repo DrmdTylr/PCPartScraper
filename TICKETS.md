@@ -5,37 +5,45 @@ Read at the start of every prompt and checked again before the reply ends.
 **How it works:**
 - Start of a prompt: pick the ticket the prompt is about, or the top open one if the prompt says "next". Move it to **In progress**.
 - End of a prompt: tick finished tickets and move them to **Done** with the date. Add a ticket for anything new that needs doing, such as follow-ups, bugs found or questions for the user.
+- A ticket that cannot be done before a given day goes under **Waiting on a date**, below a heading for that day.
 - One line per ticket: `T-NNN`, then what "done" means. Tickets marked **(ask)** need the user's OK first.
 
 ## In progress
 
 ## Open
 
-- [ ] T-064 Check that the 06:07 run on 04 Dec ran on time with the PC asleep (task.log, and Kernel-Power wake events). If the PC does not wake, check BIOS wake settings or turn off Fast Startup and hibernate. A full shutdown never wakes.
-
 - [ ] T-065 Black and white versions of a supply often get the same label ("Standard" twice) when the colour is only at the end of the shop title ("- White", "PC-Netzteil weiß"): GameMax GX-850 Pro, Lian Li RS, EG1300 and EDGE V2 USB Hub, Corsair CX650, Seasonic CORE GX-650, Zalman GigaMax III, Mars Gaming MPIII750. Put the colour in the label when a family's versions differ in colour.
 - [ ] T-066 Versions with the same label and colour are still separate cards: be quiet! Pure Power 13 M 750W (6 "Standard"), Dark Power 14 1000W (5), Lian Li RS 1000W (5). Find which merge rule refuses them (same shop twice?) and join them where they are the same supply.
 - [ ] T-067 One supply split over two or three families: Seasonic Focus GX-750 V4 (two families), NZXT C1200 (".1-" left in the model from "ATX 3.1-1200W"), ASUS TUF Gaming 1000W ("TUF Gaming", "TUF Gaming Gaming", "TUF Gaming 1000G"), Seasonic CORE GX next to CORE GX-850-V2.
 - [ ] T-068 Wrong joins and labels in the families: Lian Li SX Platinum 1000W White listings (ATX) joined into the SP1000P White (SFX); X Mighty 2000's "2000" read as a year. Switch on other categories once T-065 to T-068 are done (`GROUPED` in `src/derive/families.ts`).
+- [ ] T-036 Tiers come from SPL's PSU Tier List (psutierlist.org sheet, version 3.0 of 01 Dec 2026). Check now and then for a new version and rerun `node scripts/spl-tiers.mjs` (and update SPL_REVISION in About.tsx; a test checks they agree).
+- [ ] T-022 **(ask)** Owner reviews the chosen filter options in `src/shared/filters.ts` (brands, chipsets, size and speed groups) once they are live, and says what to add, drop or regroup.
+- [ ] T-012 Browser extension for the shops that refuse the scraper (after the nine shops work).
+
+## Waiting on a date
+
+### 04 Dec
+
+- [ ] T-064 Check that the 06:07 run on 04 Dec ran on time with the PC asleep (task.log, and Kernel-Power wake events). If the PC does not wake, check BIOS wake settings or turn off Fast Startup and hibernate. A full shutdown never wakes.
+- [ ] T-006 Confirm the first Discord alert arrives and looks right (alerts start about 00:00 on 04 Dec).
+- [ ] T-062 Publish the new tiers and the fixes in `9f74f70`, `be03847`, `6f38711`, `959bb93`, `65ab4a9`, `7fcbefc`. On today's data, 284 of 1,095 PSUs had a tier with the old sheet and 429 of 1,106 have one with the new sheet (A 227, B 141, C 32, D 2, E 19, F 8). The publish (`npm run deploy`) was blocked by a permission check on 03 Dec; the 06:07 run on 04 Dec publishes them anyway. Check after that run that the site shows them.
+- [ ] T-048 Search on a category page now looks only at the new short names, so words dropped from them (form factor, socket, "Graphics Card", words after the fifth model word) no longer match. Check after the 04 Dec publish whether that is missed; if so, publish the original name for search too.
+- [ ] T-069 After the 04 Dec 06:07 run, check that part cards show the shops' pictures (they come in as each shop is read again) and that none are blocked by the page's security policy (browser console). Check `misc parts:` in the run log and that a Discord misc summary arrives when one appears.
+
+### 06 Dec
 
 - [ ] T-053 Around 06 Dec, check the Amazon product-page lookups: how many Amazon.de pages gave a barcode, how many listings then joined another shop's or matched the catalogue, and whether Amazon refused any (the lookup stops a shop on a refusal). Amazon.co.uk pages show no barcode, only the maker's part number; if that rarely matches, stop reading UK pages.
 
-- [ ] T-051 **(ask)** After merging by model code, 401 of 1,363 PSUs still have no efficiency in the name and 972 no modularity (was 442 / 1,048 of 1,448). Nearly all are shop listings the catalogue does not match whose titles do not say it (Alternate: 359 / 439 of 439; AWD-IT and Overclockers write the grade but almost never modularity; Paradigit and Aquatuning neither). Only 4 catalogue supplies lack efficiency (Xilence XP500R6, XP600R6, Tecnoware Free Silent, Corsair RM650e: the catalogue leaves it blank). Owner picks a fix: read it from the shop's product page, take it from a catalogue supply of the same maker, series and wattage, or leave it.
+### 13 Dec
 
-- [ ] T-047 Part cards on category pages get a picture at the top, as in the owner's screenshot (an empty space is not kept for it yet). Needs a source for images (shop listing images or the catalogue) and a decision on storing or linking them.
-- [ ] T-048 Search on a category page now looks only at the new short names, so words dropped from them (form factor, socket, "Graphics Card", words after the fifth model word) no longer match. Check after publishing whether that is missed; if so, publish the original name for search too.
-
-- [ ] T-040 **(ask)** Nothing flags new misc parts as they appear. Owner picks how: a misc list (part, shop, which filter put it there) in each run's log and `npm run report`, and/or a Discord message when the count rises.
-
-- [ ] T-036 Tiers come from SPL's PSU Tier List (psutierlist.org sheet, version 3.0 of 01 Dec 2026). Check now and then for a new version and rerun `node scripts/spl-tiers.mjs` (and update SPL_REVISION in About.tsx; a test checks they agree).
-- [ ] T-061 **(ask)** The new tier sheet states no licence, unlike the old CC BY-NC-SA list. Fine for the private home site? Ask the authors (discord.gg/psutierlist) before sharing the site more widely.
-- [ ] T-062 Publish the new tiers and the fixes in `9f74f70`, `be03847`, `6f38711`. On today's data, 284 of 1,095 PSUs had a tier with the old sheet and 429 of 1,106 have one with the new sheet (A 227, B 141, C 32, D 2, E 19, F 8). The publish (`npm run deploy`) was blocked by a permission check on 03 Dec; the 06:07 run on 04 Dec publishes them anyway. Check after that run that the site shows them.
-- [ ] T-022 **(ask)** Owner reviews the chosen filter options in `src/shared/filters.ts` (brands, chipsets, size and speed groups) once they are live, and says what to add, drop or regroup.
 - [ ] T-018 Scan's product-page backfill: about 1,000 unmatched Scan listings still to read at 25 per run (about 10 days). Check match rates around 13 Dec. Do not speed it up with an all-shop `npm run lookup`: a 100-page trial on 03 Dec got HTTP 429 from Alternate.
-- [ ] T-006 Confirm the first Discord alert arrives and looks right (alerts start about 00:00 on 04 Dec).
-- [ ] T-012 Browser extension for the shops that refuse the scraper (after the nine shops work).
 
 ## Done
+
+- [x] T-040 Each misc part now says why ("Manufacturer: not on the list or not recognised", "Chipset: \"B76\" is not one of the options"). The site lists every misc part across all categories at `#/misc` (footer link "Misc parts") with its shops and reasons. After each publish, the run logs the misc count and, when misc parts appear that the last run did not have, sends a Discord summary: count per category, the commonest reasons, and a link to the page. There are no misc parts on today's data, so nothing is sent yet. Committed as `7fcbefc`. (03 Dec)
+- [x] T-047 Part cards show the shop's picture at the top, linked from the shop (owner's choice), with no referrer sent; cards without one show none. All nine shops' pictures are read from their category pages (checked against live pages on 03 Dec) and kept with each listing; the page's security policy allows only the shops' own picture hosts, and a test keeps it in step with the adapters. Terms note added. Pictures appear as each shop is read again. Also fixed the About page e2e check left stale by T-063. Committed as `65ab4a9`. (03 Dec)
+- [x] T-051 Supplies take efficiency and modularity from catalogue supplies of the same maker, series (model words, colour aside) and wattage, when those all agree. On today's data: no efficiency 323 → 261 of about 1,100 supplies, no modularity 719 → 553. Committed as `959bb93`. (03 Dec)
+- [x] T-061 The tier sheet's missing licence is fine for this site (owner, 03 Dec).
 
 - [x] T-059 Checked the PSU families by hand (146 families, 420 versions on today's data). Fixed: a white supply was read as 80+ White ("A850GL WHITE - 850W 80 Plus Gold"); 13 supplies were affected, and the 4 left are really 80+ White. Other problems are T-065 to T-068. Committed as `6f38711`. (03 Dec)
 - [x] T-054 78 catalogue boards are written "B450 M S2H" or "X570 I AORUS"; the model now keeps the chipset ("B450M S2H", "X570I AORUS"). No board model starts with a stray M or I. Committed as `be03847`. (03 Dec)
