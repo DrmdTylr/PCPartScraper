@@ -134,7 +134,8 @@ export function titleSpecs(category: Category, title: string): Specs {
       const grade = s.match(/80\s?(?:\+|plus)\s?(Bronze|Silver|Gold|Platinum|Titanium|White)\b/i) ?? s.match(/\b(Bronze|Silver|Gold|Platinum|Titanium)\b/i)
       return {
         wattage: pickNum(s, /(?<!\d)(\d{3,4})\s?(?:W|Watt)\b/i),
-        efficiency: grade && /80\s?(\+|plus)/i.test(s) ? `80+ ${capital(grade[1]!)}` : null,
+        // "80 Plus White" is the plain 80 Plus rating.
+        efficiency: grade && /80\s?(\+|plus)/i.test(s) ? (/^white$/i.test(grade[1]!) ? '80+' : `80+ ${capital(grade[1]!)}`) : null,
         formFactor: /sfx-l/i.test(s) ? 'SFX-L' : /\bsfx\b/i.test(s) ? 'SFX' : /\batx\b/i.test(s) ? 'ATX' : null,
       }
     }

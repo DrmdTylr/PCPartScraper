@@ -564,7 +564,8 @@ const PSU_MAKERS: Brand[] = ['1STPLAYER', 'ABS', 'ADATA', 'Aerocool', 'Antec', '
     // Common words that are also makers count only at the start of a name.
     Ultra: brand(b, /^ultra\b/), Apex: brand(b, /^apex\b/), Enhance: brand(b, /^enhance\b/), ABS: brand(b, /^abs\b/), 'High Power': brand(b, /^high power\b/),
   } as Record<string, Brand>)[b] ?? brand(b))
-const EFFICIENCY = ['80+ Titanium', '80+ Platinum', '80+ Gold', '80+ Silver', '80+ Bronze', '80+ White', '80+ Standard', '80+']
+/** "80 Plus White" is what some makers call the plain 80 Plus rating, so it is 80+, not a grade of its own. */
+const EFFICIENCY = ['80+ Titanium', '80+ Platinum', '80+ Gold', '80+ Silver', '80+ Bronze', '80+ Standard', '80+']
 const PSU_FORMS = ['ATX', 'SFX', 'TFX', 'Mini-ITX', 'Flex ATX', 'ATX/EPS', 'SFX-L']
 const PSU: FilterSet[] = [
   { ...brandFilter(PSU_MAKERS), label: 'Manufacturer', order: 'popular', help: 'Who made the supply. Supplies from other makers are under Misc at the bottom.' },
@@ -582,11 +583,11 @@ const PSU: FilterSet[] = [
   {
     key: 'efficiency', label: 'Efficiency', options: EFFICIENCY, order: 'popular', help: 'The 80 PLUS rating: how little power is lost as heat. Titanium is best.',
     classify: (f) => {
-      if (typeof f.specs.efficiency === 'string') return listed(EFFICIENCY, f.specs.efficiency)
+      if (typeof f.specs.efficiency === 'string') return /white/i.test(f.specs.efficiency) ? '80+' : listed(EFFICIENCY, f.specs.efficiency)
       const grade = (g: string | undefined) => {
         const k = (g ?? '').toLowerCase()
         return k.startsWith('platin') ? '80+ Platinum' : k.startsWith('titan') ? '80+ Titanium' : k === 'gold' ? '80+ Gold' : k === 'silver' ? '80+ Silver'
-          : k === 'bronze' ? '80+ Bronze' : k === 'white' ? '80+ White' : k === 'standard' ? '80+ Standard' : null
+          : k === 'bronze' ? '80+ Bronze' : k === 'white' ? '80+' : k === 'standard' ? '80+ Standard' : null
       }
       return fromText(f, (t) => {
         const m = t.match(/80\s?(?:\+|plus)\s?(bronze|silver|gold|platinum|platin|titanium|titan|white|standard)?/)

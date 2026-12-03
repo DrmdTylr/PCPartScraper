@@ -68,6 +68,13 @@ test('one supply written several ways is one family: wattage in the model, hyphe
   assert.equal(pp[0]!.family, undefined)
 })
 
+test('a version that only says 80+ takes the grade the other versions in its family share', () => {
+  const list = [psu('PF600', 'PF600 White', { efficiency: ['80+'] }, 600), psu('PF600', 'PF600', { efficiency: ['80+ Bronze'] }, 600)]
+  assignFamilies(list, (p) => p.source)
+  assert.deepEqual(list.map((p) => p.filters.efficiency), [['80+ Bronze'], ['80+ Bronze']])
+  assert.deepEqual(list.map((p) => p.version), ['Standard', 'Standard'])
+})
+
 test('versions that differ only in colour say so; a colour already in the name is not repeated', () => {
   const list = [
     psu('GX-850W Pro', 'GameMax GX-850W Pro - Black', { colour: ['Black'] }, 850),

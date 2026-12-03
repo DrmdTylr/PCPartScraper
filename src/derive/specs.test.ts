@@ -37,7 +37,8 @@ has('psu', 'be quiet! System Power, 450 Watt', { wattage: 450, efficiency: null 
 has('psu', 'MSI MAG A850GL PCIE5 WHITE - 850W 80 Plus Gold Netzteil', { wattage: 850, efficiency: '80+ Gold' })
 has('psu', '1000W Thermaltake Dockpower FI Snow PSU, White, Fully Modular, 80PLUS Gold, Single Rail', { efficiency: '80+ Gold' })
 has('psu', 'Seasonic CORE GX White ATX3.1, Gold 850W, 80 Plus certified', { efficiency: '80+ Gold' })
-has('psu', 'MSI MAG A600DN 600W 80 Plus White', { efficiency: '80+ White' })
+// "80 Plus White" is the plain 80 Plus rating, not a grade of its own.
+has('psu', 'MSI MAG A600DN 600W 80 Plus White', { efficiency: '80+' })
 has('psu', 'MSI MAG A650BNL White 650W 80+ Bronze', { efficiency: '80+ Bronze' })
 
 for (const [category, title, expected] of [

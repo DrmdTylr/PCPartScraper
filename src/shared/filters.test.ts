@@ -162,6 +162,12 @@ test('motherboard maker from Amazon titles that leave it out', () => {
   assert.equal(place('motherboard', {}, 'GIGABYTE B650 GAMING X AX').brand, 'Gigabyte')
 })
 
+test('psu: 80 Plus White is plain 80+', () => {
+  assert.equal(place('psu', { wattage: 500 }, 'DeepCool PF500 500W Non Modular 80 PLUS White Power Supply').efficiency, '80+')
+  assert.equal(place('psu', { wattage: 450, efficiency: '80+ White' }, 'VS450').efficiency, '80+')
+  assert.ok(!FILTER_SETS.psu.some((s) => s.kind !== 'range' && s.options.includes('80+ White')))
+})
+
 test('a misc part says why: the filter, and the value that is not one of its options', () => {
   const why = (category: Category, specs: Record<string, string | number | boolean | null>, title: string) => classify(category, { specs, texts: [plainText(title)] }).why
   assert.deepEqual(why('psu', { wattage: 1000 }, '1000W Unknownco Power Supply'), ['Manufacturer: not on the list or not recognised'])

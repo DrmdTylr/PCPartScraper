@@ -50,6 +50,11 @@ export function assignFamilies<T extends Member>(products: T[], sourceOf: (p: T)
   const named = (p: T) => p.model!.split(' ').filter((w) => !VERSION_WORD.test(w))
   for (const [key, members] of groups) {
     if (members.length < 2) continue
+    // A version that only says 80+ ("80 Plus White") has the grade the family's other versions share.
+    const grades = new Set(members.flatMap((m) => m.filters.efficiency ?? []).filter((g) => g !== '80+'))
+    if (grades.size === 1) {
+      for (const m of members) if (m.filters.efficiency?.join() === '80+') m.filters.efficiency = [...grades]
+    }
     const id = createHash('sha256').update(key).digest('hex').slice(0, 12)
     // Facts that differ between the versions go in the label too (CX550 Bronze and CX550 Silver); not stated is no difference.
     // Colour is the plain colour only: lighting (RGB) is not what tells a black supply from a white one.
