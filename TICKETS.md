@@ -14,6 +14,9 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
+- [ ] T-084 GPU families: versions of one maker's card on one chip (OC / non-OC, white, rev 2.0) are one card with a Versions list, as PSUs; checked by hand on today's data before `gpu` joins `GROUPED`.
+- [ ] T-085 RAM families: colour / RGB versions of one kit (same capacity, sticks, speed, latency) are one card, as T-084.
+- [ ] T-086 Storage families: versions of one drive at one capacity (heatsink or not, PS5 edition) are one card, as T-084.
 - [ ] T-074 Caseking through the extension: samples, adapter, tests, one visit pass; owner's OK before its first publish.
 - [ ] T-075 Mindfactory through the extension (as T-074).
 - [ ] T-076 Currys.ie and Currys UK through the extension (as T-074).
@@ -24,7 +27,6 @@ Read at the start of every prompt and checked again before the reply ends.
 - [ ] T-081 **(ask)** Extension shops are read only when the owner browses or clicks "Visit my list", so their prices age. The site already greys prices not seen for 24 hours and leaves them out of drops. Is that enough, or should they be hidden after some days?
 - [ ] T-082 **(ask)** Register the "PC part prices ingest" logon task (`scripts/schedule-ingest.ps1`), or keep starting the server by hand with `npm run ingest`. Then load `extension/` unpacked and paste the token (`extension/README.md`).
 
-- [ ] T-072 **(ask)** PSU families left as they are (33 repeated labels in 132 families): mostly one shop's two listings with different part numbers that titles do not tell apart (MSI A850GN 306-7ZPBX11 / -X18, Lian Li RS Hub, Edge EG1000 EU / UK), which are never joined; Amazon.co.uk's two listings of the Power Zone 2 1000W; MPG A1000G and A1000G PCIE5 labelled alike because names drop "PCIE5". Owner says whether to switch on families for other categories (`GROUPED` in `src/derive/families.ts`).
 
 ## Waiting on a date
 
@@ -45,6 +47,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-072 Owner's answer: PSU repeated labels stay as they are; families are switched on for GPU, RAM and storage next, each with its own key (T-084 to T-086). (03 Dec)
 - [x] T-083 Site restyle. Dark mode moved off navy to neutral graphite. Amber is now the one accent in both themes: dark text on amber buttons, a darker amber-brown for links, focus rings and selected outlines in light mode. Headings and big prices use Archivo's wide axis. A "Part prices" wordmark is in the header. Box headings are no longer in tracked capitals. Checked with screenshots (light and dark at 1440 px, light at 360 px), the type check, 528 tests and 42 browser tests. (03 Dec)
 - [x] T-073 Extension groundwork. `extension/` (Chrome/Edge MV3, loaded unpacked) sends shop pages to a local server, `npm run ingest` (127.0.0.1:4182, token in `data/ingest-token`, log in `data/logs/ingest.log`). The server runs them through the same adapters, guards and store as the scraper. A page the owner opens is stored as one page that removes nothing and does not count towards the usual size; the Status page says "One page opened in the browser". "Visit my list" reads each category page by page, 10–20 s apart, in one tab, and is stored like a scraper run, so listings it stops showing go after three visits. A bot check or HTTP error stops that shop; Stop or closing the tab keeps what was read. Product pages add barcodes to stored listings. Shops without a reader yet save pages as samples (`data/samples/`). Shops marked `capture` are skipped by the cycle, `npm run scrape` and `npm run lookup`. Crawl paging moved into an accumulator that both use (existing tests unchanged). Checked: 528 tests, type check, the server's token and host checks by hand, and the extension loaded in Chromium (popup in light and dark, a page sent and kept as a sample). The full visit is covered by unit tests only, until a shop has a reader. Terms note added. Committed as `cffe915`. (03 Dec)
 
