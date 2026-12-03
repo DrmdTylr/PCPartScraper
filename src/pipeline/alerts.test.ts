@@ -89,7 +89,7 @@ test('alert items come from fresh 24 hour drops, with links', () => {
   const now = Date.parse('2026-06-15T12:00:00Z')
   const at = (h: number) => new Date(now - h * HOUR).toISOString()
   const product = (id: string, points: [number, number][], seenHours = 1): Product => ({
-    id, category: 'gpu', name: `Card ${id}`, brand: 'B', specs: {},
+    id, category: 'gpu', name: `Card ${id}`, brand: 'B', specs: {}, filters: {},
     offers: [{ shop: 's', sku: id, title: 't', url: `https://s.test/${id}`, price: points.at(-1)![1], currency: 'GBP', inStock: true,
       lastSeen: at(seenHours), history: points.map(([h, price]) => ({ at: at(h), price, inStock: true })) }],
   })

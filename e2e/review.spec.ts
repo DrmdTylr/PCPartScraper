@@ -25,23 +25,19 @@ test('prices that go stale after publishing lose their drops and badges', async 
   await expect(page.getByText('0 of 125 parts')).toBeVisible()
 })
 
-test('typing a range does not wipe it', async ({ page }) => {
-  await open(page, '#/c/gpu')
-  const from = filters(page).getByLabel('From (€)').first()
-  const to = filters(page).getByLabel('To (€)').first()
-  await from.pressSequentially('300')
-  await to.pressSequentially('500')
-  await expect(from).toHaveValue('300')
-  await expect(to).toHaveValue('500')
-  await expect(page).toHaveURL(/price=300-500/)
-  await to.press('Backspace')
-  await expect(from).toHaveValue('300')
-  await expect(to).toHaveValue('50')
-  await expect(page.getByText('From is more than To')).toBeVisible()
-  await to.pressSequentially('0')
-  await expect(page).toHaveURL(/price=300-500/)
+test('a price range from a link is kept as it is, moves with the keyboard and clears', async ({ page }) => {
+  await open(page, '#/c/gpu?price=400-600')
+  const low = filters(page).getByLabel('Lowest price')
+  await expect(page.getByText('125 of 125 parts')).toBeHidden()
+  await page.waitForTimeout(400)
+  await expect(page).toHaveURL(/price=400-600/)
+  await low.focus()
+  await low.press('ArrowRight')
+  await expect(page).not.toHaveURL(/price=400-600/)
+  await expect(page).toHaveURL(/price=\d+-600/)
   await filters(page).getByRole('button', { name: 'Clear all' }).click()
-  await expect(from).toHaveValue('')
+  await expect(page.getByText('125 of 125 parts')).toBeVisible()
+  await expect(low).toHaveValue((await low.getAttribute('min'))!)
 })
 
 test('drops on the Ireland basis compare like with like', async ({ page }) => {
@@ -137,22 +133,21 @@ test('every page has one main heading', async ({ page }) => {
   }
 })
 
-test('clearing a range keeps its group open', async ({ page }) => {
-  await open(page, '#/c/gpu?length=200-250')
-  const box = filters(page).getByLabel('From (mm)')
-  await expect(box).toHaveValue('200')
-  await filters(page).getByLabel('To (mm)').fill('')
-  await box.fill('')
-  await expect(box).toBeVisible()
-  await expect(box).toBeFocused()
+test('a slider moved back to both ends filters nothing', async ({ page }) => {
+  await open(page, '#/c/ram?perUnit=2-5')
+  const low = filters(page).getByLabel('Lowest price per gb')
+  await expect(low).not.toHaveValue('0')
+  await low.fill('0')
+  await filters(page).getByLabel('Highest price per gb').fill('1000')
+  await expect(page).not.toHaveURL(/perUnit/)
+  await expect(low).toBeVisible()
 })
 
 test('choosing a period alone does not filter', async ({ page }) => {
   await open(page, '#/c/gpu')
-  await filters(page).locator('summary', { hasText: 'Dropped by' }).click()
   await filters(page).getByLabel('Within').selectOption('30d')
   await expect(page.getByText('125 of 125 parts')).toBeVisible()
-  await filters(page).getByLabel('At least (%)').fill('10')
+  await filters(page).getByLabel('Dropped by at least (%)').fill('10')
   await expect(page).toHaveURL(/drop=30d%3A10/)
 })
 

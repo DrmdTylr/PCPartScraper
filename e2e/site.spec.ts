@@ -62,10 +62,10 @@ test('filters: choose, share, go back, clear', async ({ page }) => {
   await open(page, '#/c/gpu')
   await expect(page.getByText('125 of 125 parts')).toBeVisible()
   const filters = page.getByRole('region', { name: 'Filters' })
-  await filters.getByLabel(/^Alder/).check()
-  await expect(page).toHaveURL(/brand=Alder/)
+  await filters.getByRole('button', { name: 'Zotac', exact: true }).click()
+  await expect(page).toHaveURL(/brand=Zotac/)
   await expect(page.getByText('42 of 125 parts')).toBeVisible()
-  await filters.getByLabel('From (€)').first().fill('500')
+  await filters.getByLabel('Lowest price').fill('500')
   await expect(page.getByText('42 of 125 parts')).toBeHidden()
   const url = page.url()
   const count = await page.getByText(/of 125 parts/).textContent()
@@ -87,11 +87,19 @@ test('filters: nothing found, and nonsense in a link', async ({ page }) => {
   await expect(page.getByText('125 of 125 parts')).toBeVisible()
 })
 
-test('typing a decimal range keeps what was typed', async ({ page }) => {
+test('choices and the in stock button show what is chosen; show all lists every option', async ({ page }) => {
   await open(page, '#/c/gpu')
-  const from = page.getByRole('region', { name: 'Filters' }).getByLabel('From (€)').first()
-  await from.pressSequentially('300.50')
-  await expect(from).toHaveValue(/^300\.50?$/)
+  const filters = page.getByRole('region', { name: 'Filters' })
+  const stock = filters.getByRole('button', { name: 'In stock' })
+  await stock.click()
+  await expect(stock).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveURL(/stock=1/)
+  await filters.getByRole('button', { name: 'About Manufacturer' }).click()
+  await expect(filters.getByRole('note')).toBeVisible()
+  await filters.getByRole('button', { name: 'Hide Manufacturer' }).click()
+  await expect(filters.getByRole('button', { name: 'Zotac', exact: true })).toBeHidden()
+  await filters.getByRole('button', { name: 'Collapse all' }).click()
+  await expect(filters.getByRole('button', { name: 'Expand all' })).toBeVisible()
 })
 
 test('sort, pages and price per unit', async ({ page }) => {
@@ -101,11 +109,11 @@ test('sort, pages and price per unit', async ({ page }) => {
   await page.getByRole('button', { name: 'Next' }).click()
   await expect(page.getByText('Page 2 of 3')).toBeVisible()
   await page.goto('#/c/ram')
-  await expect(page.getByRole('row', { name: /Birch 16GB/ })).toContainText('€5.63')
+  await expect(page.getByRole('row', { name: /Corsair 16GB/ })).toContainText('€5.63')
 })
 
 test('stale and sold out parts say so', async ({ page }) => {
-  await open(page, '#/c/gpu?q=alder s')
+  await open(page, '#/c/gpu?q=zotac s')
   await expect(page.getByRole('row', { name: /Stale Card/ })).toContainText('Last seen')
   await expect(page.getByRole('row', { name: /Sold Out/ })).toContainText('Out of stock')
   await page.goto('#/p/gpu/gpu-stale')
@@ -156,7 +164,8 @@ test('status and about', async ({ page }) => {
   await open(page, '#/status')
   await expect(page.getByText('The shop refused (HTTP 403)')).toBeVisible()
   await page.getByRole('link', { name: 'About these prices' }).click()
-  await expect(page.getByText('CC BY-NC-SA 4.0')).toBeVisible()
+  await expect(page.getByText('CC BY-NC-SA 4.0')).toHaveCount(2)
+  await expect(page.getByText(/SPL PSU Tier List/)).toBeVisible()
 })
 
 test('theme follows the choice', async ({ page }) => {
@@ -180,16 +189,16 @@ test('filters open as a drawer on a phone and give focus back', async ({ page })
   await page.setViewportSize({ width: 360, height: 740 })
   await open(page, '#/c/gpu')
   await page.getByRole('button', { name: 'Filters', exact: true }).click()
-  await page.getByLabel('In stock only').check()
+  await page.getByRole('button', { name: 'In stock' }).click()
   await page.getByRole('button', { name: /^Show \d+ parts/ }).click()
   await expect(page.getByRole('button', { name: 'Filters', exact: true })).toBeFocused()
 })
 
 test('keyboard reaches a part from the top of the page', async ({ page }) => {
   await open(page, '#/c/gpu?q=staircase')
-  await page.getByRole('link', { name: 'Cedar Staircase' }).focus()
+  await page.getByRole('link', { name: 'Sapphire Staircase' }).focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('heading', { level: 1, name: 'Cedar Staircase' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Sapphire Staircase' })).toBeVisible()
 })
 
 test('a publish while the page is open is picked up', async ({ page }) => {

@@ -7,8 +7,8 @@ import { formatEuro, Notice, Price, Spark, StaleNote } from '../components/bits.
 import { FilterPanel } from '../components/FilterPanel.tsx'
 import { backToTitle, Title } from '../components/Title.tsx'
 import { useAsync } from '../data/useAsync.ts'
-import { applyFilters, bestDrop, cleanQuery, emptyQuery, facetCounts, parseQuery, sortRows, toQuery, type Query } from '../facets.ts'
-import { COLUMNS, FILTERS, UNIT_NAMES } from '../filters/defs.ts'
+import { applyFilters, bestDrop, cleanQuery, emptyQuery, facetCounts, parseQuery, rangeBounds, sortRows, toQuery, type Query } from '../facets.ts'
+import { COLUMNS, FILTERS, SPECS, UNIT_NAMES } from '../filters/defs.ts'
 import { CATEGORY_NAMES, partLink } from '../route.ts'
 import { priceOf, toRows, type Row } from '../rows.ts'
 
@@ -32,6 +32,7 @@ export function CategoryPage({ data, basis, reload, category, query: text }: Pag
   useEffect(() => setTyped(query.q), [query.q])
 
   const counts = useMemo(() => facetCounts(rows, query, defs), [rows, query, defs])
+  const bounds = useMemo(() => rangeBounds(rows, ['price', ...defs.filter((d) => d.kind === 'range').map((d) => d.key)]), [rows, defs])
   const found = useMemo(() => sortRows(applyFilters(rows, query, defs), query.sort), [rows, query, defs])
   const pages = Math.max(1, Math.ceil(found.length / PAGE_SIZE))
   const page = Math.min(query.page, pages)
@@ -53,7 +54,7 @@ export function CategoryPage({ data, basis, reload, category, query: text }: Pag
     backToTitle()
   }
   const panel = (done?: ReactNode) => (
-    <FilterPanel defs={defs} query={query} counts={counts} names={names} onChange={(q) => go(q, true)}
+    <FilterPanel defs={defs} query={query} counts={counts} names={names} bounds={bounds} onChange={(q) => go(q, true)}
       onClear={() => go({ ...emptyQuery(), sort: query.sort })} done={done} />
   )
   const unit = UNIT_NAMES[category]
@@ -101,7 +102,7 @@ export function CategoryPage({ data, basis, reload, category, query: text }: Pag
               <thead>
                 <tr>
                   {sortable('name', 'Part')}
-                  {COLUMNS[category].map((k) => <th key={k}>{defs.find((d) => d.key === k)?.label}</th>)}
+                  {COLUMNS[category].map((k) => <th key={k}>{SPECS[category].find((d) => d.key === k)?.label}</th>)}
                   {sortable('price', 'Best price', true)}
                   {unit && sortable('perUnit', unit, true)}
                   {sortable('drop', '30 day drop', true)}
@@ -134,7 +135,7 @@ function PartRow({ row, category, data, basis, now, unit, names }: Pick<PageProp
   return (
     <tr>
       <td><a className="name" href={partLink(category, p.id)}>{p.name}</a>{row.low && <> <span className="badge">Lowest tracked</span></>}</td>
-      {COLUMNS[category].map((k) => <td className="spec num" key={k}>{show(p.specs[k], FILTERS[category].find((d) => d.key === k)?.unit)}</td>)}
+      {COLUMNS[category].map((k) => <td className="spec num" key={k}>{show(p.specs[k], SPECS[category].find((d) => d.key === k)?.unit)}</td>)}
       <td className="right">
         {best ? <><Price cents={row.price} /><div className="small muted">{names[`shop:${best.shop}`]}</div></>
           : isStale(last, now) ? <><Price cents={priceOf(last, data.manifest, basis)} stale /><div><StaleNote at={last.lastSeen} /></div></>

@@ -11,7 +11,7 @@ import type { Product } from '../derive/products.ts'
 
 const NOW = Date.parse('2026-06-15T12:00:00Z')
 const product = (id: string, o: Partial<Product> = {}): Product => ({
-  id, category: 'gpu', name: 'SECRETNAME Card', brand: 'ACME', specs: { chipset: 'X' },
+  id, category: 'gpu', name: 'SECRETNAME Card', brand: 'ACME', specs: { chipset: 'X' }, filters: {},
   offers: [{
     shop: 'SECRETSHOP', sku: 'SECRETSKU', title: 'SECRETTITLE', url: 'https://secret.test/x', price: 123456, currency: 'GBP', inStock: true,
     lastSeen: '2026-06-15T11:00:00Z', history: [{ at: '2026-04-01T00:00:00Z', price: 200000, inStock: true }, { at: '2026-06-15T06:00:00Z', price: 123456, inStock: true }],

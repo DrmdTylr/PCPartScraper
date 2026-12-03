@@ -2,6 +2,9 @@ import type { PageProps } from '../App.tsx'
 import { Title } from '../components/Title.tsx'
 import { formatDay, formatMoney } from '../components/bits.tsx'
 
+/** Kept in step with src/shared/spl-tiers.json by hand when the list is refreshed (scripts/spl-tiers.mjs). */
+const SPL_REVISION = '17.0g'
+
 export function About({ data }: PageProps) {
   const { manifest } = data
   return (
@@ -38,6 +41,10 @@ export function About({ data }: PageProps) {
       <section className="panel">
         <h2>Specifications</h2>
         <p>Data from <a href="https://github.com/buildcores/buildcores-open-db" target="_blank" rel="noopener noreferrer">BuildCores OpenDB</a>, licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>. Changed here: limited to recent parts, simplified and combined with details read from shop titles. Parts not in OpenDB show only what their titles say. This site is for personal, non-commercial use.</p>
+      </section>
+      <section className="panel">
+        <h2>Power supply tiers</h2>
+        <p>Tiers from the <a href="https://cultists.network/" target="_blank" rel="noopener noreferrer">SPL PSU Tier List by Cultists Network</a> (revision {SPL_REVISION}), licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>. Changed here: reduced to maker, series, wattages and tier; sub-tiers (such as A+ or B*) folded into their letter; discontinued and unrated units left out; supplies matched to the list by name, and given no tier when the match is not certain.</p>
       </section>
     </div>
   )

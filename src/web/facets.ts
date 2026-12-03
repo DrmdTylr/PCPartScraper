@@ -1,7 +1,10 @@
 import { WINDOWS, type Window } from '../derive/prices.ts'
 import type { Row } from './rows.ts'
 
-export type FilterDef = { key: string; label: string; kind: 'choice' | 'range'; unit?: string }
+/** options: the fixed choices, in the order shown. Without them (shop, country), the choices are the values present. */
+export type FilterDef = { key: string; label: string; kind: 'choice' | 'range'; unit?: string; options?: string[]; help?: string
+  display?: 'tiles' | 'swatches' | 'slots'; tiles?: number; order?: 'popular'
+}
 export type Range = [min: number | null, max: number | null]
 export type Query = {
   q: string
@@ -9,25 +12,25 @@ export type Query = {
   ranges: Record<string, Range>
   stock: boolean
   low: boolean
+  /** Also show parts outside the chosen options, such as other makers. */
+  misc: boolean
   drop: [Window, number] | null
   sort: string
   page: number
 }
 export const SORTS = ['price', 'name', 'perUnit', 'drop', 'shops'] as const
-const COMMON_CHOICES = ['shop', 'country', 'brand']
+const COMMON_CHOICES = ['shop', 'country']
 
 export const emptyQuery = (): Query =>
-  ({ q: '', choices: {}, ranges: {}, stock: false, low: false, drop: null, sort: 'price', page: 1 })
+  ({ q: '', choices: {}, ranges: {}, stock: false, low: false, misc: false, drop: null, sort: 'price', page: 1 })
 
-const label = (v: unknown): string => (v === null || v === undefined ? 'Unknown' : v === true ? 'Yes' : v === false ? 'No' : String(v))
-
+/** The options the part was put in when the site was published; none if it could not be placed. */
 function valuesOf(r: Row, key: string): string[] {
   if (key === 'shop') return r.shops
   if (key === 'country') return r.countries
-  if (key === 'brand') return [r.product.brand || 'Unknown']
-  return [label(r.product.specs[key])]
+  return r.product.filters?.[key] ?? []
 }
-function numberOf(r: Row, key: string): number | null {
+export function numberOf(r: Row, key: string): number | null {
   if (key === 'price') return r.price === null ? null : r.price / 100
   if (key === 'perUnit') return r.perUnit === null ? null : r.perUnit / 100
   const v = r.product.specs[key]
@@ -47,6 +50,7 @@ function tests(query: Query): Map<string, (r: Row) => boolean> {
   if (words.length) all.set('q', (r) => words.every((w) => r.search.includes(w)))
   if (query.stock) all.set('stock', (r) => r.current.some((o) => o.inStock === true))
   if (query.low) all.set('low', (r) => r.low)
+  if (!query.misc) all.set('misc', (r) => !r.product.filters?.misc)
   if (query.drop) {
     const [window, pct] = query.drop
     all.set('drop', (r) => (bestDrop(r, window)?.pct ?? -1) >= pct)
@@ -74,7 +78,7 @@ export function applyFilters(rows: Row[], query: Query, _defs: FilterDef[]): Row
 export function facetCounts(rows: Row[], query: Query, defs: FilterDef[]): Record<string, Map<string, number>> {
   const all = tests(query)
   const result: Record<string, Map<string, number>> = {}
-  const keys = [...COMMON_CHOICES, ...defs.filter((d) => d.kind === 'choice').map((d) => d.key)]
+  const keys = [...COMMON_CHOICES, 'misc', ...defs.filter((d) => d.kind === 'choice').map((d) => d.key)]
   for (const key of new Set(keys)) {
     const checks = [...all].filter(([k]) => k !== key).map(([, check]) => check)
     const counts = new Map<string, number>()
@@ -119,6 +123,7 @@ export function toQuery(query: Query): string {
   for (const [k, [min, max]] of Object.entries(query.ranges)) p.set(k, `${min ?? ''}-${max ?? ''}`)
   if (query.stock) p.set('stock', '1')
   if (query.low) p.set('low', '1')
+  if (query.misc) p.set('misc', '1')
   if (query.drop) p.set('drop', query.drop.join(':'))
   if (query.sort !== 'price') p.set('sort', query.sort)
   if (query.page > 1) p.set('page', String(query.page))
@@ -142,6 +147,7 @@ export function parseQuery(text: string, defs: FilterDef[]): Query {
   }
   query.stock = p.get('stock') === '1'
   query.low = p.get('low') === '1'
+  query.misc = p.get('misc') === '1'
   const drop = p.get('drop')?.match(/^(24h|7d|30d|90d):(\d{1,2})$/)
   if (drop && drop[1]! in WINDOWS) query.drop = [drop[1] as Window, Number(drop[2])]
   const sort = p.get('sort') ?? ''
@@ -149,4 +155,21 @@ export function parseQuery(text: string, defs: FilterDef[]): Query {
   const page = Number(p.get('page'))
   if (Number.isInteger(page) && page > 1 && page < 1000) query.page = page
   return query
+}
+
+/** Lowest and highest value of each range across all parts, whole numbers outward, for the sliders. */
+export function rangeBounds(rows: Row[], keys: string[]): Record<string, [number, number]> {
+  const out: Record<string, [number, number]> = {}
+  for (const key of keys) {
+    let lo = Infinity
+    let hi = -Infinity
+    for (const r of rows) {
+      const n = numberOf(r, key)
+      if (n === null) continue
+      if (n < lo) lo = n
+      if (n > hi) hi = n
+    }
+    if (hi > lo) out[key] = [Math.floor(lo), Math.ceil(hi)]
+  }
+  return out
 }

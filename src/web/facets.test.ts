@@ -11,7 +11,7 @@ const offer = (o: Partial<IndexOffer> = {}): IndexOffer => ({
   drops: none, low: null, since: '2026-06-01T00:00:00Z', trend: [], ...o,
 })
 const product = (id: string, o: Partial<IndexProduct> = {}): IndexProduct => ({
-  id, category: 'gpu', name: id, brand: 'MSI', specs: { vram: 8, chipset: 'X', rgb: true }, offers: [offer()], ...o,
+  id, category: 'gpu', name: id, brand: 'MSI', specs: { vram: 8 }, filters: { brand: ['MSI'], chipset: ['X'], rgb: ['Yes'] }, offers: [offer()], ...o,
 })
 const manifest: Manifest = {
   buildId: 'b', builtAt: '', counts: {} as Manifest['counts'], rates: { '2026-06-15': 1.2 }, delivery: {}, runs: [], priceRows: 0,
@@ -21,15 +21,15 @@ const manifest: Manifest = {
   ],
 }
 const defs: FilterDef[] = [
-  { key: 'brand', label: 'Brand', kind: 'choice' }, { key: 'chipset', label: 'Chipset', kind: 'choice' },
-  { key: 'vram', label: 'VRAM', kind: 'range' }, { key: 'rgb', label: 'RGB', kind: 'choice' },
+  { key: 'brand', label: 'Brand', kind: 'choice', options: ['ASUS', 'MSI', 'Other'] }, { key: 'chipset', label: 'Chipset', kind: 'choice', options: ['X', 'Y'] },
+  { key: 'vram', label: 'VRAM', kind: 'range' }, { key: 'rgb', label: 'RGB', kind: 'choice', options: ['Yes', 'No'] },
 ]
 const rows = (...p: IndexProduct[]): Row[] => toRows(p, manifest, 'shop', NOW)
 const ids = (r: Row[]) => r.map((x) => x.id)
 const q = (o: Partial<ReturnType<typeof emptyQuery>>) => ({ ...emptyQuery(), ...o })
 
 test('OR inside a group, AND across groups', () => {
-  const r = rows(product('1'), product('2', { brand: 'ASUS' }), product('3', { brand: 'ASUS', specs: { chipset: 'Y' } }))
+  const r = rows(product('1'), product('2', { filters: { brand: ['ASUS'], chipset: ['X'] } }), product('3', { filters: { brand: ['ASUS'], chipset: ['Y'] } }))
   assert.deepEqual(ids(applyFilters(r, q({ choices: { brand: ['MSI', 'ASUS'] } }), defs)), ['1', '2', '3'])
   assert.deepEqual(ids(applyFilters(r, q({ choices: { brand: ['ASUS'], chipset: ['X'] } }), defs)), ['2'])
 })
@@ -38,17 +38,17 @@ test('ranges include their ends and leave unknown values out', () => {
   assert.deepEqual(ids(applyFilters(r, q({ ranges: { vram: [8, 15] } }), defs)), ['1'])
   assert.deepEqual(ids(applyFilters(r, q({ ranges: { vram: [null, 16] } }), defs)), ['1', '2'])
 })
-test('missing values can be chosen as Unknown', () => {
-  const r = rows(product('1'), product('2', { specs: {} }))
-  assert.deepEqual(ids(applyFilters(r, q({ choices: { chipset: ['Unknown'] } }), defs)), ['2'])
-  assert.equal(facetCounts(r, emptyQuery(), defs).chipset!.get('Unknown'), 1)
+test('a part that could not be placed is in no option, and choosing any option leaves it out', () => {
+  const r = rows(product('1'), product('2', { filters: { brand: ['MSI'] } }))
+  assert.deepEqual(ids(applyFilters(r, q({ choices: { chipset: ['X', 'Y'] } }), defs)), ['1'])
+  assert.deepEqual([...facetCounts(r, emptyQuery(), defs).chipset!], [['X', 1]])
 })
-test('true and false read Yes and No', () => {
-  const r = rows(product('1'), product('2', { specs: { rgb: false } }))
-  assert.deepEqual([...facetCounts(r, emptyQuery(), defs).rgb!.keys()].sort(), ['No', 'Yes'])
+test('choices come from the option the part was put in, not its specifications', () => {
+  const r = rows(product('1', { specs: { vram: 8, chipset: 'Y', rgb: false } }))
+  assert.deepEqual(ids(applyFilters(r, q({ choices: { chipset: ['X'], rgb: ['Yes'] } }), defs)), ['1'])
 })
 test('a group is counted against the other groups, not itself', () => {
-  const r = rows(product('1'), product('2', { brand: 'ASUS' }), product('3', { brand: 'ASUS', specs: { chipset: 'Y' } }))
+  const r = rows(product('1'), product('2', { filters: { brand: ['ASUS'], chipset: ['X'] } }), product('3', { filters: { brand: ['ASUS'], chipset: ['Y'] } }))
   const c = facetCounts(r, q({ choices: { brand: ['MSI'] } }), defs)
   assert.equal(c.brand!.get('ASUS'), 2)
   assert.equal(c.chipset!.get('X'), 1)
@@ -114,10 +114,17 @@ test('values no part has are removed', () => {
   assert.deepEqual(cleanQuery(q({ choices: { brand: ['MSI', 'Nope'], chipset: ['Gone'] } }), r, defs).choices, { brand: ['MSI'] })
 })
 test('5,000 parts filter and count within 250 ms', () => {
-  const r = rows(...Array.from({ length: 5000 }, (_, i) => product(String(i), { brand: `B${i % 20}`, specs: { vram: i % 32, chipset: `C${i % 40}`, rgb: i % 2 === 0 } })))
+  const r = rows(...Array.from({ length: 5000 }, (_, i) => product(String(i), { specs: { vram: i % 32 }, filters: { brand: [`B${i % 20}`], chipset: [`C${i % 40}`], rgb: [i % 2 === 0 ? 'Yes' : 'No'] } })))
   const t = performance.now()
   const query = q({ choices: { brand: ['B1', 'B2', 'B3'] }, ranges: { vram: [4, 20] } })
   applyFilters(r, query, defs)
   facetCounts(r, query, defs)
   assert.ok(performance.now() - t < 250)
+})
+test('misc parts are hidden unless asked for, and counted for the box', () => {
+  const r = rows(product('1'), product('2', { filters: { misc: ['Yes'] } }))
+  assert.deepEqual(ids(applyFilters(r, emptyQuery(), defs)), ['1'])
+  assert.deepEqual(ids(applyFilters(r, q({ misc: true }), defs)), ['1', '2'])
+  assert.equal(facetCounts(r, emptyQuery(), defs).misc!.get('Yes'), 1)
+  assert.equal(parseQuery(toQuery(q({ misc: true })), defs).misc, true)
 })

@@ -28,6 +28,9 @@ has('gpu', 'MSI GeForce RTX 5070 Ti 16G VENTUS 3X OC, GDDR7', { chipset: 'GeForc
 has('gpu', 'XFX Swift 9060 XT Gaming OC 16GB', { chipset: 'Radeon RX 9060 XT', maker: 'AMD' })
 has('gpu', 'ASRock Intel® Arc B580 Challenger 12GB OC', { chipset: 'Arc B580', maker: 'Intel', vram: 12 })
 has('gpu', 'Gigabyte RTX4070SUPER WINDFORCE', { chipset: 'GeForce RTX 4070 SUPER' })
+has('storage', 'Synology HAT3310-16T, Festplatte SATA 6 Gb/s, 3,5"', { capacity: 16000 })
+has('storage', 'WD Purple 3.5" SATA 6Gb/s 3TB 5400rpm HDD', { capacity: 3000 })
+has('storage', 'Western Digital WD Red Plus 2To SATA 6Gb/s HDD', { capacity: 2000 })
 has('psu', 'Seasonic Core GX-650-V2 650W ATX 3.1 80 Plus Gold Modular', { wattage: 650, efficiency: '80+ Gold' })
 has('psu', 'be quiet! System Power, 450 Watt', { wattage: 450, efficiency: null })
 
@@ -35,13 +38,35 @@ for (const [category, title, expected] of [
   ['cpu', 'AMD Ryzen 5 7600 Boxed', true], ['cpu', 'AMD EPYC 9554 Tray', false], ['cpu', 'AMD Ryzen Threadripper 7960X', false],
   ['cpu', 'Intel Core i9-10900K', false],
   ['motherboard', 'ASUS B650-PLUS', true], ['motherboard', 'ASUS Pro WS TRX50-SAGE', false], ['motherboard', 'Raspberry Pi 5', false],
-  ['gpu', 'Palit RTX 5060', true], ['gpu', 'NVIDIA RTX 4000 Ada 20GB', false], ['gpu', 'ASUS GT 710', false], ['gpu', 'Riser cable RTX 5090', false],
+  ['gpu', 'Palit RTX 5060', true], ['gpu', 'MSI GeForce RTX 3060 Ventus 2X 12G', true], ['gpu', 'Sapphire Pulse Radeon RX 6600 8GB', true], ['gpu', 'ASUS GeForce GTX 1650 4GB', false],
+  ['gpu', 'Palit GeForce RTX 4060 Dual 8GB', true], ['gpu', 'Sapphire Pulse Radeon RX 7600 8GB', true], ['gpu', 'Intel Arc B580 Limited Edition', true], ['gpu', 'NVIDIA RTX 4000 Ada 20GB', false], ['gpu', 'ASUS GT 710', false], ['gpu', 'Riser cable RTX 5090', false],
   ['ram', 'Corsair 32GB DDR5 6000', true], ['ram', 'Crucial 8GB DDR3', false], ['ram', 'RAM cooler', false],
   ['ram', 'Kingston Server Premier 32GB DDR5 RDIMM ECC Reg', false],
   ['storage', 'Samsung 990 2TB', true], ['storage', 'AXAGON SATA 6G 2.5" External Hard Drive enclosure', false],
-  ['storage', 'Samsung T7 Portable SSD 2TB', false], ['storage', 'Seagate Exos 20 TB SAS 12 Gb/s', false],
+  ['storage', 'Samsung T7 Portable SSD 2TB', false], ['storage', 'Synology DiskStation DS925+ 4-Bay Desktop NAS 4GB DDR4 Diskless', false],
+  ['storage', 'OWC Express 4M2, 4 x NVMe M.2 SSD Slots, 40 Gb/s USB4 Interface', false], ['storage', 'WD Red Plus 4TB NAS Hard Drive', true], ['storage', 'Seagate Exos 20 TB SAS 12 Gb/s', false],
   ['psu', 'Corsair RM850x 850W', true], ['psu', 'CableMod kit', false], ['psu', 'Inter-Tech Mini-ITX PSU 160W, Adapter ohne Netzteil', false],
   ['gpu', 'Powercolor Radeon RX 7900 XTX Red Devil Switchable Back Plate', false],
+  // Sold under power supplies by real shops (03 Dec), but not one.
+  ['psu', 'CORSAIR Elite Premium PSU Cable, 8-pin to 12V-2x6 600W, Type-4, Individually Sleeved, Black', false],
+  ['psu', 'Akasa G-Nexus P16, 90 Degree 12VHPWR Adapter, 12+4-Pin Male to 12+4-Pin Female, upto 600W of Power', false],
+  ['psu', '620mm Xclio 6-pin to PCIE 8-pin (6+2) Power Supply Cable, Male to Male, 18AWG, 150W Power Delivery', false],
+  ['psu', '2m Tower Mains Extension Lead, Black, 4x UK Outlets, Switched, Surge Protected, 3120W / 13A', false],
+  ['psu', '1500VA APC SMT1500IC Line-Interactive Smart-UPS, 8x IEC Outputs, 1000W, 98.7% Efficiency', false],
+  ['psu', '12V 50A 600W DC Switching Power supply Adapter PSU AC-DC 12Volt Industrial Transformer', false],
+  ['psu', 'KFD 54V 3.9A 210W Power Supply for Ubiquiti Networks Flex 2.5G PoE Switch', false],
+  ['psu', 'Conceptronic 100W GaN USB-PD-Ladegerät, integriertes USB-C-Kabel', false],
+  // Supplies that mention their cables are still supplies.
+  ['psu', 'CORSAIR CX (2026) 650 Watt ATX 3.1 Power Supply with 12v-2x6 Cable – Black', true],
+  ['psu', 'Corsair RM1000e ThermalProtect 1000W Platinum, PC-Netzteil schwarz, ThermalProtect 12V-2x6-Kabel, Kabel-Management', true],
+  ['psu', 'GameMax 750W Rampage Power Supply (No Power Cable inc.), Semi-Modular, 80 Plus Bronze', true],
+  ['psu', 'Mars Gaming MPB850PSI, Vollmodulares ATX-Netzteil 850W, 80Plus Gold, DC-DC und SMD', true],
+  ['psu', 'EVGA Supernova 1000 GT, 80 Plus Gold 1000W, Fully Modular, Includes Power ON Self Tester', true],
+  ['cpu', 'Thermalright AM5 CPU Contact Frame V2', false],
+  ['cpu', 'Scythe Mugen 6 Dual Fan Black Edition CPU Air Cooler, Intel LGA1700, AMD AM5, AM4 Support', false],
+  ['cpu', '20PCS Computer CPU Case Tray Packaging Clamshell for Intel LGA1700 i3 i5 i7 i9 CPU Protector Cover', false],
+  ['cpu', 'AMD Ryzensets 7 7800X3D Processor (8 cores/16 threads, 120W TDP, AM5 Socket', true],
+  ['cpu', 'AMD Ryzen 5 5600 processor (6 Cores/12 Threads, AM4 Socket, wraith stealth cooler)', true],
 ] as const) {
   test(`scope ${category}: ${title} is ${expected}`, () => assert.equal(inScope(category, title, titleSpecs(category, title)), expected))
 }

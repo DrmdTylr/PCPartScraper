@@ -7,6 +7,7 @@ import type { Offer } from '../src/derive/prices.ts'
 import type { Product } from '../src/derive/products.ts'
 import { makeBundle } from '../src/publish/bundle.ts'
 import { importKey } from '../src/shared/crypto.ts'
+import { classify, plainText } from '../src/shared/filters.ts'
 import type { Category } from '../src/shared/types.ts'
 
 export const CODE = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
@@ -29,14 +30,19 @@ const offer = (shop: 'oak' | 'elm' | 'ash', sku: string, now: number, points: [n
   }
 }
 
+type Unplaced = Omit<Product, 'filters'>
+/** Real chips, so the cards are not misc. */
+const CHIPS = ['GeForce RTX 5090', 'GeForce RTX 5080', 'GeForce RTX 5070 Ti', 'GeForce RTX 5070', 'GeForce RTX 5060 Ti', 'GeForce RTX 5060', 'GeForce RTX 5050',
+  'Radeon RX 9070 XT', 'Radeon RX 9070', 'Radeon RX 9070 GRE', 'Radeon RX 9060 XT', 'Radeon RX 7600']
+
 export function demoProducts(now: number, youngDays = 100): Product[] {
   const age = (d: number) => Math.min(d, youngDays)
-  const gpu: Product[] = Array.from({ length: 120 }, (_, i) => {
+  const gpu: Unplaced[] = Array.from({ length: 120 }, (_, i) => {
     const base = 30000 + i * 700
     return {
-      id: `gpu-${String(i).padStart(3, '0')}`, category: 'gpu' as Category, brand: ['Alder', 'Birch', 'Cedar'][i % 3]!,
-      name: `${['Alder', 'Birch', 'Cedar'][i % 3]} Vortex ${100 + i}`,
-      specs: { chipset: `Chip ${i % 12}`, maker: i % 2 ? 'Maker A' : 'Maker B', vram: [8, 12, 16][i % 3]!, color: i % 4 ? 'Black' : null, length: 200 + i },
+      id: `gpu-${String(i).padStart(3, '0')}`, category: 'gpu' as Category, brand: ['Zotac', 'Palit', 'Sapphire'][i % 3]!,
+      name: `${['Zotac', 'Palit', 'Sapphire'][i % 3]} Vortex ${100 + i}`,
+      specs: { chipset: CHIPS[i % 12]!, maker: i % 12 < 7 ? 'NVIDIA' : 'AMD', vram: [8, 12, 16][i % 3]!, color: i % 4 ? 'Black' : null, length: 200 + i },
       offers: [
         offer('elm', `e${i}`, now, i % 10 === 0 ? [[age(95), base], [2, Math.round(base * 0.88)]] : [[age(95), base]]),
         ...(i % 2 ? [offer('oak', `o${i}`, now, [[age(90), Math.round(base * 0.86)]])] : []),
@@ -44,23 +50,25 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
       ],
     }
   })
-  const special: Product[] = [
-    { id: 'gpu-stale', category: 'gpu', brand: 'Alder', name: 'Alder Stale Card', specs: { chipset: 'Chip 1' }, offers: [offer('elm', 'stale', now, [[age(50), 20000]], 60)] },
-    { id: 'gpu-gone', category: 'gpu', brand: 'Alder', name: 'Alder Sold Out Card', specs: { chipset: 'Chip 1' }, offers: [offer('elm', 'gone', now, [[age(50), 20000], [1, 20000, false]])] },
-    { id: 'gpu-evil', category: 'gpu', brand: 'Birch', name: '<img src=x onerror="window.hacked=1"> "Card" & Co', specs: { chipset: 'Chip 1' }, offers: [{ ...offer('elm', 'evil', now, [[age(50), 25000]]), url: 'javascript:window.hacked=1' }] },
-    { id: 'gpu-long', category: 'gpu', brand: 'Cedar', name: 'Cedar ' + 'Extraordinarily-Long-Unbroken-Model-Name-'.repeat(4), specs: { chipset: 'Chip 1' }, offers: [offer('ash', 'long', now, [[age(50), 26000]])] },
-    { id: 'gpu-steps', category: 'gpu', brand: 'Cedar', name: 'Cedar Staircase', specs: { chipset: 'Chip 2', vram: 16 },
+  const special: Unplaced[] = [
+    { id: 'gpu-stale', category: 'gpu', brand: 'Zotac', name: 'Zotac Stale Card', specs: { chipset: 'GeForce RTX 5070' }, offers: [offer('elm', 'stale', now, [[age(50), 20000]], 60)] },
+    { id: 'gpu-gone', category: 'gpu', brand: 'Zotac', name: 'Zotac Sold Out Card', specs: { chipset: 'GeForce RTX 5070' }, offers: [offer('elm', 'gone', now, [[age(50), 20000], [1, 20000, false]])] },
+    { id: 'gpu-evil', category: 'gpu', brand: 'Palit', name: 'Palit <img src=x onerror="window.hacked=1"> "Card" & Co', specs: { chipset: 'GeForce RTX 5070' }, offers: [{ ...offer('elm', 'evil', now, [[age(50), 25000]]), url: 'javascript:window.hacked=1' }] },
+    { id: 'gpu-long', category: 'gpu', brand: 'Sapphire', name: 'Sapphire ' + 'Extraordinarily-Long-Unbroken-Model-Name-'.repeat(4), specs: { chipset: 'GeForce RTX 5070' }, offers: [offer('ash', 'long', now, [[age(50), 26000]])] },
+    { id: 'gpu-steps', category: 'gpu', brand: 'Sapphire', name: 'Sapphire Staircase', specs: { chipset: 'GeForce RTX 5080', vram: 16 },
       offers: [
         offer('elm', 'st1', now, [[age(95), 60000], [60, 57000], [40, 52000], [20, 49900], [3, 44900]]),
         offer('oak', 'st2', now, [[age(95), 50000], [50, 48000], [30, 48000, false], [25, 47000], [4, 42000]]),
         offer('ash', 'st3', now, [[age(70), 61900], [10, 55900]]),
       ] },
   ]
-  const ram: Product[] = Array.from({ length: 6 }, (_, i) => ({
-    id: `ram-00${i}`, category: 'ram' as Category, brand: 'Birch', name: `Birch ${16 * (i + 1)}GB DDR5`,
-    specs: { type: 'DDR5', capacity: 16 * (i + 1), speed: 6000 }, offers: [offer('elm', `r${i}`, now, [[age(95), 9000 * (i + 1)]])],
+  const ram: Unplaced[] = Array.from({ length: 6 }, (_, i) => ({
+    id: `ram-00${i}`, category: 'ram' as Category, brand: 'Corsair', name: `Corsair ${[16, 32, 48, 64, 96, 128][i]!}GB DDR5`,
+    specs: { type: 'DDR5', capacity: [16, 32, 48, 64, 96, 128][i]!, speed: 6000 }, offers: [offer('elm', `r${i}`, now, [[age(95), 9000 * (i + 1) - 1000 * i]])],
   }))
+  // Placed in the filters' options the way publishing does it.
   return [...gpu, ...special.filter((p) => p.id !== 'gpu-steps' || youngDays > 90), ...ram]
+    .map((p) => ({ ...p, filters: classify(p.category, { specs: p.specs, texts: [p.name, ...p.offers.map((o) => o.title)].map(plainText) }).choices }))
 }
 
 export async function writeData(out: string, code: string, products: Product[], now: number): Promise<void> {

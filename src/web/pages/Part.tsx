@@ -9,7 +9,7 @@ import { PriceChart, type Series } from '../components/PriceChart.tsx'
 import { Title } from '../components/Title.tsx'
 import { useNow } from '../hooks.ts'
 import { useAsync } from '../data/useAsync.ts'
-import { FILTERS } from '../filters/defs.ts'
+import { SPECS } from '../filters/defs.ts'
 import { CATEGORY_NAMES } from '../route.ts'
 import { priceOf, toRows } from '../rows.ts'
 
@@ -49,7 +49,7 @@ export function Part({ data, basis, reload, category, id }: PageProps & { catego
     || (priceOf(a, manifest, basis) ?? Infinity) - (priceOf(b, manifest, basis) ?? Infinity))
   const low = row.current.find((o) => o.low)?.low
   const since = p.offers.map((o) => o.since).sort()[0]
-  const specs = FILTERS[category].filter((d) => d.key !== 'perUnit' && p.specs[d.key] !== null && p.specs[d.key] !== undefined)
+  const specs = SPECS[category].filter((d) => d.key !== 'perUnit' && p.specs[d.key] !== null && p.specs[d.key] !== undefined)
 
   return (
     <div className="stack">

@@ -48,8 +48,9 @@ const SOCKET_OF: Record<string, string> = Object.fromEntries([
 const RECENT_SOCKETS = new Set(Object.values(SOCKET_OF))
 
 function cpuLine(s: string): string | null {
-  const m = s.match(/\b(Ryzen [3579]|Core Ultra [3579]|Core i[3579]|Athlon|Pentium|Celeron)\b/i)
-  return m ? m[1]!.replace(/\b[a-z]/g, (c, i) => (i === 0 ? c.toUpperCase() : c)) : null
+  // Some Amazon sellers write "Ryzensets 7".
+  const m = s.replace(/\bRyzen\w+ ([3579])\b/i, 'Ryzen $1').match(/\b(Ryzen [3579]|Core Ultra [3579]|Core i[3579]|Athlon|Pentium|Celeron)\b/i)
+  return m ? m[1]!.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/ I(\d)/, ' i$1') : null
 }
 function cpuSocket(s: string): string | null {
   const said = s.match(/\b(?:Socket|Sockel)?\s*(AM[45]|LGA\s?1700|LGA\s?1851)\b/i)?.[1]
@@ -108,14 +109,15 @@ export function titleSpecs(category: Category, title: string): Specs {
       }
     }
     case 'storage': {
-      const m = s.match(/\b(\d{1,4}(?:[.,]\d{1,2})?)\s?(TB|GB)\b/i)
+      // Not "6 Gb/s", a link speed. French titles write "2To"; Synology model codes end in the size, "HAT3310-16T".
+      const m = s.match(/\b(\d{1,4}(?:[.,]\d{1,2})?)\s?(TB|GB|To)\b(?!\/s)/i) ?? s.match(/-(\d{1,2})(T)\b/)
       const pcie = pick(s, /pci-?e\s?(?:express )?([345]\.0)/i)
       const sata = /\bsata\b/i.test(s)
       const m2 = s.match(/M\.?2[ -]?(22\d{2,3})/i)?.[1]
       const ssd = /\bssd\b|solid state|nvme/i.test(s)
       return {
         type: ssd ? 'SSD' : /\bhdd\b|festplatte|hard drive|rpm/i.test(s) ? 'HDD' : null,
-        capacity: m ? Number(m[1]!.replace(',', '.')) * (m[2]!.toUpperCase() === 'TB' ? 1000 : 1) : null,
+        capacity: m ? Number(m[1]!.replace(',', '.')) * (/^t/i.test(m[2]!) ? 1000 : 1) : null,
         formFactor: m2 ? `M.2-${m2}` : /3[.,]5\s?("|inch|zoll)/i.test(s) ? '3.5"' : /2[.,]5\s?("|inch|zoll)/i.test(s) ? '2.5"' : null,
         interface: pcie ? `M.2 PCIe ${pcie} x4` : sata ? (m2 ? 'M.2 SATA' : 'SATA 6.0 Gb/s') : null,
         nvme: /nvme/i.test(s) ? true : sata ? false : null, rpm: pickNum(s, /(\d{4,5})\s?rpm/i),
@@ -141,18 +143,41 @@ export function titleSpecs(category: Category, title: string): Specs {
 export function inScope(category: Category, title: string, specs: Specs): boolean {
   switch (category) {
     case 'cpu':
-      return RECENT_SOCKETS.has(String(specs.socket)) && !/epyc|xeon|threadripper/i.test(title)
+      // A processor names its line; frames, coolers and trays only name a socket.
+      return RECENT_SOCKETS.has(String(specs.socket)) && specs.line !== null && !/epyc|xeon|threadripper/i.test(title)
+        && !/contact frame|clamshell|protector|air cooler|luftk(ü|ue)hler|liquid cooler|wasserk(ü|ue)hl|heatsink|k(ü|ue)hlk(ö|oe)rper(?! enthalten)/i.test(title)
     case 'motherboard':
-      return RECENT_SOCKETS.has(String(specs.socket))
+      return RECENT_SOCKETS.has(String(specs.socket)) && !/water ?block|monoblock|wasserk(ü|ue)hl/i.test(title)
     case 'ram':
       return /^DDR[45]$/.test(String(specs.type)) && specs.capacity !== null && !/\brdimm\b|registered|ecc reg|so-?dimm/i.test(title)
     case 'storage':
-      return specs.capacity !== null && !/extern|portable|enclosure|gehäuse|\bdock|\bkabel\b|\bcable\b|\bsas\b|\busb\b|tragbar/i.test(title)
+      // Not diskless NAS boxes or cards that hold drives ("4 x NVMe M.2 SSD Slots").
+      return specs.capacity !== null && !/extern|portable|enclosure|gehäuse|\bdock|\bkabel\b|\bcable\b|\bsas\b|\busb\b|tragbar|diskless|\d-bay\b|\bslots\b/i.test(title)
     case 'gpu':
-      return specs.chipset !== null && !/riser|water ?block|back ?plate|halterung|bracket|\bcable\b|\bkabel\b|external|\begpu\b/i.test(title)
+      // The owner's generations: GeForce RTX 30 to 50, Radeon RX 6000 to 9000, Intel Arc.
+      return /^(GeForce RTX [345]0[5-9]0|Radeon RX [6-9]\d{3}|Arc [AB]\d{3})\b/.test(String(specs.chipset ?? ''))
+        && !/riser|water ?block|back ?plate|halterung|bracket|\bcable\b|\bkabel\b|external|\begpu\b/i.test(title)
     case 'psu':
-      return specs.wattage !== null && !/ohne netzteil/i.test(title)
+      return specs.wattage !== null && !/ohne netzteil/i.test(title) && isPowerSupplyUnit(title)
   }
+}
+
+/** Not a UPS, charger, mains lead, DC or PoE adapter: things sold under power supplies that do not power a PC. */
+const NOT_PC_PSU = /uninterruptible|\bups\b|\busv\b|ladeger(ä|ae)t|charger|\bpoe\b|usb-?c\b|usb-?pd|\bmains\b|steckdosenleiste|\bsurge\b|nanopsu|picopsu|\b\d+(?:[.,]\d+)?\s?V\s+\d+(?:[.,]\d+)?\s?A\b|\b\d+(?:[.,]\d+)?\s?A\s+\d+(?:[.,]\d+)?\s?V\b/i
+/** The supply itself, but not "PSU cable" or "power supply adapter". */
+const PSU_ITSELF = /power supply(?! (?:cable|kabel|adapter|lead|extension))|\bpsu\b(?! (?:cable|kabel|adapter|extension))|netzteil(?!kabel|-?adapter|-?verl)/i
+const ACCESSORY = /\b(?:cables?|kabel|adapters?|leads?|extensions?|verlängerung\w*|splitter|sleeved? kit|bracket)\b/i
+
+/**
+ * Supplies are often sold "with 12V-2x6 cable", so a cable word only rules a title out when it comes before
+ * any word for the supply itself, as in "Corsair PSU Cable, 8-pin to 12V-2x6".
+ */
+export function isPowerSupplyUnit(title: string): boolean {
+  if (NOT_PC_PSU.test(title)) return false
+  const accessory = title.search(ACCESSORY)
+  if (accessory < 0) return true
+  const unit = title.search(PSU_ITSELF)
+  return unit >= 0 && unit < accessory
 }
 
 /** OpenDB's nested record as the flat values the filters use. */
@@ -184,6 +209,10 @@ export function flattenSpecs(part: Part): Specs {
         m2: Array.isArray(s.m2_slots) ? s.m2_slots.length : null, sata: sum(raw(s.storage_devices), /^sata_6/),
         usbHeaders: sum(raw(s.usb_headers), /./), ethernet: lan, wifi: /wi-?fi/i.test(part.name) || !!str(s.wireless_networking) ? true : null,
         raid: bool(s.raid_support), ecc: bool(s.ecc_support), backConnect: bool(s.back_connect_connectors), color: colors(s.color),
+        // "None" is kept here: it says the board has no WiFi.
+        wireless: typeof s.wireless_networking === 'string' && s.wireless_networking ? s.wireless_networking : null,
+        flashback: bool(raw(s.bios_features).flashback), clearCmos: bool(raw(s.bios_features).clear_cmos),
+        lighting: Array.isArray(s.lighting) && s.lighting.length ? s.lighting.some((l) => /rgb/i.test(String(l))) : null,
       }
     }
     case 'ram': {
@@ -191,12 +220,14 @@ export function flattenSpecs(part: Part): Specs {
       return {
         type: str(s.ram_type), speed: num(s.speed), capacity: num(s.capacity),
         modules: num(m.quantity) && num(m.capacity_gb) ? `${m.quantity} x ${m.capacity_gb} GB` : null, cl: num(s.cas_latency),
-        ecc: s.ecc === 'ECC' ? true : s.ecc ? false : null, heatSpreader: bool(s.heat_spreader), rgb: bool(s.rgb), color: colors(s.color),
+        ecc: s.ecc === 'ECC' ? true : s.ecc ? false : null, registered: str(s.registered), formFactor: str(s.form_factor), height: num(s.height),
+        heatSpreader: bool(s.heat_spreader), rgb: bool(s.rgb), color: colors(s.color),
       }
     }
     case 'storage':
       return {
-        type: str(s.storage_type), capacity: num(s.capacity), formFactor: str(s.form_factor), interface: str(s.interface),
+        // A few entries give terabytes; no current drive is under 64 GB.
+        type: str(s.storage_type), capacity: ((n) => (n !== null && n < 64 ? n * 1000 : n))(num(s.capacity)), formFactor: str(s.form_factor), interface: str(s.interface),
         nvme: bool(s.nvme), rpm: fromName.rpm ?? null,
       }
     case 'gpu': {
@@ -207,7 +238,7 @@ export function flattenSpecs(part: Part): Specs {
       const chip = gpuChip(String(s.chipset))
       return {
         chipset: chip?.chipset ?? str(s.chipset), maker: str(s.chipset_manufacturer), vram: num(s.memory), vramType: str(s.memory_type),
-        bus: num(s.memory_bus), baseClock: num(s.core_base_clock), boostClock: num(s.core_boost_clock), tdp: num(s.tdp), length: num(s.length),
+        interface: str(s.interface), bus: num(s.memory_bus), baseClock: num(s.core_base_clock), boostClock: num(s.core_boost_clock), tdp: num(s.tdp), length: num(s.length),
         slots: num(s.total_slot_width), cooling: str(s.cooling), power: used.join(' + ') || null,
         hdmi: sum(out, /^hdmi/), displayPort: sum(out, /^displayport/), color: colors(s.color),
       }
@@ -215,8 +246,7 @@ export function flattenSpecs(part: Part): Specs {
     case 'psu': {
       const c = raw(s.connectors)
       return {
-        wattage: num(s.wattage), formFactor: str(s.form_factor)?.replace('ATX/EPS', 'ATX') ?? null,
-        efficiency: str(s.efficiency_rating)?.replace('80+ Standard', '80+') ?? null, modular: str(s.modular),
+        wattage: num(s.wattage), formFactor: str(s.form_factor), efficiency: str(s.efficiency_rating), modular: str(s.modular),
         length: num(s.length), fanless: bool(s.fanless), pcie8: count(c.pcie_6_plus_2_pin),
         pcie16: sum(c, /12v/i), eps: count(c.eps_8_pin), sataPower: count(c.sata), color: colors(s.color),
       }

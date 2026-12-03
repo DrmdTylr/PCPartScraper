@@ -9,9 +9,12 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
+- [ ] T-023 Owner: commit all changes and publish them to GitHub Pages.
 
 ## Open
 
+- [ ] T-036 The SPL sheet's last revision is 17.0g (March 2023), so newer supplies have no tier. Check now and then for a new revision and rerun `node scripts/spl-tiers.mjs` (and update SPL_REVISION in About.tsx; a test checks they agree).
+- [ ] T-022 **(ask)** Owner reviews the chosen filter options in `src/shared/filters.ts` (brands, chipsets, size and speed groups) once they are live, and says what to add, drop or regroup.
 - [ ] T-017 Two scheduled runs on 03 Dec "finished with problems": timeouts and failed fetches across five shops within two minutes (12:08–12:09), which looks like the home connection. The 06:07 run was missed and ran at 11:02 (PC asleep?). Watch the next runs; if it repeats, retry failed categories or wake the PC for the task.
 - [ ] T-018 Scan's product-page backfill: about 1,000 unmatched Scan listings still to read at 25 per run (about 10 days). Check match rates around 13 Dec. Do not speed it up with an all-shop `npm run lookup`: a 100-page trial on 03 Dec got HTTP 429 from Alternate.
 - [ ] T-013 Listings from shops whose runs are never complete (Amazon) are never marked gone, so anything that drops out of the first 8 pages stays on the site forever. Retire them after a set time unseen (for example 3 days).
@@ -19,6 +22,23 @@ Read at the start of every prompt and checked again before the reply ends.
 - [ ] T-012 Browser extension for the shops that refuse the scraper (after the nine shops work).
 
 ## Done
+
+- [x] T-026 Scope stays small and now also applies to parts matched to the catalogue: CPUs on AM4/AM5/LGA 1700/LGA 1851, motherboards on those sockets, DDR4/DDR5 RAM, and GPUs from RTX 30 to 50, RX 6000 to 9000 and Arc (the owner kept RTX 30 and RX 6000). Older cards such as the GTX 16 series and catalogue EPYC/A-series CPUs are out. (03 Dec)
+- [x] T-027 Option counts are back: small grey numbers on checklists, the "Show all" list, tiles and swatches. (03 Dec)
+- [x] T-034 SPL Tier List filter for PSUs (A–F tiles, coloured), from the Cultists Network sheet, revision 17.0g (March 2023), CC BY-NC-SA 4.0, credited with the changes noted on the About page. `node scripts/spl-tiers.mjs` refreshes `src/shared/spl-tiers.json`. A supply gets a tier only when maker, series and wattage fit and every matching row agrees; a different efficiency grade or a newer generation (II, III, V2) rules a row out. 379 of 1,495 supplies have a tier; the rest are newer than the sheet or not on it. The tier also shows on the PSU's page. (03 Dec)
+- [x] T-035 Motherboard Chipset filter is back, after Socket: 31 chipsets for AM5, LGA 1851, LGA 1700 and AM4, newest first; any other chipset goes under Misc. 1,844 of 1,846 catalogue boards are placed (the other two are catalogue typos). (03 Dec)
+- [x] T-025 Storage filters copy the owner's screenshots: Price, Manufacturer (owner's makers, busiest first, duplicate spellings such as WD / WD_BLACK / Western Digital merged), Type (SSD, HDD, SSHD tiles), Capacity (slider), Form factor, Interface (current connections only), NVMe. 120 of 1,489 drives are misc (makers not on the list, older connections). Also fixed: "SATA 6 Gb/s" read as a 6 GB capacity, French "2To" and Synology "-16T" sizes, and diskless NAS boxes and M.2 slot cards listed as drives. (03 Dec)
+- [x] T-033 PSU filters copy the owner's screenshots: Manufacturer (owner's 107 makers, busiest first), Wattage (slider), Modularity (tiles), Efficiency, Form Factor, Length (slider), Fanless, Colors (swatches); the ATX 3 filter is gone. Supplies from other makers go under the shared Misc box. Filter rules done and tested (16 of 3,312 catalogue supplies are misc, mostly names without a maker, which shop titles usually fill). (03 Dec)
+- [x] T-032 RAM filters copy the owner's screenshots: Manufacturer (owner's 49 makers, busiest 8 first), Type, Capacity and Modules (tiles), Speed (slider), Colors (swatches), RGB, CAS Latency (slider), Form Factor, Height (slider), ECC, Registered, Heat Spreader. Kits from other makers or with other values go under the shared Misc box. Filter rules done and tested (1 of 4,390 catalogue kits is misc). (03 Dec)
+- [x] T-029 GPU filters copy the owner's screenshots: Chipset Manufacturer (logo tiles), Manufacturer (tiles, 4 then Show all), Colors (swatches), Chipset, Memory, TDP and Length (sliders; TDP filled from the chip's usual figure), Memory Type, Interface, Cooling. Cards with a maker or value outside the lists go under the shared Misc box (T-031). Filter rules done and tested. (03 Dec)
+- [x] T-031 Motherboard filters are the owner's list (Price, Manufacturer tiles from the owner's maker list, Form factor tiles, Socket, Memory type, Memory slots and Max memory sliders, WiFi, Colour swatches, ECC, RAID, BIOS Flashback, Clear CMOS), current generations only; parts from other makers are hidden unless a "Misc" box at the bottom of the filters is ticked. (03 Dec)
+
+- [x] T-024 CPU filters are the owner's list: In stock, Price, Manufacturer (logo tiles), Socket, Total cores and TDP (sliders, filled from titles where the catalogue is blank), Series (e.g. "Ryzen 7 9000", "Core i5 14th Gen"), Microarchitecture, Integrated graphics (one name per chip), Memory type (LGA 1700 counts as both), Includes cooler. The filter panel copies the screenshots in the site's light and dark colours: folding sections with help notes, Collapse all, two-handle sliders, "Show all" opening a searchable list. (03 Dec)
+
+- [x] T-020 Power supplies are PSUs only: PSU cables, 12VHPWR adapters, mains extension leads, UPS units, chargers and DC/PoE adapters are left out (80 listings on 03 Dec; one real PSU, titled only "… 2000W 230V UK Cable", is lost). CPUs also leave out contact frames, coolers and CPU trays. (03 Dec)
+- [x] T-021 Filters have fixed options chosen per category, and each part is put into one at publish time from the catalogue, its name and every shop's title. No more "Unknown", wattages as brands, or "RYZEN 5" next to "Ryzen 5". PSU modularity is now known for 404 parts (was 156). (03 Dec)
+
+- [x] T-019 Pushed the new-shops and docs commits; `origin/main` is at `7aa7cdc`. A plain `git push` can hang on the sign-in prompt; push to `https://DrmdTylr@github.com/DrmdTylr/PCPartScraper.git` with `-c credential.interactive=false`. (03 Dec)
 
 - [x] T-014 Product-page lookups for Scan (part number), Aquatuning (barcode and part number) and Laptops Direct (barcode). Trial: Scan motherboards 21→31%, CPUs 49→54%; Laptops Direct motherboards 10→52%, GPUs 5→27%, PSUs 44→67%; Aquatuning PSUs 0→11%. AWD-IT pages carry no extra ids. (03 Dec)
 - [x] T-016 Committed the new shops, terms notes and ticket file. (03 Dec)

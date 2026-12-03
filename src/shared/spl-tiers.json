@@ -1,0 +1,6057 @@
+{
+ "source": "SPL PSU Tier List, Cultists Network (https://cultists.network/), sheet \"PSU tier list sources & info\", tab \"Units Index\"",
+ "licence": "CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)",
+ "changes": "Reduced to brand, series, wattages and tier; sub-tiers folded to their letter; discontinued (X) and unrated (N) units left out.",
+ "revision": "17.0g (2013-04-11)",
+ "fetched": "2026-12-03",
+ "units": [
+  {
+   "brand": "1st Player",
+   "lineup": "Steampunk / SP",
+   "sub": "",
+   "sub2": "",
+   "watts": "850W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "1st Player",
+   "lineup": "Armour / AR Gold",
+   "sub": "",
+   "sub2": "",
+   "watts": "550/650/750W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "1st Player",
+   "lineup": "BLACK.SIR",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "1st Player",
+   "lineup": "DK",
+   "sub": "Non-Modular",
+   "sub2": "",
+   "watts": "400/500W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "1st Player",
+   "lineup": "DK",
+   "sub": "Modular",
+   "sub2": "",
+   "watts": "400/500/600W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "1st Player",
+   "lineup": "DK Premium",
+   "sub": "",
+   "sub2": "",
+   "watts": "500/600W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "1st Player",
+   "lineup": "DK Premium",
+   "sub": "",
+   "sub2": "",
+   "watts": "700/800W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "1st Player",
+   "lineup": "FK",
+   "sub": "",
+   "sub2": "",
+   "watts": "400W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "1st Player",
+   "lineup": "FK",
+   "sub": "",
+   "sub2": "",
+   "watts": "500-750W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "1st Player",
+   "lineup": "PRO",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "1st Player",
+   "lineup": "SFX",
+   "sub": "Platinum",
+   "sub2": "",
+   "watts": "750W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "1st Player",
+   "lineup": "SFX",
+   "sub": "Gold",
+   "sub2": "",
+   "watts": "650W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Abkoncore",
+   "lineup": "CR Platinum",
+   "sub": "",
+   "sub2": "",
+   "watts": "1200W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Abkoncore",
+   "lineup": "Tenergy / TN",
+   "sub": "Gold",
+   "sub2": "",
+   "watts": "650-850W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Abkoncore",
+   "lineup": "Tenergy / TN",
+   "sub": "Bronze",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "ADATA XPG",
+   "lineup": "Core Reactor II",
+   "sub": "",
+   "sub2": "",
+   "watts": "750/850W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "ADATA XPG",
+   "lineup": "Core Reactor",
+   "sub": "",
+   "sub2": "",
+   "watts": "650/750/850W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "ADATA XPG",
+   "lineup": "Core Shift",
+   "sub": "",
+   "sub2": "",
+   "watts": "1000W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "ADATA XPG",
+   "lineup": "Core Shift",
+   "sub": "",
+   "sub2": "",
+   "watts": "850W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "ADATA XPG",
+   "lineup": "Core Shift",
+   "sub": "",
+   "sub2": "",
+   "watts": "650/750W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "ADATA XPG",
+   "lineup": "Cybercore II",
+   "sub": "",
+   "sub2": "",
+   "watts": "1000/1300W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "ADATA XPG",
+   "lineup": "Cybercore",
+   "sub": "",
+   "sub2": "",
+   "watts": "1000/1300W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "ADATA XPG",
+   "lineup": "Fusion",
+   "sub": "",
+   "sub2": "",
+   "watts": "1600W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "ADATA XPG",
+   "lineup": "Probe",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "ADATA XPG",
+   "lineup": "Pylon",
+   "sub": "",
+   "sub2": "",
+   "watts": "450-750W",
+   "tier": "C",
+   "raw": "C+"
+  },
+  {
+   "brand": "Aerocool",
+   "lineup": "Aero",
+   "sub": "Bronze",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Aerocool",
+   "lineup": "Aero",
+   "sub": "Bronze",
+   "sub2": "M",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Aerocool",
+   "lineup": "Aero",
+   "sub": "White",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Aerocool",
+   "lineup": "Cyclon",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "F",
+   "raw": "F"
+  },
+  {
+   "brand": "Aerocool",
+   "lineup": "KCAS",
+   "sub": "Bronze",
+   "sub2": "",
+   "watts": "X00W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Aerocool",
+   "lineup": "KCAS",
+   "sub": "Bronze",
+   "sub2": "M",
+   "watts": "650/750W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Aerocool",
+   "lineup": "KCAS",
+   "sub": "Bronze",
+   "sub2": "M",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Aerocool",
+   "lineup": "KCAS",
+   "sub": "G",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Aerocool",
+   "lineup": "KCAS",
+   "sub": "G",
+   "sub2": "M",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Aerocool",
+   "lineup": "KCAS",
+   "sub": "Plus Gold",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Aerocool",
+   "lineup": "Lux RGB",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "F",
+   "raw": "F"
+  },
+  {
+   "brand": "Aerocool",
+   "lineup": "Lux",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "F",
+   "raw": "F"
+  },
+  {
+   "brand": "Aerocool",
+   "lineup": "Project 7",
+   "sub": "",
+   "sub2": "",
+   "watts": "650-850W",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Aerocool",
+   "lineup": "Strike-X",
+   "sub": "",
+   "sub2": "",
+   "watts": "<=600W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Andyson",
+   "lineup": "BX",
+   "sub": "",
+   "sub2": "",
+   "watts": "450-750W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Andyson",
+   "lineup": "E5+",
+   "sub": "",
+   "sub2": "",
+   "watts": "300-500W",
+   "tier": "F",
+   "raw": "F"
+  },
+  {
+   "brand": "Andyson",
+   "lineup": "GX",
+   "sub": "",
+   "sub2": "",
+   "watts": "500/600/800W",
+   "tier": "C",
+   "raw": "C+"
+  },
+  {
+   "brand": "Andyson",
+   "lineup": "H6",
+   "sub": "",
+   "sub2": "",
+   "watts": "500-800W",
+   "tier": "C",
+   "raw": "C+"
+  },
+  {
+   "brand": "Andyson",
+   "lineup": "TX",
+   "sub": "",
+   "sub2": "",
+   "watts": "700W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Andyson",
+   "lineup": "PX",
+   "sub": "",
+   "sub2": "",
+   "watts": "1200W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Atom",
+   "sub": "V (teal label)",
+   "sub2": "",
+   "watts": "",
+   "tier": "F",
+   "raw": "F"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Atom",
+   "sub": "B (yellow label)",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Atom",
+   "sub": "G (purple label)",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Cuprum Strike (CSK)",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Earthwatts (EA)",
+   "sub": "Gold",
+   "sub2": "[China]",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Earthwatts (EA)",
+   "sub": "Gold",
+   "sub2": "Pro White",
+   "watts": "750W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "VP",
+   "sub": "",
+   "sub2": "",
+   "watts": "450-700W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "VP Plus",
+   "sub": "",
+   "sub2": "",
+   "watts": "500/550/650W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "VP-P",
+   "sub": "",
+   "sub2": "v1",
+   "watts": "450/500W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Basiq",
+   "sub": "",
+   "sub2": "VP-P",
+   "watts": "350W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Basiq",
+   "sub": "",
+   "sub2": "VP-P",
+   "watts": "550W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Neo Eco (NE)",
+   "sub": "Classic",
+   "sub2": "",
+   "watts": "X50/X00W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Neo Eco (NE)",
+   "sub": "Modular",
+   "sub2": "v1",
+   "watts": "X50/X00W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Neo Eco (NE)",
+   "sub": "Gold",
+   "sub2": "yellow-l.",
+   "watts": "",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Neo Eco (NE)",
+   "sub": "Gold",
+   "sub2": "green-l.",
+   "watts": "850W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Neo Eco (NE)",
+   "sub": "Gold",
+   "sub2": "M White",
+   "watts": "650/750/850W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Neo Eco (NE)",
+   "sub": "Gold",
+   "sub2": "M",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Neo Eco (NE)",
+   "sub": "Zen Gold",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Neo Eco (NE)",
+   "sub": "Platinum",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "High Current Gamer (HCG)",
+   "sub": "",
+   "sub2": "Bronze",
+   "watts": "850W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "High Current Gamer (HCG)",
+   "sub": "",
+   "sub2": "Gold",
+   "watts": "650/750/850W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "High Current Gamer (HCG)",
+   "sub": "",
+   "sub2": "Extreme",
+   "watts": "850/1000W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Signature",
+   "sub": "",
+   "sub2": "",
+   "watts": "1000/1300W",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Antec",
+   "lineup": "Signature",
+   "sub": "",
+   "sub2": "",
+   "watts": "1000W",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Apexgaming",
+   "lineup": "AG-M",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Apexgaming",
+   "lineup": "AG-S",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Apexgaming",
+   "lineup": "AI",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Apexgaming",
+   "lineup": "AJ-M",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Apexgaming",
+   "lineup": "AN",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Apexgaming",
+   "lineup": "AX",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Apexgaming",
+   "lineup": "AX",
+   "sub": "",
+   "sub2": "V2",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Apexgaming",
+   "lineup": "STG",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "AQIRYS",
+   "lineup": "Pulsar",
+   "sub": "",
+   "sub2": "-",
+   "watts": "450/550/650W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "AQIRYS",
+   "lineup": "Pulsar",
+   "sub": "",
+   "sub2": "-",
+   "watts": "750W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "AQIRYS",
+   "lineup": "Pulsar",
+   "sub": "",
+   "sub2": "LS",
+   "watts": "450/550/650W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "AQIRYS",
+   "lineup": "Pulsar",
+   "sub": "",
+   "sub2": "LS",
+   "watts": "750W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "AQIRYS",
+   "lineup": "Pulsar",
+   "sub": "",
+   "sub2": "LS White",
+   "watts": "550/650W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "AQIRYS",
+   "lineup": "Pulsar",
+   "sub": "",
+   "sub2": "LS White",
+   "watts": "750W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Aresgame",
+   "lineup": "AGK",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "F",
+   "raw": "F"
+  },
+  {
+   "brand": "ASUS",
+   "lineup": "ROG",
+   "sub": "Loki",
+   "sub2": "Platinum",
+   "watts": "750-1200W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "ASUS",
+   "lineup": "ROG",
+   "sub": "Loki",
+   "sub2": "Titanium",
+   "watts": "1200W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "ASUS",
+   "lineup": "ROG",
+   "sub": "THOR Titanium",
+   "sub2": "",
+   "watts": "1600W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "ASUS",
+   "lineup": "ROG",
+   "sub": "THOR Platinum II",
+   "sub2": "",
+   "watts": "850W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "ASUS",
+   "lineup": "ROG",
+   "sub": "THOR Platinum",
+   "sub2": "",
+   "watts": "850W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "ASUS",
+   "lineup": "ROG",
+   "sub": "THOR Platinum",
+   "sub2": "",
+   "watts": "1200W",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "ASUS",
+   "lineup": "ROG",
+   "sub": "Strix",
+   "sub2": "Aura",
+   "watts": "750-1200W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "ASUS",
+   "lineup": "ROG",
+   "sub": "Strix",
+   "sub2": "-",
+   "watts": "550-850W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "ASUS",
+   "lineup": "TUF GAMING",
+   "sub": "",
+   "sub2": "Gold",
+   "watts": "750-1200W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "ASUS",
+   "lineup": "TUF GAMING",
+   "sub": "",
+   "sub2": "Bronze",
+   "watts": "450-750W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "AZZA",
+   "lineup": "PSAZ",
+   "sub": "G",
+   "sub2": "-",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "AZZA",
+   "lineup": "PSAZ",
+   "sub": "W (New)",
+   "sub2": "-",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "AZZA",
+   "lineup": "PSAZ",
+   "sub": "W (New)",
+   "sub2": "ARGB",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "AZZA",
+   "lineup": "PSAZ",
+   "sub": "W",
+   "sub2": "-",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "AZZA",
+   "lineup": "PSAZ",
+   "sub": "W",
+   "sub2": "ARGB",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "Dark Power Pro",
+   "sub": "",
+   "sub2": "12",
+   "watts": "1200/1500W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "Dark Power",
+   "sub": "",
+   "sub2": "13",
+   "watts": "750/850/1000W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "Dark Power",
+   "sub": "",
+   "sub2": "12",
+   "watts": "750/850/1000W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "SFX-L Power",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "SFX Power",
+   "sub": "",
+   "sub2": "-",
+   "watts": "",
+   "tier": "D",
+   "raw": "D-"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "SFX Power",
+   "sub": "",
+   "sub2": "v2",
+   "watts": "",
+   "tier": "D",
+   "raw": "D-"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "Pure Power",
+   "sub": "",
+   "sub2": "12M",
+   "watts": "750/850/1000W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "Pure Power",
+   "sub": "",
+   "sub2": "11",
+   "watts": "300/350W",
+   "tier": "D",
+   "raw": "D-"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "Pure Power",
+   "sub": "",
+   "sub2": "11",
+   "watts": "400-700W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "Pure Power",
+   "sub": "",
+   "sub2": "11 CM",
+   "watts": "400-700W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "Pure Power",
+   "sub": "",
+   "sub2": "11 FM",
+   "watts": "550/650/750W",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "Pure Power",
+   "sub": "",
+   "sub2": "11 FM",
+   "watts": "850/1000W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "Straight Power",
+   "sub": "",
+   "sub2": "11",
+   "watts": "450/550/650W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "Straight Power",
+   "sub": "",
+   "sub2": "11",
+   "watts": "550/650/750W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "System Power",
+   "sub": "10",
+   "sub2": "Gold",
+   "watts": "850W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "System Power",
+   "sub": "10",
+   "sub2": "Bronze",
+   "watts": "450-750W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "System Power",
+   "sub": "9",
+   "sub2": "-",
+   "watts": "400-700W",
+   "tier": "C",
+   "raw": "C-"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "System Power",
+   "sub": "9",
+   "sub2": "CM",
+   "watts": "400-700W",
+   "tier": "C",
+   "raw": "C-"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "System Power",
+   "sub": "U9",
+   "sub2": "-",
+   "watts": "400-700W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "be quiet!",
+   "lineup": "System Power",
+   "sub": "B9",
+   "sub2": "-",
+   "watts": "300-600W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Bitfenix",
+   "lineup": "Whisper M",
+   "sub": "",
+   "sub2": "",
+   "watts": "450-850W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Bitfenix",
+   "lineup": "Formula",
+   "sub": "",
+   "sub2": "Gold",
+   "watts": "450-750W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Bitfenix",
+   "lineup": "Formula",
+   "sub": "",
+   "sub2": "Bronze",
+   "watts": "400-700W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Bitfenix",
+   "lineup": "BPA",
+   "sub": "",
+   "sub2": "-",
+   "watts": "400/500/600W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Bitfenix",
+   "lineup": "BPA",
+   "sub": "",
+   "sub2": "U",
+   "watts": "400/500/600W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "BoostBoxx (CSL)",
+   "lineup": "Power Boost",
+   "sub": "Gold",
+   "sub2": "semi-mod.",
+   "watts": "600/700W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "BoostBoxx (CSL)",
+   "lineup": "Power Boost",
+   "sub": "Gold",
+   "sub2": "fully-mod.",
+   "watts": "850W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "BoostBoxx (CSL)",
+   "lineup": "Power Boost",
+   "sub": "Gold",
+   "sub2": "fully-mod.",
+   "watts": "550/650/750W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "Core",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C+"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "APB-8B",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "GPB-S",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "GPC-S",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "GPE-S",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "Photon",
+   "sub": "CTG-C-RGB",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "Polaris",
+   "sub": "",
+   "sub2": "-",
+   "watts": "550/650/750W",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "Polaris",
+   "sub": "",
+   "sub2": "-",
+   "watts": "850-1250W",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "Polaris",
+   "sub": "",
+   "sub2": "Pro",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "Polaris",
+   "sub": "",
+   "sub2": "3.0",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "Proton",
+   "sub": "",
+   "sub2": "BDF-S",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "Proton",
+   "sub": "",
+   "sub2": "BDF-C",
+   "watts": "<=750W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "Proton",
+   "sub": "",
+   "sub2": "BDF-C",
+   "watts": "=>850W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "Powerplay",
+   "sub": "",
+   "sub2": "Gold",
+   "watts": "<=750W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "Powerplay",
+   "sub": "",
+   "sub2": "Platinum",
+   "watts": ">=850W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "PowerUp",
+   "sub": "",
+   "sub2": "",
+   "watts": "850W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "PowerUp",
+   "sub": "",
+   "sub2": "",
+   "watts": "750W",
+   "tier": "B",
+   "raw": "B-"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "PowerUp",
+   "sub": "",
+   "sub2": "",
+   "watts": "550/650W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "Smart",
+   "sub": "",
+   "sub2": "GPS-A8",
+   "watts": "350-500W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "Smart",
+   "sub": "",
+   "sub2": "GPS-A8",
+   "watts": "550-700W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Chieftec",
+   "lineup": "SteelPower",
+   "sub": "",
+   "sub2": "BDK-FC",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "Elite",
+   "sub": "",
+   "sub2": "-",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "Elite",
+   "sub": "",
+   "sub2": "V2",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "Elite",
+   "sub": "",
+   "sub2": "V3",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "Elite",
+   "sub": "",
+   "sub2": "V4",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "Elite NEX 230V",
+   "sub": "White",
+   "sub2": "",
+   "watts": "400-700W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "G",
+   "sub": "",
+   "sub2": "Gold",
+   "watts": "600/700/800W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "GX",
+   "sub": "Bronze",
+   "sub2": "2020 [MPX]",
+   "watts": "450-650W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "GX",
+   "sub": "Gold",
+   "sub2": "-",
+   "watts": "550-850W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "GX",
+   "sub": "Gold",
+   "sub2": "FM",
+   "watts": "550-850W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "GX",
+   "sub": "Gold",
+   "sub2": "FM",
+   "watts": "1050/1200W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "GX",
+   "sub": "GX III",
+   "sub2": "",
+   "watts": "550-1250W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "Hyper White",
+   "sub": "",
+   "sub2": "",
+   "watts": "400/500/600W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "M Platinum",
+   "sub": "",
+   "sub2": "",
+   "watts": "2000W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "Masterwatt",
+   "sub": "Bronze",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "Masterwatt",
+   "sub": "TUF Gaming",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "Masterwatt",
+   "sub": "Lite",
+   "sub2": "",
+   "watts": "",
+   "tier": "F",
+   "raw": "F"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "MWE",
+   "sub": "",
+   "sub2": "White",
+   "watts": "",
+   "tier": "D",
+   "raw": "D-"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "MWE",
+   "sub": "",
+   "sub2": "Bronze",
+   "watts": "<=550W",
+   "tier": "D",
+   "raw": "D-"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "MWE",
+   "sub": "",
+   "sub2": "Bronze",
+   "watts": ">=600W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "MWE",
+   "sub": "",
+   "sub2": "Gold",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "MWE",
+   "sub": "",
+   "sub2": "Gold",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "MWE V2",
+   "sub": "",
+   "sub2": "White",
+   "watts": "",
+   "tier": "C",
+   "raw": "C-"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "MWE V2",
+   "sub": "",
+   "sub2": "White",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "MWE V2",
+   "sub": "",
+   "sub2": "Bronze",
+   "watts": "",
+   "tier": "C",
+   "raw": "C-"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "MWE V2",
+   "sub": "",
+   "sub2": "Bronze",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "MWE V2",
+   "sub": "",
+   "sub2": "Gold",
+   "watts": "550-850W",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "MWE V2",
+   "sub": "",
+   "sub2": "Gold",
+   "watts": "550-850W",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "MWE V2",
+   "sub": "",
+   "sub2": "Gold",
+   "watts": "1050/1250W",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "MWE V2 ATX 3.0",
+   "sub": "",
+   "sub2": "Gold",
+   "watts": "1050/1250W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "MWE V2 ATX 3.0",
+   "sub": "",
+   "sub2": "Gold White Edition",
+   "watts": "1050/1250W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "V (Vanguard)",
+   "sub": "Platinum",
+   "sub2": "MPZ",
+   "watts": "850-1300W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "V (Vanguard)",
+   "sub": "Plat. 30th Anniversary Ed.",
+   "sub2": "",
+   "watts": "1300W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "V (Vanguard)",
+   "sub": "Gold V2",
+   "sub2": "Black",
+   "watts": "550-850W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "V (Vanguard)",
+   "sub": "Gold V2",
+   "sub2": "White",
+   "watts": "",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "V (Vanguard)",
+   "sub": "i Multi",
+   "sub2": "",
+   "watts": "750/850W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "V (Vanguard)",
+   "sub": "SFX",
+   "sub2": "-",
+   "watts": "750/850W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "V (Vanguard)",
+   "sub": "SFX",
+   "sub2": "ATX 3.0",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "V (Vanguard)",
+   "sub": "SFX-L",
+   "sub2": "",
+   "watts": "1100W",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "V (Vanguard)",
+   "sub": "SFX-L",
+   "sub2": "",
+   "watts": "1300W",
+   "tier": "B",
+   "raw": "B-"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "XG",
+   "sub": "Platinum",
+   "sub2": "",
+   "watts": "650/750/850W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Cooler Master",
+   "lineup": "XG",
+   "sub": "Plus Platinum",
+   "sub2": "",
+   "watts": "650/750/850W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "AX-i",
+   "sub": "Titanium",
+   "sub2": "",
+   "watts": "1600W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "CV",
+   "sub": "",
+   "sub2": "",
+   "watts": "<=550W",
+   "tier": "D",
+   "raw": "D"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "CV",
+   "sub": "",
+   "sub2": "",
+   "watts": "650/750W",
+   "tier": "C",
+   "raw": "C+"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "CX-m (modular)",
+   "sub": "2021",
+   "sub2": "",
+   "watts": "550/650/750W",
+   "tier": "C",
+   "raw": "C+"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "CX-F RGB",
+   "sub": "",
+   "sub2": "",
+   "watts": "550/650/750W",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "HX",
+   "sub": "Platinum",
+   "sub2": "2017",
+   "watts": "750/850/1000W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "HX",
+   "sub": "Platinum",
+   "sub2": "2017",
+   "watts": "1200W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "HX-i",
+   "sub": "",
+   "sub2": "2022",
+   "watts": "1000W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "HX-i",
+   "sub": "",
+   "sub2": "2022",
+   "watts": "1500W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "HX-i",
+   "sub": "",
+   "sub2": "2013",
+   "watts": "750/850/1000W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "RM-e",
+   "sub": "",
+   "sub2": "",
+   "watts": "750/850/1000W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "RM-x",
+   "sub": "2018 / v2",
+   "sub2": "Black",
+   "watts": "550-850W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "RM-x",
+   "sub": "2018 / v2",
+   "sub2": "White",
+   "watts": "750/850W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "RM-x",
+   "sub": "2021",
+   "sub2": "",
+   "watts": "650/750/850W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "RM-x",
+   "sub": "2021",
+   "sub2": "",
+   "watts": "1000W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "RM-x",
+   "sub": "Shift",
+   "sub2": "",
+   "watts": "850/1000/1200W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "SF",
+   "sub": "",
+   "sub2": "Gold",
+   "watts": "450/600W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "SF-L",
+   "sub": "",
+   "sub2": "-",
+   "watts": "850/1000W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "TX-m (modular)",
+   "sub": "Gold",
+   "sub2": "2017",
+   "watts": "550-850W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Corsair",
+   "lineup": "TX-m (modular)",
+   "sub": "Gold",
+   "sub2": "2021",
+   "watts": "550/650/750W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "Auric",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "BXM",
+   "sub": "",
+   "sub2": "",
+   "watts": "700/850W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "CMD",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "CMX",
+   "sub": "v3",
+   "sub2": "",
+   "watts": "550-1200W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "GEC",
+   "sub": "",
+   "sub2": "",
+   "watts": "550/650/750W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "GES",
+   "sub": "",
+   "sub2": "",
+   "watts": "550/650/750W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "GEM",
+   "sub": "",
+   "sub2": "",
+   "watts": "1050/1200W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "GEX",
+   "sub": "",
+   "sub2": "",
+   "watts": "1050W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "GEX",
+   "sub": "",
+   "sub2": "",
+   "watts": "650/750/850W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "GX",
+   "sub": "v3",
+   "sub2": "",
+   "watts": "600/800/1050W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "GX-F",
+   "sub": "-",
+   "sub2": "",
+   "watts": "550/650/750W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "GX-F",
+   "sub": "Aurum",
+   "sub2": "",
+   "watts": "550/650/750W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "GX-S",
+   "sub": "New (2016)",
+   "sub2": "",
+   "watts": "450-750W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "LX",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "LLC",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "Polar",
+   "sub": "",
+   "sub2": "X2",
+   "watts": "1050/1200W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "Polar",
+   "sub": "",
+   "sub2": "-",
+   "watts": "",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "STE",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "STX",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "VTC",
+   "sub": "",
+   "sub2": "",
+   "watts": "400/500/600W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "VTE",
+   "sub": "-",
+   "sub2": "",
+   "watts": "400/500/600W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "VTE",
+   "sub": "X2",
+   "sub2": "",
+   "watts": "600-750W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "VTK",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "VTX",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Cougar",
+   "lineup": "XTC",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Deepcool",
+   "lineup": "Aurora",
+   "sub": "DA",
+   "sub2": "",
+   "watts": "500/700W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Deepcool",
+   "lineup": "Aurora",
+   "sub": "DA-N",
+   "sub2": "",
+   "watts": "500/600W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Deepcool",
+   "lineup": "Aurora",
+   "sub": "DA-N",
+   "sub2": "",
+   "watts": "700W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Deepcool",
+   "lineup": "Nova",
+   "sub": "DN",
+   "sub2": "",
+   "watts": "450-650W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Deepcool",
+   "lineup": "Gamer Storm",
+   "sub": "DQ-M",
+   "sub2": "-V2L",
+   "watts": "850W",
+   "tier": "C",
+   "raw": "C-"
+  },
+  {
+   "brand": "Deepcool",
+   "lineup": "Gamer Storm",
+   "sub": "DQ-M",
+   "sub2": "-V2L",
+   "watts": "750W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Deepcool",
+   "lineup": "Gamer Storm",
+   "sub": "DQ-M",
+   "sub2": "-V2L",
+   "watts": "650W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Deepcool",
+   "lineup": "Gamer Storm",
+   "sub": "DQ-M",
+   "sub2": "-V3L",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Deepcool",
+   "lineup": "PF",
+   "sub": "",
+   "sub2": "",
+   "watts": "700/750W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Deepcool",
+   "lineup": "PF",
+   "sub": "",
+   "sub2": "",
+   "watts": "350-650W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Deepcool",
+   "lineup": "PK-D",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Deepcool",
+   "lineup": "PM-D",
+   "sub": "",
+   "sub2": "",
+   "watts": "550-850W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Deepcool",
+   "lineup": "PQ-M",
+   "sub": "",
+   "sub2": "",
+   "watts": "650-1000W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Deepcool",
+   "lineup": "PX",
+   "sub": "",
+   "sub2": "G",
+   "watts": "",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "Deepcool",
+   "lineup": "PX",
+   "sub": "",
+   "sub2": "P",
+   "watts": "",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "Deepcool",
+   "lineup": "Quanta",
+   "sub": "DQ-ST",
+   "sub2": "",
+   "watts": "550/650/750W",
+   "tier": "C",
+   "raw": "C+"
+  },
+  {
+   "brand": "Enermax",
+   "lineup": "Cyberbron",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Enermax",
+   "lineup": "Marblebron",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Enermax",
+   "lineup": "MaxPro II",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Enermax",
+   "lineup": "Maxtytan",
+   "sub": "",
+   "sub2": "",
+   "watts": "750/800",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Enermax",
+   "lineup": "Maxtytan",
+   "sub": "",
+   "sub2": "",
+   "watts": "1050/1250",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Enermax",
+   "lineup": "Platimax DF",
+   "sub": "",
+   "sub2": "",
+   "watts": "500/600W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Enermax",
+   "lineup": "Revobron",
+   "sub": "",
+   "sub2": "",
+   "watts": "600W/ 700W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Enermax",
+   "lineup": "Revolution ATX 3.0",
+   "sub": "",
+   "sub2": "",
+   "watts": "1200W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Enermax",
+   "lineup": "Revolution DF",
+   "sub": "",
+   "sub2": "2",
+   "watts": "850/1000/1200W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Enermax",
+   "lineup": "Revolution DF",
+   "sub": "",
+   "sub2": "-",
+   "watts": "650W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "B-series",
+   "sub": "BA",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "B-series",
+   "sub": "B",
+   "sub2": "",
+   "watts": "500/600W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "B-series",
+   "sub": "B",
+   "sub2": "",
+   "watts": "700W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "B-series",
+   "sub": "BR",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "B-series",
+   "sub": "BT",
+   "sub2": "",
+   "watts": "",
+   "tier": "D",
+   "raw": "D"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "B-series",
+   "sub": "BP",
+   "sub2": "",
+   "watts": "550/650/750W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "B-series",
+   "sub": "BQ",
+   "sub2": "",
+   "watts": "300-700W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "B-series",
+   "sub": "BQ",
+   "sub2": "",
+   "watts": "300-700W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "B-series",
+   "sub": "BQ",
+   "sub2": "",
+   "watts": "650/750W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "B-series",
+   "sub": "BQ",
+   "sub2": "",
+   "watts": "850W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "B-series",
+   "sub": "BV",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "GD",
+   "sub": "2017",
+   "sub2": "",
+   "watts": "550/650W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "GD",
+   "sub": "2019",
+   "sub2": "*-V",
+   "watts": "500/600/700W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "GD",
+   "sub": "2019",
+   "sub2": "*-B",
+   "watts": "500/600/700W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "GD",
+   "sub": "-R3",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "N1",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "F",
+   "raw": "F"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "W1",
+   "sub": "",
+   "sub2": "",
+   "watts": "<=500W",
+   "tier": "F",
+   "raw": "F"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "W1",
+   "sub": "",
+   "sub2": "",
+   "watts": "=>600W",
+   "tier": "F",
+   "raw": "F"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "W2",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "W3",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "Supernova",
+   "sub": "B2",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C+"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "Supernova",
+   "sub": "B3",
+   "sub2": "",
+   "watts": "<=650W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "Supernova",
+   "sub": "B3",
+   "sub2": "",
+   "watts": ">=750W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "Supernova",
+   "sub": "B5",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "Supernova",
+   "sub": "G1+",
+   "sub2": "",
+   "watts": "650/750W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "Supernova",
+   "sub": "G1+",
+   "sub2": "",
+   "watts": "850/1000W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "Supernova",
+   "sub": "G1+",
+   "sub2": "",
+   "watts": "1300-2000W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "Supernova",
+   "sub": "GA",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "EVGA",
+   "lineup": "Supernova",
+   "sub": "GE",
+   "sub2": "",
+   "watts": "500-800W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Fractal Design",
+   "lineup": "Anode",
+   "sub": "",
+   "sub2": "SFX",
+   "watts": "450W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Fractal Design",
+   "lineup": "ION",
+   "sub": "Plus Platinum",
+   "sub2": "",
+   "watts": "",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Fractal Design",
+   "lineup": "ION",
+   "sub": "Plus 2 Platinum",
+   "sub2": "",
+   "watts": "",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Fractal Design",
+   "lineup": "ION",
+   "sub": "Gold",
+   "sub2": "",
+   "watts": "",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Fractal Design",
+   "lineup": "ION",
+   "sub": "SFX",
+   "sub2": "",
+   "watts": "500/650W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Dagger",
+   "sub": "",
+   "sub2": "Pro",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Dagger",
+   "sub": "",
+   "sub2": "Pro PCIe 5",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "HEXA",
+   "sub": "85+",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "PRO",
+   "sub2": "",
+   "watts": "500-800W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "M PRO",
+   "sub2": "",
+   "watts": "500-800W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "K",
+   "sub2": "-",
+   "watts": "?",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "K",
+   "sub2": "Pro",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "M Pro Bronze",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "GD",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "GE",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "GSM Lite Pro",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "G",
+   "sub2": "Pro",
+   "watts": "",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "G",
+   "sub2": "Pro ATX 3.0",
+   "watts": "850/1000W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "GT Pro",
+   "sub2": "-",
+   "watts": "",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "GT Pro",
+   "sub2": "ATX 3.0",
+   "watts": "850/1000W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "PTM",
+   "sub2": "-",
+   "watts": "",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "PTM",
+   "sub2": "Plus",
+   "watts": "850/1200W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "PTM Pro",
+   "sub2": "-",
+   "watts": "<=750W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "PTM Pro",
+   "sub2": "-",
+   "watts": "=>850W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "PTM Pro",
+   "sub2": "ATX 3.0",
+   "watts": "850-1200W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "PTM X Pro",
+   "sub2": "-",
+   "watts": "",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "PTM X Pro",
+   "sub2": "ATX 3.0",
+   "watts": "850-1200W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "S",
+   "sub2": "",
+   "watts": "650/750W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "Ti Pro",
+   "sub2": "",
+   "watts": "850/1000W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "MX",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hydro",
+   "sub": "X",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hyper",
+   "sub": "80+ Pro",
+   "sub2": "",
+   "watts": "450/550/650W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Hyper",
+   "sub": "M85+",
+   "sub2": "",
+   "watts": "?",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Raider",
+   "sub": "II",
+   "sub2": "",
+   "watts": "450/550W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "Raider",
+   "sub": "II",
+   "sub2": "",
+   "watts": "650/750W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "SFX PRO",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "FSP",
+   "lineup": "HV",
+   "sub": "PRO",
+   "sub2": "",
+   "watts": "550/650W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "G.Skill",
+   "lineup": "MB-G",
+   "sub": "",
+   "sub2": "",
+   "watts": "750W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "G.Skill",
+   "lineup": "MB-G",
+   "sub": "",
+   "sub2": "",
+   "watts": "850W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Gamdias",
+   "lineup": "Astrape",
+   "sub": "P1",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C+"
+  },
+  {
+   "brand": "Gamdias",
+   "lineup": "Astrape",
+   "sub": "M1",
+   "sub2": "White",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Gamdias",
+   "lineup": "Astrape",
+   "sub": "M1",
+   "sub2": "Bronze",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Gamdias",
+   "lineup": "Cyclops",
+   "sub": "X1",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Gamdias",
+   "lineup": "Kratos",
+   "sub": "P1A",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Gamdias",
+   "lineup": "Kratos",
+   "sub": "P1",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Gamdias",
+   "lineup": "Kratos",
+   "sub": "M1",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Gigabyte",
+   "lineup": "AP-GM",
+   "sub": "",
+   "sub2": "",
+   "watts": "750/850W",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "Gigabyte",
+   "lineup": "AP-PM",
+   "sub": "",
+   "sub2": "",
+   "watts": "1200W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "Gigabyte",
+   "lineup": "BH",
+   "sub": "",
+   "sub2": "",
+   "watts": "700W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Gigabyte",
+   "lineup": "PB",
+   "sub": "",
+   "sub2": "",
+   "watts": "450W",
+   "tier": "D",
+   "raw": "D"
+  },
+  {
+   "brand": "Gigabyte",
+   "lineup": "PB",
+   "sub": "",
+   "sub2": "",
+   "watts": "550W",
+   "tier": "D",
+   "raw": "D"
+  },
+  {
+   "brand": "Gigabyte",
+   "lineup": "PB",
+   "sub": "",
+   "sub2": "",
+   "watts": "650W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Gigabyte",
+   "lineup": "GH",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Gigabyte",
+   "lineup": "P-GM",
+   "sub": "",
+   "sub2": "",
+   "watts": "1000W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Gigabyte",
+   "lineup": "P-GM",
+   "sub": "",
+   "sub2": "",
+   "watts": "750/850W",
+   "tier": "F",
+   "raw": "F"
+  },
+  {
+   "brand": "Gigabyte",
+   "lineup": "PW",
+   "sub": "",
+   "sub2": "",
+   "watts": "400W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Gigabyte",
+   "lineup": "UD-GM",
+   "sub": "",
+   "sub2": "PG5",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Gigabyte",
+   "lineup": "UD-GM",
+   "sub": "",
+   "sub2": "-",
+   "watts": "",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "Green",
+   "lineup": "Overclocking DG",
+   "sub": "",
+   "sub2": "",
+   "watts": "1050-1350W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Green",
+   "lineup": "Overclocking EVO",
+   "sub": "",
+   "sub2": "OCPT",
+   "watts": "650/750/850W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Green",
+   "lineup": "High Performance+ / HP PLUS",
+   "sub": "",
+   "sub2": "",
+   "watts": "500/600/700W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Green",
+   "lineup": "UK+",
+   "sub": "",
+   "sub2": "",
+   "watts": "500/550/650W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Green",
+   "lineup": "UK",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Green",
+   "lineup": "ESD",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Green",
+   "lineup": "EUD",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Green",
+   "lineup": "HED",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Green",
+   "lineup": "ECO rev 3.1",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Green",
+   "lineup": "ECO",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "High Power",
+   "lineup": "Astro",
+   "sub": "GD-F",
+   "sub2": "v2",
+   "watts": "750W",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "High Power",
+   "lineup": "Astro",
+   "sub": "GD-F",
+   "sub2": "v2",
+   "watts": "1050-1350W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "High Power",
+   "lineup": "Astro",
+   "sub": "PT",
+   "sub2": "",
+   "watts": "1050?/1200W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "High Power",
+   "lineup": "Performance",
+   "sub": "",
+   "sub2": "GD",
+   "watts": "600-800W",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "High Power",
+   "lineup": "Performance",
+   "sub": "",
+   "sub2": "Pro",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "High Power",
+   "lineup": "Super GD",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "High Power",
+   "lineup": "Super GD+",
+   "sub": "",
+   "sub2": "",
+   "watts": "750/850W",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "High Power",
+   "lineup": "Super GD+",
+   "sub": "",
+   "sub2": "",
+   "watts": "1050W",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "iGUJU",
+   "lineup": "Titan Gold GF",
+   "sub": "",
+   "sub2": "",
+   "watts": "750W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "iGUJU",
+   "lineup": "Titan Gold GF",
+   "sub": "",
+   "sub2": "",
+   "watts": "850W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "InWin",
+   "lineup": "A-series",
+   "sub": "",
+   "sub2": "",
+   "watts": "450/550/650W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "InWin",
+   "lineup": "A1 Plus",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "InWin",
+   "lineup": "Classic Basic / CB",
+   "sub": "",
+   "sub2": "Platinum",
+   "watts": "1050/1250W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "InWin",
+   "lineup": "Compact-series / CS",
+   "sub": "",
+   "sub2": "",
+   "watts": "700W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "InWin",
+   "lineup": "Classic / C",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "InWin",
+   "lineup": "Force F1",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "InWin",
+   "lineup": "Premium Basic / PB",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "InWin",
+   "lineup": "PF",
+   "sub": "",
+   "sub2": "",
+   "watts": "550/650/750W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "InWin",
+   "lineup": "P II series",
+   "sub": "",
+   "sub2": "",
+   "watts": "750-1300W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Kolink",
+   "lineup": "Classic Power",
+   "sub": "",
+   "sub2": "",
+   "watts": "400-700W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Kolink",
+   "lineup": "Enclave",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Kolink",
+   "lineup": "Continuum",
+   "sub": "",
+   "sub2": "V1",
+   "watts": "1050/1200W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Kolink",
+   "lineup": "Continuum",
+   "sub": "",
+   "sub2": "V2",
+   "watts": "1050/1200W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Kolink",
+   "lineup": "Continuum",
+   "sub": "",
+   "sub2": "V2",
+   "watts": "1500W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Kolink",
+   "lineup": "Core",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "KRUX",
+   "lineup": "Generator",
+   "sub": "",
+   "sub2": "",
+   "watts": "650/750W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "KRUX",
+   "lineup": "Generator",
+   "sub": "",
+   "sub2": "",
+   "watts": "850W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "LC Power",
+   "lineup": "Silent Giant Green Power",
+   "sub": "GP3 Silver",
+   "sub2": "v2.3",
+   "watts": "560W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "LC Power",
+   "lineup": "Silent Giant Green Power",
+   "sub": "GP4",
+   "sub2": "v2.4",
+   "watts": "460/560W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "LC Power",
+   "lineup": "Platinum",
+   "sub": "",
+   "sub2": "v2.31",
+   "watts": "550/750W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "LC Power",
+   "lineup": "Platinum",
+   "sub": "",
+   "sub2": "v2.4",
+   "watts": "1000/1200W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "LC Power",
+   "lineup": "Platinum",
+   "sub": "",
+   "sub2": "v2.51",
+   "watts": "1200W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "LC Power",
+   "lineup": "Super Silent",
+   "sub": "",
+   "sub2": "v2.1",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "LC Power",
+   "lineup": "Super Silent Modular",
+   "sub": "",
+   "sub2": "v2.31",
+   "watts": "550-1000W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "LC Power",
+   "lineup": "Super Silent Modular",
+   "sub": "",
+   "sub2": "v2.31 White",
+   "watts": "1000W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "LDLC",
+   "lineup": "GT-P",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "LDLC",
+   "lineup": "FP",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "LDLC",
+   "lineup": "EC",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "LDLC",
+   "lineup": "BG",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "LDLC",
+   "lineup": "US-G",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "Lian Li",
+   "lineup": "PE",
+   "sub": "",
+   "sub2": "",
+   "watts": "550W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Lian Li",
+   "lineup": "PE",
+   "sub": "",
+   "sub2": "",
+   "watts": "750W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Lian Li",
+   "lineup": "SP",
+   "sub": "",
+   "sub2": "",
+   "watts": "850W",
+   "tier": "B",
+   "raw": "B-"
+  },
+  {
+   "brand": "Lian Li",
+   "lineup": "SP",
+   "sub": "",
+   "sub2": "",
+   "watts": "750W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Mistel",
+   "lineup": "Vision MX",
+   "sub": "",
+   "sub2": "",
+   "watts": "550W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Mistel",
+   "lineup": "Vision MX",
+   "sub": "",
+   "sub2": "",
+   "watts": "650W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Mistel",
+   "lineup": "Vision MX",
+   "sub": "",
+   "sub2": "",
+   "watts": "850W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Montech",
+   "lineup": "AP",
+   "sub": "",
+   "sub2": "",
+   "watts": "450-750W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Montech",
+   "lineup": "Alpha",
+   "sub": "",
+   "sub2": "-",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Montech",
+   "lineup": "BETA",
+   "sub": "",
+   "sub2": "",
+   "watts": "550/650W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Montech",
+   "lineup": "CENTURY MINI",
+   "sub": "",
+   "sub2": "",
+   "watts": "650/750W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Montech",
+   "lineup": "CENTURY",
+   "sub": "",
+   "sub2": "",
+   "watts": "850W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Montech",
+   "lineup": "CENTURY",
+   "sub": "",
+   "sub2": "",
+   "watts": "550/650W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Montech",
+   "lineup": "GAMMA",
+   "sub": "",
+   "sub2": "-",
+   "watts": "550-750W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Montech",
+   "lineup": "GAMMA",
+   "sub": "",
+   "sub2": "X",
+   "watts": "550-750W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Montech",
+   "lineup": "Titan Gold",
+   "sub": "",
+   "sub2": "",
+   "watts": "750-1200W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "MSI",
+   "lineup": "MAG",
+   "sub": "",
+   "sub2": "A-BN",
+   "watts": "550/650W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "MSI",
+   "lineup": "MEG",
+   "sub": "",
+   "sub2": "Ai-P PCIE5",
+   "watts": "",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "MSI",
+   "lineup": "MEG",
+   "sub": "",
+   "sub2": "Ai-P",
+   "watts": "1000/1300W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "MSI",
+   "lineup": "MPG",
+   "sub": "",
+   "sub2": "A-G PCIE5",
+   "watts": "750/850/1000W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "MSI",
+   "lineup": "MPG",
+   "sub": "",
+   "sub2": "A-G",
+   "watts": "1000W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "MSI",
+   "lineup": "MPG",
+   "sub": "",
+   "sub2": "A-GF",
+   "watts": "650/750/850W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "nFortec",
+   "lineup": "Sagitta RGB",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "nFortec",
+   "lineup": "Vanth",
+   "sub": "",
+   "sub2": "",
+   "watts": "650/750W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "NOX",
+   "lineup": "Hummer GD",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "NOX",
+   "lineup": "Urano TX Green Power",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "NZXT",
+   "lineup": "C",
+   "sub": "",
+   "sub2": "Gold V1",
+   "watts": "650/750/850W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "NZXT",
+   "lineup": "C",
+   "sub": "",
+   "sub2": "Gold V2 (2022)",
+   "watts": "650-1000W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "NZXT",
+   "lineup": "C",
+   "sub": "",
+   "sub2": "ATX 3.0",
+   "watts": "1200W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "NZXT",
+   "lineup": "C",
+   "sub": "",
+   "sub2": "Bronze",
+   "watts": "550/650/750W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "NZXT",
+   "lineup": "S (H1 case PSU)",
+   "sub": "",
+   "sub2": "V1 early",
+   "watts": "650W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "NZXT",
+   "lineup": "S (H1 case PSU)",
+   "sub": "",
+   "sub2": "V1 late",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "NZXT",
+   "lineup": "S (H1 case PSU)",
+   "sub": "",
+   "sub2": "V2",
+   "watts": "750W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Owltech",
+   "lineup": "PSUC / GPM-S-BA",
+   "sub": "",
+   "sub2": "",
+   "watts": "600/700W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Owltech",
+   "lineup": "GPR / GPR-V-FG",
+   "sub": "",
+   "sub2": "",
+   "watts": "1000W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Owltech",
+   "lineup": "GPX-S",
+   "sub": "",
+   "sub2": "",
+   "watts": "850W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Owltech",
+   "lineup": "GPX-S",
+   "sub": "",
+   "sub2": "",
+   "watts": "750W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Owltech",
+   "lineup": "OEC-PSUCP / CST-L-P",
+   "sub": "",
+   "sub2": "",
+   "watts": "850/1200W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Phanteks",
+   "lineup": "AMP",
+   "sub": "",
+   "sub2": "-",
+   "watts": "",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Phanteks",
+   "lineup": "AMP",
+   "sub": "",
+   "sub2": "GH Platinum",
+   "watts": "650-1200W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Phanteks",
+   "lineup": "AMP",
+   "sub": "",
+   "sub2": "V2",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Phanteks",
+   "lineup": "Revolt Pro",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Phanteks",
+   "lineup": "Revolt X",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Phanteks",
+   "lineup": "Revolt SFX",
+   "sub": "",
+   "sub2": "Gold",
+   "watts": "650/750W",
+   "tier": "B",
+   "raw": "B-"
+  },
+  {
+   "brand": "Powerspec",
+   "lineup": "PS-BF",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Powerspec",
+   "lineup": "PS-BSM",
+   "sub": "",
+   "sub2": "",
+   "watts": "<=650W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Powerspec",
+   "lineup": "PS-BSM",
+   "sub": "",
+   "sub2": "",
+   "watts": "750W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Powerspec",
+   "lineup": "PS-GSM",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Powerspec",
+   "lineup": "PS-GFM",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Powerspec",
+   "lineup": "PSX-GFM",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C+"
+  },
+  {
+   "brand": "Raidmax",
+   "lineup": "Cobra AE",
+   "sub": "",
+   "sub2": "",
+   "watts": "1200W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Raidmax",
+   "lineup": "Cobra AE-B",
+   "sub": "",
+   "sub2": "",
+   "watts": "850/1200W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Raidmax",
+   "lineup": "Cobra AE-M",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Raidmax",
+   "lineup": "Vortex Gold AE-V",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Raidmax",
+   "lineup": "Monster RX-AT",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Razer",
+   "lineup": "Katana Chroma",
+   "sub": "",
+   "sub2": "",
+   "watts": "750W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Razer",
+   "lineup": "Katana Chroma",
+   "sub": "",
+   "sub2": "",
+   "watts": "1200W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Razer",
+   "lineup": "Katana Chroma",
+   "sub": "",
+   "sub2": "",
+   "watts": "1600W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "Arc",
+   "sub": "",
+   "sub2": "Old",
+   "watts": "<=600W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "Arc",
+   "sub": "",
+   "sub2": "Old",
+   "watts": "750W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "Arc",
+   "sub": "",
+   "sub2": "New",
+   "watts": "450-750W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "Capstone-XXXM / Capstone-XXX / Capstone-1000-M",
+   "sub": "",
+   "sub2": "",
+   "watts": "550-1000W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "Glacier",
+   "sub": "",
+   "sub2": "",
+   "watts": "500/600/700W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "Glacier",
+   "sub": "",
+   "sub2": "",
+   "watts": "850-1200W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "Photon",
+   "sub": "",
+   "sub2": "",
+   "watts": "550/650/750W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "Photon",
+   "sub": "",
+   "sub2": "",
+   "watts": "850-1200W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "PMG",
+   "sub": "",
+   "sub2": "",
+   "watts": "550/650/750W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "PMG",
+   "sub": "",
+   "sub2": "",
+   "watts": "850-1200W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "RBR-MS",
+   "sub": "",
+   "sub2": "",
+   "watts": "1000W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "RD-Z",
+   "sub": "",
+   "sub2": "",
+   "watts": "450/500W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "SMG",
+   "sub": "",
+   "sub2": "",
+   "watts": "650/750W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "SMG",
+   "sub": "",
+   "sub2": "",
+   "watts": "850-1200W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "Tachyon",
+   "sub": "",
+   "sub2": "",
+   "watts": "1200W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "Lepton",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "Valens",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Rosewill",
+   "lineup": "Valens",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "A12",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "F",
+   "raw": "F"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "B12 BC",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "Core",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "Core",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "Core",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "OEM",
+   "sub": "",
+   "sub2": "SS-ET",
+   "watts": "350/400/500W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "OEM",
+   "sub": "",
+   "sub2": "SS-ET",
+   "watts": "600W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "OEM",
+   "sub": "",
+   "sub2": "SS-ES",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "S12II",
+   "sub": "Bronze",
+   "sub2": "ST",
+   "watts": "350W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "S12II",
+   "sub": "Bronze",
+   "sub2": "GB",
+   "watts": "X20W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "S12II",
+   "sub": "EVO",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "S12III",
+   "sub": "",
+   "sub2": "",
+   "watts": "500/550/650W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "M12II",
+   "sub": "EVO",
+   "sub2": "GM2",
+   "watts": "X20W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "M12II",
+   "sub": "EVO",
+   "sub2": "AM2",
+   "watts": "X50W",
+   "tier": "C",
+   "raw": "C-"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "Focus",
+   "sub": "GM",
+   "sub2": "",
+   "watts": "500-850W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "Focus",
+   "sub": "GX",
+   "sub2": "-",
+   "watts": "550-1000W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "Focus",
+   "sub": "GX",
+   "sub2": "White",
+   "watts": "750/850/1000W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "Focus",
+   "sub": "PX",
+   "sub2": "",
+   "watts": "550-850W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "Focus",
+   "sub": "SGX",
+   "sub2": "SFX-L",
+   "watts": "650/500/450W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "Focus",
+   "sub": "SGX",
+   "sub2": "SFX",
+   "watts": "550/650/750W",
+   "tier": "B",
+   "raw": "B-"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "Focus",
+   "sub": "SPX",
+   "sub2": "",
+   "watts": "650/750W",
+   "tier": "B",
+   "raw": "B-"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "PRIME",
+   "sub": "Connect",
+   "sub2": "",
+   "watts": "",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "PRIME",
+   "sub": "GX",
+   "sub2": "",
+   "watts": "650/750W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "PRIME",
+   "sub": "GX",
+   "sub2": "",
+   "watts": "850/1000W",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "PRIME",
+   "sub": "PX",
+   "sub2": "",
+   "watts": "650/750W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "PRIME",
+   "sub": "PX",
+   "sub2": "",
+   "watts": "850-1300W",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "PRIME",
+   "sub": "PX",
+   "sub2": "",
+   "watts": "1600W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "PRIME",
+   "sub": "TX",
+   "sub2": "",
+   "watts": "650-1000W",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "PRIME",
+   "sub": "TX",
+   "sub2": "",
+   "watts": "1300W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "PRIME",
+   "sub": "TX",
+   "sub2": "",
+   "watts": "1600W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "PRIME",
+   "sub": "TX ATX 3.0",
+   "sub2": "",
+   "watts": "1600W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "PRIME",
+   "sub": "SnowSilent",
+   "sub2": "",
+   "watts": "550W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "PRIME",
+   "sub": "SnowSilent",
+   "sub2": "",
+   "watts": "650W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "PRIME",
+   "sub": "SnowSilent",
+   "sub2": "",
+   "watts": "750W",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "PRIME",
+   "sub": "Fanless",
+   "sub2": "PX",
+   "watts": "450/500W",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "PRIME",
+   "sub": "Fanless",
+   "sub2": "Titanium",
+   "watts": "600W",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "PRIME",
+   "sub": "Fanless",
+   "sub2": "TX",
+   "watts": "600/700W",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "SYNCRO Connect",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "Vertex",
+   "sub": "",
+   "sub2": "Gold",
+   "watts": "750-1200W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "Seasonic",
+   "lineup": "Vertex",
+   "sub": "",
+   "sub2": "Platinum",
+   "watts": "750-1200W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "Segotep",
+   "lineup": "GM",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Segotep",
+   "lineup": "GP-T",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Segotep",
+   "lineup": "GP-P",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Segotep",
+   "lineup": "GP-G / SG-G",
+   "sub": "",
+   "sub2": "v1",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Segotep",
+   "lineup": "GP-G / SG-G",
+   "sub": "",
+   "sub2": "v2",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Segotep",
+   "lineup": "KL",
+   "sub": "",
+   "sub2": "Plat.",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Segotep",
+   "lineup": "KL",
+   "sub": "",
+   "sub2": "Plat.",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Segotep",
+   "lineup": "KL",
+   "sub": "",
+   "sub2": "Gold",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Segotep",
+   "lineup": "SFX",
+   "sub": "",
+   "sub2": "GF",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Segotep",
+   "lineup": "ZP-P-SG",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Sharkoon",
+   "lineup": "SHP",
+   "sub": "",
+   "sub2": "Bronze",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Sharkoon",
+   "lineup": "SHP",
+   "sub": "",
+   "sub2": "V2",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Sharkoon",
+   "lineup": "Silentstorm",
+   "sub": "SFX",
+   "sub2": "Bronze",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Sharkoon",
+   "lineup": "Silentstorm",
+   "sub": "SFX",
+   "sub2": "Gold",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Sharkoon",
+   "lineup": "Silentstorm",
+   "sub": "Cool Zero",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Sharkoon",
+   "lineup": "Silentstorm",
+   "sub": "Icewind",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Sharkoon",
+   "lineup": "WPC Bronze",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Sharkoon",
+   "lineup": "WPM Gold Zero",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Decathlon",
+   "sub": "",
+   "sub2": "DA Gold",
+   "watts": "1650W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Decathlon",
+   "sub": "",
+   "sub2": "DA Gold",
+   "watts": "1000W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Decathlon",
+   "sub": "",
+   "sub2": "DA Gold",
+   "watts": "850W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Decathlon",
+   "sub": "",
+   "sub2": "DA Gold",
+   "watts": "750W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Decathlon",
+   "sub": "",
+   "sub2": "DA Gold",
+   "watts": "550/650W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Decathlon",
+   "sub": "",
+   "sub2": "DA-R Gold",
+   "watts": "1000W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Essential",
+   "sub": "ET-ARGB",
+   "sub2": "-",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Essential",
+   "sub": "ET-G",
+   "sub2": "v1.0",
+   "watts": "550/650/750W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Essential",
+   "sub": "ET-G",
+   "sub2": "v1.1",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Essential",
+   "sub": "ET-G",
+   "sub2": "v1.2",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Essential",
+   "sub": "ET-HG",
+   "sub2": "v1.0",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Essential",
+   "sub": "ET-HG",
+   "sub2": "v1.1",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Essential",
+   "sub": "ET-HG",
+   "sub2": "v1.2",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Essential",
+   "sub": "ET-MG",
+   "sub2": "-",
+   "watts": "500/600/700W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Extreme",
+   "sub": "-",
+   "sub2": "Bronze",
+   "watts": "500W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Extreme",
+   "sub": "R",
+   "sub2": "Platinum",
+   "watts": "850W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "HELA",
+   "sub": "",
+   "sub2": "R",
+   "watts": "850W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "HELA",
+   "sub": "",
+   "sub2": "R",
+   "watts": "1200W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "HELA",
+   "sub": "",
+   "sub2": "R",
+   "watts": "1300W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "HELA",
+   "sub": "",
+   "sub2": "-",
+   "watts": "2050W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Nightjar",
+   "sub": "",
+   "sub2": "[SFX-L]",
+   "watts": "450W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Nightjar",
+   "sub": "",
+   "sub2": "[ATX]",
+   "watts": "600/700W",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "SFX-L",
+   "sub": "",
+   "sub2": "SX-LTI",
+   "watts": "800W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "SFX-L",
+   "sub": "",
+   "sub2": "SX-LPT",
+   "watts": "1000W",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "SFX-L",
+   "sub": "",
+   "sub2": "SX-LPT",
+   "watts": "700W",
+   "tier": "D",
+   "raw": "D-"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "SFX-L",
+   "sub": "",
+   "sub2": "SX-R",
+   "watts": "1000W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "SFX",
+   "sub": "ST-SF-G",
+   "sub2": "",
+   "watts": "450W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "SFX",
+   "sub": "ST-SF",
+   "sub2": "v3.0",
+   "watts": "300/450W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "SFX",
+   "sub": "ST-SF",
+   "sub2": "v2.0",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "SFX",
+   "sub": "SX-PT",
+   "sub2": "",
+   "watts": "750W",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "SFX",
+   "sub": "SX-PT",
+   "sub2": "",
+   "watts": "700W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "SFX",
+   "sub": "SX-G",
+   "sub2": "v1.0",
+   "watts": "500/650/700W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "SFX",
+   "sub": "SX-G",
+   "sub2": "v1.1",
+   "watts": "500/650/700W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "SFX",
+   "sub": "SX-G",
+   "sub2": "-",
+   "watts": "600W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Strider Essential",
+   "sub": "Gold",
+   "sub2": "",
+   "watts": "600/700W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Strider Essential",
+   "sub": "Bronze",
+   "sub2": "v2.2/2.1",
+   "watts": "500/700W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Strider Essential",
+   "sub": "80+",
+   "sub2": "-",
+   "watts": "400-700W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Strider Essential",
+   "sub": "80+",
+   "sub2": "v2.0/2.1",
+   "watts": "500W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Strider Essential",
+   "sub": "80+ 230V",
+   "sub2": "Sleeved",
+   "watts": "400-700W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Strider Essential",
+   "sub": "80+ 230V",
+   "sub2": "Flat",
+   "watts": "500/600/650W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Strider",
+   "sub": "Gold S",
+   "sub2": "v2.0",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Strider",
+   "sub": "Gold S",
+   "sub2": "v3.0",
+   "watts": "750W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Strider",
+   "sub": "Gold S",
+   "sub2": "v1.0/1.1",
+   "watts": "550/650W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Strider",
+   "sub": "Platinum",
+   "sub2": "",
+   "watts": "1000/1200W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Strider",
+   "sub": "Plus Bronze",
+   "sub2": "X50W",
+   "watts": "550/650/750W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Strider",
+   "sub": "Plus Bronze",
+   "sub2": "X00W",
+   "watts": "500/600/700W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Strider",
+   "sub": "Plus 230V",
+   "sub2": "",
+   "watts": "600W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Strider",
+   "sub": "Titanium",
+   "sub2": "",
+   "watts": "600/700/800W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "Strider",
+   "sub": "Titanium",
+   "sub2": "",
+   "watts": "1100-1500W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "VIVA",
+   "sub": "Gold",
+   "sub2": "",
+   "watts": "650/750W",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "Silverstone",
+   "lineup": "VIVA",
+   "sub": "Bronze",
+   "sub2": "",
+   "watts": "550/650/750W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Legion",
+   "sub": "",
+   "sub2": "GX Pro",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Legion",
+   "sub": "",
+   "sub2": "HX",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex",
+   "sub": "",
+   "sub2": "Silver",
+   "watts": "",
+   "tier": "C",
+   "raw": "C+"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex",
+   "sub": "",
+   "sub2": "Gold",
+   "watts": "550/650/750W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex",
+   "sub": "",
+   "sub2": "Gold",
+   "watts": "1000/1300W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex",
+   "sub": "",
+   "sub2": "Gold SE",
+   "watts": "1000/1300W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex",
+   "sub": "",
+   "sub2": "Platinum",
+   "watts": "550-850W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex",
+   "sub": "",
+   "sub2": "Platinum",
+   "watts": "1000/1200W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex",
+   "sub": "",
+   "sub2": "Platinum",
+   "watts": "1600W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex",
+   "sub": "",
+   "sub2": "Platinum",
+   "watts": "2000W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex",
+   "sub": "",
+   "sub2": "Plat. SE",
+   "watts": "850W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex",
+   "sub": "",
+   "sub2": "Plat. SE",
+   "watts": "1000/1200W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex",
+   "sub": "",
+   "sub2": "Titanium",
+   "watts": "750-1000W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex",
+   "sub": "",
+   "sub2": "Titanium",
+   "watts": "1600W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex III",
+   "sub": "HG",
+   "sub2": "",
+   "watts": "550-850W",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex III",
+   "sub": "ARGB",
+   "sub2": "",
+   "watts": "550-850W",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex III",
+   "sub": "Pro ARGB",
+   "sub2": "",
+   "watts": "",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex III",
+   "sub": "Super Bronze Pro",
+   "sub2": "",
+   "watts": "550-850W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex V",
+   "sub": "Gold",
+   "sub2": "PRO",
+   "watts": "750/850/1000W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex V",
+   "sub": "Plat.",
+   "sub2": "PRO",
+   "watts": "850/1000W",
+   "tier": "A",
+   "raw": "A-"
+  },
+  {
+   "brand": "Super Flower",
+   "lineup": "Leadex VII",
+   "sub": "Gold",
+   "sub2": "",
+   "watts": "",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "DPS G RGB",
+   "sub2": "Gold",
+   "watts": "650/750W",
+   "tier": "C",
+   "raw": "C+"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "DPS G RGB",
+   "sub2": "Titanium",
+   "watts": "850/1000W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "DPS G RGB",
+   "sub2": "Titanium",
+   "watts": "1500W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "Grand RGB",
+   "sub2": "Gold old",
+   "watts": "650/750/850W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "Grand RGB",
+   "sub2": "Gold Sync ed.",
+   "watts": "650/750/850W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "Grand RGB",
+   "sub2": "Platinum",
+   "watts": "850-1200W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "iRGB Plus",
+   "sub2": "Gold",
+   "watts": "1000W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "iRGB Plus",
+   "sub2": "Gold",
+   "watts": "750/850W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "iRGB Plus",
+   "sub2": "Platinum",
+   "watts": "850-1200W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "iRGB Plus",
+   "sub2": "Titanium",
+   "watts": "1250W",
+   "tier": "A",
+   "raw": "A*"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "GF",
+   "sub2": "Plus / non-Plus",
+   "watts": "550/650/750W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "GF",
+   "sub2": "Plus / non-Plus",
+   "watts": "850W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "GF1",
+   "sub2": "Premium",
+   "watts": "650/750/850W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "GF1",
+   "sub2": "Premium",
+   "watts": "1000W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "GF1",
+   "sub2": "Premium",
+   "watts": "1200W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "GF1",
+   "sub2": "ARGB",
+   "watts": "",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "GF1",
+   "sub2": "Snow",
+   "watts": "650/750/850W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "GF2",
+   "sub2": "ARGB",
+   "watts": "650/750/850W",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "GF3",
+   "sub2": "-",
+   "watts": "750-1000W",
+   "tier": "A",
+   "raw": "A+"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "GF3",
+   "sub2": "-",
+   "watts": "1350W",
+   "tier": "A",
+   "raw": "A"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "GF3",
+   "sub2": "-",
+   "watts": "1650W",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "GF3",
+   "sub2": "ARGB",
+   "watts": "750/850W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "GF A3",
+   "sub2": "",
+   "watts": "650-1200W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "GX1",
+   "sub2": "-",
+   "watts": "",
+   "tier": "C",
+   "raw": "C+"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "GX1",
+   "sub2": "RGB",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "GX2",
+   "sub2": "-",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "PF3",
+   "sub2": "-",
+   "watts": "750-1200W",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Toughpower",
+   "sub": "PF1",
+   "sub2": "-",
+   "watts": "650/750/850",
+   "tier": "B",
+   "raw": "B+"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "SMART",
+   "sub": "SP-P",
+   "sub2": "",
+   "watts": "430W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "SMART",
+   "sub": "SP-P",
+   "sub2": "",
+   "watts": "530/630W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "SMART",
+   "sub": "SP-P",
+   "sub2": "",
+   "watts": "650W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "SMART",
+   "sub": "SP-P",
+   "sub2": "",
+   "watts": "730W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "SMART",
+   "sub": "SP-P",
+   "sub2": "",
+   "watts": "750W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "SMART",
+   "sub": "SE-M",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "SMART",
+   "sub": "BX1",
+   "sub2": "-",
+   "watts": "450/550/650W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "SMART",
+   "sub": "BX1",
+   "sub2": "-",
+   "watts": "750W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "SMART",
+   "sub": "BX1",
+   "sub2": "RGB",
+   "watts": "?",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "SMART",
+   "sub": "BX1",
+   "sub2": "RGB",
+   "watts": "750W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "SMART",
+   "sub": "BM1",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "SMART",
+   "sub": "BM2",
+   "sub2": "",
+   "watts": "750W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "SMART",
+   "sub": "Pro RGB",
+   "sub2": "",
+   "watts": "850W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "SMART",
+   "sub": "G",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "TR2",
+   "sub": "S",
+   "sub2": "",
+   "watts": "",
+   "tier": "F",
+   "raw": "F"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Litepower",
+   "sub": "-",
+   "sub2": "",
+   "watts": "?",
+   "tier": "F",
+   "raw": "F"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Litepower",
+   "sub": "-",
+   "sub2": "",
+   "watts": "450W",
+   "tier": "F",
+   "raw": "F"
+  },
+  {
+   "brand": "Thermaltake",
+   "lineup": "Litepower",
+   "sub": "RGB",
+   "sub2": "",
+   "watts": "",
+   "tier": "F",
+   "raw": "F"
+  },
+  {
+   "brand": "Vetroo",
+   "lineup": "GV",
+   "sub": "",
+   "sub2": "",
+   "watts": "1000",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Wizmax",
+   "lineup": "Silver",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Wizmax",
+   "lineup": "Gold",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Xigmatek",
+   "lineup": "Hera Gold",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Xigmatek",
+   "lineup": "Centauro",
+   "sub": "",
+   "sub2": "",
+   "watts": "1000W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Xigmatek",
+   "lineup": "Cerberus (III) S",
+   "sub": "",
+   "sub2": "",
+   "watts": "450W",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Xigmatek",
+   "lineup": "Cerberus (III) S",
+   "sub": "",
+   "sub2": "",
+   "watts": ">=550W",
+   "tier": "C",
+   "raw": "C"
+  },
+  {
+   "brand": "Xigmatek",
+   "lineup": "Minotaur",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Xigmatek",
+   "lineup": "Hydra M",
+   "sub": "",
+   "sub2": "",
+   "watts": "550/650/750W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Xilence",
+   "lineup": "Gaming (R10)",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Xilence",
+   "lineup": "Performance A",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Xilence",
+   "lineup": "Performance A+ (R8)",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Xilence",
+   "lineup": "Performance A+ III (MR11)",
+   "sub": "",
+   "sub2": "",
+   "watts": "X50W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Xilence",
+   "lineup": "Performance C (R6)",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Xilence",
+   "lineup": "Performance X (MR9)",
+   "sub": "",
+   "sub2": "",
+   "watts": "550-850W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Xilence",
+   "lineup": "SQ (R4)",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Zalman",
+   "lineup": "Acrux",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "B",
+   "raw": "B"
+  },
+  {
+   "brand": "Zalman",
+   "lineup": "Gigamax",
+   "sub": "",
+   "sub2": "",
+   "watts": "",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Zalman",
+   "lineup": "Megamax",
+   "sub": "",
+   "sub2": "V2",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Zalman",
+   "lineup": "Megamax",
+   "sub": "",
+   "sub2": "TXII (V1)",
+   "watts": "",
+   "tier": "E",
+   "raw": "E"
+  },
+  {
+   "brand": "Zalman",
+   "lineup": "Wattera",
+   "sub": "",
+   "sub2": "EBT II",
+   "watts": "",
+   "tier": "B",
+   "raw": "B*"
+  },
+  {
+   "brand": "Zalman",
+   "lineup": "GVM",
+   "sub": "",
+   "sub2": "",
+   "watts": "850/1000W",
+   "tier": "C",
+   "raw": "C*"
+  },
+  {
+   "brand": "Zalman",
+   "lineup": "GVM",
+   "sub": "",
+   "sub2": "",
+   "watts": "500/600/700W",
+   "tier": "E",
+   "raw": "E"
+  }
+ ]
+}
