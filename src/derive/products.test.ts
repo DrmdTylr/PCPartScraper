@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildProducts } from './products.ts'
+import { buildProducts, fillFromSeries, type Product } from './products.ts'
 import type { Part } from '../catalog/catalog.ts'
 import { createMatcher } from '../match/matcher.ts'
 import type { StoredListing } from '../pipeline/store.ts'
@@ -107,4 +107,25 @@ test('CPUs with the same name are one product with every shop', async () => {
   assert.deepEqual(out.map((p) => p.id), ['part-a', 'part-b'])
   assert.deepEqual(out[0]!.offers.map((o) => o.shop).sort(), ['alternate', 'amazon', 'scan'])
   assert.equal(out[0]!.specs.cores, 4)
+})
+
+test('a supply without efficiency or modularity takes it from catalogue supplies of the same maker, series and wattage', () => {
+  const cat = (id: string, name: string, specs: Record<string, unknown>): Part => ({ id, category: 'psu', name, brand: 'be quiet!', mpns: [], eans: [], shopIds: {}, specs })
+  const parts = [
+    cat('a', 'be quiet! Pure Power 13 M 850W', { wattage: 850, efficiency_rating: '80+ Gold', modular: 'Full' }),
+    cat('b', 'be quiet! Pure Power 13 M White 850W', { wattage: 850, efficiency_rating: '80+ Gold', modular: 'Full' }),
+    // Disagreeing catalogue supplies fill nothing.
+    cat('c', 'be quiet! System Power 11 450W', { wattage: 450, efficiency_rating: '80+ Bronze' }),
+    cat('d', 'be quiet! System Power 11 450W', { wattage: 450, efficiency_rating: '80+ Gold' }),
+  ]
+  const shop = (model: string, wattage: number, filters: Record<string, string[]> = {}) =>
+    ({ id: `x-${model}`, category: 'psu', name: '', brand: 'be quiet!', model, specs: { wattage, efficiency: null }, filters: { brand: ['be quiet!'], ...filters }, offers: [] }) as Product
+  const [pp, white, other, sys, said] = [shop('Pure Power 13 M', 850), shop('Pure Power 13 M White', 850), shop('Pure Power 13 M', 750), shop('System Power 11', 450),
+    shop('Pure Power 13 M', 850, { efficiency: ['80+ Platinum'] })]
+  fillFromSeries([pp!, white!, other!, sys!, said!], parts)
+  assert.deepEqual([pp!.filters.efficiency, pp!.filters.modular, pp!.specs.efficiency], [['80+ Gold'], ['Full'], '80+ Gold'])
+  assert.deepEqual(white!.filters.efficiency, ['80+ Gold'])
+  assert.equal(other!.filters.efficiency, undefined)
+  assert.equal(sys!.filters.efficiency, undefined)
+  assert.deepEqual([said!.filters.efficiency, said!.filters.modular], [['80+ Platinum'], ['Full']])
 })

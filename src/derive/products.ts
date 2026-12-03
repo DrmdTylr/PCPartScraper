@@ -130,8 +130,10 @@ export function buildProducts(
   }
   for (const p of merged) {
     sources.set(p, p.name)
-    name(p)
+    p.model = nameParts(p.category, p.brand, p.name, p.specs, p.filters).model
   }
+  fillFromSeries(merged, parts)
+  for (const p of merged) name(p)
   fillGpuTdp(merged)
   assignFamilies(merged, (p) => sources.get(p)!)
   // Versions of a family with the same label are one part sold by several shops, when nothing they say disagrees.
@@ -239,6 +241,40 @@ export function joinGroups(products: Product[], groups: Iterable<Product[]>, max
     out.push(keep!)
   }
   return out
+}
+
+const COLOUR_WORD = /^(?:black|white|snow|ice|pink|grey|gray|silver|schwarz|wei(?:ß|ss))$/i
+const seriesKey = (brand: string, wattage: unknown, model: string | undefined) =>
+  typeof wattage === 'number' && model ? [brand.toLowerCase(), wattage, model.split(' ').filter((w) => !COLOUR_WORD.test(w)).join(' ').toLowerCase()].join('|') : null
+
+/**
+ * Many shop titles do not say a supply's efficiency or modularity. A supply that lacks one takes it from the catalogue
+ * supplies of the same maker, series (its model words, colour aside) and wattage, when they all say the same.
+ */
+export function fillFromSeries(products: Product[], parts: Part[]): void {
+  const known = new Map<string, Record<'efficiency' | 'modular', Set<string>>>()
+  for (const part of parts) {
+    if (part.category !== 'psu') continue
+    const specs = flattenSpecs(part)
+    const { choices } = classify('psu', { specs, texts: [plainText(part.name)] })
+    const brand = choices.brand?.[0]
+    if (!brand) continue
+    const key = seriesKey(brand, specs.wattage, nameParts('psu', brand, part.name, specs, choices).model)
+    if (!key) continue
+    const k = known.get(key) ?? { efficiency: new Set(), modular: new Set() }
+    for (const f of ['efficiency', 'modular'] as const) if (choices[f]?.[0]) k[f].add(choices[f][0])
+    known.set(key, k)
+  }
+  for (const p of products) {
+    if (p.category !== 'psu') continue
+    const k = known.get(seriesKey(p.brand, p.specs.wattage, p.model) ?? '')
+    if (!k) continue
+    for (const f of ['efficiency', 'modular'] as const) {
+      if (p.filters[f] || k[f].size !== 1) continue
+      p.filters[f] = [...k[f]]
+      if (f === 'efficiency' && !p.specs.efficiency) p.specs.efficiency = [...k[f]][0]!
+    }
+  }
 }
 
 /** Cards without a TDP take the middle figure of the catalogue's cards with the same chip, so the TDP slider finds them. */
