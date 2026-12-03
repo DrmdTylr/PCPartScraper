@@ -11,6 +11,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
+- [ ] T-060 Check that the 06:07 run on 04 Dec ran on time with the PC asleep (task.log, and Kernel-Power wake events). If the PC does not wake, check BIOS wake settings or turn off Fast Startup and hibernate. A full shutdown never wakes.
+
 - [ ] T-058 Corsair "Elite Premium Universal PCIe Cable" listings (Scan) are on the site as 600W supplies; T-020's cable filter misses them. Leave them out.
 - [ ] T-059 Check the PSU families by hand after publishing (142 families, 404 versions): wrong versions grouped, or the same supply split under two labels. The catalogue calls both RM750x SHIFT supplies non-modular, which shows in their labels. Switch on other categories once PSUs look right (`GROUPED` in `src/derive/families.ts`).
 
@@ -24,9 +26,10 @@ Read at the start of every prompt and checked again before the reply ends.
 
 - [ ] T-040 **(ask)** Nothing flags new misc parts as they appear. Owner picks how: a misc list (part, shop, which filter put it there) in each run's log and `npm run report`, and/or a Discord message when the count rises.
 
-- [ ] T-036 The SPL sheet's last revision is 17.0g (March 2023), so newer supplies have no tier. Check now and then for a new revision and rerun `node scripts/spl-tiers.mjs` (and update SPL_REVISION in About.tsx; a test checks they agree).
+- [ ] T-036 Tiers come from SPL's PSU Tier List (psutierlist.org sheet, version 3.0 of 01 Dec 2026). Check now and then for a new version and rerun `node scripts/spl-tiers.mjs` (and update SPL_REVISION in About.tsx; a test checks they agree).
+- [ ] T-061 **(ask)** The new tier sheet states no licence, unlike the old CC BY-NC-SA list. Fine for the private home site? Ask the authors (discord.gg/psutierlist) before sharing the site more widely.
+- [ ] T-062 Publish the new tiers (data rebuild and site publish), then compare how many PSUs carry a tier before and after.
 - [ ] T-022 **(ask)** Owner reviews the chosen filter options in `src/shared/filters.ts` (brands, chipsets, size and speed groups) once they are live, and says what to add, drop or regroup.
-- [ ] T-017 Two scheduled runs on 03 Dec "finished with problems": timeouts and failed fetches across five shops within two minutes (12:08–12:09), which looks like the home connection. The 06:07 run was missed and ran at 11:02 (PC asleep?). Watch the next runs; if it repeats, retry failed categories or wake the PC for the task.
 - [ ] T-018 Scan's product-page backfill: about 1,000 unmatched Scan listings still to read at 25 per run (about 10 days). Check match rates around 13 Dec. Do not speed it up with an all-shop `npm run lookup`: a 100-page trial on 03 Dec got HTTP 429 from Alternate.
 - [ ] T-013 Listings from shops whose runs are never complete (Amazon) are never marked gone, so anything that drops out of the first 8 pages stays on the site forever. Retire them after a set time unseen (for example 3 days).
 - [ ] T-006 Confirm the first Discord alert arrives and looks right (alerts start about 00:00 on 04 Dec).
@@ -34,6 +37,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-017 The task now wakes the PC from sleep (`-WakeToRun`) and runs through `scripts/run-cycle.ps1`, which keeps the PC awake until the run ends and waits for the network after a wake. A run started by hand finished cleanly (19:17–19:24). The 06:07 run on 03 Dec was missed because the PC was asleep 00:31–10:58. (03 Dec)
+- [x] T-063 Switched the PSU tiers to the updated sheet: 1,106 rated units from the main list, maker names matched across spellings (1STPLAYER, FSP Group), plain "RM" no longer matches RM850x, "Gen N" optional. Tests updated to the new list's tiers. (03 Dec)
 - [x] T-060 Committed T-057 as `465ae04` and published the site: 7,319 products, 105 data files. Saved links to PSU listings joined into another version now show "Part not found". Not pushed to `origin/main` (not asked). (03 Dec)
 
 - [x] T-057 Versions of one supply are one card on the PSU page ("N versions", the first in the current order, so the cheapest when sorted by price) and the part page has a Versions list (label, shops, price; cheapest first). A family is the same maker, wattage and core model once version words (year, colour, SHIFT, V2, ATX 3.1…) are taken out; the label is those words plus a year in the name and any efficiency or modularity that differs within the family. Versions with the same label are joined as one part with several shops (same rules as the code merge): 1,363 → 1,095 supplies, 833 cards. Part numbers with a region code (CP-9020285-UK / -EU / -NA) now match the same catalogue part. PSUs only, as the owner chose. Not committed or published. (03 Dec)
