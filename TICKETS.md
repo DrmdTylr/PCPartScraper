@@ -9,7 +9,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
-- [ ] T-023 Owner: commit all changes and publish them to GitHub Pages.
 
 ## Open
 
@@ -23,6 +22,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-037 Ticking Misc now shows only the misc parts (other makers and types); unticked, they stay hidden. Its count is how many misc parts match the other filters. Committed and published. (03 Dec)
+- [x] T-023 Committed everything as `80beb15`, pushed to `origin/main`, and published the site: 8,358 products, 105 data files. (03 Dec)
 - [x] T-026 Scope stays small and now also applies to parts matched to the catalogue: CPUs on AM4/AM5/LGA 1700/LGA 1851, motherboards on those sockets, DDR4/DDR5 RAM, and GPUs from RTX 30 to 50, RX 6000 to 9000 and Arc (the owner kept RTX 30 and RX 6000). Older cards such as the GTX 16 series and catalogue EPYC/A-series CPUs are out. (03 Dec)
 - [x] T-027 Option counts are back: small grey numbers on checklists, the "Show all" list, tiles and swatches. (03 Dec)
 - [x] T-034 SPL Tier List filter for PSUs (A–F tiles, coloured), from the Cultists Network sheet, revision 17.0g (March 2023), CC BY-NC-SA 4.0, credited with the changes noted on the About page. `node scripts/spl-tiers.mjs` refreshes `src/shared/spl-tiers.json`. A supply gets a tier only when maker, series and wattage fit and every matching row agrees; a different efficiency grade or a newer generation (II, III, V2) rules a row out. 379 of 1,495 supplies have a tier; the rest are newer than the sheet or not on it. The tier also shows on the PSU's page. (03 Dec)

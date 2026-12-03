@@ -121,10 +121,10 @@ test('5,000 parts filter and count within 250 ms', () => {
   facetCounts(r, query, defs)
   assert.ok(performance.now() - t < 250)
 })
-test('misc parts are hidden unless asked for, and counted for the box', () => {
+test('misc parts are hidden, and the box shows only them; counted for the box', () => {
   const r = rows(product('1'), product('2', { filters: { misc: ['Yes'] } }))
   assert.deepEqual(ids(applyFilters(r, emptyQuery(), defs)), ['1'])
-  assert.deepEqual(ids(applyFilters(r, q({ misc: true }), defs)), ['1', '2'])
+  assert.deepEqual(ids(applyFilters(r, q({ misc: true }), defs)), ['2'])
   assert.equal(facetCounts(r, emptyQuery(), defs).misc!.get('Yes'), 1)
   assert.equal(parseQuery(toQuery(q({ misc: true })), defs).misc, true)
 })

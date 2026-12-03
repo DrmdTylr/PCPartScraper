@@ -312,7 +312,7 @@ export function FilterPanel({ defs, query, counts, names, bounds, onChange, onCl
       {(query.misc || (counts.misc?.get('Yes') ?? 0) > 0) && (
         <label className="check misc">
           <input type="checkbox" checked={query.misc} onChange={(e) => onChange({ ...query, page: 1, misc: e.target.checked })} />
-          Misc: also show other makers and types <span className="num muted">{counts.misc?.get('Yes') ?? 0}</span>
+          Misc: show only other makers and types <span className="num muted">{counts.misc?.get('Yes') ?? 0}</span>
         </label>
       )}
     </section>

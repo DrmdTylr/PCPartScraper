@@ -12,7 +12,7 @@ export type Query = {
   ranges: Record<string, Range>
   stock: boolean
   low: boolean
-  /** Also show parts outside the chosen options, such as other makers. */
+  /** Show only the parts outside the chosen options, such as other makers; otherwise they are hidden. */
   misc: boolean
   drop: [Window, number] | null
   sort: string
@@ -50,7 +50,7 @@ function tests(query: Query): Map<string, (r: Row) => boolean> {
   if (words.length) all.set('q', (r) => words.every((w) => r.search.includes(w)))
   if (query.stock) all.set('stock', (r) => r.current.some((o) => o.inStock === true))
   if (query.low) all.set('low', (r) => r.low)
-  if (!query.misc) all.set('misc', (r) => !r.product.filters?.misc)
+  all.set('misc', (r) => !r.product.filters?.misc !== query.misc)
   if (query.drop) {
     const [window, pct] = query.drop
     all.set('drop', (r) => (bestDrop(r, window)?.pct ?? -1) >= pct)
