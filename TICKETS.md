@@ -26,6 +26,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-049 Committed the cards and new names as `7dd97f1` and published the site: 8,125 products, 105 data files. Shop-title leftovers ("Dual-Channel", "C30", "EXPO/XMP", read speeds, "PCI-Express") are taken out of names first. Not pushed to `origin/main` (not asked). (03 Dec)
+
 - [x] T-046 Category pages show parts as cards (name, price and shop, drop and lowest badges, two or three specs, shop count, trend) in place of the table; sorting is the "Sort by" menu at every width. Names follow the owner's scheme (`src/derive/naming.ts`, tested): CPU maker, series, name; board maker, chipset, memory type, WiFi, model; RAM maker, modules x size, type, speed, model; drive maker, capacity, form factor, type, model; GPU maker, chipset, memory, memory type, model; PSU maker, wattage, efficiency, modularity, model. Model is what is left of the name, at most five words. Shows on the site at the next publish. (03 Dec)
 
 - [x] T-045 Committed the misc fixes (T-038 to T-044) as `1c9b619` and published the site: 8,125 products, 105 data files. Not pushed to `origin/main` (not asked). (03 Dec)
