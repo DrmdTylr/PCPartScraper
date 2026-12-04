@@ -33,6 +33,18 @@ test('a fact that differs within the family goes in the label; one not stated do
   assert.deepEqual(list.map((p) => p.version), ['80+ Bronze', '80+ Silver', 'Standard'])
 })
 
+test('the same label words in another order are one version, written the way most of the family writes it', () => {
+  const list = [
+    psu('RM750x', 'Corsair RM750x', { efficiency: ['80+ Gold'], colour: ['White'] }),
+    psu('RM750x', 'Corsair RM750x', { efficiency: ['80+ Gold'], colour: ['White'] }),
+    psu('RM750x White', 'Corsair RM750x White', { efficiency: ['80+ Gold'] }),
+    psu('RM750x', 'Corsair RM750x', { efficiency: ['80+ Gold'], colour: ['Black'] }),
+    psu('RM750x', 'Corsair RM750x', { efficiency: ['80+ Platinum'], colour: ['Black'] }),
+  ]
+  assignFamilies(list, (p) => p.source)
+  assert.deepEqual(list.map((p) => p.version), ['80+ Gold White', '80+ Gold White', '80+ Gold White', '80+ Gold Black', '80+ Platinum Black'])
+})
+
 test('a wattage is not taken for a year', () => {
   const list = [psu('HX', 'Corsair HX 2000W'), psu('HX', 'Corsair HX (2023) 2000W')]
   for (const p of list) p.specs.wattage = 2000

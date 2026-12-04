@@ -195,5 +195,16 @@ export function assignFamilies<T extends Member>(products: T[], sourceOf: (p: T)
       const label = [...words.map(said), ...marked].map((w) => (/^3\.\d$/.test(w) && !words.some((x) => /^atx$/i.test(x)) ? `ATX ${w}` : w))
       p.version = [...new Set([year, ...label, ...facts].filter(Boolean))].join(' ') || 'Standard'
     }
+    // The same words in another order are one version ("White 80+ Gold" is "80+ Gold White"): each takes the wording
+    // most of its family uses, so they read alike and join as one part.
+    const words = (v: string) => v.toLowerCase().split(' ').sort().join(' ')
+    const count = new Map<string, number>()
+    for (const p of members) count.set(p.version!, (count.get(p.version!) ?? 0) + 1)
+    const pick = new Map<string, string>()
+    for (const [label, n] of count) {
+      const best = pick.get(words(label))
+      if (!best || n > count.get(best)!) pick.set(words(label), label)
+    }
+    for (const p of members) p.version = pick.get(words(p.version!))!
   }
 }

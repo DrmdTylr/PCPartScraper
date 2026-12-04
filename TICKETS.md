@@ -14,6 +14,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
+- [ ] T-099 Fill the part page's spec fields. Most rows in "General specifications" show "Unknown" (e.g. an AM4 Athlon: cores, threads, clocks, caches, TDP, graphics, ECC, cooler, packaging; "Model" in Product information too). The scraper reads every spec a shop lists (spec tables, descriptions, titles) from all shops carrying the part, maps each to its field, and merges them so a value any shop gives is shown. Product information also gains Variant (e.g. "Workstation Edition"), EAN and UPC rows, filled the same way. Done when a sample part per category shows far fewer "Unknown" rows and the three new rows appear with values where a shop lists them.
 - [ ] T-093 Drive names keep title scraps after a join: "Samsung 4TB 2.5\" SSD 870 EVO in", "Lexar 1TB 2.5\" SSD 2", "WD Red Plus NAS-", "WD Red Plus WD120EFGX Hard", "870 Evo" beside "870 EVO". Strip trailing filler words, bare numbers and dashes, and pick one casing per line name.
 - [ ] T-089 Two Prime cards sit inside TUF products, put there by the catalogue match before T-087/T-088: Amazon.co.uk's "ASUS Prime Radeon RX 9070 OC Edition … EVO" (B0FMS9XQF7) in the RX 9070 TUF Gaming OC, and Paradigit's "ASUS Prime Radeon RX 9060 XT O16G" in the RX 9060 XT TUF Gaming OC. Find why they match and keep a card's line (Prime, TUF, Dual) apart.
 - [ ] T-090 **(ask)** 47 repeated version labels are left (24 memory, 20 card, 3 drive), all of two kinds the joins keep apart on purpose: one shop lists the version twice under two of its own numbers (Scan's two "Swift Triple Fan Gaming" listings), or two catalogue parts with different part numbers read alike (Corsair Vengeance RGB 2x16GB 6000 CL36 has three, revisions of one kit). Show the part number in the label when two versions read alike, or leave them?
@@ -46,6 +47,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-100 Part page: Versions box sits below the picture; versions whose labels hold the same words in another order ("80+ Gold White", "White 80+ Gold") take one wording and join as one version, in every category. Checked with the type check and 533 tests. (04 Dec)
 - [x] T-098 A part's page shows the shop's picture above General specifications, on the card's white ground at 4:3, with the card's placeholder when there is none or it fails to load. Card and page share one picture component. Checked with a screenshot, the type check, 532 tests and 39 browser tests. Published 04 Dec. (04 Dec)
 - [x] T-097 Theme is a sun/moon switch in the header instead of a dropdown. It follows the system theme until flipped, then remembers the choice. The search box is square-cornered and white in both themes. Checked with screenshots, the type check, 532 tests and 39 browser tests. (04 Dec)
 - [x] T-096 The Lock button is gone from the header (owner: not needed). The unlock code stays remembered in the browser; "Use another code" on a failed load still clears it. Published with T-092. (04 Dec)

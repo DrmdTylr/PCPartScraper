@@ -68,6 +68,7 @@ export function Part({ data, reload, category, id }: PageProps & { category: Cat
   return (
     <div className="part">
       <div className="part-side">
+        <div className="part-box card-image part-image"><ShopPicture src={image} /></div>
         {versions.length > 1 && (
           <nav className="part-box" aria-labelledby="versions">
             <h2 id="versions" className="part-box-head">Versions ({versions.length})</h2>
@@ -84,7 +85,6 @@ export function Part({ data, reload, category, id }: PageProps & { category: Cat
             </ul>
           </nav>
         )}
-        <div className="part-box card-image part-image"><ShopPicture src={image} /></div>
         <details className="part-box" open>
           <summary>General specifications</summary>
           <dl className="part-specs">
