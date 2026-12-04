@@ -141,14 +141,10 @@ main:has(> .category) { max-width: none; }
 .filters .tile .logo img { max-width: 100%; max-height: 40px; object-fit: contain; }
 .filters .tile .logo .logo-dark, :root[data-theme='dark'] .filters .tile .logo .logo-light { display: none; }
 :root[data-theme='dark'] .filters .tile .logo .logo-dark { display: block; }
-.filters .tile .tier { font-size: 1.6rem; font-weight: 800; }
-.tier-A { color: #2e9d4f !important; } .tier-B { color: #7cb342 !important; } .tier-C { color: #c9a227 !important; }
-.tier-D { color: #e68a00 !important; } .tier-E { color: #e5532d !important; } .tier-F { color: #c62828 !important; }
 /* Tiers side by side in one row; they wrap only when the panel is too narrow for six. */
-.filters .tiles:has(.tier) { grid-template-columns: repeat(auto-fit, minmax(32px, 1fr)); gap: 4px; }
-.filters .tiles:has(.tier) .tile { height: 56px; }
-.filters .tiles:has(.tier) .tile .tier { font-size: 1.3rem; padding-top: 8px; }
-.filters .tiles:has(.tier) .tile .count { right: 4px; }
+.filters .tiles:has(.tier-badge) { grid-template-columns: repeat(auto-fit, minmax(32px, 1fr)); gap: 4px; }
+.filters .tiles:has(.tier-badge) .tile { height: 56px; }
+.filters .tiles:has(.tier-badge) .tile .count { right: 4px; }
 .filters .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp2); }
 .filters .swatch { display: grid; justify-items: center; gap: 6px; padding: var(--sp2) 2px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); font-size: var(--f13); font-weight: 600; }
 .filters .swatch:hover { border-color: var(--control); }
@@ -240,10 +236,10 @@ tbody tr:hover { background: var(--raised); }
 .card-specs.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .card-specs dt { color: var(--muted); font-size: var(--f13); }
 .card-specs dd { margin: 0; overflow-wrap: anywhere; }
-/* Dark text on every tier but F, where white reads better on the deep red. */
+/* Dark text on every tier but F, where white reads better on the deep purple. */
 .tier-badge { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; font-size: 12px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; vertical-align: middle; color: #111; }
-.tier-bg-A { background: #2e9d4f; } .tier-bg-B { background: #7cb342; } .tier-bg-C { background: #c9a227; }
-.tier-bg-D { background: #e68a00; } .tier-bg-E { background: #e5532d; } .tier-bg-F { background: #c62828; color: #fff; }
+.tier-bg-A { background: #6cced1; } .tier-bg-B { background: #638aff; } .tier-bg-C { background: #efcc00; }
+.tier-bg-D { background: #eb9800; } .tier-bg-E { background: #e6416f; } .tier-bg-F { background: #8a427e; color: #fff; }
 /* Graph paper: thin grey lines on a plain ground. */
 .spark-box { padding: var(--sp2); border: 1px solid var(--line); border-radius: var(--radius); background-color: var(--panel);
   background-image: linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px);

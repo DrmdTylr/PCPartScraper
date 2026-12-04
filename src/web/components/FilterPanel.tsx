@@ -39,7 +39,7 @@ const MARKS: Record<string, ReactNode> = {
   AMD: logo('amd'), Intel: logo('intel'), NVIDIA: logo('nvidia'), ASUS: logo('asus'), Gigabyte: logo('gigabyte'),
   MSI: logo('msi'), ASRock: logo('asrock'), Palit: logo('palit'),
   // SPL tiers, coloured from best to worst.
-  ...Object.fromEntries(['A', 'B', 'C', 'D', 'E', 'F'].map((t) => [t, <span className={`mark tier tier-${t}`}>{t}</span>])),
+  ...Object.fromEntries(['A', 'B', 'C', 'D', 'E', 'F'].map((t) => [t, <span className={`tier-badge tier-bg-${t}`}>{t}</span>])),
 }
 /** Swatch colours; RGB is a colour wheel. Anything else is grey. */
 const SWATCH: Record<string, string> = {
