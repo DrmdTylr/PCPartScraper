@@ -4,7 +4,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 **How it works:**
 - Start of a prompt: pick the ticket the prompt is about, or the top open one if the prompt says "next". Move it to **In progress**.
-- Keep **Open** sorted by ticket number, lowest first; put a new ticket in its place by number.
+- Keep **Open**, and each day under **Waiting on a date**, sorted by ticket number, lowest first; put a new ticket in its place by number. Days run earliest first.
 - End of a prompt: tick finished tickets and move them to **Done** with the date. Add a ticket for anything new that needs doing, such as follow-ups, bugs found or questions for the user.
 - A ticket that cannot be done before a given day goes under **Waiting on a date**, below a heading for that day.
 - One line per ticket: `T-NNN`, then what "done" means. Tickets marked **(ask)** need the user's OK first.
@@ -37,9 +37,9 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ### 04 Dec
 
-- [ ] T-064 Check that the 06:07 run on 04 Dec ran on time with the PC asleep (task.log, and Kernel-Power wake events). If the PC does not wake, check BIOS wake settings or turn off Fast Startup and hibernate. A full shutdown never wakes.
 - [ ] T-006 Confirm the first Discord alert arrives and looks right (alerts start about 00:00 on 04 Dec).
 - [ ] T-048 Search on a category page now looks only at the new short names, so words dropped from them (form factor, socket, "Graphics Card", words after the fifth model word) no longer match. Check after the 04 Dec publish whether that is missed; if so, publish the original name for search too.
+- [ ] T-064 Check that the 06:07 run on 04 Dec ran on time with the PC asleep (task.log, and Kernel-Power wake events). If the PC does not wake, check BIOS wake settings or turn off Fast Startup and hibernate. A full shutdown never wakes.
 - [ ] T-069 After the 04 Dec 06:07 run, check that part cards show the shops' pictures (they come in as each shop is read again) and that none are blocked by the page's security policy (browser console). Check `misc parts:` in the run log and that a Discord misc summary arrives when one appears.
 
 ### 06 Dec
