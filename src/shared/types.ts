@@ -38,6 +38,8 @@ export type Shop = {
   headers?: Record<string, string>
   /** Read only through the browser extension (the shop refuses the scraper): the scheduled run skips it. */
   capture?: true
+  /** Read and stored, but left out of the published site until the owner has checked what a visit read. */
+  held?: true
   parse(html: string, url: string, category: Category): Page
   /** Identifiers from one product page, and its specification table as the shop words it. */
   parseProduct?(html: string): ProductDetail

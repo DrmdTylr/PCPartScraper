@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { best, drops, isStale, lowest, type Offer, type Point } from './prices.ts'
+import { best, drops, isStale, isTooOld, lowest, type Offer, type Point } from './prices.ts'
 
 const DAY = 86_400_000
 const NOW = Date.parse('2026-06-15T12:00:00Z')
@@ -79,4 +79,9 @@ test('windows are exact durations across a clock change', () => {
 test('history out of time order is tolerated', () => {
   const o = offer([[5, 9000], [40, 10000]], { price: 9000, inStock: true })
   assert.equal(drops(o, NOW)['7d']?.from, 10000)
+})
+
+test('a price from a shop read through the extension is greyed after a day and left off after 7 days', () => {
+  assert.deepEqual([0.5, 2, 6.9, 7.1].map((d) => [isStale({ lastSeen: at(d) }, NOW), isTooOld({ lastSeen: at(d) }, NOW)]),
+    [[false, false], [true, false], [true, false], [true, true]])
 })

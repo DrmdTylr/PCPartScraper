@@ -3,8 +3,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
-import { shops } from '../adapters/index.ts'
+import { onSite as shops } from '../adapters/index.ts'
 import { loadCatalog } from '../catalog/catalog.ts'
+import { isTooOld } from '../derive/prices.ts'
 import { buildProducts, type Product } from '../derive/products.ts'
 import { createMatcher } from '../match/matcher.ts'
 import { updateRates } from '../pipeline/fx.ts'
@@ -50,10 +51,12 @@ export async function deploy({ dryRun, replace }: { dryRun: boolean; replace: bo
     if (!replace) guardShrink(store.priceRows(), await publishedRows(key), replace)
     const parts = loadCatalog()
     const match = createMatcher(parts, JSON.parse(readFileSync(join(root, 'src/match/overrides.json'), 'utf8')))
-    const listings = shops.flatMap((s) => CATEGORIES.flatMap((c) => store.current(s.id, c)))
+    const listings = shops.flatMap((s) => CATEGORIES.flatMap((c) => store.current(s.id, c))
+      .filter((l) => !(s.capture && isTooOld(l, now.getTime()))))
     const products = buildProducts(listings, match, parts, (l) => store.history(l.shop, l.sku))
     if (products.length < 100) throw new Error(`only ${products.length} products: not publishing`)
-    const runs = [...new Map(store.runs().map((r): [string, RunRow] => [`${r.shop}|${r.category}`, { ...r }])).values()]
+    const ids = new Set(shops.map((s) => s.id))
+    const runs = [...new Map(store.runs().filter((r) => ids.has(r.shop)).map((r): [string, RunRow] => [`${r.shop}|${r.category}`, { ...r }])).values()]
     const files = await makeBundle(products, {
       shops: shops.map(({ id, name, country, host, currency }) => ({ id, name, country, host, currency })),
       rates: store.rates(), runs, priceRows: store.priceRows(),

@@ -1,4 +1,5 @@
 import type { CheerioAPI } from 'cheerio'
+import { toGtin14 } from '../catalog/catalog.ts'
 import { isExcluded, parsePrice } from '../shared/money.ts'
 import type { Category, Listing, Page, Shop } from '../shared/types.ts'
 
@@ -9,6 +10,8 @@ type Card = {
   price: string | undefined
   inStock: boolean | null
   mpn?: string | undefined
+  /** A barcode the category page shows; kept only when its check digit is right. */
+  ean?: string | undefined
   image?: string | undefined
 }
 
@@ -40,11 +43,12 @@ export function toPage(
       continue
     }
     const mpn = [c.mpn, ...title.split(/[,()]/)].map((s) => s?.trim()).find((s) => s && isPartNumber(s))
+    const ean = c.ean ? toGtin14(c.ean) : null
     const image = c.image && URL.canParse(c.image, pageUrl) ? new URL(c.image, pageUrl) : null
     const imageOk = image?.protocol === 'https:' && (image.host === shop.host || !!shop.imageHosts?.includes(image.host)) && image.href.length <= 500
     listings.push({
       shop: shop.id, sku: c.sku!, category, title, url: url.origin + url.pathname, price,
-      currency: shop.currency, inStock: c.inStock, ...(mpn ? { mpn } : {}), ...(imageOk ? { image: image!.href } : {}),
+      currency: shop.currency, inStock: c.inStock, ...(mpn ? { mpn } : {}), ...(ean ? { ean } : {}), ...(imageOk ? { image: image!.href } : {}),
     })
   }
   return { listings, seen: cards.flatMap((c) => c.sku ?? []), invalid, ...rest }

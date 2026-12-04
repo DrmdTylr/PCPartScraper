@@ -23,6 +23,15 @@ const MIN_FALL = 500
 
 export const isStale = (o: Pick<Offer, 'lastSeen'>, now: number): boolean => now - Date.parse(o.lastSeen) > DAY
 
+/**
+ * Shops read through the browser extension are read only when the owner browses them, so their prices can be days old.
+ * The site greys a price after a day (isStale) and leaves it off after this many (owner, 04 Dec, T-081).
+ */
+export const CAPTURE_HIDE_DAYS = 7
+
+/** Whether a price from a shop read through the extension is too old to show at all. */
+export const isTooOld = (o: { lastSeen: string }, now: number): boolean => now - Date.parse(o.lastSeen) > CAPTURE_HIDE_DAYS * DAY
+
 type Step = { t: number; price: number | null; inStock: boolean | null }
 const steps = (o: Offer): Step[] =>
   o.history.map((p) => ({ t: Date.parse(p.at), price: p.price, inStock: p.inStock })).sort((a, b) => a.t - b.t)

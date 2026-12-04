@@ -15,14 +15,12 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
-- [ ] T-074 Caseking through the extension: samples, adapter, tests, one visit pass; owner's OK before its first publish.
-- [ ] T-075 Mindfactory through the extension (as T-074).
-- [ ] T-076 Currys.ie and Currys UK through the extension (as T-074).
-- [ ] T-077 Box through the extension (as T-074).
-- [ ] T-078 Newegg UK through the extension (as T-074).
+- [ ] T-074 Caseking through the extension: samples, adapter, tests, one visit pass; owner's OK before its first publish. Samples, adapter (`src/adapters/caseking.ts`) and tests done 04 Dec; the shop is held off the site. Left: the owner's "Visit my list" pass, a check of what it stored, then the owner's OK to take `held` off.
+- [ ] T-075 Mindfactory through the extension (as T-074). Adapter and tests done 04 Dec (`src/adapters/mindfactory.ts`); its captcha page now stops a visit. Left as T-074.
+- [ ] T-076 Currys.ie and Currys UK through the extension (as T-074). Adapter and tests done 04 Dec (`src/adapters/currys.ts`); category pages give the barcode. Currys.ie has no internal-SSD page, so its storage reads the SSD page (external SSDs are out of scope). Left as T-074.
+- [ ] T-077 Box through the extension (as T-074). No samples yet: the owner saves Box's category pages (first and second page of each, and one product page) with "Save pages as samples".
+- [ ] T-078 Newegg UK through the extension (as T-074). Adapter and tests done 04 Dec (`src/adapters/newegg.ts`, 96 a page). Left as T-074, and T-129.
 - [ ] T-079 CompuMail and ComputerUniverse through the extension (after T-074 to T-078).
-- [ ] T-081 **(ask)** Extension shops are read only when the owner browses or clicks "Visit my list", so their prices age. The site already greys prices not seen for 24 hours and leaves them out of drops. Is that enough, or should they be hidden after some days?
-- [ ] T-082 **(ask)** Register the "PC part prices ingest" logon task (`scripts/schedule-ingest.ps1`), or keep starting the server by hand with `npm run ingest`. Then load `extension/` unpacked and paste the token (`extension/README.md`).
 - [ ] T-089 Two Prime cards sit inside TUF products, put there by the catalogue match before T-087/T-088: Amazon.co.uk's "ASUS Prime Radeon RX 9070 OC Edition … EVO" (B0FMS9XQF7) in the RX 9070 TUF Gaming OC, and Paradigit's "ASUS Prime Radeon RX 9060 XT O16G" in the RX 9060 XT TUF Gaming OC. Find why they match and keep a card's line (Prime, TUF, Dual) apart.
 - [ ] T-090 **(ask)** 47 repeated version labels are left (24 memory, 20 card, 3 drive), all of two kinds the joins keep apart on purpose: one shop lists the version twice under two of its own numbers (Scan's two "Swift Triple Fan Gaming" listings), or two catalogue parts with different part numbers read alike (Corsair Vengeance RGB 2x16GB 6000 CL36 has three, revisions of one kit). Show the part number in the label when two versions read alike, or leave them?
 - [ ] T-093 Drive names keep title scraps after a join: "Samsung 4TB 2.5\" SSD 870 EVO in", "Lexar 1TB 2.5\" SSD 2", "WD Red Plus NAS-", "WD Red Plus WD120EFGX Hard", "870 Evo" beside "870 EVO". Strip trailing filler words, bare numbers and dashes, and pick one casing per line name.
@@ -41,6 +39,8 @@ Read at the start of every prompt and checked again before the reply ends.
 - [ ] T-125 My lists page, linked from the hamburger drawer. Each list shows its parts and watches with the best current price and its shop, the target price, a "below target" badge and a small price graph. Lists can be renamed and deleted, and items edited or removed. Phone and PC show the same lists.
 - [ ] T-126 Alerts for tracked parts: each run (`src/cycle.ts`, `src/pipeline/alerts.ts`) reads every person's lists from the backend and posts to that person's Discord webhook. A post goes out when a tracked part falls more than 5% (the Drops page rule) or a shop goes below its target price. Each fall or crossing is posted once, not on every run. The owner's current channel keeps getting all drops as it does now.
 - [ ] T-127 Drops page: an "Only my tracked parts" switch limits the list to the person's tracked parts and watch matches.
+- [ ] T-129 **(ask)** Newegg UK ships from abroad and shows "£50.99 Shipping" under a card's price; its pages do not say whether the price includes VAT. Check one basket's total for a part, then decide: show Newegg's price as it is, add the VAT and shipping, or leave Newegg out.
+- [ ] T-130 Product-page readers (`parseProduct`: barcode, part number, spec table) for Caseking, Mindfactory and Newegg UK. Needs one saved product page from each; the samples so far are category pages only. Currys already gives the barcode on its category pages.
 
 
 ## Waiting on a date
@@ -62,6 +62,9 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-081 Owner's answer: prices from the extension shops are left off the site after 7 days without a visit (`isTooOld` in `src/derive/prices.ts`, applied when publishing); they are still greyed after a day. Test added. (04 Dec)
+- [x] T-082 The "PC part prices ingest" logon task is registered (owner's choice) and runs the server on 127.0.0.1:4182; the extension is loaded and connected, and sample pages came in for five shops. (04 Dec)
+- [x] T-131 A shop can be held (`held: true`): its listings are stored but left off the published site, with its runs, until the owner has checked a visit. The five new extension shops start held, because the scheduled run publishes on its own. (04 Dec)
 - [x] T-119 The header stays at the top when the page scrolls; a hamburger on the left opens the page links in a drawer from the left; a gear on the right opens Settings, which holds the dark mode switch. Checked with 44 browser tests and screenshots at 1440 and 360px. Published 04 Dec. (04 Dec)
 - [x] T-118 SPL Tier List filter tiles are 67px high; the F badge letter is black like the other tiers. Checked with 42 browser tests. Published 04 Dec. (04 Dec)
 - [x] T-117 A card with no price ("Out of stock", "No price") keeps the height of a price and its shop line, so its specs, chart and footer line up with the priced cards beside it. Checked by measuring (38.75px either way), a screenshot and 42 browser tests. Published 04 Dec. (04 Dec)
