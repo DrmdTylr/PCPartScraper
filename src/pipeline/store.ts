@@ -1,5 +1,5 @@
 import { DatabaseSync } from 'node:sqlite'
-import type { Category, Currency, Listing } from '../shared/types.ts'
+import type { Category, Currency, Listing, ProductDetail } from '../shared/types.ts'
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS listing (
@@ -37,7 +37,7 @@ const GONE_AFTER = 3
 /** An incomplete run cannot tell what left the shop, so a listing it does not show goes once unseen this long. */
 const UNSEEN_DAYS = 3
 const CURRENT = `
-  SELECT l.*, p.price, p.in_stock, coalesce(l.mpn, d.mpn) AS found_mpn, coalesce(l.ean, d.ean) AS found_ean FROM listing l
+  SELECT l.*, p.price, p.in_stock, coalesce(l.mpn, d.mpn) AS found_mpn, coalesce(l.ean, d.ean) AS found_ean, d.specs AS found_specs FROM listing l
   LEFT JOIN detail d ON d.shop = l.shop AND d.sku = l.sku
   JOIN price p ON p.shop = l.shop AND p.sku = l.sku
    AND p.rowid = (SELECT max(rowid) FROM price WHERE shop = l.shop AND sku = l.sku)`
@@ -57,7 +57,8 @@ export type CommitRun = {
   /** Every sku shown, readable or not. */
   seen: string[]
 }
-export type StoredListing = Listing & { lastSeen: string }
+/** specs: the rows of the shop's product page, when it was read (pipeline/lookup.ts). */
+export type StoredListing = Listing & { lastSeen: string; specs?: Record<string, string> }
 export type HistoryPoint = { at: string; price: number | null; inStock: boolean | null }
 export type RunRow = { shop: string; category: string; at: string; complete: number; count: number; status: string }
 export type Store = ReturnType<typeof openStore>
@@ -74,6 +75,9 @@ export function openStore(path: string) {
     db.exec("ALTER TABLE listing ADD COLUMN last_seen TEXT NOT NULL DEFAULT ''; UPDATE listing SET last_seen = first_seen")
   }
   if (!columns.some((c) => c.name === 'image')) db.exec('ALTER TABLE listing ADD COLUMN image TEXT')
+  // The product page's specification rows as JSON; null for pages read before specs were kept (T-099), which are read again.
+  const detailColumns = db.prepare('PRAGMA table_info(detail)').all() as { name: string }[]
+  if (!detailColumns.some((c) => c.name === 'specs')) db.exec('ALTER TABLE detail ADD COLUMN specs TEXT')
 
   const upsert = db.prepare(`
     INSERT INTO listing (shop, sku, category, title, url, currency, mpn, ean, first_seen, last_seen, image)
@@ -148,6 +152,7 @@ export function openStore(path: string) {
         lastSeen: r.last_seen as string,
         ...(r.image ? { image: r.image as string } : {}),
         ...(r.found_mpn ? { mpn: r.found_mpn as string } : {}), ...(r.found_ean ? { ean: r.found_ean as string } : {}),
+        ...(r.found_specs && r.found_specs !== '{}' ? { specs: JSON.parse(r.found_specs as string) as Record<string, string> } : {}),
       }))
     },
     history(shop: string, sku: string): HistoryPoint[] {
@@ -173,18 +178,22 @@ export function openStore(path: string) {
         .all(shop, category, n) as { count: number }[]
       return rows.map((r) => r.count)
     },
-    saveDetail(d: { shop: string; sku: string; at: string; ok: boolean; mpn?: string; ean?: string }): void {
-      db.prepare(`INSERT INTO detail (shop, sku, at, ok, mpn, ean) VALUES (?, ?, ?, ?, ?, ?)
-        ON CONFLICT (shop, sku) DO UPDATE SET at = excluded.at, ok = excluded.ok, mpn = excluded.mpn, ean = excluded.ean`)
-        .run(d.shop, d.sku, d.at, d.ok ? 1 : 0, d.mpn ?? null, d.ean ?? null)
+    /** A failed read keeps what an earlier read found. */
+    saveDetail(d: { shop: string; sku: string; at: string; ok: boolean } & ProductDetail): void {
+      db.prepare(`INSERT INTO detail (shop, sku, at, ok, mpn, ean, specs) VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT (shop, sku) DO UPDATE SET at = excluded.at, ok = excluded.ok,
+          mpn = CASE WHEN excluded.ok THEN excluded.mpn ELSE mpn END, ean = CASE WHEN excluded.ok THEN excluded.ean ELSE ean END,
+          specs = CASE WHEN excluded.ok THEN excluded.specs ELSE specs END`)
+        .run(d.shop, d.sku, d.at, d.ok ? 1 : 0, d.mpn ?? null, d.ean ?? null, d.ok ? JSON.stringify(d.specs ?? {}) : null)
     },
     /** The listing stored with this address (origin and path), if any. */
     skuAt(shop: string, url: string): string | undefined {
       return (db.prepare('SELECT sku FROM listing WHERE shop = ? AND url = ? LIMIT 1').get(shop, url) as { sku: string } | undefined)?.sku
     },
-    details(shop: string): Map<string, { at: string; ok: boolean }> {
-      const rows = db.prepare('SELECT sku, at, ok FROM detail WHERE shop = ?').all(shop) as { sku: string; at: string; ok: number }[]
-      return new Map(rows.map((r) => [r.sku, { at: r.at, ok: r.ok === 1 }]))
+    /** specs: whether the page's specification rows were kept (pages read before T-099 were not). */
+    details(shop: string): Map<string, { at: string; ok: boolean; specs: boolean }> {
+      const rows = db.prepare('SELECT sku, at, ok, specs IS NOT NULL AS specs FROM detail WHERE shop = ?').all(shop) as { sku: string; at: string; ok: number; specs: number }[]
+      return new Map(rows.map((r) => [r.sku, { at: r.at, ok: r.ok === 1, specs: r.specs === 1 }]))
     },
     saveRates(rates: Record<string, number>): void {
       const add = db.prepare('INSERT INTO fx (date, gbp_eur) VALUES (?, ?) ON CONFLICT (date) DO NOTHING')

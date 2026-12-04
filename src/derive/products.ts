@@ -9,6 +9,7 @@ import type { Category, Listing } from '../shared/types.ts'
 import type { Offer, Point } from './prices.ts'
 import { assignFamilies, HEATSINK } from './families.ts'
 import { nameParts } from './naming.ts'
+import { readShopSpecs, splitBarcodes, titleExtras } from './shop-specs.ts'
 import { brandOf, flattenSpecs, inScope, titleSpecs, type Specs } from './specs.ts'
 
 export type Product = {
@@ -24,6 +25,13 @@ export type Product = {
   version?: string
   /** Why the part is misc (outside a filter's options), one line per filter; absent when it is not. */
   miscWhy?: string[]
+  /** Barcodes from the catalogue and the shops: 13-digit EANs and 12-digit UPCs. */
+  ean?: string[]
+  upc?: string[]
+  /** The maker's name for this variant (such as "Workstation Edition"), as a shop's product page gives it. */
+  variant?: string
+  /** The maker's model number when the name has no model words (CPUs), from a shop's product page. */
+  modelNumber?: string
 }
 
 const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16)
@@ -158,7 +166,40 @@ export function buildProducts(
   }
   // After the joins: a TDP guessed from the chip would disagree with the catalogue's own figure and keep one card apart.
   fillGpuTdp(joined)
-  return mergeSameCpus(joined)
+  const out = mergeSameCpus(joined)
+  fillFromShops(out, listings, byId)
+  return out
+}
+
+/**
+ * Specs the catalogue and titles left blank are filled from the shops' product pages, then from more facts in their
+ * titles; the first offer that gives a value wins. This runs after every join and after the filters were chosen, so
+ * it only adds to the part's page: it never joins or splits parts or moves one between filter options. Barcodes
+ * come from the catalogue, the listings and the pages.
+ */
+export function fillFromShops(products: Product[], listings: StoredListing[], parts: Map<string, Part>): void {
+  const byOffer = new Map(listings.map((l) => [`${l.shop}|${l.sku}`, l]))
+  const blank = (v: unknown) => v === null || v === undefined || v === ''
+  for (const p of products) {
+    const gtins = new Set(parts.get(p.id)?.eans ?? [])
+    const pages = p.offers.map((o) => byOffer.get(`${o.shop}|${o.sku}`)).filter((l): l is StoredListing => !!l)
+    const read = pages.map((l) => readShopSpecs(p.category, l.specs ?? {}))
+    for (const facts of [...read.map((r) => r.specs), ...pages.map((l) => titleExtras(p.category, l.title))]) {
+      for (const [k, v] of Object.entries(facts)) if (blank(p.specs[k]) && !blank(v)) p.specs[k] = v
+    }
+    for (const l of pages) {
+      const gtin = l.ean ? toGtin14(l.ean) : null
+      if (gtin) gtins.add(gtin)
+    }
+    for (const r of read) for (const g of r.barcodes) gtins.add(g)
+    const { ean, upc } = splitBarcodes(gtins)
+    if (ean.length) p.ean = ean
+    if (upc.length) p.upc = upc
+    const variant = read.find((r) => r.variant)?.variant
+    if (variant) p.variant = variant
+    const model = read.find((r) => r.model)?.model
+    if (model && !p.model) p.modelNumber = model
+  }
 }
 
 /** The facts two listings must share, besides maker and model code, to be the same part. */

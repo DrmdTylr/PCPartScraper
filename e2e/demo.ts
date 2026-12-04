@@ -74,6 +74,7 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
     { id: 'gpu-steps-white', category: 'gpu', brand: 'Sapphire', name: 'Sapphire Staircase White', model: 'Staircase White', family: 'stairs', familyCore: 'Staircase', version: 'White',
       specs: { chipset: 'GeForce RTX 5080', vram: 16 }, offers: [offer('oak', 'stw', now, [[age(30), 61000]])] },
     { id: 'gpu-steps', category: 'gpu', brand: 'Sapphire', name: 'Sapphire Staircase', model: 'Staircase', family: 'stairs', familyCore: 'Staircase', version: 'Standard', specs: { chipset: 'GeForce RTX 5080', vram: 16 },
+      variant: 'Workstation Edition', ean: ['5056636425774'], upc: ['810152850206', '810152850213'],
       offers: [
         offer('elm', 'st1', now, [[age(95), 60000], [60, 57000], [40, 52000], [20, 49900], [3, 44900]]),
         offer('oak', 'st2', now, [[age(95), 50000], [50, 48000], [30, 48000, false], [25, 47000], [4, 42000]]),

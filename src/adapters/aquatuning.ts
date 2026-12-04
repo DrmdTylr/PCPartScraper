@@ -1,7 +1,7 @@
 import { load } from 'cheerio'
 import { toGtin14 } from '../catalog/catalog.ts'
 import type { Shop } from '../shared/types.ts'
-import { nextPage, toPage } from './page.ts'
+import { nextPage, specRows, toPage, withSpecs } from './page.ts'
 
 const at = (path: string) => [`https://www.aquatuning.com/gehaeuse-hardware/${path}/`]
 
@@ -43,6 +43,7 @@ export const aquatuning: Shop = {
     const ean = toGtin14($('[itemprop="gtin13"]').first().attr('content') ?? '')
     // "Hersteller-Nr.", the maker's part number.
     const mpn = $('[itemprop="suppliernumber"]').first().text().trim()
-    return { ...(ean ? { ean } : {}), ...(mpn ? { mpn } : {}) }
+    const specs = specRows($, '.product--properties')
+    return { ...(ean ? { ean } : {}), ...(mpn ? { mpn } : {}), ...withSpecs(specs) }
   },
 }

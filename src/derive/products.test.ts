@@ -198,3 +198,18 @@ test('RGB lighting does not keep two versions of one family apart, but does not 
   const codes = pair()
   assert.equal(joinGroups(codes, [codes], 4).length, 2)
 })
+
+test("blank specs fill from the shops' product pages and titles; catalogue values stand; barcodes and variant are kept", () => {
+  const withPage = listing({
+    mpn: 'CP9020200', ean: '05056636425774',
+    specs: { Effizienz: '80 PLUS Gold', Kabelmanagement: 'Teilmodular', Modellvariante: 'Shift Edition', UPC: '810152850206' },
+  })
+  const [p] = build([withPage], [{ ...part, eans: ['00730143315289'] }])
+  assert.equal(p?.specs.modular, 'Full', 'the catalogue says Full')
+  assert.equal(p?.specs.efficiency, '80+ Gold')
+  assert.equal(p?.variant, 'Shift Edition')
+  assert.deepEqual(p?.ean, ['5056636425774'])
+  assert.deepEqual(p?.upc, ['730143315289', '810152850206'])
+  const [cpu] = build([listing({ category: 'cpu', title: 'AMD Athlon 3000G 3.5GHz 2-Core 4-Threads AM4 35W Processor', specs: { 'CPU Model': '3000G', 'Secondary cache': '1 MB' } })], [])
+  assert.deepEqual([cpu?.specs.cores, cpu?.specs.threads, cpu?.specs.tdp, cpu?.specs.l2, cpu?.modelNumber], [2, 4, 35, 1, '3000G'])
+})

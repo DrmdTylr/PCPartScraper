@@ -39,6 +39,9 @@ export type Shop = {
   /** Read only through the browser extension (the shop refuses the scraper): the scheduled run skips it. */
   capture?: true
   parse(html: string, url: string, category: Category): Page
-  /** Identifiers from one product page. */
-  parseProduct?(html: string): { mpn?: string; ean?: string }
+  /** Identifiers from one product page, and its specification table as the shop words it. */
+  parseProduct?(html: string): ProductDetail
 }
+
+/** specs: the page's specification rows, label to value, as the shop words them (derive/shop-specs.ts reads them). */
+export type ProductDetail = { mpn?: string; ean?: string; specs?: Record<string, string> }

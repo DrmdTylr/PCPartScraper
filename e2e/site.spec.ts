@@ -148,6 +148,16 @@ test('stale and sold out parts say so', async ({ page }) => {
   await expect(page.getByText('No current price in stock')).toBeVisible()
 })
 
+test('product information shows the variant, EANs and UPCs, one code a line', async ({ page }) => {
+  await open(page, '#/p/gpu/gpu-steps')
+  const info = page.locator('details', { hasText: 'Product information' })
+  await expect(info.locator('div', { hasText: 'Variant' }).locator('dd')).toHaveText('Workstation Edition')
+  await expect(info.locator('div', { hasText: 'EAN' }).locator('dd')).toHaveText('5056636425774')
+  const upc = info.locator('div', { hasText: 'UPC' }).locator('dd')
+  await expect(upc).toHaveText('810152850206\n810152850213')
+  expect((await upc.boundingBox())!.height).toBeGreaterThan(30)
+})
+
 test('graph: ranges, pointer, keyboard and table', async ({ page }) => {
   await open(page, '#/p/gpu/gpu-steps')
   const graph = page.getByRole('img', { name: /Price history/ })

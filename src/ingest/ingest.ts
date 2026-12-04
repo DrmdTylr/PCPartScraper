@@ -136,7 +136,7 @@ export function createIngest(o: Options) {
         if (!sku) return { ignored: 'not a listed product' }
         const ids = shop.parseProduct(p.html)
         o.store.saveDetail({ shop: shop.id, sku, at: o.now(), ok: true, ...ids })
-        return { product: !!(ids.ean || ids.mpn) }
+        return { product: !!(ids.ean || ids.mpn || Object.keys(ids.specs ?? {}).length) }
       }
       return { ignored: 'not a category page' }
     },

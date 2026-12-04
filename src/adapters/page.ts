@@ -1,3 +1,4 @@
+import type { CheerioAPI } from 'cheerio'
 import { isExcluded, parsePrice } from '../shared/money.ts'
 import type { Category, Listing, Page, Shop } from '../shared/types.ts'
 
@@ -48,6 +49,31 @@ export function toPage(
   }
   return { listings, seen: cards.flatMap((c) => c.sku ?? []), invalid, ...rest }
 }
+
+const MAX_ROWS = 120
+
+/**
+ * The label and value of each two-cell row (th/td or td/td) in a product page's specification table, and of dt/dd pairs.
+ * Labels lose a trailing colon; empty values, "N/A" and repeated labels are left out; long values are cut short.
+ */
+export function specRows($: CheerioAPI, scope: string): Record<string, string> {
+  const out: Record<string, string> = {}
+  const text = (e: Parameters<CheerioAPI>[0]) => tidy($(e).text()).replace(/^‎|‎$/g, '').trim()
+  const add = (label: string, value: string) => {
+    const k = label.replace(/\s*:$/, '').trim()
+    if (!k || k.length > 80 || !value || /^(n\/a|-|–|none stated)$/i.test(value) || k in out) return
+    if (Object.keys(out).length < MAX_ROWS) out[k] = value.slice(0, 200)
+  }
+  $(scope).find('tr').each((_, r) => {
+    const cells = $(r).children('th,td').toArray()
+    if (cells.length === 2) add(text(cells[0]!), text(cells[1]!))
+  })
+  $(scope).find('dt').each((_, d) => add(text(d), text($(d).next('dd').get(0)!)))
+  return out
+}
+
+/** The specs field of a parseProduct result: left out when the page had no specification rows. */
+export const withSpecs = (specs: Record<string, string>): { specs?: Record<string, string> } => (Object.keys(specs).length ? { specs } : {})
 
 /** The link to the page after this one, for shops that use ?page=N (or another name for page). */
 export function nextPage(hrefs: (string | undefined)[], pageUrl: string, param = 'page'): string | null {

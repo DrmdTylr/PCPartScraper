@@ -1,7 +1,7 @@
 import { load } from 'cheerio'
 import { toGtin14 } from '../catalog/catalog.ts'
 import type { Shop } from '../shared/types.ts'
-import { nextPage, toPage } from './page.ts'
+import { nextPage, specRows, toPage, withSpecs } from './page.ts'
 
 const at = (path: string) => [`https://www.overclockers.co.uk/pc-components/${path}`]
 
@@ -42,6 +42,8 @@ export const overclockers: Shop = {
   parseProduct(html) {
     // Its "mpn" is the shop's own SKU.
     const ean = toGtin14(html.match(/"gtin"\s*:\s*"(\d+)"/)?.[1] ?? '')
-    return ean ? { ean } : {}
+    // Group headings are one-cell rows, which specRows passes over.
+    const specs = specRows(load(html), '#product-detail-content-accordion-body-id-specification')
+    return { ...(ean ? { ean } : {}), ...withSpecs(specs) }
   },
 }

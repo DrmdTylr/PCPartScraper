@@ -269,7 +269,7 @@ tbody tr:hover { background: var(--raised); }
 .part-specs { display: grid; grid-template-columns: 1fr 1fr; }
 .part-specs div { padding: var(--sp2) var(--sp3); border-bottom: 1px solid var(--line); min-width: 0; }
 .part-specs dt { color: var(--muted); font-size: var(--f13); }
-.part-specs dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.part-specs dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; white-space: pre-line; }
 .part-specs dd.muted { font-weight: 400; }
 .chip { justify-self: start; border: 1px solid var(--line); border-radius: 999px; padding: 2px var(--sp3); font-size: var(--f13); color: var(--muted); text-decoration: none; }
 .chip:hover { color: var(--ink); border-color: var(--control); }

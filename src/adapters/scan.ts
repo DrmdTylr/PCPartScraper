@@ -1,6 +1,7 @@
 import { load } from 'cheerio'
+import { toGtin14 } from '../catalog/catalog.ts'
 import type { Shop } from '../shared/types.ts'
-import { toPage } from './page.ts'
+import { specRows, toPage, withSpecs } from './page.ts'
 
 const at = (...paths: string[]) => paths.map((p) => `https://www.scan.co.uk/shop/computer-hardware/${p}/all`)
 
@@ -39,8 +40,11 @@ export const scan: Shop = {
     return toPage(this, category, url, cards, { next: null })
   },
   parseProduct(html) {
-    // Product pages show the maker's part number but no barcode.
-    const mpn = load(html)('[itemprop="mpn"]').first().text().trim()
-    return mpn ? { mpn } : {}
+    const $ = load(html)
+    const mpn = $('[itemprop="mpn"]').first().text().trim()
+    // The barcode is only in the specification table, as "GTIN".
+    const specs = specRows($, '.specifications')
+    const ean = toGtin14((specs.GTIN ?? '').replace(/\D/g, ''))
+    return { ...(ean ? { ean } : {}), ...(mpn ? { mpn } : {}), ...withSpecs(specs) }
   },
 }

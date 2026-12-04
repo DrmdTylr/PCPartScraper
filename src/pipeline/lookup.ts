@@ -14,7 +14,7 @@ type Options = {
   log: (line: string) => void
 }
 
-/** Reads each wanted product page once, for its barcode and part number. */
+/** Reads each wanted product page once, for its barcode, part number and specification rows. */
 export async function lookup(shops: Shop[], o: Options): Promise<void> {
   await Promise.all(shops.filter((s) => s.parseProduct).map((s) => lookupShop(s, o)))
 }
@@ -23,14 +23,15 @@ async function lookupShop(shop: Shop, o: Options): Promise<void> {
   const done = o.store.details(shop.id)
   const due = (l: Listing) => {
     const d = done.get(l.sku)
-    return !d || (!d.ok && Date.parse(o.now()) - Date.parse(d.at) > RETRY_AFTER)
+    // A page read before its specification rows were kept is read once more for them.
+    return !d || (d.ok && !d.specs) || (!d.ok && Date.parse(o.now()) - Date.parse(d.at) > RETRY_AFTER)
   }
   const todo = CATEGORIES.flatMap((c) => o.store.current(shop.id, c)).filter((l) => due(l) && o.wanted(l)).slice(0, o.limit)
   let found = 0
   for (const l of todo) {
     try {
       const ids = shop.parseProduct!(await o.get(l.url, shop.host))
-      if (ids.ean || ids.mpn) found++
+      if (ids.ean || ids.mpn || Object.keys(ids.specs ?? {}).length) found++
       o.store.saveDetail({ shop: shop.id, sku: l.sku, at: o.now(), ok: true, ...ids })
     } catch (e) {
       if (e instanceof Refused) {

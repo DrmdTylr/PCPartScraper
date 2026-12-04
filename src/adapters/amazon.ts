@@ -1,7 +1,7 @@
 import { load } from 'cheerio'
 import { toGtin14 } from '../catalog/catalog.ts'
 import type { Category, Currency, Shop } from '../shared/types.ts'
-import { toPage } from './page.ts'
+import { specRows, toPage, withSpecs } from './page.ts'
 
 type Setup = {
   id: string; name: string; country: Shop['country']; host: string; currency: Currency; vat: number
@@ -42,12 +42,16 @@ function amazon(s: Setup): Shop {
       return toPage(this, category, url, cards, { next, partial: true })
     },
     // Product pages are read only for listings the catalogue does not match, a few per run (docs/terms-review.md).
+    // Specs come from the overview at the top and the technical details further down; the overview wins where both name a row.
     parseProduct(html) {
       const $ = load(html)
       const row = (label: RegExp) => $('th').filter((_, e) => label.test($(e).text().trim())).first().next('td').text().trim()
       const ean = toGtin14(row(/^(Global Trade Identification Number|EAN)$/i).replace(/\D/g, ''))
       const mpn = row(/^(Hersteller-Teilenummer|Manufacturer Part Number|Part Number|Item model number|Hersteller-Modellnummer|Modellnummer)$/i).replace(/^‎/, '')
-      return { ...(ean ? { ean } : {}), ...(mpn ? { mpn } : {}) }
+      // Not reviews, sales rank or listing dates (docs/terms-review.md).
+      const specs = Object.fromEntries(Object.entries(specRows($, '#productOverview_feature_div, #prodDetails'))
+        .filter(([k]) => !/review|bewertung|rank|rang|^asin$|date first|im angebot seit/i.test(k)))
+      return { ...(ean ? { ean } : {}), ...(mpn ? { mpn } : {}), ...withSpecs(specs) }
     },
   }
 }

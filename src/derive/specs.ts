@@ -47,12 +47,12 @@ const SOCKET_OF: Record<string, string> = Object.fromEntries([
 ])
 const RECENT_SOCKETS = new Set(Object.values(SOCKET_OF))
 
-function cpuLine(s: string): string | null {
+export function cpuLine(s: string): string | null {
   // Some Amazon sellers write "Ryzensets 7".
   const m = s.replace(/\bRyzen\w+ ([3579])\b/i, 'Ryzen $1').match(/\b(Ryzen [3579]|Core Ultra [3579]|Core i[3579]|Athlon|Pentium|Celeron)\b/i)
   return m ? m[1]!.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/ I(\d)/, ' i$1') : null
 }
-function cpuSocket(s: string): string | null {
+export function cpuSocket(s: string): string | null {
   const said = s.match(/\b(?:Socket|Sockel)?\s*(AM[45]|LGA\s?1700|LGA\s?1851)\b/i)?.[1]
   if (said) return said.toUpperCase().replace(/^LGA\s?/, 'LGA ')
   if (/threadripper|epyc|xeon/i.test(s)) return null
@@ -61,7 +61,7 @@ function cpuSocket(s: string): string | null {
   if (/core i[3579][ -]1[234]\d{3}/i.test(s)) return 'LGA 1700'
   return /core ultra [3579] 2\d{2}/i.test(s) ? 'LGA 1851' : null
 }
-function gpuChip(s: string): { chipset: string; maker: string } | null {
+export function gpuChip(s: string): { chipset: string; maker: string } | null {
   const m = s.match(/\b(rtx|rx|arc)?[ -]?([ab]?\d{3,4})[ -]?(ti[ -]?super|ti|super|xtx|xt|gre)?(?![a-z0-9])/i)
   if (!m) return null
   for (const x of s.matchAll(/\b(rtx|rx|arc)?[ -]?([ab]?\d{3,4})[ -]?(ti[ -]?super|ti|super|xtx|xt|gre)?(?![a-z0-9])/gi)) {

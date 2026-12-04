@@ -1,7 +1,7 @@
 import { load } from 'cheerio'
 import { toGtin14 } from '../catalog/catalog.ts'
 import type { Shop } from '../shared/types.ts'
-import { nextPage, toPage } from './page.ts'
+import { nextPage, specRows, toPage, withSpecs } from './page.ts'
 
 const at = (...paths: string[]) => paths.map((p) => `https://www.laptopsdirect.ie/ct/${p}`)
 
@@ -42,6 +42,7 @@ export const laptopsDirect: Shop = {
   },
   parseProduct(html) {
     const ean = toGtin14(html.match(/"gtin13"\s*:\s*"(\d+)"/)?.[1] ?? '')
-    return ean ? { ean } : {}
+    const specs = specRows(load(html), '#specData')
+    return { ...(ean ? { ean } : {}), ...withSpecs(specs) }
   },
 }

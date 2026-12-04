@@ -1,7 +1,7 @@
 import { load } from 'cheerio'
 import { toGtin14 } from '../catalog/catalog.ts'
 import type { Shop } from '../shared/types.ts'
-import { nextPage, toPage } from './page.ts'
+import { nextPage, specRows, toPage, withSpecs } from './page.ts'
 
 const at = (...paths: string[]) => paths.map((p) => `https://www.alternate.de/${p}`)
 
@@ -41,6 +41,7 @@ export const alternate: Shop = {
     const cell = (label: string) => html.match(new RegExp(`<td[^>]*>\\s*${label}\\s*</td>\\s*<td[^>]*>\\s*([^<]{3,40}?)\\s*</td>`))?.[1]
     const ean = toGtin14(cell('EAN') ?? '')
     const mpn = cell('Hersteller-Nr\\.')
-    return { ...(ean ? { ean } : {}), ...(mpn && /^[\w./#-]+$/.test(mpn) && /\d/.test(mpn) ? { mpn } : {}) }
+    const specs = specRows(load(html), '#product-details-tab')
+    return { ...(ean ? { ean } : {}), ...(mpn && /^[\w./#-]+$/.test(mpn) && /\d/.test(mpn) ? { mpn } : {}), ...withSpecs(specs) }
   },
 }

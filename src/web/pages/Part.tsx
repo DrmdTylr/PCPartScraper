@@ -61,7 +61,11 @@ export function Part({ data, reload, category, id }: PageProps & { category: Cat
   }
   const facts = COLUMNS[category].map((k) => SPECS[category].find((d) => d.key === k)!).filter(Boolean)
   const info: [string, string | null][] = [
-    ['Manufacturer', p.brand || null], ['Model', p.model ?? null], ['Category', CATEGORY_NAMES[category]],
+    ['Manufacturer', p.brand || null], ['Model', p.model ?? p.modelNumber ?? null],
+    // The maker's variant name; else the version this part is among its family's versions.
+    ['Variant', p.variant ?? p.version ?? null],
+    // One code a line (white-space: pre-line).
+    ['EAN', p.ean?.join('\n') || null], ['UPC', p.upc?.join('\n') || null], ['Category', CATEGORY_NAMES[category]],
     ['Shops', String(new Set(p.offers.map((o) => o.shop)).size)], ['Tracked since', since ? formatDay(since) : null],
   ]
 
