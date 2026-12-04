@@ -1,12 +1,12 @@
 # Discord
 
 The scheduled run posts price drops to a Discord server through webhooks. A one-off script builds the server's
-channels and webhooks with a bot; after that the bot is not needed for posting.
+channels and webhooks with a bot. The Worker also uses the bot, once a minute, to answer #get-alerts.
 
 ## The layout
 
 ```
-📌 Start here       (read-only)   #welcome, #how-alerts-work
+📌 Start here       (read-only)   #welcome, #how-alerts-work, #get-alerts (members may post here)
 🔥 Deals            (read-only)   #big-deals          drops of 25% or more, any part type
 📉 Drops by part    (read-only)   #cpu-drops #gpu-drops #ram-drops #motherboard-drops
                                   #storage-drops #psu-drops #cooler-drops #case-drops
@@ -41,8 +41,19 @@ channels and webhooks with a bot; after that the bot is not needed for posting.
    | `DISCORD_WEBHOOK_RUN` | #run-status |
 
    It also prints an invite link. Running it again is safe: it makes only what is missing and puts the permissions back.
-4. **Give someone their channel**: they sign up on the site and join the server with the invite link
-   (`npm run discord -- invite` prints it again), then run
+4. **People get their own channel themselves** in #get-alerts (T-159), as #welcome explains: they sign up on the
+   site, join the server, and send `new user alert for <site username>, <Discord name>`. Within a minute the
+   Worker's cron makes `#alerts-<username>`, sets its webhook on their account, and answers with ✅ (or ❌ and what to
+   fix). An account that already has a webhook is not moved, so one member cannot take another's alerts. This needs
+   **Message Content Intent** on, on the Bot page (otherwise the bot sees no text), and the bot token as a Worker
+   secret. The server's id is `DISCORD_GUILD_ID` in `src/worker/wrangler.toml`.
+
+   ```
+   npx wrangler@4 secret put DISCORD_BOT_TOKEN -c src/worker/wrangler.toml
+   ```
+
+5. **Or give someone their channel yourself** (also the way to move a channel to another member). They sign up on
+   the site and join the server with the invite link (`npm run discord -- invite` prints it again), then run
    `npm run discord -- person <their site username> <their Discord name>`. It makes `#alerts-<username>`, lets only
    them (and you) see it, and sets its webhook on their account. If the name is not found, give their user id
    instead (Discord: Settings, Advanced, Developer Mode; then right-click them, Copy User ID).
