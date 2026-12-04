@@ -1,3 +1,4 @@
+import { boardsFrom } from '../derive/specs.ts'
 import type { Category } from './types.ts'
 
 /**
@@ -628,7 +629,107 @@ const PSU: FilterSet[] = [
   },
 ]
 
-export const FILTER_SETS: Record<Category, FilterSet[]> = { cpu: CPU, motherboard: MOTHERBOARD, ram: RAM, storage: STORAGE, gpu: GPU, psu: PSU }
+/** Spellings shops use for makers of coolers and cases. */
+const SHARED_MAKERS: Record<string, Brand> = {
+  ASUS: brand('ASUS', /\basus\b|\brog\b|\btuf gaming\b/), 'be quiet!': brand('be quiet!', /be ?quiet/), Gigabyte: brand('Gigabyte', /gigabyte|aorus/),
+  'ID-COOLING': brand('ID-COOLING', /\bid[ -]?cooling\b/), 'In Win': brand('In Win', /\bin[ -]?win\b/), 'FSP Group': brand('FSP Group', /\bfsp(?![a-z])/),
+  Silverstone: brand('Silverstone', /silver ?stone/), 'G.SKILL': brand('G.SKILL', /g\.? ?skill/), darkFlash: brand('darkFlash', /dark ?flash/),
+  'Gelid Solutions': brand('Gelid Solutions', /\bgelid\b/), 'Iceberg Thermal': brand('Iceberg Thermal', /\biceberg\b/), EK: brand('EK', /\bek(?:-|\s?water)|\bekwb\b|^ek\b/),
+  'Formula V Line': brand('Formula V Line', /formula ?v\b/), 'DAN Cases': brand('DAN Cases', /\bdan[ -]?cases?\b|\bdan a4\b/), DeepCool: brand('DeepCool', /deep ?cool/),
+  Alpenföhn: brand('Alpenföhn', /alpenf(ö|oe)hn/), 'Lian Li': brand('Lian Li', /lian[ -]?li\b/), 'Cooler Master': brand('Cooler Master', /cooler ?master/),
+  // Common words that are also makers count only at the start of a name.
+  Ultra: brand('Ultra', /^ultra\b/), Apex: brand('Apex', /^apex\b/), Tempest: brand('Tempest', /^tempest\b/), Genesis: brand('Genesis', /^genesis\b/),
+  Armoury: brand('Armoury', /^armoury\b/), Valkyrie: brand('Valkyrie', /^valkyrie\b/), HEC: brand('HEC', /^hec\b/), CiT: brand('CiT', /^cit\b/),
+}
+/** Makers of CPU coolers in the catalogue, with its two spellings of one maker merged; any other maker is misc. */
+const COOLER_MAKERS: Brand[] = ['ABKONCORE', 'ADATA', 'Aerocool', 'aigo', 'Akasa', 'Alpenföhn', 'Alphacool', 'Antec', 'APNX', 'AQIRYS',
+  'ARCTIC', 'ARESGAME', 'ASRock', 'ASUS', 'Azza', 'be quiet!', 'BitFenix', 'Cooler Master', 'Corsair', 'Cougar', 'CRYORIG', 'darkFlash', 'DeepCool',
+  'Dracaena', 'Dynatron', 'EK', 'ENDORFY', 'Enermax', 'EVGA', 'Formula V Line', 'Fractal Design', 'FSP Group', 'GAMDIAS', 'GameMax', 'Gelid Solutions',
+  'Geometric Future', 'Gigabyte', 'HYTE', 'Iceberg Thermal', 'IceGiant', 'ID-COOLING', 'In Win', 'Inter-Tech', 'iTek', 'Jonsbo', 'KOLINK',
+  'LC-Power', 'Lian Li', 'Mars Gaming', 'Montech', 'MSI', 'Noctua', 'NoFan', 'Noua', 'NZXT', 'Ocypus', 'PC Cooler', 'Phanteks', 'RAIJINTEK',
+  'Razer', 'Rosewill', 'SAMA', 'Sapphire', 'Scythe', 'SilentiumPC', 'Silverstone', 'TCOMAS', 'TEAMGROUP', 'Tempest', 'Thermalright', 'Thermaltake',
+  'TRYX', 'upHere', 'Valkyrie', 'Vetroo', 'Xigmatek', 'Xilence', 'Yeston', 'YEYIAN', 'Zalman'].map((b) => SHARED_MAKERS[b] ?? brand(b))
+/** Makers of cases in the catalogue, with its two spellings of one maker merged; any other maker is misc. */
+const CASE_MAKERS: Brand[] = ['1STPLAYER', 'ABKONCORE', 'ABYSS-TR', 'Acer', 'ADATA', 'Aerocool', 'aigo', 'AMANSON', 'Anidees', 'Antec', 'Apevia',
+  'Apex', 'APNX', 'AQIRYS', 'ARCTIC', 'Armoury', 'ASIAHORSE', 'ASUS', 'Athenatech', 'AvP', 'Azza', 'be quiet!', 'BGears', 'BitFenix', 'Chieftec',
+  'CiT', 'Cooler Master', 'Cooltek', 'Corsair', 'Cougar', 'CyberPowerPC', 'DAN Cases', 'darkFlash', 'DARKROCK', 'DeepCool', 'DIYPC', 'eBlaztr',
+  'Empire Gaming', 'ENDORFY', 'Enermax', 'EVGA', 'EVOLVEO', 'FOIFKIN', 'FormD', 'Formula V Line', 'Foxconn', 'Fractal Design', 'Frontier Technology',
+  'FSP Group', 'G.SKILL', 'GALAX', 'GAMDIAS', 'GameMax', 'Genesis', 'Geometric Future', 'Gigabyte', 'Golden Field', 'HAVN', 'HEC', 'HG Computers',
+  'HP', 'HYTE', 'iBUYPOWER', 'Inter-Tech', 'In Win', 'iStarUSA', 'iTek', 'Jonsbo', 'JOYJOM', 'KEDIERS', 'KOLINK', 'KRUX', 'Lazer3D', 'LC-Power',
+  'Lian Li', 'Linkworld', 'Logisys', 'MagniumGear', 'Maingear', 'Mars Gaming', 'Montech', 'MOROVOL', 'MSI', 'MUSETEX', 'Nanoxia', 'NCASE',
+  'nMEDIAPC', 'Noua', 'NOX', 'NZXT', 'Ocelot', 'OCPC', 'Ocypus', 'Okinos', 'PC Cooler', 'Phanteks', 'PrimoChill', 'Raidmax', 'RAIJINTEK', 'Razer',
+  'RIOTORO', 'Rosewill', 'SaharaGaming', 'SAMA', 'SeaSonic', 'Segotep', 'Sentey', 'SHARKOON', 'SilentiumPC', 'Silverstone', 'SSUPD', 'Streacom',
+  'Supermicro', 'Svive', 'Tecware', 'teenage engineering', 'Tempest', 'TGDGAMER', 'Thermaltake', 'Topower', 'TRYX', 'Ultra', 'UNYKAch', 'Vetroo',
+  'Xigmatek', 'Xilence', 'Xion', 'YEYIAN', 'Zalman', 'ZZEW'].map((b) => SHARED_MAKERS[b] ?? brand(b))
+/** A part's colours from the catalogue, else its titles; RGB when it has lighting. */
+const colours = (label: string, help: string): ChoiceSet => ({
+  key: 'colour', label, options: COLOURS, display: 'swatches', tiles: 4, help,
+  classify: (f) => {
+    const said = String(f.specs.color ?? '').split(' / ').filter(Boolean).map((c) => listed(COLOURS, c)!)
+    const read = f.texts.flatMap((t) => [/\bwhite\b|wei(ß|ss)|\bsnow\b/.test(t) ? 'White' : null, /\bblack\b|schwarz/.test(t) ? 'Black' : null])
+    const out = new Set([...(said.length ? said : read.filter((c): c is string => !!c)), ...(f.specs.rgb === true || f.texts.some((t) => /\ba?rgb\b/.test(t)) ? ['RGB'] : [])])
+    return out.size ? [...out] : null
+  },
+})
+
+const RADIATORS = ['120 mm', '140 mm', '240 mm', '280 mm', '360 mm', '420 mm', '480 mm']
+const COOLER: FilterSet[] = [
+  { ...brandFilter(COOLER_MAKERS), label: 'Manufacturer', order: 'popular', help: 'Who made the cooler. Coolers from other makers are under Misc at the bottom.' },
+  {
+    key: 'type', label: 'Type', options: ['Air', 'Liquid'], display: 'tiles',
+    help: 'Air coolers are a heatsink with fans on the processor. Liquid (all-in-one) coolers pump water to a radiator you mount in the case.',
+    classify: (f) => (f.specs.type === 'Air' || f.specs.type === 'Liquid' ? f.specs.type : null),
+  },
+  {
+    key: 'radiator', label: 'Radiator size', options: RADIATORS, display: 'tiles',
+    help: 'For liquid coolers: the radiator\'s length. Check the case has room for it; 240 and 360 mm are the most common.',
+    classify: (f) => (num(f.specs.radiator) === null ? null : `${f.specs.radiator} mm`),
+  },
+  {
+    key: 'socket', label: 'Socket', options: SOCKETS, help: 'The processor sockets the cooler fits, with the mounting parts in the box. Most fit all four.',
+    classify: (f) => (typeof f.specs.sockets === 'string' ? f.specs.sockets.split(' / ').filter((s) => SOCKETS.includes(s)) : null),
+  },
+  { kind: 'range', key: 'height', label: 'Height', unit: 'mm', help: 'For air coolers: how tall it stands. Check it is under the case\'s maximum cooler height.', value: (f) => num(f.specs.height) },
+  { kind: 'range', key: 'noise', label: 'Noise', unit: 'dB', help: 'The quietest the maker gives, in decibels. Lower is quieter.', value: (f) => num(f.specs.noise) },
+  colours('Colors', 'The colours of the cooler. RGB means it has lighting.'),
+]
+
+const CASE_SIZES = ['Mid Tower', 'Full Tower', 'Mini Tower', 'Small Form Factor', 'Desktop', 'Test Bench']
+const BOARD_SIZES = ['EATX', 'ATX', 'Micro ATX', 'Mini-ITX']
+const PANELS = ['Tempered Glass', 'Mesh', 'Solid', 'Acrylic']
+const CASE: FilterSet[] = [
+  { ...brandFilter(CASE_MAKERS), label: 'Manufacturer', order: 'popular', help: 'Who made the case. Cases from other makers are under Misc at the bottom.' },
+  {
+    key: 'size', label: 'Size', options: CASE_SIZES, display: 'tiles', tiles: 4,
+    help: 'Mid towers suit most builds; full towers take the largest boards and coolers; small form factor cases take Mini-ITX boards.',
+    classify: (f) => (typeof f.specs.size === 'string' ? f.specs.size : null),
+  },
+  {
+    key: 'board', label: 'Motherboard', options: BOARD_SIZES, display: 'tiles',
+    help: 'The board sizes the case takes. A case that takes ATX also takes Micro ATX and Mini-ITX.',
+    classify: (f) => (typeof f.specs.boards === 'string' ? f.specs.boards.split(' / ') : boardsFrom(typeof f.specs.board === 'string' ? f.specs.board : null)),
+  },
+  {
+    key: 'sidePanel', label: 'Side panel', options: PANELS, help: 'What the side is made of. Glass shows the parts inside.',
+    classify: (f) => {
+      const said = String(f.specs.sidePanel ?? '').toLowerCase()
+      return /glass/.test(said) ? 'Tempered Glass' : /acrylic/.test(said) ? 'Acrylic' : /mesh/.test(said) ? 'Mesh' : /solid|steel|alumin/.test(said) ? 'Solid' : null
+    },
+  },
+  { kind: 'range', key: 'gpuLength', label: 'Max graphics card length', unit: 'mm', help: 'The longest graphics card that fits.', value: (f) => num(f.specs.gpuLength) },
+  { kind: 'range', key: 'coolerHeight', label: 'Max CPU cooler height', unit: 'mm', help: 'The tallest air cooler that fits.', value: (f) => num(f.specs.coolerHeight) },
+  {
+    key: 'frontUsbC', label: 'Front USB-C', options: ['Yes', 'No'], help: 'A USB-C port on the front. It needs a matching header on the motherboard.',
+    classify: (f) => yesNo(f.specs.frontUsbC) ?? (f.texts.some((t) => /usb[ -]?c\b|type[ -]?c\b/.test(t)) ? 'Yes' : null),
+  },
+  {
+    key: 'psu', label: 'Power supply included', options: ['No', 'Yes'], help: 'Whether a power supply comes with the case. Most come without.',
+    classify: (f) => yesNo(f.specs.psu) ?? (f.texts.some((t) => /\b(?:with|inkl\.?|incl\.?|mit)\s+(?:\d{3}\s?w\s+)?(?:psu|power supply|netzteil)|\b\d{3}\s?w\s+(?:psu|power supply|netzteil)/.test(t)) ? 'Yes' : null),
+  },
+  colours('Colors', 'The colours of the case. RGB means it has lighting.'),
+]
+
+export const FILTER_SETS: Record<Category, FilterSet[]> = { cpu: CPU, motherboard: MOTHERBOARD, ram: RAM, storage: STORAGE, gpu: GPU, psu: PSU, cooler: COOLER, case: CASE }
 
 /**
  * The options each choice filter puts the part in, and the numbers the range filters read. A part the rules recognise

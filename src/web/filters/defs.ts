@@ -41,6 +41,17 @@ export const SPECS: Record<Category, FilterDef[]> = {
     range('length', 'Length', 'mm'), choice('fanless', 'Fanless'), choice('pcie16', '12VHPWR / 12V-2x6'), choice('pcie8', 'PCIe 6+2-pin'),
     choice('eps', 'EPS connectors'), choice('sataPower', 'SATA connectors'), choice('color', 'Colour'), choice('splTier', 'SPL tier'),
   ],
+  cooler: [
+    choice('type', 'Type'), choice('radiator', 'Radiator size', 'mm'), range('height', 'Height', 'mm'), choice('sockets', 'Sockets'),
+    choice('fanSize', 'Fan size', 'mm'), choice('fans', 'Fans'), range('maxRpm', 'Fan speed', 'RPM'), range('noise', 'Noise', 'dB'),
+    range('maxNoise', 'Noise at full speed', 'dB'), choice('fanless', 'Fanless'), choice('rgb', 'RGB'), choice('color', 'Colour'),
+  ],
+  case: [
+    choice('formFactor', 'Form factor'), choice('size', 'Size'), choice('boards', 'Motherboards'), choice('sidePanel', 'Side panel'),
+    range('gpuLength', 'Max graphics card length', 'mm'), range('coolerHeight', 'Max CPU cooler height', 'mm'), range('psuLength', 'Max PSU length', 'mm'),
+    choice('slots', 'Expansion slots'), choice('bays35', 'Internal 3.5" bays'), choice('bays25', 'Internal 2.5" bays'), choice('frontUsbC', 'Front USB-C'),
+    choice('psu', 'Power supply included'), range('volume', 'Volume', 'L'), choice('rgb', 'RGB'), choice('color', 'Colour'),
+  ],
 }
 
 /** The filters, each with its fixed options (shared/filters.ts), then the price per GB or TB. */
@@ -62,6 +73,8 @@ export const COLUMNS: Record<Category, string[]> = {
   storage: ['type', 'capacity', 'interface'],
   gpu: ['chipset', 'vram'],
   psu: ['wattage', 'efficiency', 'modular'],
+  cooler: ['type', 'radiator', 'height'],
+  case: ['size', 'boards', 'gpuLength'],
 }
 export const UNIT_NAMES: Partial<Record<Category, string>> = { ram: 'Per GB', storage: 'Per TB' }
 /** The specifications on a part's card: keys of SPECS, or 'brand' for the maker. The price per GB or TB follows on RAM and storage. */
@@ -72,4 +85,6 @@ export const CARD_SPECS: Record<Category, string[]> = {
   storage: ['capacity', 'type'],
   gpu: ['brand', 'vram'],
   psu: ['wattage', 'splTier', 'efficiency'],
+  cooler: ['brand', 'type', 'radiator'],
+  case: ['brand', 'size', 'sidePanel'],
 }

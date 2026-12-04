@@ -7,7 +7,7 @@ export type Route =
   | { page: 'part'; category: Category; id: string }
 
 export const CATEGORY_NAMES: Record<Category, string> = {
-  cpu: 'CPUs', motherboard: 'Motherboards', ram: 'RAM', storage: 'Storage', gpu: 'GPUs', psu: 'PSUs',
+  cpu: 'CPUs', motherboard: 'Motherboards', ram: 'RAM', storage: 'Storage', gpu: 'GPUs', psu: 'PSUs', cooler: 'CPU coolers', case: 'Cases',
 }
 
 export function parseRoute(hash: string): Route {

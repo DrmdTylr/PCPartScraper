@@ -142,7 +142,73 @@ export function titleSpecs(category: Category, title: string): Specs {
         formFactor: /sfx-l/i.test(s) ? 'SFX-L' : /\bsfx\b/i.test(s) ? 'SFX' : /\batx\b/i.test(s) ? 'ATX' : null,
       }
     }
+    case 'cooler': {
+      const type = coolerType(s)
+      return {
+        type, radiator: type === 'Liquid' ? radiatorSize(s) : null, sockets: socketsSaid(s),
+        height: type === 'Air' ? pickNum(s, /\b(\d{2,3}(?:[.,]\d)?)\s?mm\s?(?:height|high|hoch|tall|bauhöhe)\b/i) : null,
+        rgb: /\ba?rgb\b/i.test(s) ? true : null,
+      }
+    }
+    case 'case':
+      return {
+        size: caseSize(s), board: largestBoard(s),
+        sidePanel: /tempered glass|\bglass\b|\bglas\b|\btg\b|panorama/i.test(s) ? 'Tempered Glass' : null,
+        rgb: /\ba?rgb\b/i.test(s) ? true : null,
+      }
   }
+}
+
+/** Liquid for all-in-one water coolers, Air for tower and low-profile coolers; null when the title does not say. */
+export function coolerType(s: string): 'Liquid' | 'Air' | null {
+  if (/\baio\b|all[ -]in[ -]one|liquid|water ?cool|wasserk(ü|ue)hl|fl(ü|ue)ssigk(ü|ue)hl|\bradiator\b/i.test(s)) return 'Liquid'
+  if (/air cool|\bair\b|luftk(ü|ue)hl|tower|heat ?sink|k(ü|ue)hlk(ö|oe)rper|low[ -]profile|top[ -]?(?:flow|blow)|cpu[ -](?:fan|k(ü|ue)hler)|\bcooler\b/i.test(s)) return 'Air'
+  return null
+}
+/** A water cooler's radiator: 360mm, or the 360 in "Liquid Freezer III 360". */
+export function radiatorSize(s: string): number | null {
+  return pickNum(s, /(?<!\d)(120|140|240|280|360|420|480)\s?mm\b/i) ?? pickNum(s, /(?<![\d.,])(120|140|240|280|360|420|480)(?![\d.,]|\s?(?:w|rpm|cfm|db)\b)/i)
+}
+/** The sockets the site tracks that a cooler's title names, as "AM4 / AM5 / LGA 1700"; null when it names none. */
+export function socketsSaid(s: string): string | null {
+  const found = new Set<string>()
+  for (const m of s.matchAll(/\b(AM[45]|LGA\s?-?(1700|1851))\b/gi)) found.add(m[2] ? `LGA ${m[2]}` : m[1]!.toUpperCase())
+  // "LGA1700/1851" names both.
+  if (/(?<!\d)1700\s?\/\s?1851\b|(?<!\d)1851\s?\/\s?1700\b/.test(s)) found.add('LGA 1700').add('LGA 1851')
+  return found.size ? [...found].sort().join(' / ') : null
+}
+const SOCKET_LIST = ['AM4', 'AM5', 'LGA 1700', 'LGA 1851']
+/** A cooler's sockets from the catalogue, only the four the site tracks. */
+const trackedSockets = (v: unknown): string | null => {
+  const list = Array.isArray(v) ? SOCKET_LIST.filter((s) => v.includes(s)) : []
+  return list.length ? list.join(' / ') : null
+}
+
+/** Full Tower, Mid Tower, Mini Tower, Small Form Factor, Desktop or Test Bench, from a case's title or catalogue form factor. */
+export function caseSize(s: string): string | null {
+  if (/full[ -]?tower|big[ -]?tower|super[ -]?tower/i.test(s)) return 'Full Tower'
+  if (/test ?bench|open[ -]?(?:frame|air)/i.test(s)) return 'Test Bench'
+  if (/mid(?:i)?[ -]?tower|\bmidi\b|mid[ -]?size/i.test(s)) return 'Mid Tower'
+  if (/mini[ -]?itx tower|\bsff\b|small form factor|\bitx\b(?!.*\btower\b)|mini[ -]?itx(?!.*\btower\b)|\bcube\b|\bwürfel/i.test(s)) return 'Small Form Factor'
+  if (/mini[ -]?tower|micro[ -]?tower/i.test(s)) return 'Mini Tower'
+  if (/\bhtpc\b|desktop|slim/i.test(s)) return 'Desktop'
+  return null
+}
+const BOARDS = ['EATX', 'ATX', 'Micro ATX', 'Mini-ITX'] as const
+/** The largest motherboard a case's title says it takes: "E-ATX", "ATX", "mATX", "Mini-ITX". */
+export function largestBoard(s: string): string | null {
+  const t = s.toLowerCase()
+  if (/\be-?atx\b|extended[ -]atx|\bssi[ -]?eeb\b/.test(t)) return 'EATX'
+  // "Micro ATX" and "Mini-ITX" are taken out first, so a plain "ATX" is left only when the title names it.
+  const rest = t.replace(/(?:micro|mikro|\bm|µ|u)[ -]?atx\b/g, ' ').replace(/mini[ -]?itx|\bitx\b|mini[ -]?dtx/g, ' ')
+  if (/\batx\b/.test(rest)) return 'ATX'
+  if (/(?:micro|mikro|\bm|µ|u)[ -]?atx\b/.test(t)) return 'Micro ATX'
+  return /mini[ -]?itx|\bitx\b/.test(t) ? 'Mini-ITX' : null
+}
+/** The board sizes a case takes: its largest and every smaller one. */
+export function boardsFrom(largest: string | null): string[] {
+  const i = BOARDS.indexOf(largest as (typeof BOARDS)[number])
+  return i < 0 ? [] : BOARDS.slice(i)
 }
 
 /** Whether a listing belongs on the site: recent, new, desktop. */
@@ -173,7 +239,52 @@ export function inScope(category: Category, title: string, specs: Specs): boolea
       // Not spares for a branded office PC ("Kompatibel mit Lenovo M410", "for DELL Optiplex").
       return specs.wattage !== null && !/ohne netzteil/i.test(title) && isPowerSupplyUnit(title)
         && !/\b(kompatibel mit|compatible with|replacement for|for) (dell|lenovo|hp|acer|fujitsu)\b|optiplex|thinkcentre|prodesk/i.test(title)
+    case 'cooler':
+      // A processor cooler, not paste, fans, mounting kits, custom-loop parts or coolers for cards, laptops and RAM.
+      return specs.type !== null && isCooler(title) && !isWholePc(title)
+    case 'case':
+      return isCase(title) && !isWholePc(title)
   }
+}
+
+const NOT_A_COOLER = new RegExp([
+  'thermal (?:paste|compound|grease|pads?|putty)', 'w(ä|ae)rmeleit', 'paste\\b', 'mounting (?:kit|bracket)', 'montage', 'halterung', 'bracket',
+  'upgrade kit', 'contact frame', 'kontaktrahmen', 'offset', 'retention', '\\bbackplate\\b', 'replacement fan', 'ersatzl(ü|ue)fter', 'spare fan',
+  'fan only', '\\bcase fan', 'geh(ä|ae)usel(ü|ue)fter', 'fan hub', 'fan controller', 'l(ü|ue)ftersteuerung', 'splitter', 'cable', 'kabel',
+  'water ?block', 'wasserblock', 'cpu[ -]block', 'k(ü|ue)hlblock', 'fittings?\\b', 'anschl(ü|ue)sse', 'reservoir', 'ausgleichsbeh(ä|ae)lter',
+  '\\btubing\\b', 'schlauch', 'coolant', 'k(ü|ue)hlfl(ü|ue)ssigkeit', '\\bd5\\b', '\\bddc\\b', 'pump(?:e|en)?[ /-]?(?:res|top)', 'radiator only',
+  '\\bgpu\\b', 'graphics card', 'grafikkarte', '\\bvga\\b', '\\bm\\.2\\b', '\\bm2 (?:ssd|nvme)', '\\bssd\\b', '\\bram\\b', 'memory', 'laptop', 'notebook', 'cooling pad',
+  '\\bvrm\\b', 'chipset', 'raspberry', '\\bps5\\b', 'lcd (?:screen|display) (?:upgrade|kit|module)', 'screen kit', 'display kit',
+].join('|'), 'i')
+const COOLER_ITSELF = /cooler|k(ü|ue)hler|k(ü|ue)hlung|\baio\b|all[ -]in[ -]one|liquid|heat ?sink|k(ü|ue)hlk(ö|oe)rper|cpu[ -]?(?:fan|l(ü|ue)fter)/i
+/**
+ * Coolers are often sold "with thermal paste" or "for AM5 and LGA 1700", so a word for something else only rules a title
+ * out when it comes before any word for the cooler itself, as in "Thermal paste for CPU coolers" or "GPU cooler".
+ */
+export function isCooler(title: string): boolean {
+  const other = title.search(NOT_A_COOLER)
+  if (other < 0) return true
+  const unit = title.search(COOLER_ITSELF)
+  return unit >= 0 && unit < other
+}
+
+/** A case: named as one, and not a part for one (fans, panels, filters, risers, stands, bags) named before it. */
+// On a shop's case page, a title naming a board size ("Mini-ITX Desktop") is a case.
+const CASE_ITSELF = /\bcase\b|geh(ä|ae)use|\bchassis\b|tower\b|\bcube\b|\bhtpc\b|\bdesktop\b|\b(?:e-?|micro[ -]?|m-?)?atx\b|mini[ -]?itx|\bitx\b/i
+const CASE_ACCESSORY = /\b(?:fans?|l(ü|ue)fter\w*|side panel|seitenteil|panel kit|glass panel|front panel|dust filter|staubfilter|riser|bracket|halterung|stand|feet|f(ü|ue)(ß|ss)e|handle|griff|cable|kabel|light strip|led strip|bag|tasche|carry|carrying|hard ?case|cover|abdeckung|shroud|mount|upgrade kit|vertical gpu|psu cover|io shield)\b/i
+export function isCase(title: string): boolean {
+  if (/\bfor (?:laptops?|notebooks?|ipad|tablet|phone|iphone|camera|ssd|hdd|nas|raspberry|nintendo|switch|xbox|ps5)\b|laptop|notebook|\bnas\b|\bdrive enclosure\b|festplattengeh(ä|ae)use|\bexternal\b|\bextern\b|\b\d-bay\b|rack ?mount|\b19"|\b\d+u\b/i.test(title)) return false
+  // "Case fan" names a fan, so its "case" does not count; the length is kept, so positions still line up.
+  const unit = title.replace(/\bcase\s+fans?\b|geh(ä|ae)usel(ü|ue)fter/gi, (m) => '#'.repeat(m.length)).search(CASE_ITSELF)
+  if (unit < 0) return false
+  const accessory = title.search(CASE_ACCESSORY)
+  // "Case with 3 fans" and "Midi Tower inkl. 3 Gehäuselüfter" are cases; "Case fan" and "Side panel for the X case" are not.
+  return accessory < 0 || unit < accessory
+}
+/** A built PC names a processor and memory or a card; coolers and cases name sockets and card lengths, not models. */
+export function isWholePc(title: string): boolean {
+  const cpu = /\bryzen\s?[3579]\s?(?:pro\s)?\d{4}|\bcore\s?(?:ultra\s?[3579]|i[3579])[ -]?\d{3}|\bintel\s?core\s?i[3579]-?\d{4}/i.test(title)
+  return cpu && /\b(?:rtx|gtx|rx)\s?\d{4}|\b\d{1,3}\s?gb\b|windows|\bssd\b/i.test(title)
 }
 
 /** Not a UPS, charger, mains lead, DC or PoE adapter: things sold under power supplies that do not power a PC. */
@@ -263,6 +374,32 @@ export function flattenSpecs(part: Part): Specs {
         wattage: num(s.wattage), formFactor: str(s.form_factor), efficiency: str(s.efficiency_rating), modular: str(s.modular),
         length: num(s.length), fanless: bool(s.fanless), pcie8: count(c.pcie_6_plus_2_pin),
         pcie16: sum(c, /12v/i), eps: count(c.eps_8_pin), sataPower: count(c.sata), color: colors(s.color),
+      }
+    }
+    case 'cooler': {
+      const liquid = bool(s.water_cooled)
+      return {
+        type: liquid === true ? 'Liquid' : liquid === false ? 'Air' : fromName.type ?? null,
+        // OpenDB gives some air coolers a radiator of 0 and some water coolers none: the name fills it.
+        radiator: liquid ? num(s.radiator_size) ?? radiatorSize(part.name) : null, height: liquid ? null : num(s.height),
+        sockets: trackedSockets(s.cpu_sockets), fanSize: num(s.fan_size), fans: num(s.fan_quantity), maxRpm: num(s.max_fan_rpm),
+        noise: num(s.min_noise_level), maxNoise: num(s.max_noise_level), fanless: bool(s.fanless), color: colors(s.color),
+        rgb: Array.isArray(s.lighting) ? s.lighting.some((l) => /rgb/i.test(String(l))) : null,
+      }
+    }
+    case 'case': {
+      const boards = Array.isArray(s.supported_motherboard_form_factors) ? BOARDS.filter((b) => (s.supported_motherboard_form_factors as unknown[]).includes(b)) : []
+      const form = str(s.form_factor)
+      const usb = `${str(s.front_panel_usb) ?? ''} ${Array.isArray(s.front_usb_ports) ? s.front_usb_ports.join(' ') : ''}`
+      return {
+        formFactor: form, size: form ? caseSize(form) : fromName.size ?? null,
+        board: boards[0] ?? (form ? largestBoard(form) : null), boards: boards.join(' / ') || null,
+        sidePanel: str(s.side_panel), gpuLength: num(s.max_video_card_length), coolerHeight: num(s.max_cpu_cooler_height),
+        psuLength: num(s.max_psu_length), slots: num(s.expansion_slots), bays35: count(s.internal_3_5_bays), bays25: count(s.internal_2_5_bays),
+        frontUsbC: /type-?c|usb-?c/i.test(usb) ? true : usb.trim() ? false : null,
+        psu: s.power_supply_included === true || /\d+\s?w/i.test(String(s.power_supply ?? '')) ? true : s.power_supply === 'None' ? false : null,
+        volume: num(s.volume), color: colors(s.color),
+        rgb: Array.isArray(s.lighting) ? s.lighting.some((l) => /rgb/i.test(String(l))) : null,
       }
     }
   }

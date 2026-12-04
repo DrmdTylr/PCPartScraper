@@ -1,5 +1,6 @@
-export type Category = 'cpu' | 'motherboard' | 'ram' | 'storage' | 'gpu' | 'psu'
-export const CATEGORIES: readonly Category[] = ['cpu', 'motherboard', 'ram', 'storage', 'gpu', 'psu']
+export type Category = 'cpu' | 'motherboard' | 'ram' | 'storage' | 'gpu' | 'psu' | 'cooler' | 'case'
+/** CPU coolers and cases came last (T-144), so they follow the first six. */
+export const CATEGORIES: readonly Category[] = ['cpu', 'motherboard', 'ram', 'storage', 'gpu', 'psu', 'cooler', 'case']
 export type Currency = 'GBP' | 'EUR'
 
 /** price is in integer pence/cents including the shop's VAT; null means no price shown. */

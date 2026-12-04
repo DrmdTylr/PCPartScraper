@@ -1,5 +1,6 @@
 import { normaliseMpn, toGtin14, type Part } from '../catalog/catalog.ts'
 import { isExcluded } from '../shared/money.ts'
+import { coolerType, radiatorSize } from '../derive/specs.ts'
 
 /** A normalised part number without a region code after its digits: CP9020285UK and CP9020285EU are both CP9020285. */
 export const baseMpn = (mpn: string): string => mpn.replace(/(?<=\d)(?:UK|EU|NA|US|AU|CN|JP|KR|WW|ROW|INT)$/, '')
@@ -73,6 +74,14 @@ function checks(category: Category, title: string, part: Part): Check[] {
       return [[Number(title.match(/(?<!\d)(\d{3,4})\s?(?:W|Watt)\b/i)?.[1]) || null, num(part.specs.wattage)]]
     case 'motherboard':
       return [[boardKey(title), boardKey(str(part.specs.chipset))]]
+    case 'cooler': {
+      // A 240 and a 360 of one water cooler share a name otherwise; air and water versions of one line too.
+      const type = coolerType(title)
+      const liquid = typeof part.specs.water_cooled === 'boolean' ? (part.specs.water_cooled ? 'Liquid' : 'Air') : null
+      return [[type, liquid], [type === 'Liquid' ? radiatorSize(title) : null, liquid === 'Liquid' ? num(part.specs.radiator_size) ?? radiatorSize(part.name) : null]]
+    }
+    case 'case':
+      return []
   }
 }
 

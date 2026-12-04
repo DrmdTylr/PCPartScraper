@@ -11,6 +11,8 @@ import type { Specs } from './specs.ts'
  *   Storage      maker, capacity, form factor, type, model        Patriot 512GB M.2-2280 SSD P300
  *   GPU          maker, chipset, memory, memory type, model       Gigabyte GeForce RTX 5090 32GB GDDR7 AORUS MASTER
  *   PSU          maker, wattage, efficiency, modularity, model    Montech 850W 80+ Gold Fully Modular CENTURY
+ *   CPU cooler   maker, radiator and type, model                  ARCTIC 360mm AIO Liquid Freezer III Pro
+ *   Case         maker, largest board, size, model                Lian Li ATX Mid Tower LANCOOL 216 White
  */
 export function partName(category: Category, brand: string, source: string, specs: Specs, filters: Record<string, string[]>): string {
   const { lead, model } = nameParts(category, brand, source, specs, filters)
@@ -69,6 +71,18 @@ export function nameParts(category: Category, brand: string, source: string, spe
     const chip = chipset ? [new RegExp(`\\b(?:geforce\\s*|radeon\\s*|arc\\s*)?${chipset.replace(/^(GeForce|Radeon|Arc)\s+/, '').split(/\s+/).map(escape).join('\\s*')}\\b`, 'gi')] : []
     return { lead: join([brand, ...facts]), model: model(source, brand, [...chip, ...GPU_WORDS]) }
   }
+  if (category === 'cooler') {
+    const type = pick('type') ?? str(specs.type)
+    const radiator = num(specs.radiator)
+    const facts = [type === 'Liquid' ? (radiator ? `${radiator}mm AIO` : 'AIO') : type === 'Air' ? 'Air Cooler' : null]
+    // The radiator size is in the lead, so "Liquid Freezer III 360" loses its 360.
+    const size = radiator ? [new RegExp(`(?<![\\w.,])${radiator}(?:\\s?mm\\b|(?![\\w.,]))`, 'g')] : []
+    return { lead: join([brand, ...facts]), model: model(source, brand, [...size, ...COOLER_WORDS]) }
+  }
+  if (category === 'case') {
+    const facts = [pick('board') ?? str(specs.board), pick('size') ?? str(specs.size)]
+    return { lead: join([brand, ...facts]), model: model(source, brand, CASE_WORDS) }
+  }
   const watts = num(specs.wattage)
   const modular = pick('modular')
   const facts = [watts ? `${watts}W` : null, pick('efficiency'), modular === 'Full' ? 'Fully Modular' : modular]
@@ -101,6 +115,19 @@ const PSU_WORDS = [
   /\b(?:gaming\s+)?(?:psu|pc)\b/gi,
   /\b\d{3,4}\s?w(?:att)?\b/gi, /\b80\s?(?:\+|plus)(?:\s?(?:titanium|platinum|gold|silver|bronze|white|standard))?/gi,
   /\b(?:titanium|platinum|gold|silver|bronze)\b/gi, /\b(?:fully|full|semi|non)[- ]?modular\b|\bmodular\b/gi, /(?<![\w-])atx(?:\s?3(?:\.\d)?)?(?!\w)(?!-[a-z])/gi, /\bpcie\s?5(?:\.\d)?\b/gi,
+]
+
+const COOLER_WORDS = [
+  /\b(?:cpu|processor|prozessor)?[ -]?(?:air|liquid|water|wasser|luft|fl(?:ü|ue)ssig)?[ -]?(?:cooler|cooling|k(?:ü|ue)hler|k(?:ü|ue)hlung|l(?:ü|ue)fter)s?\b/gi,
+  /\b(?:aio|all[ -]in[ -]one)\b/gi, /\b(?:air|water)\b/gi, /\b\d{1,3}(?:[.,]\d+)?\s?(?:mm|cfm|dba?|rpm)\b/gi,
+  /\b(?:intel|amd|am[45]|lga\s?\d{4})(?:\s?(?:\/|&|and|und)\s?(?:intel|amd|am[45]|lga\s?\d{4}))*\b/gi, /\b(?:single|dual|twin)[ -]tower\b/gi,
+]
+const CASE_WORDS = [
+  /(?<![\w-])(?:e-?atx|(?:micro|m|µ|u)[- ]?atx|mini[- ]?itx|itx|atx)(?![\w-])/gi, /\b(?:mid|midi|full|mini|big|micro|super|slim)?[ -]?tower\b/gi,
+  /\b(?:desktop|htpc|computer|high-airflow)\b/gi, /\b(?:pc[ -]?)?(?:gaming[ -]?)?(?:case|geh(?:ä|ae)use|chassis)\b/gi,
+  /\b(?:tinted[ -])?(?:tempered[ -]glass|glass|glas|tg|acrylic)(?:[ -](?:side[ -])?(?:panel|window))?\b/gi, /\b(?:mesh|solid)[ -](?:side[ -])?panel\b/gi, /\bwindow\b/gi,
+  // What a catalogue name adds after the colour: the front ports and a bundled supply.
+  /\b(?:and\s+)?usb\b.*$/gi, /\bw\/.*$/gi,
 ]
 
 /** What is left of the name once the maker and the facts shown before it are taken out: at most five words. */

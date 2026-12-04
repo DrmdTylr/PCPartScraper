@@ -3,7 +3,7 @@ import { CATEGORIES, type Category } from '../shared/types.ts'
 import { post, safe } from './alerts.ts'
 import type { Store } from './store.ts'
 
-const NAMES: Record<Category, string> = { cpu: 'CPUs', motherboard: 'Motherboards', ram: 'RAM', storage: 'Storage', gpu: 'GPUs', psu: 'PSUs' }
+const NAMES: Record<Category, string> = { cpu: 'CPUs', motherboard: 'Motherboards', ram: 'RAM', storage: 'Storage', gpu: 'GPUs', psu: 'PSUs', cooler: 'CPU coolers', case: 'Cases' }
 const TOP_REASONS = 8
 /** The misc parts of the last run, to tell which are new. */
 const LAST = 'misc-ids'

@@ -7,7 +7,7 @@ import { CATEGORIES, type Category } from '../shared/types.ts'
 import { isRecent, toPart } from './catalog.ts'
 
 const FOLDERS: Record<Category, string> = {
-  cpu: 'CPU', motherboard: 'Motherboard', ram: 'RAM', storage: 'Storage', gpu: 'GPU', psu: 'PSU',
+  cpu: 'CPU', motherboard: 'Motherboard', ram: 'RAM', storage: 'Storage', gpu: 'GPU', psu: 'PSU', cooler: 'CPUCooler', case: 'PCCase',
 }
 const out = new URL('../../catalog/', import.meta.url)
 const { commit } = JSON.parse(readFileSync(new URL('lock.json', out), 'utf8')) as { commit: string }

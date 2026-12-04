@@ -1,6 +1,6 @@
 import { toGtin14 } from '../catalog/catalog.ts'
 import type { Category } from '../shared/types.ts'
-import { cpuLine, cpuSocket, gpuChip, type Specs } from './specs.ts'
+import { caseSize, cpuLine, cpuSocket, gpuChip, largestBoard, socketsSaid, type Specs } from './specs.ts'
 
 type Value = string | number | boolean | null
 type Read = (value: string) => Value
@@ -202,7 +202,26 @@ const PSU: Rule[] = [
   [/^(sata|sata connectors|sata-anschlüsse|sata power)$/, 'sataPower', count],
   [/^(colour|color|farbe|primary colour)$/, 'color', colour],
 ]
-const RULES: Record<Category, Rule[]> = { cpu: CPU, motherboard: BOARD, ram: RAM, storage: DRIVE, gpu: GPU, psu: PSU }
+const COOLER: Rule[] = [
+  [/^(cooler type|cooling type|kühlertyp|kühlungsart|type|typ|bauart|cooling method)$/, 'type', (v) => (/wasser|water|liquid|aio|flüssig/i.test(v) ? 'Liquid' : /luft|air|tower|top-?flow|passiv/i.test(v) ? 'Air' : null)],
+  [/^(radiator size|radiator|radiatorgröße|radiator dimensions|radiatorgrösse)$/, 'radiator', (v) => ((n) => (n !== null && [120, 140, 240, 280, 360, 420, 480].includes(n) ? n : null))(number(v))],
+  [/^(height|höhe|cooler height|kühlerhöhe|bauhöhe|height (with fan)|höhe (mit lüfter))$/, 'height', mm],
+  [/^(socket|sockel|cpu socket|socket compatibility|kompatibilität|compatible sockets|sockel kompatibilität|unterstützte sockel)$/, 'sockets', (v) => socketsSaid(v)],
+  [/^(noise level|noise|geräuschpegel|lautstärke|geräuschentwicklung)$/, 'noise', (v) => ((n) => (n !== null && n < 80 ? n : null))(number(v))],
+  [/^(fan size|lüftergröße|lüfter größe|fan diameter)$/, 'fanSize', mm],
+  [/^(colour|color|farbe|primary colour)$/, 'color', colour],
+]
+const CASE: Rule[] = [
+  [/^(form factor|formfaktor|case type|gehäusetyp|bauform|type|typ|case size|tower type)$/, 'size', (v) => caseSize(v)],
+  [/^(motherboard support|motherboard compatibility|mainboard-kompatibilität|motherboard form factor|unterstützte mainboards|mainboard formfaktor|motherboard|mainboard|compatible motherboards)$/, 'board', (v) => largestBoard(v)],
+  [/^(max.? (?:gpu|graphics card|vga) length|graphics card length|gpu length|max.? grafikkartenlänge|grafikkartenlänge|maximale grafikkartenlänge|gpu clearance|vga length)$/, 'gpuLength', mm],
+  [/^(max.? (?:cpu )?cooler height|cpu cooler height|cpu cooler clearance|max.? cpu-kühlerhöhe|cpu-kühlerhöhe|maximale cpu-kühlerhöhe|kühlerhöhe)$/, 'coolerHeight', mm],
+  [/^(max.? psu length|psu length|max.? netzteillänge|netzteillänge)$/, 'psuLength', mm],
+  [/^(side panel|seitenteil|window|seitenfenster|side panel window|fenster)$/, 'sidePanel', (v) => (/glass|glas/i.test(v) ? 'Tempered Glass' : /mesh/i.test(v) ? 'Mesh' : /acryl/i.test(v) ? 'Acrylic' : /solid|steel|stahl|none|kein|nein|no/i.test(v) ? 'Solid' : null)],
+  [/^(expansion slots|erweiterungssteckplätze|pci slots|expansion slot)$/, 'slots', count],
+  [/^(colour|color|farbe|primary colour)$/, 'color', colour],
+]
+const RULES: Record<Category, Rule[]> = { cpu: CPU, motherboard: BOARD, ram: RAM, storage: DRIVE, gpu: GPU, psu: PSU, cooler: COOLER, case: CASE }
 
 const VARIANT = /^(variant|variante|modellvariante)$/
 const MODEL = /^(cpu model|model name|modellname|modellbezeichnung|series model)$/

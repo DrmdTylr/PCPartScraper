@@ -42,6 +42,9 @@ export function isRecent(category: Category, record: unknown): boolean {
       return /^DDR[45]$/.test(text(raw.ram_type)) && !/SO-DIMM/i.test(text(raw.form_factor)) && raw.registered !== 'Registered'
     case 'gpu':
       return GPUS.test(text(raw.chipset))
+    case 'cooler':
+      // A cooler that fits at least one of the four sockets the site tracks.
+      return Array.isArray(raw.cpu_sockets) && raw.cpu_sockets.some((s) => SOCKETS.has(text(s)))
     default:
       return true
   }

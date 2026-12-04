@@ -130,3 +130,62 @@ test('drive capacity: "1.024TB" is 1024 GB, not 24; "1.000 GB" is 1000 GB (T-136
   assert.equal(gb('Patriot Burst Elite 1,92 TB, SSD'), 1920)
   assert.equal(gb('Crucial BX500 500GB SATA'), 500)
 })
+
+// CPU coolers and cases (T-151).
+has('cooler', 'ARCTIC Liquid Freezer III Pro 360 - All-in-One CPU Water Cooler, Intel & AMD, AM5, LGA1851', { type: 'Liquid', radiator: 360, sockets: 'AM5 / LGA 1851' })
+has('cooler', 'Lian Li Galahad II Trinity 240mm AIO, White', { type: 'Liquid', radiator: 240 })
+has('cooler', 'Noctua NH-D15 G2, dual-tower CPU cooler with two 140mm fans', { type: 'Air', radiator: null })
+has('cooler', 'be quiet! Pure Rock 3 CPU Cooler, 155mm height, LGA1700/1851, AM4, AM5', { type: 'Air', height: 155, sockets: 'AM4 / AM5 / LGA 1700 / LGA 1851' })
+has('cooler', 'Thermalright Peerless Assassin 120 SE ARGB Luftkühler', { type: 'Air', rgb: true })
+has('case', 'Fractal Design North Charcoal Black ATX Mid Tower Case, Tempered Glass', { size: 'Mid Tower', board: 'ATX', sidePanel: 'Tempered Glass' })
+has('case', 'Lian Li O11 Dynamic EVO RGB, Midi Tower, E-ATX, Glasfenster - schwarz', { size: 'Mid Tower', board: 'EATX', rgb: true })
+has('case', 'Jonsbo D31 Mesh Micro-ATX Gehäuse, Mini-ITX', { board: 'Micro ATX' })
+has('case', 'Cooler Master NR200P Mini-ITX Case', { size: 'Small Form Factor', board: 'Mini-ITX' })
+has('case', 'Phanteks Enthoo Pro 2 Full Tower, ATX, mATX, ITX', { size: 'Full Tower', board: 'ATX' })
+
+test('cooler scope: coolers, not paste, fans, mounting kits, custom-loop parts, or coolers for other parts', () => {
+  const cooler = (t: string) => inScope('cooler', t, titleSpecs('cooler', t))
+  assert.ok(cooler('ARCTIC Freezer 36 CPU Cooler, incl. MX-6 thermal paste'))
+  assert.ok(cooler('Noctua NH-U12A CPU Cooler with NF-A12x25 fans, AM5 mounting kit included'))
+  assert.ok(cooler('GAMDIAS BOREAS M2-51D CPU Air Cooler'))
+  assert.ok(cooler('Corsair iCUE LINK TITAN 360 RX RGB Liquid CPU Cooler'))
+  assert.ok(!cooler('Thermal Grizzly Kryonaut Thermal Paste for CPU coolers'))
+  assert.ok(!cooler('Noctua NM-AM5/4-MP83 mounting kit for CPU coolers'))
+  assert.ok(!cooler('Thermalright AM5 contact frame for CPU cooler'))
+  assert.ok(!cooler('EK-Quantum Velocity² CPU water block'))
+  assert.ok(!cooler('ARCTIC Accelero Xtreme IV GPU cooler'))
+  assert.ok(!cooler('be quiet! Light Wings 120mm case fan, ARGB'))
+  assert.ok(!cooler('Laptop cooling pad with 5 fans'))
+  assert.ok(!cooler('Noctua NF-A12x25 G2'), 'a fan alone says neither air nor liquid cooler')
+})
+
+test('case scope: cases, not fans, panels, risers, bags, enclosures or whole PCs', () => {
+  const pcCase = (t: string) => inScope('case', t, titleSpecs('case', t))
+  assert.ok(pcCase('Corsair 4000D Airflow Mid-Tower ATX Case with 2 fans'))
+  assert.ok(pcCase('Sharkoon VS4-V Midi Tower inkl. 3 Gehäuselüfter'))
+  assert.ok(pcCase('Cooler Master MasterBox NR200P Mini-ITX'))
+  assert.ok(pcCase('Phanteks Enthoo Pro 2 Server Edition Full Tower'))
+  assert.ok(!pcCase('Arctic P12 PWM PST Case Fan 120mm 5-pack'))
+  assert.ok(!pcCase('Gehäuselüfter 140mm ARGB'))
+  assert.ok(!pcCase('Lian Li O11D EVO side panel glass for the O11 case'))
+  assert.ok(!pcCase('Lian Li vertical GPU kit for O11 Dynamic case'))
+  assert.ok(!pcCase('Laptop case 15.6 inch'))
+  assert.ok(!pcCase('ICY BOX external 2.5" SSD enclosure case, USB-C'))
+  assert.ok(!pcCase('19" 4U rackmount server chassis'))
+  assert.ok(!pcCase('Gaming PC AMD Ryzen 7 7800X3D, RTX 4070, 32GB DDR5, 1TB SSD, Windows 11, Midi Tower'))
+})
+
+test('cooler and case specs from the catalogue', () => {
+  const part = (category: Category, specs: Record<string, unknown>) =>
+    flattenSpecs({ id: 'x', category, name: 'x', brand: '', mpns: [], eans: [], shopIds: {}, specs })
+  assert.deepEqual(
+    (({ type, radiator, height, sockets }) => ({ type, radiator, height, sockets }))(part('cooler', { water_cooled: true, radiator_size: 360, height: 27, cpu_sockets: ['AM5', 'LGA 1200', 'LGA 1851', 'AM4'] })),
+    { type: 'Liquid', radiator: 360, height: null, sockets: 'AM4 / AM5 / LGA 1851' },
+  )
+  assert.equal(part('cooler', { water_cooled: false, radiator_size: 0, height: 158 }).height, 158)
+  const c = part('case', {
+    form_factor: 'ATX Mid Tower', supported_motherboard_form_factors: ['ATX', 'Micro ATX', 'Mini-ITX'], side_panel: 'Tempered Glass',
+    max_video_card_length: 413, front_panel_usb: 'USB 3.2 Gen 2 Type-C', power_supply: 'None', color: ['BLACK'],
+  })
+  assert.deepEqual([c.size, c.board, c.boards, c.gpuLength, c.frontUsbC, c.psu, c.color], ['Mid Tower', 'ATX', 'ATX / Micro ATX / Mini-ITX', 413, true, false, 'Black'])
+})

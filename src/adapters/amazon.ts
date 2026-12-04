@@ -5,7 +5,7 @@ import { specRows, toPage, withSpecs } from './page.ts'
 
 type Setup = {
   id: string; name: string; country: Shop['country']; host: string; currency: Currency; vat: number
-  nodes: Record<Category, string[]>; headers?: Record<string, string>
+  nodes: Partial<Record<Category, string[]>>; headers?: Record<string, string>
 }
 const SYMBOL: Record<Currency, RegExp> = { GBP: /£/, EUR: /€/ }
 

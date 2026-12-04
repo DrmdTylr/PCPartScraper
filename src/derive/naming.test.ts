@@ -160,3 +160,22 @@ test('"2.5-Inch" and a bracket left open leave nothing behind', () => {
 test('a capacity with three decimals keeps them: 1.024TB (T-136)', () => {
   assert.equal(partName('storage', 'Kingston', 'Kingston KC600 1.024TB SATA 2.5in SSD', { capacity: 1024, formFactor: '2.5"', type: 'SSD' }, {}), 'Kingston 1.024TB 2.5" SSD KC600')
 })
+
+test('CPU cooler: maker, radiator and type, model', () => {
+  const liquid = { type: 'Liquid', radiator: 360 }
+  assert.equal(partName('cooler', 'ARCTIC', 'ARCTIC Liquid Freezer III Pro 360 - All-in-One CPU Water Cooler', liquid, {}), 'ARCTIC 360mm AIO Liquid Freezer III Pro')
+  assert.equal(partName('cooler', 'Vetroo', 'Vetroo V360 Water 360mm White / Gray', liquid, {}), 'Vetroo 360mm AIO V360 White / Gray')
+  assert.equal(partName('cooler', 'Noctua', 'Noctua NH-D15 G2 Air 168mm Brown', { type: 'Air' }, {}), 'Noctua Air Cooler NH-D15 G2 Brown')
+})
+
+test('case: maker, largest board, size, model', () => {
+  assert.equal(
+    partName('case', 'Lian Li', 'Lian Li LANCOOL 216 EATX Mid Tower White Tempered Glass RGB w/Controller', {}, { board: ['EATX', 'ATX'], size: ['Mid Tower'] }),
+    'Lian Li EATX Mid Tower LANCOOL 216 White RGB',
+  )
+  assert.equal(
+    partName('case', 'In Win', 'In Win 303 ATX Mid Tower White Tempered Glass Side Panel and USB 3.2 Gen 1 Type-A', {}, { board: ['ATX'], size: ['Mid Tower'] }),
+    'In Win ATX Mid Tower 303 White',
+  )
+  assert.equal(partName('case', 'iBUYPOWER', 'iBUYPOWER Trace 7 Mesh Pro ARGB Gaming Case - Black', {}, {}), 'iBUYPOWER Trace 7 Mesh Pro ARGB')
+})

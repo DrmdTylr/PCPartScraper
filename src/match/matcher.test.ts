@@ -157,3 +157,11 @@ test('a part number with another region code is the same part', () => {
   assert.equal(run(listing('psu', 'Corsair RM750x 750W', { mpn: 'CP-9020285-NA' }), [rm, old]).partId, 'rm')
   assert.equal(run(listing('psu', 'Corsair RM750x 750W', { mpn: 'CP-9020251-EU' }), [rm, old]).partId, null)
 })
+
+test('coolers: a 240 is not the 360 of the same line, and an air cooler is not the water one', () => {
+  // The shop's id for the 360, as the catalogue gives it, on listings whose titles say otherwise.
+  const p = part('c360', 'cooler', 'ARCTIC Liquid Freezer III 360', { shopIds: { s: ['S1'] }, specs: { water_cooled: true, radiator_size: 360 } })
+  assert.equal(run(listing('cooler', 'ARCTIC Liquid Freezer III 360 AIO'), [p]).partId, 'c360')
+  assert.equal(run(listing('cooler', 'ARCTIC Liquid Freezer III 240 AIO'), [p]).how, 'conflict')
+  assert.equal(run(listing('cooler', 'ARCTIC Freezer 36 tower air cooler'), [p]).how, 'conflict')
+})

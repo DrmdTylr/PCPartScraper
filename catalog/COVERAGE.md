@@ -113,3 +113,49 @@ OpenDB commit 1a914da8dc73d06f814ef05a7e2067ac1e5c5032. Share of parts with each
 - cybernetics_noise_rating: 2%
 - lighting: 1%
 - weight: 0%
+
+## cooler: 2191 of 2431 parts
+
+- cpu_sockets: 100%
+- water_cooled: 100%
+- fanless: 99%
+- min_fan_rpm: 96%
+- min_noise_level: 90%
+- color: 86%
+- max_fan_rpm: 78%
+- height: 69%
+- radiator_size: 59%
+- max_noise_level: 36%
+- fan_size: 28%
+- fan_quantity: 27%
+- lighting: 25%
+- weight: 7%
+
+## case: 3827 of 3827 parts
+
+- form_factor: 100%
+- supported_motherboard_form_factors: 100%
+- side_panel: 100%
+- has_transparent_side_panel: 99%
+- internal_3_5_bays: 99%
+- internal_2_5_bays: 99%
+- expansion_slots: 98%
+- power_supply: 97%
+- max_video_card_length: 96%
+- color: 95%
+- front_panel_usb: 94%
+- volume: 85%
+- dimensions: 82%
+- max_cpu_cooler_height: 37%
+- weight: 36%
+- dimensions_mm: 34%
+- front_usb_ports: 33%
+- power_supply_included: 21%
+- supported_power_supply_form_factors: 20%
+- power_supply_shroud: 20%
+- supports_rear_connecting_motherboard: 19%
+- max_psu_length: 19%
+- lighting: 18%
+- riser_expansion_slots: 16%
+- external_5_25_bays: 5%
+- external_3_5_bays: 5%
