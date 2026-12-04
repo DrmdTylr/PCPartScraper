@@ -143,7 +143,7 @@ main:has(> .category) { max-width: none; }
 :root[data-theme='dark'] .filters .tile .logo .logo-dark { display: block; }
 /* Tiers side by side in one row; they wrap only when the panel is too narrow for six. */
 .filters .tiles:has(.tier-badge) { grid-template-columns: repeat(auto-fit, minmax(32px, 1fr)); gap: 4px; }
-.filters .tiles:has(.tier-badge) .tile { height: 56px; }
+.filters .tiles:has(.tier-badge) .tile { height: 67px; }
 .filters .tiles:has(.tier-badge) .tile .count { right: 4px; }
 .filters .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp2); }
 .filters .swatch { display: grid; justify-items: center; gap: 6px; padding: var(--sp2) 2px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); font-size: var(--f13); font-weight: 600; }
@@ -237,10 +237,9 @@ tbody tr:hover { background: var(--raised); }
 .card-specs.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .card-specs dt { color: var(--muted); font-size: var(--f13); }
 .card-specs dd { margin: 0; overflow-wrap: anywhere; }
-/* Dark text on every tier but F, where white reads better on the deep purple. */
 .tier-badge { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; font-size: 12px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; vertical-align: middle; color: #111; }
 .tier-bg-A { background: #6cced1; } .tier-bg-B { background: #638aff; } .tier-bg-C { background: #efcc00; }
-.tier-bg-D { background: #eb9800; } .tier-bg-E { background: #e6416f; } .tier-bg-F { background: #8a427e; color: #fff; }
+.tier-bg-D { background: #eb9800; } .tier-bg-E { background: #e6416f; } .tier-bg-F { background: #8a427e; }
 /* Graph paper: thin grey lines on a plain ground. */
 .spark-box { padding: var(--sp2); border: 1px solid var(--line); border-radius: var(--radius); background-color: var(--panel);
   background-image: linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px);
