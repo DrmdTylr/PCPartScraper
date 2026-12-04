@@ -19,6 +19,9 @@ export const alternate: Shop = {
     storage: at('SSD/M-2-SSD', 'SSD/SATA-SSD', 'Festplatten/SATA-Festplatten'),
     gpu: at('Grafikkarten'),
     psu: at('Netzteile'),
+    // Air and all-in-one water coolers are on one page.
+    cooler: at('CPU-K%C3%BChler'),
+    case: at('PC-Geh%C3%A4use'),
   },
   parse(html, url, category) {
     const $ = load(html)

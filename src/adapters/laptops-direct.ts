@@ -19,6 +19,8 @@ export const laptopsDirect: Shop = {
     storage: at('storage/ssd', 'storage/internal-hard-drives/3-5-inch'),
     gpu: at('components/graphics-cards'),
     psu: at('components/psu-power-supplies'),
+    cooler: at('components/cpu-cooler/processor-liquid-cooling-system', 'components/cpu-cooler/processor-cooler'),
+    case: at('components/pc-cases'),
   },
   parse(html, url, category) {
     const $ = load(html)

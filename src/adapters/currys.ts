@@ -20,7 +20,7 @@ export function nextStart(hrefs: (string | undefined)[], pageUrl: string): strin
 
 type Datalayer = { name?: string; ean?: string[]; availability?: { availabilityStatus?: string; availabilityType?: string }[] }
 
-function currys(o: Pick<Shop, 'id' | 'name' | 'country' | 'host' | 'currency' | 'vat'> & { storage: string[] }): Shop {
+function currys(o: Pick<Shop, 'id' | 'name' | 'country' | 'host' | 'currency' | 'vat'> & { storage: string[]; cooler: string[]; case: string[] }): Shop {
   const at = (path: string) => [`https://${o.host}/computing/components-and-upgrades/${path}`]
   return {
     ...o,
@@ -34,6 +34,8 @@ function currys(o: Pick<Shop, 'id' | 'name' | 'country' | 'host' | 'currency' | 
       storage: o.storage.map((p) => `https://${o.host}/computing/${p}`),
       gpu: at('graphics-cards'),
       psu: at('power-supplies'),
+      cooler: o.cooler.flatMap(at),
+      case: o.case.flatMap(at),
     },
     parse(html, url, category) {
       const $ = load(html)
@@ -77,10 +79,13 @@ function currys(o: Pick<Shop, 'id' | 'name' | 'country' | 'host' | 'currency' | 
 export const currysUk = currys({
   id: 'currys-uk', name: 'Currys UK', country: 'GB', host: 'www.currys.co.uk', currency: 'GBP', vat: 0.2,
   storage: ['data-storage/solid-state-hard-drives/internal-ssd', 'components-and-upgrades/internal-hard-drives'],
+  // Its menu links only the whole fans-and-coolers page; fans and paste on it are left out by scope.
+  cooler: ['pc-fans-and-coolers'], case: ['pc-cases'],
 })
 
 /** Read through the browser extension (T-076). Currys.ie has no internal-SSD page; external SSDs are left out by scope. */
 export const currysIe = currys({
   id: 'currys-ie', name: 'Currys.ie', country: 'IE', host: 'www.currys.ie', currency: 'EUR', vat: 0.23,
   storage: ['data-storage/solid-state-hard-drives', 'components-and-upgrades/internal-hard-drives'],
+  cooler: ['pc-fans-and-coolers/aio-coolers', 'pc-fans-and-coolers/cpu-fans'], case: ['tower-cases'],
 })

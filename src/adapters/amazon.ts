@@ -58,12 +58,16 @@ function amazon(s: Setup): Shop {
 
 export const amazonUk = amazon({
   id: 'amazon-uk', name: 'Amazon.co.uk', country: 'GB', host: 'www.amazon.co.uk', currency: 'GBP', vat: 0.2,
-  nodes: { cpu: ['430515031'], motherboard: ['430512031'], ram: ['430511031'], storage: ['430505031', '430502031'], gpu: ['430500031'], psu: ['430514031'] },
+  nodes: { cpu: ['430515031'], motherboard: ['430512031'], ram: ['430511031'], storage: ['430505031', '430502031'], gpu: ['430500031'], psu: ['430514031'],
+    // Its Fans & Cooling node (430499031) shows household fans, and its CPU cooler node is not known yet (T-150).
+    case: ['430498031'] },
 })
 
 export const amazonDe = amazon({
   id: 'amazon-de', name: 'Amazon.de', country: 'DE', host: 'www.amazon.de', currency: 'EUR', vat: 0.19,
-  nodes: { cpu: ['430177031'], motherboard: ['430172031'], ram: ['430178031'], storage: ['14076205031'], gpu: ['430161031'], psu: ['430176031'] },
+  nodes: { cpu: ['430177031'], motherboard: ['430172031'], ram: ['430178031'], storage: ['14076205031'], gpu: ['430161031'], psu: ['430176031'],
+    // Prozessorlüfter and Wasserkühlung; the second also holds custom-loop parts, which derive/specs.ts leaves out.
+    cooler: ['430204031', '430205031'], case: ['430174031'] },
   // Amazon.de otherwise shows prices converted to the visitor's currency.
   headers: { cookie: 'i18n-prefs=EUR' },
 })

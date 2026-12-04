@@ -19,6 +19,9 @@ export const scan: Shop = {
     storage: at('solid-state-drives', 'hard-drives-internal'),
     gpu: at('gpu-nvidia-gaming', 'gpu-amd-gaming'),
     psu: at('power-supplies'),
+    // Air and all-in-one coolers, with fans, paste and server coolers that derive/specs.ts leaves out. cooling-water is custom-loop parts.
+    cooler: at('cooling-air'),
+    case: at('cases'),
   },
   parse(html, url, category) {
     const $ = load(html)

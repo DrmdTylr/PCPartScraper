@@ -19,6 +19,9 @@ export const overclockers: Shop = {
     storage: at('computer-storage'),
     gpu: at('graphics-cards'),
     psu: at('pc-power-supplies'),
+    // Coolers and cases sit outside pc-components.
+    cooler: ['https://www.overclockers.co.uk/air-cooling/coolers/cpu-air-coolers', 'https://www.overclockers.co.uk/air-cooling/coolers/all-in-one-coolers'],
+    case: ['https://www.overclockers.co.uk/cases-and-modding/pc-cases'],
   },
   parse(html, url, category) {
     const $ = load(html)

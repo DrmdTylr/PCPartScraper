@@ -19,6 +19,8 @@ export const paradigit: Shop = {
     storage: at('storage/solid-state-drives-ssd', 'storage/internal-hard-drives'),
     gpu: at('components/graphics-cards'),
     psu: at('components/power-supplies'),
+    cooler: at('components/cpu-coolers'),
+    case: at('components/cases'),
   },
   parse(html, url, category) {
     const $ = load(html)

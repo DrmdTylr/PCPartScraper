@@ -240,8 +240,10 @@ export function inScope(category: Category, title: string, specs: Specs): boolea
       return specs.wattage !== null && !/ohne netzteil/i.test(title) && isPowerSupplyUnit(title)
         && !/\b(kompatibel mit|compatible with|replacement for|for) (dell|lenovo|hp|acer|fujitsu)\b|optiplex|thinkcentre|prodesk/i.test(title)
     case 'cooler':
-      // A processor cooler, not paste, fans, mounting kits, custom-loop parts or coolers for cards, laptops and RAM.
-      return specs.type !== null && isCooler(title) && !isWholePc(title)
+      // Listings come from the shops' cooler pages, whose titles are often only maker and model ("ARCTIC Freezer 36 -
+      // Black"): any is a cooler unless it reads as paste, a fan, a mounting kit, a custom-loop part or a cooler for a
+      // card, a laptop or memory.
+      return isCooler(title) && !isWholePc(title)
     case 'case':
       return isCase(title) && !isWholePc(title)
   }
@@ -255,31 +257,65 @@ const NOT_A_COOLER = new RegExp([
   '\\btubing\\b', 'schlauch', 'coolant', 'k(ü|ue)hlfl(ü|ue)ssigkeit', '\\bd5\\b', '\\bddc\\b', 'pump(?:e|en)?[ /-]?(?:res|top)', 'radiator only',
   '\\bgpu\\b', 'graphics card', 'grafikkarte', '\\bvga\\b', '\\bm\\.2\\b', '\\bm2 (?:ssd|nvme)', '\\bssd\\b', '\\bram\\b', 'memory', 'laptop', 'notebook', 'cooling pad',
   '\\bvrm\\b', 'chipset', 'raspberry', '\\bps5\\b', 'lcd (?:screen|display) (?:upgrade|kit|module)', 'screen kit', 'display kit',
+  // Noctua's fans are NF-, its coolers NH- and NL-; fans also come in packs.
+  '\\bnf-[a-z]\\d', '\\b\\d-pack\\b', 'fan pack', 'triple pack',
+  // Room fans, which an Amazon cooling page also shows.
+  'tower fan', 'pedestal', 'oscillat', 'desk fan', 'heater',
 ].join('|'), 'i')
 const COOLER_ITSELF = /cooler|k(ü|ue)hler|k(ü|ue)hlung|\baio\b|all[ -]in[ -]one|liquid|heat ?sink|k(ü|ue)hlk(ö|oe)rper|cpu[ -]?(?:fan|l(ü|ue)fter)/i
+/** Words only a cooler's title has, besides naming it: a tower, heatpipes, a radiator. */
+const COOLER_SIGN = new RegExp(`${COOLER_ITSELF.source}|tower|heat ?pipes?|heatpipes?|low[ -]profile|top[ -]?(?:flow|blow)|\\bradiator\\b|radiator`, 'i')
+/** A socket of any age, to tell a cooler for old or server sockets only (LGA 775, SP5) from one for the four tracked. */
+const ANY_SOCKET = /\b(?:lga\s?-?\d{3,4}x*|am[2-5]\+?|fm[12]\+?|sp[3-6]|s?tr(?:x)?4|tr5|sockel \d{3,4})\b/i
 /**
- * Coolers are often sold "with thermal paste" or "for AM5 and LGA 1700", so a word for something else only rules a title
- * out when it comes before any word for the cooler itself, as in "Thermal paste for CPU coolers" or "GPU cooler".
+ * Shops' cooler pages also hold paste, pads, fans, clips and server coolers, and many titles are only maker and model.
+ * A title is a cooler when it says it is one (cooler, AIO, heatsink, tower, heatpipes, radiator), unless a word for
+ * something else comes first ("Thermal paste for CPU coolers", "GPU cooler") or the only sockets it names are ones the
+ * site does not track. Coolers are often sold "with thermal paste" or "for AM5", which does not count against them.
+ * Titles that say nothing (Paradigit's "ARCTIC Freezer 36 - Black") come on through the catalogue, which skips this.
  */
-export function isCooler(title: string): boolean {
+export function isCooler(name: string): boolean {
+  // The maker "EK Water Blocks" is not a water block.
+  const title = name.replace(/\bek[ -]?water ?blocks\b/gi, 'EK')
+  if (!COOLER_SIGN.test(title)) return false
+  // Coolers for rack servers ("1U Server", EPYC, Xeon).
+  if (/\b[1-4]u\b|\bserver\b|\bepyc\b|\bxeon\b|threadripper/i.test(title)) return false
+  if (ANY_SOCKET.test(title) && !socketsSaid(title) && !/\bintel\b.*\bamd\b|\bamd\b.*\bintel\b/i.test(title.replace(ANY_SOCKET, ''))) return false
   const other = title.search(NOT_A_COOLER)
   if (other < 0) return true
   const unit = title.search(COOLER_ITSELF)
   return unit >= 0 && unit < other
 }
 
-/** A case: named as one, and not a part for one (fans, panels, filters, risers, stands, bags) named before it. */
-// On a shop's case page, a title naming a board size ("Mini-ITX Desktop") is a case.
-const CASE_ITSELF = /\bcase\b|geh(ä|ae)use|\bchassis\b|tower\b|\bcube\b|\bhtpc\b|\bdesktop\b|\b(?:e-?|micro[ -]?|m-?)?atx\b|mini[ -]?itx|\bitx\b/i
-const CASE_ACCESSORY = /\b(?:fans?|l(ü|ue)fter\w*|side panel|seitenteil|panel kit|glass panel|front panel|dust filter|staubfilter|riser|bracket|halterung|stand|feet|f(ü|ue)(ß|ss)e|handle|griff|cable|kabel|light strip|led strip|bag|tasche|carry|carrying|hard ?case|cover|abdeckung|shroud|mount|upgrade kit|vertical gpu|psu cover|io shield)\b/i
+const CASE_ITSELF = /\bcase\b|geh(ä|ae)use?\b|\bchassis\b|tower\b|\bcube\b|\bhtpc\b|\bdesktop\b|\bsff\b|small form factor|\b(?:e-?|micro[ -]?|m-?|xl-?)?atx\b|mini[ -]?itx|\bitx\b/i
+const CASE_ACCESSORY = new RegExp([
+  'case fans?', 'fans?', 'l(ü|ue)fter\\w*', 'side panel', 'seitenteil', 'panel kit', 'glass panel', 'front panel', 'dust filter', 'staubfilter',
+  'riser', 'bracket', 'halterung', 'stand', 'feet', 'f(ü|ue)(ß|ss)e', 'handle', 'griff', 'cables?', 'kabel', 'extension', 'extender', 'light strips?',
+  'led strips?', 'bag', 'tasche', 'carry', 'carrying', 'hard ?case', 'cover', 'abdeckung', 'shroud', 'mount(?:ing)?', 'kit', 'vertical gpu',
+  'psu cover', 'io shield', 'i/o module', 'module', 'lcd', 'screen', 'touchscreen', 'display', 'holder', 'switch', 'adapter', 'cage', 'converter',
+  'tray', 'splitter', 'hub', 'controller', 'toolkit', 'screwdriver', 'sleeve', 'cabinet', 'shelf',
+].map((w) => `\\b${w}\\b`).join('|') + '|geh(ä|ae)usel(ü|ue)fter', 'i')
+/**
+ * A case, from a shop's case page. Those pages also hold fans, risers, screens, cables, drive cages and cabinets, and
+ * many titles are only maker and model ("Montech XR - Black"). A title that names no case word is a case only when it
+ * names nothing else either. One that does (a board size, tower, chassis) is a case unless its first part, before the
+ * first comma, is a part for one with no case word before it ("Arctic P12 Case Fan", "Vertical GPU Mounting Kit"), or it
+ * is a part "for" a case ("Walnut Front Panel for A3 Chassis"). Later parts list what a case comes with ("4x Fans,
+ * ARGB Strip"). Laptop bags, drive enclosures, NAS boxes and rack chassis are left out.
+ */
 export function isCase(title: string): boolean {
-  if (/\bfor (?:laptops?|notebooks?|ipad|tablet|phone|iphone|camera|ssd|hdd|nas|raspberry|nintendo|switch|xbox|ps5)\b|laptop|notebook|\bnas\b|\bdrive enclosure\b|festplattengeh(ä|ae)use|\bexternal\b|\bextern\b|\b\d-bay\b|rack ?mount|\b19"|\b\d+u\b/i.test(title)) return false
-  // "Case fan" names a fan, so its "case" does not count; the length is kept, so positions still line up.
-  const unit = title.replace(/\bcase\s+fans?\b|geh(ä|ae)usel(ü|ue)fter/gi, (m) => '#'.repeat(m.length)).search(CASE_ITSELF)
-  if (unit < 0) return false
-  const accessory = title.search(CASE_ACCESSORY)
-  // "Case with 3 fans" and "Midi Tower inkl. 3 Gehäuselüfter" are cases; "Case fan" and "Side panel for the X case" are not.
-  return accessory < 0 || unit < accessory
+  if (/\bfor (?:laptops?|notebooks?|ipad|tablet|phone|iphone|camera|ssd|hdd|nas|raspberry|nintendo|switch|xbox|ps5)\b|laptop|notebook|\bdrive enclosure\b|festplattengeh(ä|ae)use|\bexternal\b|\bextern\b|\b\d-bay\b|rack ?mount|\b19"|\b\d+u\b/i.test(title)) return false
+  // A NAS box is not a case; a case built for one ("Jonsbo N6 NAS mATX Case") is.
+  if (/\bnas\b(?! (?:(?:e-?|m-?|micro[ -]?)?atx |mini[ -]?itx |itx )?(?:case|geh(ä|ae)use|chassis|tower))/i.test(title)) return false
+  // A "case fan" names a fan, so its "case" does not count; the length is kept, so positions still line up.
+  const masked = title.replace(/\bcase\s+fans?\b|geh(ä|ae)usel(ü|ue)fter/gi, (m) => '#'.repeat(m.length))
+  if (masked.search(CASE_ITSELF) < 0) return !CASE_ACCESSORY.test(title)
+  if (/\b(?:for|für|compatible with|kompatibel mit)\b[^,]*\b(?:case|chassis|geh(ä|ae)use|dark base|light base|lancool|o11)\b/i.test(title)) return false
+  const first = title.split(/,|\s[-–|]\s/)[0]!
+  const accessory = first.search(CASE_ACCESSORY)
+  // "Case with 3 fans" and "Midi Tower inkl. 3 Gehäuselüfter" are cases, and so is "MasterFrame 360 Stage LCD Chassis".
+  const unit = masked.slice(0, first.length).search(CASE_ITSELF)
+  return accessory < 0 || (unit >= 0 && unit < accessory) || /\b(?:case|chassis|geh(ä|ae)use|tower)\s*$/i.test(first)
 }
 /** A built PC names a processor and memory or a card; coolers and cases name sockets and card lengths, not models. */
 export function isWholePc(title: string): boolean {

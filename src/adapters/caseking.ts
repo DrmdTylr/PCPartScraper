@@ -22,6 +22,9 @@ export const caseking: Shop = {
     storage: at('drives'),
     gpu: at('graphics-cards'),
     psu: at('power-supplies'),
+    // Coolers and cases sit outside pc-components.
+    cooler: ['https://www.caseking.de/en/aircooling/coolers/cpu-coolers', 'https://www.caseking.de/en/liquid-cooling/sets-and-bundles/aio-liquid-coolers'],
+    case: ['https://www.caseking.de/en/cases-and-modding/pc-cases'],
   },
   parse(html, url, category) {
     const $ = load(html)

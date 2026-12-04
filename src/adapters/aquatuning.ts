@@ -18,6 +18,8 @@ export const aquatuning: Shop = {
     motherboard: at('mainboards'),
     gpu: at('grafikkarten'),
     psu: at('netzteile'),
+    cooler: ['https://www.aquatuning.com/luftkuehlung/cpu-luftkuehler/', 'https://www.aquatuning.com/wasserkuehlung/all-in-one/all-in-one-cpu/'],
+    case: at('gehaeuse'),
   },
   parse(html, url, category) {
     const $ = load(html)

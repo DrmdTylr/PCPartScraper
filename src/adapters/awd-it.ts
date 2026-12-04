@@ -19,6 +19,8 @@ export const awdIt: Shop = {
     storage: [...at('solid-state-drives-ssd'), ...at('hard-disk-drives')],
     gpu: at('graphics-cards'),
     psu: at('power-supplies'),
+    cooler: [...at('cooling-silencing/cpu-coolers'), ...at('water-cooling/complete-kits')],
+    case: at('cases'),
   },
   parse(html, url, category) {
     const $ = load(html)
