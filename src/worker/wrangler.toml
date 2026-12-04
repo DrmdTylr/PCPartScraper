@@ -11,4 +11,4 @@ SITE_URL = "https://drmdtylr.github.io/PCPartScraper/"
 [[d1_databases]]
 binding = "DB"
 database_name = "part-prices"
-database_id = "REPLACE_AFTER_CREATE"
+database_id = "be9e07d7-a0c8-4dbc-b941-592ddb779906"

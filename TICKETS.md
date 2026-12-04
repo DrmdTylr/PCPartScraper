@@ -12,7 +12,6 @@ Read at the start of every prompt and checked again before the reply ends.
 ## In progress
 
 - [ ] T-012 Browser extension for the shops that refuse the scraper. Plan agreed 03 Dec: pages the owner opens plus a "Visit my list" button, Chrome/Edge MV3, a local ingest server that runs the adapters; first shops Caseking, Mindfactory, Currys.ie, Currys UK, Box, Newegg UK. Done when T-073, T-074 and T-076 are done (Newegg UK, Mindfactory and Box dropped: T-078, T-134).
-- [ ] T-120 Accounts and tracked lists. Owner's plan, 04 Dec: the owner and a few invited people log in and each keep their own lists of tracked parts, with target prices and their own Discord alerts. The login replaces the shared unlock code. Accounts and lists are kept on Cloudflare's free tier (a Worker with a D1 database), which the owner chose on 04 Dec. Done when T-121 to T-127 are done (built and tested 04 Dec) and the site is live with logins (T-145).
 
 ## Open
 
@@ -36,7 +35,6 @@ Read at the start of every prompt and checked again before the reply ends.
 ##### Accounts and tracked lists
 
 - [ ] T-128 **(ask)** Login mail: the Worker sends login links through Resend when it has a `RESEND_API_KEY` secret. Resend's free tier sends to any address only from a domain verified with it; without one it sends only to the address the Resend account was made with. Make a Resend account and choose a domain to send from, or keep making links with `npm run accounts -- link <email>` (docs/accounts.md). The Cloudflare token and account id are already in `.env`.
-- [ ] T-145 **(ask)** Go live with accounts (docs/accounts.md, "Set it up"): with the owner's OK, create the D1 database and its tables on Cloudflare, give the Worker its secrets (the data key and a new admin token), deploy it, add `WORKER_URL`, `VITE_API_URL` and `ADMIN_TOKEN` to `.env`, invite the owner, and publish. From that publish on, the live site asks for an email instead of the unlock code. Check a login on PC and phone, a tracked part, and that the next scheduled run logs `list alerts:`.
 
 ##### Builds
 
@@ -59,6 +57,7 @@ Read at the start of every prompt and checked again before the reply ends.
 ### 05 Dec
 
 - [ ] T-006 Confirm the first real Discord drop alerts arrive and look right. The quiet period ends 04 Dec 22:27 UTC, so the 00:07 run on 05 Dec is the first that can send; 25 falls of 10% or more qualified on 04 Dec afternoon. Check `alerts sent:` in data/logs/2026-12.log.
+- [ ] T-146 Accounts went live 04 Dec (T-145). Check that the owner logged in on PC and phone with the login link, that tracking a part works on the live site, and that the first scheduled run after it logs `list alerts:` in data/logs/2026-12.log (not `list alerts not sent`).
 
 ### 06 Dec
 
@@ -70,6 +69,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-145 Accounts are live: D1 database `part-prices` (Western Europe) with its tables, the Worker at https://part-prices.drmdtylr.workers.dev with its data key and a new admin token, `WORKER_URL`, `VITE_API_URL` and `ADMIN_TOKEN` in `.env`, the owner invited, and the site published with the login screen (6,189 products). Checked on the live Worker: the published page may call only the Worker, the Worker answers only the site's origin (another origin gets 403), a link logs in and gives the current data key, a used link is refused and log out ends the session. The owner's first login link is in `.env` as `LOGIN_LINK` (made 19:53 UTC; it works once, within 15 minutes). (04 Dec)
+- [x] T-120 Accounts and tracked lists: built and tested (T-121 to T-127) and live (T-145). (04 Dec)
 - [x] T-127 Drops page: "Only my tracked parts" (shown when logged in, remembered in the browser) limits the list to tracked parts and today's watch matches; tracked parts carry a Tracked badge there. Checked with a browser test. (04 Dec)
 - [x] T-126 Alerts for tracked parts (`src/pipeline/list-alerts.ts`, run from `src/cycle.ts` once `WORKER_URL` and `ADMIN_TOKEN` are set): each person's webhook gets a tracked part's in-stock fall of more than 5% in 24 hours, and any shop at or under an item's target. Watches post only matches under their target, because a broad filter would otherwise post most of a category. Each fall or crossing is posted once; back over the target and under again is posted again; a part in two lists is posted once; without a webhook nothing is posted and the backlog is not sent later; one broken webhook does not stop the others. The owner's channel is unchanged. Checked with 7 tests. (04 Dec)
 - [x] T-125 My lists page (`#/lists`, in the menu when logged in): each list's parts and watches with today's best price and shop, the target, a Below target badge and a small price graph; a watch shows how many parts match and the five cheapest. Lists can be renamed and deleted, targets edited and items removed. On a phone each item is a block. Checked with browser tests and screenshots at 1440 and 360px. (04 Dec)
