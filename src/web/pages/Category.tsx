@@ -73,8 +73,8 @@ export function CategoryPage({ data, reload, category, query: text }: PageProps 
           {value && <span className="muted num" role="status">{cards.length} of {total} parts</span>}
           {narrow && <button type="button" onClick={() => dialog.current?.showModal()}>Filters</button>}
           <label className="sort">Sort by <select value={query.sort} onChange={(e) => go({ ...query, page: 1, sort: e.target.value })}>
-              <option value="price">Lowest price</option><option value="-price">Highest price</option><option value="-drop">Biggest 30 day drop</option>
-              <option value="name">Name</option><option value="-shops">Most shops</option>{unit && <option value="perUnit">{unit}</option>}
+              <option value="-shops">Most popular</option><option value="price">Lowest price</option><option value="-price">Highest price</option>
+              <option value="-drop">Biggest 30 day drop</option><option value="name">Name</option>{unit && <option value="perUnit">{unit}</option>}
               {!["price", "-price", "-drop", "name", "-shops", ...(unit ? ["perUnit"] : [])].includes(query.sort) && <option value={query.sort}>Other</option>}
             </select></label>
           <form role="search" className="find" onSubmit={(e) => { e.preventDefault(); go({ ...query, page: 1, q: typed.trim() }) }}>

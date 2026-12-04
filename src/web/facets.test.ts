@@ -92,6 +92,13 @@ test('a stale or out of stock part has no price and sorts last', () => {
   assert.deepEqual(ids(sortRows(r, 'price')), ['2', '1'])
   assert.deepEqual(ids(sortRows(r, '-price')), ['2', '1'])
 })
+test('most popular is the default: most shops first, then the cheapest', () => {
+  assert.equal(emptyQuery().sort, '-shops')
+  assert.equal(toQuery(emptyQuery()), '')
+  const two = (id: string, price: number) => product(id, { offers: [offer({ price }), offer({ shop: 'b', sku: '2', price })] })
+  const r = rows(product('one', { offers: [offer({ price: 100 })] }), two('dear', 50000), two('cheap', 20000))
+  assert.deepEqual(ids(sortRows(r, emptyQuery().sort)), ['cheap', 'dear', 'one'])
+})
 test('price per unit', () => {
   const [r] = toRows([product('1', { category: 'storage', specs: { capacity: 2000 } })], manifest, NOW)
   assert.equal(r?.perUnit, 5000)

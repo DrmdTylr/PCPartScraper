@@ -19,10 +19,12 @@ export type Query = {
   page: number
 }
 export const SORTS = ['price', 'name', 'perUnit', 'drop', 'shops'] as const
+/** Most popular: carried by the most shops. */
+export const DEFAULT_SORT = '-shops'
 const COMMON_CHOICES = ['shop', 'country']
 
 export const emptyQuery = (): Query =>
-  ({ q: '', choices: {}, ranges: {}, stock: false, low: false, misc: false, drop: null, sort: 'price', page: 1 })
+  ({ q: '', choices: {}, ranges: {}, stock: false, low: false, misc: false, drop: null, sort: DEFAULT_SORT, page: 1 })
 
 /** The options the part was put in when the site was published; none if it could not be placed. */
 function valuesOf(r: Row, key: string): string[] {
@@ -112,7 +114,9 @@ export function sortRows(rows: Row[], sort: string, window: Window = '30d'): Row
       : SORTS.includes(key as never) ? r.price : numberOf(r, key)
   return rows.map((r) => [r, value(r)] as const).sort(([a, x], [b, y]) => {
     if (x === null || y === null) return x === y ? byName(a, b) : x === null ? 1 : -1
-    return (down ? y - x : x - y) || byName(a, b)
+    // Parts in as many shops: the cheapest first.
+    const cheaper = key === 'shops' ? (a.price ?? Infinity) - (b.price ?? Infinity) || 0 : 0
+    return (down ? y - x : x - y) || cheaper || byName(a, b)
   }).map(([r]) => r)
 }
 
@@ -125,7 +129,7 @@ export function toQuery(query: Query): string {
   if (query.low) p.set('low', '1')
   if (query.misc) p.set('misc', '1')
   if (query.drop) p.set('drop', query.drop.join(':'))
-  if (query.sort !== 'price') p.set('sort', query.sort)
+  if (query.sort !== DEFAULT_SORT) p.set('sort', query.sort)
   if (query.page > 1) p.set('page', String(query.page))
   return p.toString()
 }

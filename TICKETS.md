@@ -4,6 +4,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 **How it works:**
 - Start of a prompt: pick the ticket the prompt is about, or the top open one if the prompt says "next". Move it to **In progress**.
+- Keep **Open** sorted by ticket number, lowest first; put a new ticket in its place by number.
 - End of a prompt: tick finished tickets and move them to **Done** with the date. Add a ticket for anything new that needs doing, such as follow-ups, bugs found or questions for the user.
 - A ticket that cannot be done before a given day goes under **Waiting on a date**, below a heading for that day.
 - One line per ticket: `T-NNN`, then what "done" means. Tickets marked **(ask)** need the user's OK first.
@@ -14,13 +15,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
-- [ ] T-103 The Athlon 3000G (Amazon.co.uk and Amazon.de, ASIN B0CKTV98PJ) is named just "AMD": CPU names that cpuModel does not read (Athlon, and maybe Pentium/Celeron) lose their line and model number. Name it "AMD Athlon 3000G".
-- [ ] T-104 **(ask)** Shop product-page specs (T-099) fill only the part page. Let the filters use them too, so a part a shop describes lands in the Cores, Clock, Wi-Fi etc. filters; check the misc list does not grow from odd shop wording.
-- [ ] T-105 **(ask)** Product pages are read 25 per shop per run, only for parts the catalogue does not match, so the shop-only parts (about 4,000) take weeks to fill. Raise the limit for the non-Amazon shops (Amazon stays at 25, docs/terms-review.md)?
-- [ ] T-106 AWD-IT and Paradigit have no product-page reader, so their parts get no barcode or specs from pages. Add parseProduct for both, with their spec tables.
-- [ ] T-093 Drive names keep title scraps after a join: "Samsung 4TB 2.5\" SSD 870 EVO in", "Lexar 1TB 2.5\" SSD 2", "WD Red Plus NAS-", "WD Red Plus WD120EFGX Hard", "870 Evo" beside "870 EVO". Strip trailing filler words, bare numbers and dashes, and pick one casing per line name.
-- [ ] T-089 Two Prime cards sit inside TUF products, put there by the catalogue match before T-087/T-088: Amazon.co.uk's "ASUS Prime Radeon RX 9070 OC Edition … EVO" (B0FMS9XQF7) in the RX 9070 TUF Gaming OC, and Paradigit's "ASUS Prime Radeon RX 9060 XT O16G" in the RX 9060 XT TUF Gaming OC. Find why they match and keep a card's line (Prime, TUF, Dual) apart.
-- [ ] T-090 **(ask)** 47 repeated version labels are left (24 memory, 20 card, 3 drive), all of two kinds the joins keep apart on purpose: one shop lists the version twice under two of its own numbers (Scan's two "Swift Triple Fan Gaming" listings), or two catalogue parts with different part numbers read alike (Corsair Vengeance RGB 2x16GB 6000 CL36 has three, revisions of one kit). Show the part number in the label when two versions read alike, or leave them?
 - [ ] T-074 Caseking through the extension: samples, adapter, tests, one visit pass; owner's OK before its first publish.
 - [ ] T-075 Mindfactory through the extension (as T-074).
 - [ ] T-076 Currys.ie and Currys UK through the extension (as T-074).
@@ -29,6 +23,14 @@ Read at the start of every prompt and checked again before the reply ends.
 - [ ] T-079 CompuMail and ComputerUniverse through the extension (after T-074 to T-078).
 - [ ] T-081 **(ask)** Extension shops are read only when the owner browses or clicks "Visit my list", so their prices age. The site already greys prices not seen for 24 hours and leaves them out of drops. Is that enough, or should they be hidden after some days?
 - [ ] T-082 **(ask)** Register the "PC part prices ingest" logon task (`scripts/schedule-ingest.ps1`), or keep starting the server by hand with `npm run ingest`. Then load `extension/` unpacked and paste the token (`extension/README.md`).
+- [ ] T-089 Two Prime cards sit inside TUF products, put there by the catalogue match before T-087/T-088: Amazon.co.uk's "ASUS Prime Radeon RX 9070 OC Edition … EVO" (B0FMS9XQF7) in the RX 9070 TUF Gaming OC, and Paradigit's "ASUS Prime Radeon RX 9060 XT O16G" in the RX 9060 XT TUF Gaming OC. Find why they match and keep a card's line (Prime, TUF, Dual) apart.
+- [ ] T-090 **(ask)** 47 repeated version labels are left (24 memory, 20 card, 3 drive), all of two kinds the joins keep apart on purpose: one shop lists the version twice under two of its own numbers (Scan's two "Swift Triple Fan Gaming" listings), or two catalogue parts with different part numbers read alike (Corsair Vengeance RGB 2x16GB 6000 CL36 has three, revisions of one kit). Show the part number in the label when two versions read alike, or leave them?
+- [ ] T-093 Drive names keep title scraps after a join: "Samsung 4TB 2.5\" SSD 870 EVO in", "Lexar 1TB 2.5\" SSD 2", "WD Red Plus NAS-", "WD Red Plus WD120EFGX Hard", "870 Evo" beside "870 EVO". Strip trailing filler words, bare numbers and dashes, and pick one casing per line name.
+- [ ] T-103 The Athlon 3000G (Amazon.co.uk and Amazon.de, ASIN B0CKTV98PJ) is named just "AMD": CPU names that cpuModel does not read (Athlon, and maybe Pentium/Celeron) lose their line and model number. Name it "AMD Athlon 3000G".
+- [ ] T-104 **(ask)** Shop product-page specs (T-099) fill only the part page. Let the filters use them too, so a part a shop describes lands in the Cores, Clock, Wi-Fi etc. filters; check the misc list does not grow from odd shop wording.
+- [ ] T-105 **(ask)** Product pages are read 25 per shop per run, only for parts the catalogue does not match, so the shop-only parts (about 4,000) take weeks to fill. Raise the limit for the non-Amazon shops (Amazon stays at 25, docs/terms-review.md)?
+- [ ] T-106 AWD-IT and Paradigit have no product-page reader, so their parts get no barcode or specs from pages. Add parseProduct for both, with their spec tables.
+- [ ] T-108 Set up and troubleshoot the Discord server: the channel and webhook the alerts post to are in place, the webhook URL is set where the run reads it, and a test drop alert and a misc summary (`src/pipeline/alerts.ts`, `src/pipeline/misc.ts`) both arrive. If none arrive, find out why from the run log and fix it. Closes T-006 once an alert has come through.
 
 
 ## Waiting on a date
@@ -50,6 +52,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-109 Category pages sort by "Most popular" (most shops) unless another order is chosen; parts in as many shops come cheapest first. It is first in the Sort by list, replacing "Most shops". Checked with the type check, 547 tests and 42 browser tests. Published 04 Dec. (04 Dec)
 - [x] T-107 Drops table: Now and Was are separate columns, each in euro with the shop's pounds below where it sells in pounds; every column is left-aligned; a click anywhere in a heading cell sorts by it. Checked with a screenshot, the type check and 42 browser tests. Published 04 Dec. (04 Dec)
 - [x] T-099 Part page specs fill from the shops' product pages: Alternate, Amazon.co.uk/.de, Aquatuning, Laptops Direct, Overclockers and Scan keep each page's specification table, read in English and German into the site's fields (cores, threads, clocks, caches, TDP, chipset, memory, outputs, efficiency, modularity and more), and fill only what the catalogue and titles left blank, after the joins, so no part is joined, split or refiltered. CPU titles also give cores, threads, both clocks and TDP. Product information gains Variant (the maker's variant, else the version label), EAN and UPC (from the catalogue, listings and pages, one a line), and Model falls back to a page's model number. Pages read before are read once more for their specs. On the first 25 pages a shop: "Unknown" rows on those parts fell by 41% (CPUs), 24% (boards), 28% (cards), 27% (supplies); the Athlon 3000G now shows 2 cores, 4 threads, 1 MB L2, 35 W and its UPC. Checked with the type check, 546 tests and 42 browser tests. (04 Dec)
 - [x] T-102 Shop pictures sit on their own background: the box takes the colour of the picture's corner, so a grey studio shot has no white frame (cards, part page, drops). The search box follows the theme, has slightly rounded corners and is 1.5 times as wide (330px). Drops is a table with the picture left of the name, sortable by part, shop, price, was and drop. A part opens as a pop-up over the page it came from, which keeps its filters, page and scroll; "Back to ..." , Escape or a click beside it closes it. Checked with screenshots, the type check, 545 tests and 41 browser tests. Published 04 Dec. (04 Dec)
