@@ -16,6 +16,9 @@ export type Part = {
 const SHOP_IDS: Record<string, string> = {
   'overclockers/uk': 'overclockers',
   'alternate/de': 'alternate',
+  // Caseking's numbers (MBAS-657) are the same in its German and Spanish stores.
+  'caseking/de': 'caseking',
+  'caseking/es': 'caseking',
   'paradigit/ie': 'paradigit',
   'scan-computer/uk': 'scan',
   'amazon/uk': 'amazon-uk',
