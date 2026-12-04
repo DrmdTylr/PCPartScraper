@@ -1,10 +1,9 @@
 import { useMemo } from 'react'
 import { isStale } from '../../derive/prices.ts'
-import { landed } from '../../shared/landed.ts'
 import type { Category } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
 import { segments } from '../chart.ts'
-import { formatDay, formatEuro, formatMoney, formatTime, Notice, Price, ShopLink, StaleNote } from '../components/bits.tsx'
+import { formatDay, formatMoney, formatTime, Notice, Price, ShopLink, StaleNote } from '../components/bits.tsx'
 import { PriceChart, type Series } from '../components/PriceChart.tsx'
 import { Title } from '../components/Title.tsx'
 import { useNow } from '../hooks.ts'
@@ -15,7 +14,7 @@ import { priceOf, toRows } from '../rows.ts'
 
 const MAX_SERIES = 8
 
-export function Part({ data, basis, reload, category, id }: PageProps & { category: Category; id: string }) {
+export function Part({ data, reload, category, id }: PageProps & { category: Category; id: string }) {
   const { manifest } = data
   const now = useNow()
   const { value, error } = useAsync(async () => {
@@ -47,11 +46,11 @@ export function Part({ data, basis, reload, category, id }: PageProps & { catego
 
   const p = value.product
   // Cheapest first; versions with no current price last.
-  const versions = toRows(value.versions, manifest, basis, now).map((row) => ({ row }))
+  const versions = toRows(value.versions, manifest, now).map((row) => ({ row }))
     .sort((a, b) => (a.row.price ?? Infinity) - (b.row.price ?? Infinity) || String(a.row.product.version).localeCompare(String(b.row.product.version)))
-  const row = toRows([p], manifest, basis, now)[0]!
+  const row = toRows([p], manifest, now)[0]!
   const offers = [...p.offers].sort((a, b) => Number(isStale(a, now)) - Number(isStale(b, now)) || Number(b.inStock) - Number(a.inStock)
-    || (priceOf(a, manifest, basis) ?? Infinity) - (priceOf(b, manifest, basis) ?? Infinity))
+    || (priceOf(a, manifest) ?? Infinity) - (priceOf(b, manifest) ?? Infinity))
   const low = row.current.find((o) => o.low)?.low
   const since = p.offers.map((o) => o.since).sort()[0]
 
@@ -113,11 +112,11 @@ export function Part({ data, basis, reload, category, id }: PageProps & { catego
         <div className="part-best">
           {row.best ? (
             <div>
-              <div className="small muted">{basis === 'landed' ? 'Best estimate to Ireland' : 'Best price'}</div>
+              <div className="small muted">Best price</div>
               <div className="now"><Price cents={row.price} /></div>
               <div className="small muted">via {shop(row.best.shop)?.name}</div>
             </div>
-          ) : <span className="muted">{basis === 'landed' ? 'No estimate available' : 'No current price in stock'}</span>}
+          ) : <span className="muted">No current price in stock</span>}
           {low && <span className="badge">{low.matches ? 'Matches the lowest' : 'Lowest'} since tracking began ({formatDay(low.since)})</span>}
           {row.best && <ShopLink className="button primary" url={row.best.url} host={shop(row.best.shop)?.host ?? ''}>Open at shop</ShopLink>}
         </div>
@@ -126,19 +125,17 @@ export function Part({ data, basis, reload, category, id }: PageProps & { catego
           <h2 id="shops" className="sr">Shops</h2>
           <div className="table-scroll merchants">
             <table>
-              <thead><tr><th>Shop</th><th>Availability</th><th>Last checked</th><th className="right">To Ireland (estimate)</th><th className="right">Price</th><th><span className="sr">Link</span></th></tr></thead>
+              <thead><tr><th>Shop</th><th>Availability</th><th>Last checked</th><th className="right">Price</th><th><span className="sr">Link</span></th></tr></thead>
               <tbody>
                 {offers.map((o) => {
                   const stale = isStale(o, now)
-                  const estimate = o.price === null ? null : landed(o.price, o.currency, o.lastSeen, manifest.delivery[o.shop], manifest.rates)
                   const s = shop(o.shop)
                   return (
                     <tr key={`${o.shop}${o.sku}`}>
                       <td className="merchant">{s?.name ?? o.shop}</td>
                       <td><span className={`stock ${o.inStock ? 'in' : o.inStock === false ? 'out' : ''}`}>{o.inStock === null ? 'Not stated' : o.inStock ? 'In stock' : 'Out of stock'}</span></td>
                       <td className="small">{stale ? <StaleNote at={o.lastSeen} /> : formatTime(o.lastSeen)}</td>
-                      <td className="right"><span className="m-label small muted">To Ireland: </span>{estimate ? <><Price cents={estimate.total} stale={stale} /><div className="small muted num">{estimate.lines.slice(1).map(([l, v]) => `${l} ${formatEuro(v)}`).join(', ')}</div></> : <span className="muted">Not known</span>}</td>
-                      <td className="right total"><Price cents={priceOf(o, manifest, 'shop')} stale={stale} />{o.currency !== 'EUR' && o.price !== null && <div className="small muted num">{formatMoney(o.price, o.currency)}</div>}</td>
+                      <td className="right total"><Price cents={priceOf(o, manifest)} stale={stale} />{o.currency !== 'EUR' && o.price !== null && <div className="small muted num">{formatMoney(o.price, o.currency)}</div>}</td>
                       <td className="right"><ShopLink className="button primary small-button" url={o.url} host={s?.host ?? ''}>Go to shop</ShopLink></td>
                     </tr>
                   )
@@ -146,7 +143,6 @@ export function Part({ data, basis, reload, category, id }: PageProps & { catego
               </tbody>
             </table>
           </div>
-          <p className="small muted"><a href="#/about">How the estimate to Ireland works</a></p>
         </section>
 
         <section className="panel" aria-labelledby="history">

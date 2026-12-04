@@ -14,7 +14,6 @@ import { Misc } from './pages/Misc.tsx'
 import { Part } from './pages/Part.tsx'
 import { Status } from './pages/Status.tsx'
 import { useRoute } from './route.ts'
-import type { Basis } from './rows.ts'
 import { saved } from './saved.ts'
 import { useTheme } from './theme.ts'
 
@@ -24,11 +23,10 @@ type State =
   | { at: 'open'; data: Data; key: CryptoKey }
   | { at: 'failed'; title: string; detail: string; key: CryptoKey; save: boolean }
 
-export type PageProps = { data: Data; basis: Basis; reload: () => void }
+export type PageProps = { data: Data; reload: () => void }
 
 export function App() {
   const [state, setState] = useState<State>({ at: 'loading' })
-  const [basis, setBasisState] = useState<Basis>(() => (saved.get('basis') === 'landed' ? 'landed' : 'shop'))
   const [theme, setTheme] = useTheme()
   const route = useRoute()
 
@@ -73,10 +71,6 @@ export function App() {
     await forgetKey()
     setState({ at: 'locked' })
   }
-  const setBasis = (b: Basis) => {
-    saved.set('basis', b)
-    setBasisState(b)
-  }
 
   if (state.at === 'loading') return <p className="unlock" role="status">Loading</p>
   if (state.at === 'locked') return <Unlock problem={state.problem} onUnlock={unlock} />
@@ -94,10 +88,10 @@ export function App() {
     )
   }
 
-  const props: PageProps = { data: state.data, basis, reload: () => void open(state.key) }
+  const props: PageProps = { data: state.data, reload: () => void open(state.key) }
   const build = state.data.manifest.buildId
   return (
-    <Shell route={route} basis={basis} onBasis={setBasis} theme={theme} onTheme={setTheme} onLock={() => void lock()} builtAt={state.data.manifest.builtAt}>
+    <Shell route={route} theme={theme} onTheme={setTheme} onLock={() => void lock()} builtAt={state.data.manifest.builtAt}>
       <Boundary key={build + route.page}>
       {route.page === 'drops' && <Drops key={build} {...props} />}
       {route.page === 'category' && <CategoryPage key={build + route.category} {...props} category={route.category} query={route.query} />}

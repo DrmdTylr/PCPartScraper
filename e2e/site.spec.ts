@@ -120,16 +120,6 @@ test('stale and sold out parts say so', async ({ page }) => {
   await expect(page.getByText('No current price in stock')).toBeVisible()
 })
 
-test('estimate to Ireland', async ({ page }) => {
-  await open(page, '#/p/gpu/gpu-steps')
-  await expect(page.getByRole('row', { name: /Ash Parts/ })).toContainText('€568.95')
-  await expect(page.getByRole('row', { name: /Elm Hardware/ })).toContainText('Not known')
-  await page.getByRole('button', { name: 'To Ireland (estimate)' }).click()
-  await expect(page.locator('.part-best')).toContainText('€568.95')
-  await page.reload()
-  await expect(page.locator('.part-best')).toContainText('€568.95')
-})
-
 test('graph: ranges, pointer, keyboard and table', async ({ page }) => {
   await open(page, '#/p/gpu/gpu-steps')
   const graph = page.getByRole('img', { name: /Price history/ })

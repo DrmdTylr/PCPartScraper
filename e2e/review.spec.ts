@@ -40,18 +40,6 @@ test('a price range from a link is kept as it is, moves with the keyboard and cl
   await expect(low).toHaveValue((await low.getAttribute('min'))!)
 })
 
-test('drops on the Ireland basis compare like with like', async ({ page }) => {
-  await open(page)
-  await page.getByRole('button', { name: 'To Ireland (estimate)' }).click()
-  const first = page.locator('.drops li').first()
-  await expect(first).not.toContainText('No current price')
-  await expect(first).toContainText('No estimate')
-  await page.getByRole('button', { name: '30 days' }).click()
-  const ash = page.locator('.drops li', { hasText: 'Ash Parts' })
-  await expect(ash.locator('.now')).toHaveText('€559.00')
-  await expect(ash).toContainText('€568.95')
-})
-
 test('the phone filter drawer keeps focus inside and closes with Escape', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await open(page, '#/c/gpu')

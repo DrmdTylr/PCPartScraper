@@ -1,42 +1,18 @@
 import type { PageProps } from '../App.tsx'
 import { Title } from '../components/Title.tsx'
-import { formatDay, formatMoney } from '../components/bits.tsx'
 
 /** Kept in step with src/shared/spl-tiers.json by hand when the list is refreshed (scripts/spl-tiers.mjs). */
 const SPL_REVISION = '3.0'
 
-export function About({ data }: PageProps) {
-  const { manifest } = data
+export function About(_: PageProps) {
   return (
     <div className="stack">
       <Title>About these prices</Title>
       <section className="panel">
         <h2>Prices and drops</h2>
         <p>Each shop price is the one shown on its listing page, including its own VAT, converted to euro at the European Central Bank rate for the day. Check the shop before you buy.</p>
-        <p>A drop compares one shop's listing with itself, in the shop's own currency, so exchange rates and new shops cannot create one. It must be at least 5 in that currency and in stock before and after. The percentage is the smaller of the fall since the period began and the fall from the usual price over 30 days, so a price raised and then cut does not count.</p>
+        <p>A drop compares one shop's listing with itself, in the shop's own currency, so exchange rates and new shops cannot create one. It must be at least 5 in that currency, more than 5% for the drops page, and in stock before and after. The percentage is the smaller of the fall since the period began and the fall from the usual price over 30 days, so a price raised and then cut does not count.</p>
         <p>"Lowest since tracking began" needs 30 days of history here. It does not mean the lowest the part has ever been.</p>
-      </section>
-      <section className="panel">
-        <h2>Estimate to Ireland</h2>
-        <p>An estimate for one part delivered to Ireland: the shop price, its VAT changed to the Irish 23% where that applies, and delivery. It is not a quote. Shops whose Irish delivery could not be confirmed have no estimate.</p>
-        <div className="table-scroll">
-          <table>
-            <thead><tr><th>Shop</th><th className="right">Delivery</th><th>Basis</th><th>Checked</th></tr></thead>
-            <tbody>
-              {manifest.shops.map((s) => {
-                const d = manifest.delivery[s.id]
-                return (
-                  <tr key={s.id}>
-                    <td>{s.name}</td>
-                    <td className="right num">{d && d.shipping !== null ? formatMoney(d.shipping, s.currency) : 'Not known'}</td>
-                    <td>{d?.note ?? 'Not checked yet'}{d && URL.canParse(d.source) && <> <a href={d.source} target="_blank" rel="noopener noreferrer nofollow">Source</a></>}</td>
-                    <td>{d ? formatDay(d.checked) : ''}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
       </section>
       <section className="panel">
         <h2>Specifications</h2>

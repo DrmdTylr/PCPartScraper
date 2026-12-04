@@ -3,7 +3,6 @@ import { drops, lowest, type Offer, type Point } from '../derive/prices.ts'
 import type { Product } from '../derive/products.ts'
 import type { RunRow } from '../pipeline/store.ts'
 import { encrypt } from '../shared/crypto.ts'
-import type { Delivery } from '../shared/landed.ts'
 import { shardOf } from '../shared/shard.ts'
 import { CATEGORIES, type Category, type Shop } from '../shared/types.ts'
 
@@ -16,7 +15,6 @@ export type Manifest = {
   priceRows: number
   shops: ShopInfo[]
   rates: Record<string, number>
-  delivery: Record<string, Delivery>
   /** Latest run per shop and category. */
   runs: RunRow[]
 }

@@ -14,7 +14,7 @@ const product = (id: string, o: Partial<IndexProduct> = {}): IndexProduct => ({
   id, category: 'gpu', name: id, brand: 'MSI', specs: { vram: 8 }, filters: { brand: ['MSI'], chipset: ['X'], rgb: ['Yes'] }, offers: [offer()], ...o,
 })
 const manifest: Manifest = {
-  buildId: 'b', builtAt: '', counts: {} as Manifest['counts'], rates: { '2026-06-15': 1.2 }, delivery: {}, runs: [], priceRows: 0,
+  buildId: 'b', builtAt: '', counts: {} as Manifest['counts'], rates: { '2026-06-15': 1.2 }, runs: [], priceRows: 0,
   shops: [
     { id: 'a', name: 'Shop A', country: 'DE', host: 'a.test', currency: 'EUR' },
     { id: 'b', name: 'Shop B', country: 'GB', host: 'b.test', currency: 'GBP' },
@@ -24,7 +24,7 @@ const defs: FilterDef[] = [
   { key: 'brand', label: 'Brand', kind: 'choice', options: ['ASUS', 'MSI', 'Other'] }, { key: 'chipset', label: 'Chipset', kind: 'choice', options: ['X', 'Y'] },
   { key: 'vram', label: 'VRAM', kind: 'range' }, { key: 'rgb', label: 'RGB', kind: 'choice', options: ['Yes', 'No'] },
 ]
-const rows = (...p: IndexProduct[]): Row[] => toRows(p, manifest, 'shop', NOW)
+const rows = (...p: IndexProduct[]): Row[] => toRows(p, manifest, NOW)
 const ids = (r: Row[]) => r.map((x) => x.id)
 const q = (o: Partial<ReturnType<typeof emptyQuery>>) => ({ ...emptyQuery(), ...o })
 
@@ -92,13 +92,8 @@ test('a stale or out of stock part has no price and sorts last', () => {
   assert.deepEqual(ids(sortRows(r, 'price')), ['2', '1'])
   assert.deepEqual(ids(sortRows(r, '-price')), ['2', '1'])
 })
-test('landed basis drops parts without an estimate from pricing', () => {
-  const m = { ...manifest, delivery: { a: { shopVat: 0.19, shipping: 1000, adjustVat: false, shippingHasVat: true, note: '', source: '', checked: '' } } }
-  const r = toRows([product('1'), product('2', { offers: [offer({ shop: 'b', currency: 'GBP' })] })], m, 'landed', NOW)
-  assert.deepEqual(r.map((x) => x.price), [11000, null])
-})
 test('price per unit', () => {
-  const [r] = toRows([product('1', { category: 'storage', specs: { capacity: 2000 } })], manifest, 'shop', NOW)
+  const [r] = toRows([product('1', { category: 'storage', specs: { capacity: 2000 } })], manifest, NOW)
   assert.equal(r?.perUnit, 5000)
 })
 test('a link round-trips', () => {

@@ -1,5 +1,5 @@
 import type { Point } from '../derive/prices.ts'
-import { toEur } from '../shared/landed.ts'
+import { toEur } from '../shared/euro.ts'
 import type { Currency } from '../shared/types.ts'
 
 export type Segment = { from: number; to: number; eur: number }

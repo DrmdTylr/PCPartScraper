@@ -11,7 +11,6 @@ import { updateRates } from '../pipeline/fx.ts'
 import { lock } from '../pipeline/lock.ts'
 import { openStore, type RunRow } from '../pipeline/store.ts'
 import { decrypt, importKey, newCode } from '../shared/crypto.ts'
-import { delivery } from '../shared/delivery.ts'
 import { CATEGORIES } from '../shared/types.ts'
 import { backup, restore } from './backup.ts'
 import { makeBundle, type Manifest } from './bundle.ts'
@@ -57,7 +56,7 @@ export async function deploy({ dryRun, replace }: { dryRun: boolean; replace: bo
     const runs = [...new Map(store.runs().map((r): [string, RunRow] => [`${r.shop}|${r.category}`, { ...r }])).values()]
     const files = await makeBundle(products, {
       shops: shops.map(({ id, name, country, host, currency }) => ({ id, name, country, host, currency })),
-      rates: store.rates(), delivery, runs, priceRows: store.priceRows(),
+      rates: store.rates(), runs, priceRows: store.priceRows(),
     }, key, now.getTime())
     files.set('backup.bin', await backup(database, key))
     const previous = published(root, 'backup.bin')

@@ -2,16 +2,18 @@ import { useMemo, useState } from 'react'
 import { isStale, WINDOWS, type Window } from '../../derive/prices.ts'
 import { CATEGORIES } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
-import { formatDay, formatEuro, formatMoney, formatTime, Notice, Price, Segmented, Spark } from '../components/bits.tsx'
+import { formatDay, formatMoney, formatTime, Notice, Price, Segmented, Spark } from '../components/bits.tsx'
 import { Title } from '../components/Title.tsx'
 import { useAsync } from '../data/useAsync.ts'
 import { useNow } from '../hooks.ts'
 import { partLink } from '../route.ts'
 import { priceOf } from '../rows.ts'
 
+/** Smaller falls are left off the page. */
+const MIN_PCT = 5
 const LABELS: Record<Window, string> = { '24h': '24 hours', '7d': '7 days', '30d': '30 days', '90d': '90 days' }
 
-export function Drops({ data, basis, reload }: PageProps) {
+export function Drops({ data, reload }: PageProps) {
   const { manifest } = data
   const [window, setWindow] = useState<Window>('7d')
   const now = useNow()
@@ -20,7 +22,7 @@ export function Drops({ data, basis, reload }: PageProps) {
 
   const list = useMemo(() => (value ?? []).flatMap((p) => p.offers.flatMap((o) => {
     const drop = o.drops[window]
-    return drop && !isStale(o, now) ? [{ p, o, drop }] : []
+    return drop && drop.pct > MIN_PCT && !isStale(o, now) ? [{ p, o, drop }] : []
   })).sort((a, b) => b.drop.pct - a.drop.pct).slice(0, 100), [value, window, now])
   const since = useMemo(() => (value ?? []).flatMap((p) => p.offers.map((o) => o.since)).sort()[0], [value])
   const age = since ? (Date.parse(manifest.builtAt) - Date.parse(since)) / 86_400_000 : 0
@@ -38,19 +40,17 @@ export function Drops({ data, basis, reload }: PageProps) {
           <p>Prices have been recorded since {formatDay(since)}. Drops over {LABELS[window]} appear once that much history exists.</p>
         </Notice>
       ) : (
-        <Notice title={`Nothing has dropped in the last ${LABELS[window]}`}><p>Only falls of at least 5 in the shop's currency, on parts in stock and checked within 24 hours, are listed. Try a longer period.</p></Notice>
+        <Notice title={`Nothing has dropped in the last ${LABELS[window]}`}><p>Only falls of more than 5% (and at least 5 in the shop's currency), on parts in stock and checked within 24 hours, are listed. Try a longer period.</p></Notice>
       ))}
       {list.length > 0 && (
         <ol className="drops">
           {list.map(({ p, o, drop }) => {
-            const euro = priceOf(o, manifest, 'shop')
-            const estimate = basis === 'landed' ? priceOf(o, manifest, 'landed') : null
+            const euro = priceOf(o, manifest)
             return (
               <li key={`${p.id}${o.shop}${o.sku}`}>
                 <div>
                   <div className="now">{euro === null ? <span className="price">{formatMoney(drop.to, o.currency)}</span> : <Price cents={euro} />}</div>
                   <div className="small muted num">was {formatMoney(drop.from, o.currency)}{o.currency !== 'EUR' && `, now ${formatMoney(drop.to, o.currency)}`}</div>
-                  {basis === 'landed' && <div className="small num">{estimate === null ? 'No estimate to Ireland' : `To Ireland (estimate) ${formatEuro(estimate)}`}</div>}
                 </div>
                 <div>
                   <span className="fall num">Down {drop.pct}%</span>

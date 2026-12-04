@@ -5,7 +5,7 @@ import type { Category } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
 import { formatEuro, Notice, Price, StaleNote } from '../components/bits.tsx'
 import { sparkPaths } from '../chart.ts'
-import { toEur } from '../../shared/landed.ts'
+import { toEur } from '../../shared/euro.ts'
 import { FilterPanel } from '../components/FilterPanel.tsx'
 import { backToTitle, Title } from '../components/Title.tsx'
 import { useAsync } from '../data/useAsync.ts'
@@ -18,14 +18,14 @@ const PAGE_SIZE = 50
 const COUNTRIES: Record<string, string> = { GB: 'United Kingdom', IE: 'Ireland', DE: 'Germany' }
 const show = (v: unknown, unit?: string) => (v === null || v === undefined ? '' : `${v === true ? 'Yes' : v === false ? 'No' : v}${unit ? ` ${unit}` : ''}`)
 
-export function CategoryPage({ data, basis, reload, category, query: text }: PageProps & { category: Category; query: string }) {
+export function CategoryPage({ data, reload, category, query: text }: PageProps & { category: Category; query: string }) {
   const defs = FILTERS[category]
   const { value, error } = useAsync(() => data.category(category), [data, category], reload, data.manifest.buildId)
   const narrow = useMedia('(max-width: 860px)')
   const dialog = useRef<HTMLDialogElement>(null)
   const now = useNow()
 
-  const rows = useMemo(() => (value ? toRows(value, data.manifest, basis, now) : []), [value, data, basis, now])
+  const rows = useMemo(() => (value ? toRows(value, data.manifest, now) : []), [value, data, now])
   const query = useMemo(() => {
     const q = parseQuery(text, defs)
     return rows.length ? cleanQuery(q, rows, defs) : q
@@ -83,7 +83,6 @@ export function CategoryPage({ data, basis, reload, category, query: text }: Pag
             <input id="q" type="search" placeholder="Search by name" value={typed} onChange={(e) => { setTyped(e.target.value); go({ ...query, page: 1, q: e.target.value }, true) }} />
           </form>
         </div>
-        {basis === 'landed' && <p className="small muted">Estimates are shown only for shops whose delivery to Ireland is confirmed. <a href="#/about">How estimates work</a></p>}
         {error && <Notice title="These parts could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
         {!value && !error && <Notice title="Loading" />}
         {value && !found.length && (
@@ -91,7 +90,7 @@ export function CategoryPage({ data, basis, reload, category, query: text }: Pag
         )}
         {found.length > 0 && (
           <ul className="cards">
-            {cards.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(({ row: r, versions }) => <PartCard key={r.id} row={r} versions={versions} category={category} data={data} basis={basis} now={now} unit={unit} names={names} />)}
+            {cards.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(({ row: r, versions }) => <PartCard key={r.id} row={r} versions={versions} category={category} data={data} now={now} unit={unit} names={names} />)}
           </ul>
         )}
         {pages > 1 && (
@@ -131,7 +130,7 @@ const NO_IMAGE = (
   </svg>
 )
 
-function PartCard({ row, versions, category, data, basis, now, unit, names }: Pick<PageProps, 'data' | 'basis'> & { row: Row; versions: number; category: Category; now: number; unit?: string; names: Record<string, string> }) {
+function PartCard({ row, versions, category, data, now, unit, names }: Pick<PageProps, 'data'> & { row: Row; versions: number; category: Category; now: number; unit?: string; names: Record<string, string> }) {
   const { product: p, best } = row
   const last = p.offers.reduce((a, b) => (a.lastSeen > b.lastSeen ? a : b))
   const drop = bestDrop(row, '30d')?.pct ?? null
@@ -162,8 +161,8 @@ function PartCard({ row, versions, category, data, basis, now, unit, names }: Pi
         {versions > 1 && <span className="small muted">{versions} versions</span>}
         <div className="card-price">
           {best ? <><Price cents={row.price} /><span className="small muted">at {names[`shop:${best.shop}`]}</span></>
-            : isStale(last, now) ? <><Price cents={priceOf(last, data.manifest, basis)} stale /> <StaleNote at={last.lastSeen} /></>
-              : <span className="muted">{last.inStock === false ? 'Out of stock' : basis === 'landed' ? 'No estimate' : 'No price'}</span>}
+            : isStale(last, now) ? <><Price cents={priceOf(last, data.manifest)} stale /> <StaleNote at={last.lastSeen} /></>
+              : <span className="muted">{last.inStock === false ? 'Out of stock' : 'No price'}</span>}
         </div>
         {(drop !== null || row.low) && (
           <div className="row small">{drop !== null && <span className="fall num">Down {drop}%</span>}{row.low && <span className="badge">Lowest tracked</span>}</div>

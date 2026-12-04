@@ -256,7 +256,6 @@ tbody tr:hover { background: var(--raised); }
 .stock { display: inline-block; padding: 0 var(--sp2); border-radius: var(--radius); font-size: var(--f13); background: var(--line); }
 .stock.in { background: var(--drop-wash); color: var(--drop); }
 .stock.out { color: var(--rise); }
-.m-label { display: none; }
 .button.small-button { min-height: 30px; padding: 2px var(--sp3); font-size: var(--f13); white-space: nowrap; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: var(--sp4); display: grid; gap: var(--sp4); min-width: 0; }
 .chart-box { position: relative; min-width: 0; }
@@ -278,7 +277,6 @@ tbody tr:hover { background: var(--raised); }
   .merchants tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp1) var(--sp3); padding: var(--sp3); border-top: 1px solid var(--line); }
   .merchants tr:first-child { border-top: 0; }
   .merchants td { display: block; border: 0; padding: 0; }
-  .merchants .m-label { display: inline; }
 }
 @media (max-width: 520px) {
   .facts { grid-template-columns: minmax(0, 1fr); }

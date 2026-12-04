@@ -18,7 +18,7 @@ const product = (id: string, o: Partial<Product> = {}): Product => ({
   }],
   ...o,
 })
-const extra = { shops: [], rates: { '2026-06-15': 1.2 }, delivery: {}, runs: [], priceRows: 2 }
+const extra = { shops: [], rates: { '2026-06-15': 1.2 }, runs: [], priceRows: 2 }
 const code = newCode()
 const make = async (products = [product('aaaa-1'), product('bbbb-2')]) => makeBundle(products, extra, await importKey(code, true), NOW)
 const open = async <T>(files: Map<string, Uint8Array>, path: string, c = code): Promise<T> =>
