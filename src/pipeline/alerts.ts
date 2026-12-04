@@ -99,9 +99,11 @@ export function alertItems(products: Product[], shops: { id: string; name: strin
   const names = new Map(shops.map((s) => [s.id, s.name]))
   return products.flatMap((p) => p.offers.flatMap((o) => {
     const d = isStale(o, now) ? null : drops(o, now)['24h']
+    // The card's picture: this shop's, else another shop's picture of the same part.
+    const image = o.image ?? p.offers.find((x) => x.image)?.image
     return d ? [{
       shop: o.shop, shopName: names.get(o.shop) ?? o.shop, sku: o.sku, name: p.name, category: p.category, from: d.from, to: d.to, pct: d.pct,
-      currency: o.currency, url: o.url, link: `${site}#/p/${p.category}/${p.id}`, ...(o.image ? { image: o.image } : {}),
+      currency: o.currency, url: o.url, link: `${site}#/p/${p.category}/${p.id}`, ...(image ? { image } : {}),
     }] : []
   }))
 }

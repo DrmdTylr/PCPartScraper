@@ -133,6 +133,14 @@ test('alert items come from fresh 24 hour drops, with links', () => {
   ], [{ id: 's', name: 'Shop' }], 'https://me.github.io/x/', now)
   assert.deepEqual(items.map((i) => [i.sku, i.pct, i.link, i.shopName]), [['a', 20, 'https://me.github.io/x/#/p/gpu/a', 'Shop']])
 })
+test('a drop at a shop without a picture borrows another shop\'s picture of the part', () => {
+  const now = Date.parse('2026-06-15T12:00:00Z')
+  const at = (h: number) => new Date(now - h * HOUR).toISOString()
+  const offer = (shop: string, image?: string) => ({ shop, sku: shop, title: 't', url: `https://${shop}.test/`, price: 8000, currency: 'GBP' as const,
+    inStock: true, lastSeen: at(1), history: [{ at: at(100), price: 10000, inStock: true }, { at: at(5), price: 8000, inStock: true }], ...(image ? { image } : {}) })
+  const p: Product = { id: 'a', category: 'gpu', name: 'Card', brand: 'B', specs: {}, filters: {}, offers: [offer('s'), offer('t', 'https://t.test/a.jpg')] }
+  assert.deepEqual(alertItems([p], [], 'https://me.github.io/x/', now).map((i) => i.image), ['https://t.test/a.jpg', 'https://t.test/a.jpg'])
+})
 test('no webhook, no sending', async () => {
   const { store } = setup()
   assert.equal(await sendAlerts([item('a', 20)], { store, webhooks: { category: {} }, now: T0 + 80 * HOUR }), 0)

@@ -120,10 +120,13 @@ async function findGuild(): Promise<{ id: string; name: string }> {
 }
 
 async function ensureChannel(guildId: string, all: Channel[], def: { name: string; type: 0 | 4; parent?: string; topic?: string; overwrites: Overwrite[] }) {
+  // A text channel of the same name elsewhere (such as a new server's own #general) is moved in rather than doubled.
   const found = all.find((c) => c.type === def.type && c.name === def.name && (def.type === 4 || c.parent_id === def.parent))
+    ?? (def.type === 0 ? all.find((c) => c.type === 0 && c.name === def.name) : undefined)
   const body = { name: def.name, type: def.type, permission_overwrites: def.overwrites, ...(def.parent ? { parent_id: def.parent } : {}), ...(def.topic ? { topic: def.topic } : {}) }
   if (found) {
-    await api('PATCH', `/channels/${found.id}`, { permission_overwrites: def.overwrites, ...(def.topic ? { topic: def.topic } : {}) })
+    await api('PATCH', `/channels/${found.id}`, { permission_overwrites: def.overwrites, ...(def.topic ? { topic: def.topic } : {}), ...(def.parent ? { parent_id: def.parent } : {}) })
+    found.parent_id = def.parent ?? null
     return { channel: found, made: false }
   }
   const channel = await api<Channel>('POST', `/guilds/${guildId}/channels`, body)
