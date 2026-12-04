@@ -26,7 +26,7 @@ export type AlertItem = {
 export type Webhooks = { fallback?: string; big?: string; category: Record<string, string | undefined> }
 type Options = { store: Store; webhooks: Webhooks; now: number; fetch?: typeof fetch; sleep?: (ms: number) => Promise<void>; log?: (line: string) => void }
 export type Embed = {
-  title?: string; url?: string; description?: string; color?: number; thumbnail?: { url: string }
+  title?: string; url?: string; description?: string; color?: number; thumbnail?: { url: string }; image?: { url: string }
   fields?: { name: string; value: string; inline?: boolean }[]; footer?: { text: string }; timestamp?: string
 }
 export type Payload = { content?: string; embeds?: Embed[] }
@@ -55,7 +55,8 @@ const money = (minor: number, currency: Currency) =>
 /** Shop text cannot ping anyone or change the formatting. */
 export const safe = (s: string) => s.replace(/[\\*_~`|>#[\]()]/g, (c) => `\\${c}`).replace(/@/g, '@​').slice(0, 200)
 
-export function embed(a: AlertItem, now: number): Embed {
+/** In #big-deals the picture is full width under the card; elsewhere a small thumbnail (owner, 04 Dec). */
+export function embed(a: AlertItem, now: number, big = false): Embed {
   return {
     title: safe(a.name).slice(0, 250), url: a.url, color: colourOf(a.category),
     description: `**${a.pct}% off** at ${safe(a.shopName)} · [price history](${a.link})`,
@@ -64,7 +65,7 @@ export function embed(a: AlertItem, now: number): Embed {
       { name: 'Was', value: money(a.from, a.currency), inline: true },
       { name: 'You save', value: money(a.from - a.to, a.currency), inline: true },
     ],
-    ...(a.image?.startsWith('https://') ? { thumbnail: { url: a.image } } : {}),
+    ...(a.image?.startsWith('https://') ? (big ? { image: { url: a.image } } : { thumbnail: { url: a.image } }) : {}),
     footer: { text: `${LABELS[a.category] ?? a.category} · fell in the last 24 hours` },
     timestamp: new Date(now).toISOString(),
   }
@@ -151,7 +152,7 @@ export async function sendAlerts(items: AlertItem[], o: Options): Promise<number
   const errors: string[] = []
   for (const [hook, list] of byHook) {
     try {
-      await postEmbeds(hook, list, (a) => embed(a, o.now), (a) => `${safe(a.name)}: down ${a.pct}% at ${safe(a.shopName)}`,
+      await postEmbeds(hook, list, (a) => embed(a, o.now, hook === o.webhooks.big), (a) => `${safe(a.name)}: down ${a.pct}% at ${safe(a.shopName)}`,
         `more drops of ${MIN_PCT}% or more`, o, (a) => sent.add(a))
     } catch (e) {
       errors.push((e as Error).message)

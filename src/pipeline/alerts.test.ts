@@ -8,7 +8,7 @@ const HOUR = 3_600_000
 const T0 = Date.parse('2026-06-01T00:00:00Z')
 const item = (sku: string, pct: number, o: Partial<AlertItem> = {}): AlertItem => ({
   shop: 's', shopName: 'Shop', sku, name: `Part **${sku}** @everyone`, category: 'gpu', from: 10000, to: Math.round(10000 * (1 - pct / 100)),
-  pct, currency: 'GBP', url: `https://s.test/${sku}`, link: `https://me.github.io/x/#/p/gpu/${sku}`, ...o,
+  pct, currency: 'GBP', url: `https://s.test/${sku}`, link: `https://me.github.io/x/#/p/gpu/${sku}`, image: `https://img.test/${sku}.jpg`, ...o,
 })
 function setup(firstRun = T0) {
   const store = openStore(':memory:')
@@ -78,6 +78,9 @@ test('drops go to their part type channel, and 25% or more to big deals too', as
   assert.equal(to('https://x/gpu').length, 2)
   assert.equal(to('https://x/big').length, 1)
   assert.equal(to('https://x/fallback').length, 1)
+  const pics = (u: string) => to(u).map((e) => Object.keys(e).filter((k) => k === 'image' || k === 'thumbnail'))
+  assert.deepEqual(pics('https://x/big'), [['image']])
+  assert.deepEqual(pics('https://x/gpu'), [['thumbnail'], ['thumbnail']])
   assert.deepEqual(targets(item('d', 25), { big: 'https://x/big', category: {} }), ['https://x/big'])
   assert.deepEqual(targets(item('d', 24.9), { big: 'https://x/big', category: {} }), [])
 })
