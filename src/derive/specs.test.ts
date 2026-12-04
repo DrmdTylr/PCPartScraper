@@ -122,3 +122,11 @@ test('brands are tidied', () => {
   assert.deepEqual(['INNO3D X', 'Inno3D X', 'Powercolor X', 'Sandisk X', 'Silverstone X', 'Aorus X'].map(brandOf), ['Inno3D', 'Inno3D', 'PowerColor', 'SanDisk', 'SilverStone', 'Gigabyte'])
   assert.equal(brandOf('Sharkoon X'), 'Sharkoon')
 })
+
+test('drive capacity: "1.024TB" is 1024 GB, not 24; "1.000 GB" is 1000 GB (T-136)', () => {
+  const gb = (t: string) => titleSpecs('storage', t).capacity
+  assert.equal(gb('Kingston KC600 1.024TB SATA 2.5in SSD 550MB/s Read 520MB/s Write - SKC600/1024G'), 1024)
+  assert.equal(gb('Samsung 870 EVO 1.000 GB SATA SSD'), 1000)
+  assert.equal(gb('Patriot Burst Elite 1,92 TB, SSD'), 1920)
+  assert.equal(gb('Crucial BX500 500GB SATA'), 500)
+})

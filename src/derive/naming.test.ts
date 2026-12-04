@@ -156,3 +156,7 @@ test('"2.5-Inch" and a bracket left open leave nothing behind', () => {
   assert.equal(partName('storage', 'Integral', 'Integral V Series 2 120GB SATA III 2.5-Inch Internal Solid State Drive (SSD)', { capacity: 120, type: 'SSD' }, {}), 'Integral 120GB SSD V Series 2')
   assert.equal(partName('storage', 'Intel', 'Intel SSD 660P Series (2.0TB, m.2 80mm PCIe 3.0 X4, 3D2, Qlc)', { capacity: 2000, type: 'SSD' }, {}), 'Intel 2TB SSD 660P Series')
 })
+
+test('a capacity with three decimals keeps them: 1.024TB (T-136)', () => {
+  assert.equal(partName('storage', 'Kingston', 'Kingston KC600 1.024TB SATA 2.5in SSD', { capacity: 1024, formFactor: '2.5"', type: 'SSD' }, {}), 'Kingston 1.024TB 2.5" SSD KC600')
+})

@@ -110,7 +110,9 @@ export function titleSpecs(category: Category, title: string): Specs {
     }
     case 'storage': {
       // Not "6 Gb/s", a link speed. French titles write "2To"; Synology model codes end in the size, "HAT3310-16T".
-      const m = s.match(/\b(\d{1,4}(?:[.,]\d{1,2})?)\s?(TB|GB|To)\b(?!\/s)/i) ?? s.match(/-(\d{1,2})(T)\b/)
+      // A match never starts inside a number ("1.024TB" is not 24TB). Three decimals are a thousands mark in GB
+      // ("1.000 GB") and decimals in TB ("1.024TB").
+      const m = s.match(/(?<![\d.,])(\d{1,4}(?:[.,]\d{1,3})?)\s?(TB|GB|To)\b(?!\/s)/i) ?? s.match(/-(\d{1,2})(T)\b/)
       const pcie = pick(s, /pci-?e\s?(?:express )?([345]\.0)/i)
       const sata = /\bsata\b/i.test(s)
       // "22330" is a typo for 2230 seen in Amazon titles.
@@ -118,7 +120,8 @@ export function titleSpecs(category: Category, title: string): Specs {
       const ssd = /\bssd\b|solid state|nvme/i.test(s)
       return {
         type: ssd ? 'SSD' : /\bhdd\b|festplatte|hard drive|rpm/i.test(s) ? 'HDD' : null,
-        capacity: m ? Number(m[1]!.replace(',', '.')) * (/^t/i.test(m[2]!) ? 1000 : 1) : null,
+        capacity: m ? (/^t/i.test(m[2]!) ? Math.round(Number(m[1]!.replace(',', '.')) * 1000)
+          : Number(/[.,]\d{3}$/.test(m[1]!) ? m[1]!.replace(/[.,]/, '') : m[1]!.replace(',', '.'))) : null,
         formFactor: m2 ? `M.2-${m2}` : /3[.,]5\s?("|inch|zoll)/i.test(s) ? '3.5"' : /2[.,]5\s?("|inch|zoll)/i.test(s) ? '2.5"' : null,
         interface: pcie ? `M.2 PCIe ${pcie} x4` : sata ? (m2 ? 'M.2 SATA' : 'SATA 6.0 Gb/s') : null,
         nvme: /nvme/i.test(s) ? true : sata ? false : null, rpm: pickNum(s, /(\d{4,5})\s?rpm/i),

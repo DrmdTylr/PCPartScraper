@@ -59,7 +59,7 @@ export function nameParts(category: Category, brand: string, source: string, spe
   }
   if (category === 'storage') {
     const gb = num(specs.capacity)
-    const facts = [gb ? (gb >= 1000 ? `${+(gb / 1000).toFixed(2)}TB` : `${gb}GB`) : null, str(specs.formFactor) ?? pick('formFactor'), str(specs.type) ?? pick('type')]
+    const facts = [gb ? (gb >= 1000 ? `${+(gb / 1000).toFixed(3)}TB` : `${gb}GB`) : null, str(specs.formFactor) ?? pick('formFactor'), str(specs.type) ?? pick('type')]
     return { lead: join([brand, ...facts]), model: model(source, brand, DRIVE_WORDS) }
   }
   if (category === 'gpu') {
