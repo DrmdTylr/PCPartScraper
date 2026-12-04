@@ -27,7 +27,9 @@ const account = (items: Item[], webhook: string | null = HOOK): AdminAccount => 
 function poster() {
   const posts: string[] = []
   const fetchFn = (async (_url: string, init: RequestInit) => {
-    posts.push(JSON.parse(String(init.body)).content)
+    // One entry per alert: each embed, or a plain message.
+    const body = JSON.parse(String(init.body)) as { content?: string; embeds?: { description: string }[] }
+    posts.push(...(body.embeds?.map((e) => e.description) ?? [body.content!]))
     return new Response('{}', { status: 200 })
   }) as unknown as typeof fetch
   return { posts, fetchFn }

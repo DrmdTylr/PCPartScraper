@@ -1,27 +1,28 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { alertItems, sendAlerts, type AlertItem } from './alerts.ts'
+import { alertItems, sendAlerts, targets, webhooksFromEnv, type AlertItem, type Webhooks } from './alerts.ts'
 import type { Product } from '../derive/products.ts'
 import { openStore } from './store.ts'
 
 const HOUR = 3_600_000
 const T0 = Date.parse('2026-06-01T00:00:00Z')
 const item = (sku: string, pct: number, o: Partial<AlertItem> = {}): AlertItem => ({
-  shop: 's', shopName: 'Shop', sku, name: `Part **${sku}** @everyone`, from: 10000, to: Math.round(10000 * (1 - pct / 100)),
+  shop: 's', shopName: 'Shop', sku, name: `Part **${sku}** @everyone`, category: 'gpu', from: 10000, to: Math.round(10000 * (1 - pct / 100)),
   pct, currency: 'GBP', url: `https://s.test/${sku}`, link: `https://me.github.io/x/#/p/gpu/${sku}`, ...o,
 })
 function setup(firstRun = T0) {
   const store = openStore(':memory:')
   store.recordFailure({ shop: 's', category: 'cpu', at: new Date(firstRun).toISOString(), status: 'ok' })
-  const posts: { body: { content: string; allowed_mentions: unknown } }[] = []
-  let reply = (): Response => new Response('{"id":"1"}', { status: 200 })
-  const fetchFn = (async (_url: string, init: RequestInit) => {
-    posts.push({ body: JSON.parse(String(init.body)) })
-    return reply()
+  type Body = { content?: string; embeds?: { title: string; color: number; description: string; fields: { name: string; value: string }[] }[]; allowed_mentions: unknown }
+  const posts: { url: string; body: Body }[] = []
+  let reply = (_url: string): Response => new Response('{"id":"1"}', { status: 200 })
+  const fetchFn = (async (url: string, init: RequestInit) => {
+    posts.push({ url, body: JSON.parse(String(init.body)) })
+    return reply(url)
   }) as unknown as typeof fetch
-  const send = (items: AlertItem[], hours: number) =>
-    sendAlerts(items, { store, webhook: 'https://discord.com/api/webhooks/1/abc', now: T0 + hours * HOUR, fetch: fetchFn, sleep: async () => {} })
-  return { store, posts, send, fail: (r: () => Response) => { reply = r } }
+  const send = (items: AlertItem[], hours: number, webhooks: Webhooks = { fallback: 'https://discord.com/api/webhooks/1/abc', category: {} }) =>
+    sendAlerts(items, { store, webhooks, now: T0 + hours * HOUR, fetch: fetchFn, sleep: async () => {} })
+  return { store, posts, send, fail: (r: (url: string) => Response) => { reply = r } }
 }
 
 test('nothing is sent during the first 72 hours', async () => {
@@ -52,19 +53,53 @@ test('under 10% is not sent', async () => {
   await send([item('a', 9.9)], 80)
   assert.equal(posts.length, 0)
 })
-test('ten single alerts at most, then one summary, biggest first', async () => {
+test('ten embeds to a message, thirty at most, then one list, biggest first', async () => {
   const { posts, send } = setup()
-  await send(Array.from({ length: 14 }, (_, i) => item(`p${i}`, 10 + i)), 80)
-  assert.equal(posts.length, 11)
-  assert.match(posts[0]!.body.content, /23%/)
-  assert.match(posts[10]!.body.content, /4 more/)
+  assert.equal(await send(Array.from({ length: 34 }, (_, i) => item(`p${i}`, 10 + i / 10)), 80), 34)
+  assert.deepEqual(posts.map((p) => p.body.embeds?.length ?? 0), [10, 10, 10, 0])
+  assert.match(posts[0]!.body.embeds![0]!.description, /13\.3% off/)
+  assert.match(posts[3]!.body.content!, /^4 more drops/)
+})
+test('an embed has the prices, the part type colour and the links', async () => {
+  const { posts, send } = setup()
+  await send([item('a', 20, { image: 'https://img.test/a.jpg' })], 80)
+  const e = posts[0]!.body.embeds![0]! as unknown as { url: string; color: number; thumbnail: { url: string }; fields: { value: string }[]; description: string }
+  assert.equal(e.url, 'https://s.test/a')
+  assert.equal(e.color, 0x22c55e)
+  assert.equal(e.thumbnail.url, 'https://img.test/a.jpg')
+  assert.deepEqual(e.fields.map((f) => f.value), ['£80.00', '£100.00', '£20.00'])
+  assert.match(e.description, /\[price history\]\(https:\/\/me\.github\.io\/x\/#\/p\/gpu\/a\)/)
+})
+test('drops go to their part type channel, and 25% or more to big deals too', async () => {
+  const { posts, send } = setup()
+  const w: Webhooks = { fallback: 'https://x/fallback', big: 'https://x/big', category: { gpu: 'https://x/gpu' } }
+  assert.equal(await send([item('a', 30), item('b', 12), item('c', 12, { category: 'cpu' })], 80, w), 3)
+  const to = (u: string) => posts.filter((p) => p.url.startsWith(u)).flatMap((p) => p.body.embeds!)
+  assert.equal(to('https://x/gpu').length, 2)
+  assert.equal(to('https://x/big').length, 1)
+  assert.equal(to('https://x/fallback').length, 1)
+  assert.deepEqual(targets(item('d', 25), { big: 'https://x/big', category: {} }), ['https://x/big'])
+  assert.deepEqual(targets(item('d', 24.9), { big: 'https://x/big', category: {} }), [])
+})
+test('one broken channel does not stop the others, and its drops wait for the next run', async () => {
+  const { store, send, fail } = setup()
+  fail((url) => url.startsWith('https://x/cpu') ? new Response('gone', { status: 404 }) : new Response('{}', { status: 200 }))
+  const w: Webhooks = { category: { gpu: 'https://x/gpu', cpu: 'https://x/cpu' } }
+  assert.equal(await send([item('a', 20), item('b', 20, { category: 'cpu' })], 80, w), 1)
+  assert.equal(store.lastAlert('s', 'b'), undefined)
+  assert.equal(store.lastAlert('s', 'a')?.pct, 20)
+})
+test('the webhooks are read from the environment', () => {
+  assert.deepEqual(webhooksFromEnv({ DISCORD_WEBHOOK_URL: 'u', DISCORD_WEBHOOK_BIG: 'b', DISCORD_WEBHOOK_ADMIN: 'a', DISCORD_WEBHOOK_RUN: 'r', DISCORD_WEBHOOK_GPU: 'g', DISCORD_WEBHOOK_CPU: '' }),
+    { fallback: 'u', big: 'b', category: { gpu: 'g' } })
 })
 test('mentions and markdown cannot get through', async () => {
   const { posts, send } = setup()
   await send([item('a', 20)], 80)
   assert.deepEqual(posts[0]!.body.allowed_mentions, { parse: [] })
-  assert.doesNotMatch(posts[0]!.body.content, /\*\*a\*\*|@everyone/)
-  assert.match(posts[0]!.body.content, /@​everyone/)
+  const title = posts[0]!.body.embeds![0]!.title
+  assert.doesNotMatch(title, /\*\*a\*\*|@everyone/)
+  assert.match(title, /@​everyone/)
 })
 test('a failed send is retried next run, and the webhook never appears in errors', async () => {
   const { posts, send, fail } = setup()
@@ -100,5 +135,5 @@ test('alert items come from fresh 24 hour drops, with links', () => {
 })
 test('no webhook, no sending', async () => {
   const { store } = setup()
-  assert.equal(await sendAlerts([item('a', 20)], { store, webhook: undefined, now: T0 + 80 * HOUR }), 0)
+  assert.equal(await sendAlerts([item('a', 20)], { store, webhooks: { category: {} }, now: T0 + 80 * HOUR }), 0)
 })

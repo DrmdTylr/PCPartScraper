@@ -10,12 +10,13 @@ import { applyFilters, parseQuery } from '../web/facets.ts'
 import { FILTERS } from '../web/filters/defs.ts'
 import { priceOf, toRows } from '../web/rows.ts'
 import type { AdminAccount, Item } from '../worker/api.ts'
-import { post, safe } from './alerts.ts'
+import { postEmbeds, safe } from './alerts.ts'
 import type { Store } from './store.ts'
 
 const MIN_PCT = 5
 const REPEAT_HOURS = 72
-const MAX_SINGLE = 10
+/** Personal alerts are one colour, apart from the shared channels' part colours. */
+const COLOUR = 0xf43f5e
 const HOUR = 3_600_000
 
 export type ListAlert = { key: string; value: string; text: string; clear?: string[] }
@@ -104,15 +105,8 @@ export async function sendListAlerts(products: Product[], accounts: AdminAccount
       continue
     }
     try {
-      for (const a of due.slice(0, MAX_SINGLE)) {
-        await post(account.webhook, a.text, o)
-        remember(a)
-      }
-      const rest = due.slice(MAX_SINGLE)
-      if (rest.length) {
-        await post(account.webhook, `${rest.length} more alerts for your tracked parts:\n${rest.slice(0, 15).map((a) => a.text.split('\n')[0]).join('\n')}`, o)
-        for (const a of rest) remember(a)
-      }
+      await postEmbeds(account.webhook, due, (a) => ({ description: a.text, color: COLOUR }), (a) => a.text.split('\n')[0]!,
+        'more alerts for your tracked parts', o, remember)
       told++
     } catch (e) {
       // One person's broken webhook does not stop the others.

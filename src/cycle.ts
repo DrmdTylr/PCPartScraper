@@ -6,7 +6,7 @@ import { scraped, shops } from './adapters/index.ts'
 import { loadCatalog } from './catalog/catalog.ts'
 import { inScope, titleSpecs } from './derive/specs.ts'
 import { createMatcher } from './match/matcher.ts'
-import { alertItems, sendAlerts } from './pipeline/alerts.ts'
+import { alertItems, post, sendAlerts, webhooksFromEnv } from './pipeline/alerts.ts'
 import { sendListAlerts } from './pipeline/list-alerts.ts'
 import { createFetcher } from './pipeline/fetcher.ts'
 import { lock } from './pipeline/lock.ts'
@@ -23,12 +23,17 @@ const data = join(root, 'data')
 const SITE = 'https://drmdtylr.github.io/PCPartScraper/'
 const LOOKUPS_PER_SHOP = 25
 
+/** Log lines that also go to #run-status (docs/discord.md). */
+const PROBLEM = /NOT STORED|not sent|failed/
+const problems: string[] = []
+
 mkdirSync(join(data, 'logs'), { recursive: true })
 const logFile = join(data, 'logs', `${new Date().toISOString().slice(0, 7)}.log`)
 const log = (line: string) => {
   const text = `${new Date().toISOString()} ${line}`
   console.log(text)
   appendFileSync(logFile, `${text}\n`)
+  if (PROBLEM.test(line)) problems.push(line)
 }
 if (existsSync(join(root, '.env'))) process.loadEnvFile(join(root, '.env'))
 
@@ -59,11 +64,11 @@ try {
 
   const alerts = openStore(join(data, 'prices.db'))
   try {
-    const sent = await sendAlerts(alertItems(products, shops, SITE, Date.now()), { store: alerts, webhook: process.env.DISCORD_WEBHOOK_URL, now: Date.now() })
+    const sent = await sendAlerts(alertItems(products, shops, SITE, Date.now()), { store: alerts, webhooks: webhooksFromEnv(), now: Date.now(), log })
     log(`alerts sent: ${sent}`)
     const misc = products.filter((p) => p.miscWhy?.length).length
     // A failed summary is logged but does not fail the run: the prices are already published.
-    const told = await sendMiscSummary(products, { store: alerts, webhook: process.env.DISCORD_WEBHOOK_URL, site: SITE })
+    const told = await sendMiscSummary(products, { store: alerts, webhook: process.env.DISCORD_WEBHOOK_ADMIN || process.env.DISCORD_WEBHOOK_URL, site: SITE })
       .catch((e: Error) => (log(`misc summary not sent: ${e.message}`), false))
     log(`misc parts: ${misc}${told ? ', summary sent' : ''}`)
     // Each person's tracked parts (T-126). Skipped until the accounts API is set up; a failure here is logged only.
@@ -87,4 +92,15 @@ try {
   release()
   log(failed ? 'finished with problems' : 'finished')
   process.exitCode = failed ? 1 : 0
+  await tellAdmin()
+}
+
+/** Posts the run's problems to #run-status, if that channel is set up. A failure here is only logged. */
+async function tellAdmin() {
+  const hook = process.env.DISCORD_WEBHOOK_RUN || process.env.DISCORD_WEBHOOK_ADMIN
+  if (!hook || !problems.length) return
+  const lines = problems.slice(0, 20).map((l) => `- ${l}`)
+  if (problems.length > 20) lines.push(`- and ${problems.length - 20} more, in data/logs`)
+  await post(hook, { embeds: [{ title: 'Run finished with problems', color: 0xef4444, description: lines.join('\n').slice(0, 4000), timestamp: new Date().toISOString() }] }, {})
+    .catch((e: Error) => console.log(`run status not sent: ${e.message}`))
 }

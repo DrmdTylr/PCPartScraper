@@ -90,7 +90,7 @@ person's webhook:
 - a tracked part, or a watch's match, at or under the item's target price at a shop.
 
 Each fall and each crossing is posted once. A price that goes back over its target and then under it again is posted
-again. The owner's own channel (`DISCORD_WEBHOOK_URL`) keeps getting all drops as before.
+again. Everyone also sees the shared drop channels; see docs/discord.md for the server and for giving someone their own channel.
 
 ## How it fits together
 
