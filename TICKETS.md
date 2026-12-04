@@ -17,7 +17,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 - [ ] T-074 Caseking through the extension: samples, adapter, tests, one visit pass; owner's OK before its first publish. Samples, adapter (`src/adapters/caseking.ts`) and tests done 04 Dec; the shop is held off the site. Left: the owner's "Visit my list" pass, a check of what it stored, then the owner's OK to take `held` off.
 - [ ] T-076 Currys.ie and Currys UK through the extension (as T-074). Adapter and tests done 04 Dec (`src/adapters/currys.ts`); category pages give the barcode. Currys.ie has no internal-SSD page, so its storage reads the SSD page (external SSDs are out of scope). Left as T-074.
-- [ ] T-079 CompuMail and ComputerUniverse through the extension (after T-074 and T-076).
 - [ ] T-089 Two Prime cards sit inside TUF products, put there by the catalogue match before T-087/T-088: Amazon.co.uk's "ASUS Prime Radeon RX 9070 OC Edition … EVO" (B0FMS9XQF7) in the RX 9070 TUF Gaming OC, and Paradigit's "ASUS Prime Radeon RX 9060 XT O16G" in the RX 9060 XT TUF Gaming OC. Find why they match and keep a card's line (Prime, TUF, Dual) apart.
 - [ ] T-090 **(ask)** 47 repeated version labels are left (24 memory, 20 card, 3 drive), all of two kinds the joins keep apart on purpose: one shop lists the version twice under two of its own numbers (Scan's two "Swift Triple Fan Gaming" listings), or two catalogue parts with different part numbers read alike (Corsair Vengeance RGB 2x16GB 6000 CL36 has three, revisions of one kit). Show the part number in the label when two versions read alike, or leave them?
 - [ ] T-093 Drive names keep title scraps after a join: "Samsung 4TB 2.5\" SSD 870 EVO in", "Lexar 1TB 2.5\" SSD 2", "WD Red Plus NAS-", "WD Red Plus WD120EFGX Hard", "870 Evo" beside "870 EVO". Strip trailing filler words, bare numbers and dashes, and pick one casing per line name.
@@ -58,6 +57,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-079 Dropped: CompuMail and ComputerUniverse are not wanted (owner, 04 Dec). (04 Dec)
 - [x] T-134 Dropped: Mindfactory and Box are left out (owner, 04 Dec). Mindfactory's adapter, its captcha check and picture hosts are removed; both shops are gone from the extension's targets and permissions. T-075, T-077 and T-130 (Mindfactory product pages) go with them. (04 Dec)
 - [x] T-078 Dropped: Newegg UK is left out (owner, 04 Dec). It ships from abroad and its pages do not say whether VAT and the shipping charge are in the price. Its adapter, extension permission and picture hosts are removed. (04 Dec)
 - [x] T-129 Answered with T-078: Newegg UK is left out. (04 Dec)
