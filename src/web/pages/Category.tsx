@@ -9,7 +9,9 @@ import { toEur } from '../../shared/euro.ts'
 import { FilterPanel } from '../components/FilterPanel.tsx'
 import { backToTitle, Title } from '../components/Title.tsx'
 import { useAsync } from '../data/useAsync.ts'
-import { applyFilters, bestDrop, cleanQuery, emptyQuery, facetCounts, parseQuery, rangeBounds, sortRows, toQuery, type Query } from '../facets.ts'
+import { TrackButton, WatchButton } from '../components/Track.tsx'
+import { describeQuery } from '../lists.ts'
+import { applyFilters, bestDrop, cleanQuery, DEFAULT_SORT, emptyQuery, facetCounts, parseQuery, rangeBounds, sortRows, toQuery, type Query } from '../facets.ts'
 import { CARD_SPECS, FILTERS, SPECS, UNIT_NAMES } from '../filters/defs.ts'
 import { CATEGORY_NAMES, partLink } from '../route.ts'
 import { priceOf, toRows, type Row } from '../rows.ts'
@@ -72,6 +74,7 @@ export function CategoryPage({ data, reload, category, query: text }: PageProps 
           <Title>{CATEGORY_NAMES[category]}</Title>
           {value && <span className="muted num" role="status">{cards.length} of {total} parts</span>}
           {narrow && <button type="button" onClick={() => dialog.current?.showModal()}>Filters</button>}
+          <WatchButton category={category} query={toQuery({ ...query, page: 1, sort: DEFAULT_SORT })} label={describeQuery(category, query, names)} />
           <label className="sort">Sort by <select value={query.sort} onChange={(e) => go({ ...query, page: 1, sort: e.target.value })}>
               <option value="-shops">Most popular</option><option value="price">Lowest price</option><option value="-price">Highest price</option>
               <option value="-drop">Biggest 30 day drop</option><option value="name">Name</option>{unit && <option value="perUnit">{unit}</option>}
@@ -142,6 +145,7 @@ function PartCard({ row, versions, category, data, now, unit, names }: Pick<Page
   return (
     <li className="card">
       <a className="card-image" href={link} tabIndex={-1} aria-hidden="true"><ShopPicture src={image} lazy /></a>
+      <div className="card-track"><TrackButton category={category} id={p.id} name={p.name} /></div>
       <div className="card-body">
         <a className="name" href={link}>
           {p.model && p.name.endsWith(` ${p.model}`)

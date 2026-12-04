@@ -339,3 +339,46 @@ tbody tr:hover { background: var(--raised); }
   .part-dialog-head, .part-dialog-body { padding-left: var(--sp4); padding-right: var(--sp4); }
 }
 
+
+/* Accounts and lists (T-122 to T-127). */
+input[type='email'], input[type='url'] {
+  background: var(--panel); border: 1px solid var(--control); border-radius: var(--radius);
+  padding: var(--sp1) var(--sp2); min-height: 36px; width: 100%; min-width: 0; box-sizing: border-box;
+}
+.settings .webhook-setting { display: grid; justify-content: stretch; gap: var(--sp2); font-weight: 400; }
+.settings .webhook-setting label { font-weight: 500; }
+.settings .account-setting { font-weight: 400; }
+.track-button { min-height: 28px; padding: 0 var(--sp2); font-size: var(--f13); }
+.track-button.on { border-color: var(--action); color: var(--link); font-weight: 650; }
+/* Track sits on the picture's corner, so cards keep one height whatever it says. */
+.card { position: relative; }
+.card-track { position: absolute; top: var(--sp2); right: var(--sp2); z-index: 1; }
+.card-track .track-button { background: var(--panel); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
+.track .track-body { overflow-y: auto; display: grid; align-content: start; gap: var(--sp4); }
+.track h3 { margin: 0; font-size: var(--f15); font-weight: 650; }
+.track-form { display: grid; gap: var(--sp2); }
+.track-form button.primary { justify-self: start; margin-top: var(--sp2); }
+.track-places ul { list-style: none; margin: var(--sp2) 0 0; padding: 0; display: grid; gap: var(--sp2); }
+.track-places li { display: flex; justify-content: space-between; align-items: center; gap: var(--sp3); padding-bottom: var(--sp2); border-bottom: 1px solid var(--line); }
+.track-error { color: var(--rise); margin: 0; }
+.part-best .track-button { min-height: 36px; padding: var(--sp1) var(--sp3); font-size: inherit; }
+.mine-switch { display: inline-flex; align-items: center; gap: var(--sp2); font-weight: 500; cursor: pointer; }
+.badge.tracked { background: var(--raised); color: var(--link); margin-left: var(--sp2); }
+.badge.watch { background: var(--raised); color: var(--ink); }
+.list-block { display: grid; gap: var(--sp3); }
+.list-head h2 { margin: 0; }
+.list-head form input { width: 260px; }
+.list-table td { padding: var(--sp3); vertical-align: top; }
+.list-table .matches { margin: var(--sp1) 0 0; padding-left: var(--sp4); }
+.list-table .target-form input { width: 100px; }
+.track-button, .account-setting button { white-space: nowrap; flex: none; }
+.list-table .drop-part { min-width: 0; }
+/* On a phone each item is a block: the part or watch on top, then its price and target side by side. */
+@media (max-width: 700px) {
+  .list-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .list-table, .list-table tbody, .list-table tr, .list-table td { display: block; }
+  .list-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--sp3); border-bottom: 1px solid var(--line); padding: var(--sp2) 0; }
+  .list-table td { padding: var(--sp2) var(--sp3); border: 0; }
+  .list-table td:first-child, .list-table td:last-child { grid-column: 1 / -1; }
+  .list-table .drop-trend { display: none; }
+}

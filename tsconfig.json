@@ -20,6 +20,7 @@
     "src/web/**/*.tsx",
     "src/web/data",
     "src/web/filters",
-    "src/web/route.ts"
+    "src/web/route.ts",
+    "src/web/lists.ts"
   ]
 }

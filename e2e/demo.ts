@@ -13,6 +13,10 @@ import type { Category } from '../src/shared/types.ts'
 export const CODE = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
 export const OTHER_CODE = 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA'
 export const root = fileURLToPath(new URL('../dist-e2e/', import.meta.url))
+/** The accounts build and its API (e2e/server.ts runs src/worker/api.ts on Node's SQLite). */
+export const ACCOUNTS_SITE = 'http://127.0.0.1:4184/PCPartScraper/'
+export const API_URL = 'http://127.0.0.1:4185'
+export const ADMIN_TOKEN = 'e2e-admin-token-e2e-admin-token'
 const DAY = 86_400_000
 const shops = [
   { id: 'oak', name: 'Oak Computers', country: 'GB', host: 'oak.example', currency: 'GBP' },
@@ -114,9 +118,12 @@ export async function writeData(out: string, code: string, products: Product[], 
 export default async function setup(): Promise<void> {
   const now = Date.now()
   rmSync(root, { recursive: true, force: true })
-  for (const name of ['main', 'young']) {
+  for (const name of ['main', 'young', 'accounts']) {
     const out = join(root, name)
+    // Only the accounts build logs in (T-122); the others keep the unlock code, whatever the owner's .env says.
+    process.env.VITE_API_URL = name === 'accounts' ? API_URL : ''
     await build({ configFile: fileURLToPath(new URL('../vite.config.ts', import.meta.url)), logLevel: 'error', build: { outDir: out, emptyOutDir: true } })
     await writeData(out, CODE, demoProducts(now, name === 'young' ? 2 : 100), now)
   }
+  delete process.env.VITE_API_URL
 }

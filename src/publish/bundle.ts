@@ -29,7 +29,7 @@ export type IndexOffer = Omit<Offer, 'history' | 'title'> & {
 export type IndexProduct = Omit<Product, 'offers'> & { offers: IndexOffer[] }
 export type OfferHistory = { shop: string; sku: string; title: string; points: Point[] }
 
-function toIndex(p: Product, now: number): IndexProduct {
+export function toIndex(p: Product, now: number): IndexProduct {
   return {
     ...p,
     offers: p.offers.map(({ history, title: _title, ...o }) => ({

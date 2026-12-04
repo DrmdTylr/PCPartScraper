@@ -6,6 +6,7 @@ import { segments } from '../chart.ts'
 import { formatDay, formatMoney, formatTime, Notice, Price, ShopLink, ShopPicture, StaleNote } from '../components/bits.tsx'
 import { PriceChart, type Series } from '../components/PriceChart.tsx'
 import { Title } from '../components/Title.tsx'
+import { TrackButton } from '../components/Track.tsx'
 import { useNow } from '../hooks.ts'
 import { useAsync } from '../data/useAsync.ts'
 import { COLUMNS, SPECS } from '../filters/defs.ts'
@@ -125,6 +126,7 @@ export function Part({ data, reload, category, id }: PageProps & { category: Cat
           ) : <span className="muted">No current price in stock</span>}
           {low && <span className="badge">{low.matches ? 'Matches the lowest' : 'Lowest'} since tracking began ({formatDay(low.since)})</span>}
           {row.best && <ShopLink className="button primary" url={row.best.url} host={shop(row.best.shop)?.host ?? ''}>Open at shop</ShopLink>}
+          <TrackButton category={category} id={p.id} name={p.name} />
         </div>
 
         <section className="stack" aria-labelledby="shops">

@@ -7,7 +7,11 @@ import { Title } from '../components/Title.tsx'
 import { useAsync } from '../data/useAsync.ts'
 import { useNow } from '../hooks.ts'
 import { partLink } from '../route.ts'
-import { priceOf } from '../rows.ts'
+import { priceOf, toRows } from '../rows.ts'
+import { useAccount } from '../data/account.ts'
+import { trackedIds } from '../lists.ts'
+import { saved } from '../saved.ts'
+import type { Category } from '../../shared/types.ts'
 
 /** Smaller falls are left off the page. */
 const MIN_PCT = 5
@@ -22,11 +26,22 @@ export function Drops({ data, reload }: PageProps) {
   const now = useNow()
   const { value, error } = useAsync(async () => (await Promise.all(CATEGORIES.map((c) => data.category(c)))).flat(), [data], reload, manifest.buildId)
   const names = useMemo(() => new Map(manifest.shops.map((s) => [s.id, s.name])), [manifest])
+  // Only my tracked parts (T-127): tracked parts and today's watch matches.
+  const account = useAccount()
+  const [mineOnly, setMineOnly] = useState(() => saved.get('drops-mine') === '1')
+  const mine = useMemo(() => {
+    if (!account || !value) return null
+    const rowsBy: Partial<Record<Category, ReturnType<typeof toRows>>> = {}
+    for (const c of CATEGORIES) rowsBy[c] = toRows(value.filter((p) => p.category === c), manifest, now)
+    return trackedIds(account.lists, rowsBy)
+  }, [account, value, manifest, now])
+  const tracked = useMemo(() => new Set(account?.lists.flatMap((l) => l.items.flatMap((i) => (i.partId ? [i.partId] : []))) ?? []), [account])
+  const onlyMine = mineOnly && mine !== null
 
-  const list = useMemo(() => (value ?? []).flatMap((p) => p.offers.flatMap((o) => {
+  const list = useMemo(() => (value ?? []).flatMap((p) => (onlyMine && !mine.has(p.id) ? [] : p.offers.flatMap((o) => {
     const drop = o.drops[window]
     return drop && drop.pct > MIN_PCT && !isStale(o, now) ? [{ p, o, drop }] : []
-  })).sort((a, b) => b.drop.pct - a.drop.pct).slice(0, 100), [value, window, now])
+  }))).sort((a, b) => b.drop.pct - a.drop.pct).slice(0, 100), [value, window, now, onlyMine, mine])
   // Biggest fall first, as the page is named; any heading sorts by its column instead.
   const [sort, setSort] = useState<{ key: Key; up: boolean }>({ key: 'pct', up: false })
   const sorted = useMemo(() => {
@@ -52,10 +67,20 @@ export function Drops({ data, reload }: PageProps) {
       <div className="row">
         <Title>Biggest price drops</Title>
         <Segmented label="Period" value={window} onChange={setWindow} options={(Object.keys(WINDOWS) as Window[]).map((w) => [w, LABELS[w]] as const)} />
+        {account && (
+          <label className="mine-switch">
+            <input type="checkbox" checked={mineOnly} onChange={(e) => { setMineOnly(e.target.checked); saved.set('drops-mine', e.target.checked ? '1' : '0') }} />
+            Only my tracked parts
+          </label>
+        )}
       </div>
       {error && <Notice title="The drops could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
       {!value && !error && <Notice title="Loading" />}
-      {value && list.length === 0 && (age < WINDOWS[window] && since ? (
+      {value && list.length === 0 && onlyMine ? (
+        <Notice title={`None of your tracked parts dropped in the last ${LABELS[window]}`}>
+          <p>{mine.size ? 'Try a longer period, or turn off "Only my tracked parts".' : 'You track no parts yet: use Track on a part, or Save as watch on a category page.'}</p>
+        </Notice>
+      ) : value && list.length === 0 && (age < WINDOWS[window] && since ? (
         <Notice title={`Not enough history for ${LABELS[window]} yet`}>
           <p>Prices have been recorded since {formatDay(since)}. Drops over {LABELS[window]} appear once that much history exists.</p>
         </Notice>
@@ -86,6 +111,7 @@ export function Drops({ data, reload }: PageProps) {
                       <div className="card-image drop-image"><ShopPicture src={o.image ?? p.offers.find((x) => x.image)?.image} lazy /></div>
                       <div>
                         <a className="name" href={partLink(p.category, p.id)}>{p.name}</a>
+                        {tracked.has(p.id) && <span className="badge tracked">Tracked</span>}
                         {o.low && <div><span className="badge">{o.low.matches ? 'Matches the lowest' : 'Lowest'} since tracking began ({formatDay(o.low.since)})</span></div>}
                       </div>
                     </div>

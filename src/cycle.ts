@@ -7,6 +7,7 @@ import { loadCatalog } from './catalog/catalog.ts'
 import { inScope, titleSpecs } from './derive/specs.ts'
 import { createMatcher } from './match/matcher.ts'
 import { alertItems, sendAlerts } from './pipeline/alerts.ts'
+import { sendListAlerts } from './pipeline/list-alerts.ts'
 import { createFetcher } from './pipeline/fetcher.ts'
 import { lock } from './pipeline/lock.ts'
 import { lookup } from './pipeline/lookup.ts'
@@ -15,6 +16,7 @@ import { scrape } from './pipeline/scrape.ts'
 import { openStore } from './pipeline/store.ts'
 import { deploy } from './publish/cli.ts'
 import { isExcluded } from './shared/money.ts'
+import { accounts, adminFromEnv } from './worker/admin.ts'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const data = join(root, 'data')
@@ -64,6 +66,17 @@ try {
     const told = await sendMiscSummary(products, { store: alerts, webhook: process.env.DISCORD_WEBHOOK_URL, site: SITE })
       .catch((e: Error) => (log(`misc summary not sent: ${e.message}`), false))
     log(`misc parts: ${misc}${told ? ', summary sent' : ''}`)
+    // Each person's tracked parts (T-126). Skipped until the accounts API is set up; a failure here is logged only.
+    const admin = adminFromEnv()
+    if (admin) {
+      await accounts(admin).then(
+        async (list) => {
+          const people = await sendListAlerts(products, list, { shops, rates: alerts.rates() }, SITE, { store: alerts, now: Date.now(), log })
+          log(`list alerts: ${people} of ${list.length} accounts told`)
+        },
+        (e: Error) => log(`list alerts not sent: ${e.message}`),
+      )
+    }
   } finally {
     alerts.close()
   }

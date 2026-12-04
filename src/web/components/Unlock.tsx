@@ -23,3 +23,40 @@ export function Unlock({ problem, onUnlock }: { problem: string | undefined; onU
     </main>
   )
 }
+
+/** Login by email link (T-122). The answer is the same for any address, so it does not tell who is invited. */
+export function Login({ problem, note, onSend }: { problem: string | undefined; note: string | undefined; onSend: (email: string) => Promise<void> }) {
+  const [email, setEmail] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [sent, setSent] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  return (
+    <main className="unlock">
+      <h1>Part prices</h1>
+      {sent ? (
+        <Notice title="Check your email">
+          <p>If {sent} is invited, a login link is on its way. It works once, within 15 minutes. This browser stays logged in.</p>
+          <button type="button" onClick={() => setSent(null)}>Use another email</button>
+        </Notice>
+      ) : (
+        <>
+          <p>Log in with the email address you were invited with. We send you a link; there is no password.</p>
+          {note && !problem && !error && <Notice title={note} />}
+          {(problem || error) && <Notice title="Not logged in" error><p>{error ?? problem}</p></Notice>}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              setBusy(true)
+              setError(null)
+              onSend(email.trim()).then(() => setSent(email.trim()), (x: Error) => setError(x.message)).finally(() => setBusy(false))
+            }}
+          >
+            <label htmlFor="email">Email</label>
+            <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
+            <button className="primary" type="submit" disabled={busy}>Send login link</button>
+          </form>
+        </>
+      )}
+    </main>
+  )
+}

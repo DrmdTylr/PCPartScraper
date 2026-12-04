@@ -1,0 +1,51 @@
+// The accounts API (src/worker/api.ts). The site uses it only when it was built with VITE_API_URL.
+import { createContext, useContext } from 'react'
+import type { Item, List } from '../../worker/api.ts'
+
+export type { Item, List }
+export const API: string | null = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') || null
+
+export class LoggedOut extends Error {}
+
+export async function call<T>(session: string | null, path: string, method = 'GET', body?: unknown): Promise<T> {
+  let res: Response
+  try {
+    res = await fetch(`${API}${path}`, {
+      method, cache: 'no-store',
+      headers: { ...(session ? { authorization: `Bearer ${session}` } : {}), ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    })
+  } catch {
+    throw new Error('The accounts server could not be reached. Check your connection and try again.')
+  }
+  const json = await res.json().catch(() => ({})) as T & { error?: string }
+  if (res.status === 401) throw new LoggedOut(json.error ?? 'Not logged in')
+  if (!res.ok) throw new Error(json.error ?? `The accounts server answered ${res.status}.`)
+  return json
+}
+
+export type Account = {
+  email: string
+  webhook: boolean
+  lists: List[]
+  /** Runs a change, then reloads the lists. Errors are shown by the caller. */
+  act: (path: string, method: string, body?: unknown) => Promise<unknown>
+  setWebhook: (webhook: string | null) => Promise<void>
+  logout: () => Promise<void>
+}
+
+export const AccountContext = createContext<Account | null>(null)
+/** The logged-in account, or null on a site built without accounts. */
+export const useAccount = () => useContext(AccountContext)
+
+/** Every place a part is tracked: the list and the item. */
+export const placesOf = (lists: List[], partId: string) =>
+  lists.flatMap((list) => list.items.filter((i) => i.kind === 'part' && i.partId === partId).map((item) => ({ list, item })))
+
+export const euroToCents = (text: string): number | null | 'bad' => {
+  const t = text.trim().replace(/^€\s*/, '').replace(',', '.')
+  if (!t) return null
+  if (!/^\d{1,6}(\.\d{1,2})?$/.test(t)) return 'bad'
+  const cents = Math.round(Number(t) * 100)
+  return cents >= 1 ? cents : 'bad'
+}

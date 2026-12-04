@@ -72,7 +72,8 @@ export async function deploy({ dryRun, replace }: { dryRun: boolean; replace: bo
       writeFileSync(join(dist, path), bytes)
     }
     const titles = listings.map((l) => l.title).filter((t) => t.length > 12)
-    checkSite(dist, [unlockCode(), ...titles.filter((_, i) => i % Math.ceil(titles.length / 1000) === 0)])
+    const secrets = ['ADMIN_TOKEN', 'DISCORD_WEBHOOK_URL', 'CLOUDFLARE_API_TOKEN', 'RESEND_API_KEY'].flatMap((n) => process.env[n] || [])
+    checkSite(dist, [unlockCode(), ...secrets, ...titles.filter((_, i) => i % Math.ceil(titles.length / 1000) === 0)])
     const size = [...files.values()].reduce((n, b) => n + b.length, 0)
     console.log(`${products.length} products, ${files.size} data files, ${(size / 1e6).toFixed(1)} MB`)
     if (dryRun) {

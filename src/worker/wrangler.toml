@@ -1,0 +1,14 @@
+# The accounts API (T-121). Secrets are set with "npx wrangler secret put NAME -c src/worker/wrangler.toml":
+# DATA_KEY (the site's unlock code), ADMIN_TOKEN, and RESEND_API_KEY if login mail is sent.
+name = "part-prices"
+main = "index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+SITE_URL = "https://drmdtylr.github.io/PCPartScraper/"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "part-prices"
+database_id = "REPLACE_AFTER_CREATE"

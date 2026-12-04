@@ -1,4 +1,5 @@
-import { useRef, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { useRef, useState, type FormEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { useAccount, type Account } from '../data/account.ts'
 import { CATEGORIES } from '../../shared/types.ts'
 import { CATEGORY_NAMES, type Route } from '../route.ts'
 import type { Theme } from '../theme.ts'
@@ -29,6 +30,7 @@ export function Shell({ route, theme, onTheme, builtAt, children }: Props) {
   const category = route.page === 'category' || route.page === 'part' ? route.category : null
   const days = Math.floor((useNow() - Date.parse(builtAt)) / 86_400_000)
   const closeMenu = () => menu.current?.close()
+  const account = useAccount()
   return (
     <>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>Skip to content</a>
@@ -45,6 +47,7 @@ export function Shell({ route, theme, onTheme, builtAt, children }: Props) {
           </div>
           <nav aria-label="Main">
             <a href="#/" onClick={closeMenu} {...current(route.page === 'drops')}>Drops</a>
+            {account && <a href="#/lists" onClick={closeMenu} {...current(route.page === 'lists')}>My lists</a>}
             {CATEGORIES.map((c) => <a key={c} href={`#/c/${c}`} onClick={closeMenu} {...current(category === c)}>{CATEGORY_NAMES[c]}</a>)}
           </nav>
         </div>
@@ -63,6 +66,7 @@ export function Shell({ route, theme, onTheme, builtAt, children }: Props) {
             <span className="knob" />
           </button>
         </div>
+        {account && <AccountSettings account={account} />}
       </dialog>
       <main id="main" tabIndex={-1}>
         {days >= 1 && <Notice title={`Prices have not been published for ${days} ${days === 1 ? 'day' : 'days'}`}><p>Check that your PC is on and the schedule is running. Old prices are greyed out.</p></Notice>}
@@ -74,6 +78,37 @@ export function Shell({ route, theme, onTheme, builtAt, children }: Props) {
         <a href="#/misc" {...current(route.page === 'misc')}>Misc parts</a>
         <a href="#/about" {...current(route.page === 'about')}>About these prices</a>
       </footer>
+    </>
+  )
+}
+
+/** The logged-in account: where its alerts go, and Log out (T-122, T-126). */
+function AccountSettings({ account }: { account: Account }) {
+  const [hook, setHook] = useState('')
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null)
+  const save = (webhook: string | null) => (e?: FormEvent) => {
+    e?.preventDefault()
+    account.setWebhook(webhook).then(
+      () => { setHook(''); setMessage({ text: webhook ? 'Saved. Alerts for your lists go to this channel.' : 'Removed. No alerts are sent.', error: false }) },
+      (x: Error) => setMessage({ text: x.message, error: true }),
+    )
+  }
+  return (
+    <>
+      <div className="setting account-setting">
+        <span>Logged in as <strong>{account.email}</strong></span>
+        <button type="button" onClick={() => void account.logout()}>Log out</button>
+      </div>
+      <form className="setting webhook-setting" onSubmit={save(hook.trim())}>
+        <label htmlFor="webhook">Discord alerts for my lists</label>
+        <p className="small muted">{account.webhook ? 'A channel is set.' : 'No channel is set, so no alerts are sent.'} Paste a webhook address from the channel's Integrations settings to {account.webhook ? 'replace it' : 'set one'}.</p>
+        <input id="webhook" type="url" required value={hook} onChange={(e) => setHook(e.target.value)} placeholder="https://discord.com/api/webhooks/…" />
+        <div className="row">
+          <button className="primary" type="submit">Save</button>
+          {account.webhook && <button type="button" onClick={() => save(null)()}>Remove</button>}
+        </div>
+        {message && <p className={message.error ? 'track-error small' : 'small'} role={message.error ? 'alert' : 'status'}>{message.text}</p>}
+      </form>
     </>
   )
 }
