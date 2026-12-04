@@ -92,7 +92,9 @@ export function PriceChart({ series, now }: { series: Series[]; now: number }) {
       return `${s.name} ${v === null ? 'no price' : formatEuro(v)}`
     }).join(', ')}`)
   }
+  // Highest price first; shops with no price at this moment go last.
   const readings = at === null ? [] : view.map((s) => ({ s, v: valueAt(s.segments, at) }))
+    .sort((a, b) => (b.v ?? -Infinity) - (a.v ?? -Infinity))
   const summary = view.map((s) => `${s.name} ${formatEuro(s.segments.at(-1)!.eur)}`).join(', ')
 
   return (
@@ -120,7 +122,7 @@ export function PriceChart({ series, now }: { series: Series[]; now: number }) {
         <div className={at === null ? 'tip off' : 'tip'} aria-hidden="true" ref={(el) => {
           if (el) el.style.left = `${Math.max(0, Math.min(width - 170, (at === null ? 0 : x(at)) + 12))}px`
         }}>
-          {at !== null && <><strong>{formatTime(at)}</strong>{readings.map(({ s, v }) => <div key={s.id}>{s.name}: <span className="num">{v === null ? 'no price' : formatEuro(v)}</span></div>)}</>}
+          {at !== null && <><strong>{formatTime(at)}</strong>{readings.map(({ s, v }) => <div key={s.id}><span style={{ color: `var(--s${s.slot})` }}>{s.name}</span>:<span className="num">{v === null ? 'no price' : formatEuro(v)}</span></div>)}</>}
         </div>
       </div>
     </div>
