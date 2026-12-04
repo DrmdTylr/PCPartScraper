@@ -1,6 +1,6 @@
 // Refreshes src/shared/spl-tiers.json from SPL's PSU Tier List (https://psutierlist.org/), tab "Main List (Proper Ratings Only)".
 // The sheet states no licence. Run by hand when a new version comes out: node scripts/spl-tiers.mjs
-// Only brand, series, wattages and tier are kept; tiers are folded to their letter (A+ and B- become A and B).
+// Only brand, series, wattages and tier are kept; tier is the letter (A+ and B- become A and B), raw keeps the sub-tier for the badge.
 // The plain CSV export needs a Google sign-in; the gviz CSV endpoint does not.
 import { writeFileSync } from 'node:fs'
 
@@ -61,7 +61,7 @@ for (const r of rows) {
 const out = {
   source: "SPL's PSU Tier List (https://psutierlist.org/), tab \"Main List (Proper Ratings Only)\"",
   licence: 'None stated in the sheet',
-  changes: 'Reduced to brand, series, wattages and tier; sub-tiers folded to their letter; whole-maker ("All PSUs") rows left out.',
+  changes: 'Reduced to brand, series, wattages and tier; tier is the letter, raw keeps the sub-tier; whole-maker ("All PSUs") rows left out.',
   revision: revision ? `${revision[1]} (${revision[2]})` : 'unknown',
   fetched: new Date().toISOString().slice(0, 10),
   units,

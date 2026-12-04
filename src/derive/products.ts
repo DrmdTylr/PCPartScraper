@@ -120,7 +120,8 @@ export function buildProducts(
     if (p.category === 'psu') {
       const tier = splTier(choices.brand?.[0] ?? null, texts, typeof p.specs.wattage === 'number' ? p.specs.wattage : null)
       if (tier) {
-        choices.tier = [tier]
+        // The filter is the letter alone: A holds A+, A and A-.
+        choices.tier = [tier[0]!]
         p.specs.splTier = tier
       }
     }

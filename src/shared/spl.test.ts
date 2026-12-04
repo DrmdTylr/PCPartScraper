@@ -4,7 +4,14 @@ import { readFileSync } from 'node:fs'
 import { plainText } from './filters.ts'
 import { SPL, splTier } from './spl.ts'
 
-const tier = (brand: string, title: string, watts: number | null) => splTier(brand, [plainText(title)], watts)
+/** The letter only: the filter's tier. The sub-tier has its own test. */
+const tier = (brand: string, title: string, watts: number | null) => splTier(brand, [plainText(title)], watts)?.[0] ?? null
+
+test('spl: the sub-tier is kept for the badge (A+, B-), a footnote star dropped', () => {
+  assert.equal(splTier('Corsair', [plainText('Corsair RM1000e 1000W ATX 3.1')], 1000), 'B+')
+  assert.equal(splTier('Corsair', [plainText('Corsair RM850x 850W 80 Plus Gold Fully Modular')], 850), 'A')
+  assert.ok(SPL.units.every((u) => /^[A-F][+-]?\*?$/.test(u.raw)))
+})
 
 test('spl: series written with the wattage inside ("RM-x" is RM850x), wattage limits and grades', () => {
   assert.equal(tier('Corsair', 'Corsair RM850x 850W 80 Plus Gold Fully Modular', 850), 'A')

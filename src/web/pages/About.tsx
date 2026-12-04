@@ -20,7 +20,7 @@ export function About(_: PageProps) {
       </section>
       <section className="panel">
         <h2>Power supply tiers</h2>
-        <p>Tiers from <a href="https://psutierlist.org/" target="_blank" rel="noopener noreferrer">SPL's PSU Tier List</a> (version {SPL_REVISION}), main list only, without its limited-confidence ratings. Changed here: reduced to maker, series, wattages and tier; sub-tiers (such as A+ or B-) folded into their letter; supplies matched to the list by name, and given no tier when the match is not certain.</p>
+        <p>Tiers from <a href="https://psutierlist.org/" target="_blank" rel="noopener noreferrer">SPL's PSU Tier List</a> (version {SPL_REVISION}), main list only, without its limited-confidence ratings. Changed here: reduced to maker, series, wattages and tier; sub-tiers (such as A+ or B-) shown on the part but filtered by their letter; supplies matched to the list by name, and given no tier when the match is not certain.</p>
       </section>
     </div>
   )

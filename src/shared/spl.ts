@@ -5,9 +5,11 @@ import table from './spl-tiers.json' with { type: 'json' }
  * A tier is given only when the maker, every naming part of a series and the wattage fit, and every row that fits
  * agrees; otherwise none. Never a guess.
  */
-export type SplUnit = { brand: string; brands: string[]; lineup: string; sub: string; sub2: string; watts: string; tier: string }
+export type SplUnit = { brand: string; brands: string[]; lineup: string; sub: string; sub2: string; watts: string; tier: string; raw: string }
 export const SPL = { revision: table.revision.split(' ')[0]!, units: table.units as SplUnit[] }
 export const TIERS = ['A', 'B', 'C', 'D', 'E', 'F']
+/** The sheet's own tier, sub-tier kept (A+, B-); the sheet's footnote star dropped. */
+const subTier = (u: SplUnit) => (/^[A-F][+-]?/.exec(u.raw ?? '')?.[0] ?? u.tier)
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /**
@@ -120,7 +122,11 @@ export function seriesNamed(brand: string | null, texts: string[]): Set<string> 
   return out
 }
 
-/** brand: the maker the PSU filters found; texts: lower-case name and titles; wattage in W. */
+/**
+ * The tier with its sub-tier (A+, B-), for the part's badge; the filter uses its letter. Rows that fit but differ only
+ * in sub-tier give the plain letter.
+ * brand: the maker the PSU filters found; texts: lower-case name and titles; wattage in W.
+ */
 export function splTier(brand: string | null, texts: string[], wattage: number | null): string | null {
   if (!brand) return null
   const maker = words(brand)
@@ -137,8 +143,10 @@ export function splTier(brand: string | null, texts: string[], wattage: number |
     const score = p.must.length * 2 + p.may.filter((re) => re.test(text)).length
     if (score > best) {
       best = score
-      tiers = new Set([p.unit.tier])
-    } else if (score === best) tiers.add(p.unit.tier)
+      tiers = new Set([subTier(p.unit)])
+    } else if (score === best) tiers.add(subTier(p.unit))
   }
-  return tiers.size === 1 ? [...tiers][0]! : null
+  if (tiers.size === 1) return [...tiers][0]!
+  const letters = new Set([...tiers].map((t) => t[0]!))
+  return letters.size === 1 ? [...letters][0]! : null
 }

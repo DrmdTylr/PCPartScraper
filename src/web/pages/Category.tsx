@@ -134,7 +134,7 @@ function PartCard({ row, versions, category, data, now, unit, names }: Pick<Page
     if (!d) return []
     const v = p.specs[k]
     // The SPL tier is a round badge in the tier's colour, as on the filter's tiles.
-    if (k === 'splTier' && typeof v === 'string' && v) return [[d.label, <span className={`tier-badge tier-bg-${v}`}>{v}</span>]]
+    if (k === 'splTier' && typeof v === 'string' && v) return [[d.label, <span className={`tier-badge tier-bg-${v[0]}`}>{v}</span>]]
     return [[d.label, v !== null && v !== undefined && v !== '' ? show(v, d.unit) : null]]
   })
   if (unit) specs.push([unit, row.perUnit !== null ? formatEuro(row.perUnit) : null])
