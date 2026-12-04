@@ -1,6 +1,6 @@
 # Shop pages extension
 
-Reads the shops that refuse the scraper (Caseking, Mindfactory, Currys.ie, Currys UK, Box) in your own browser, and sends their pages to the tracker on this PC. The limits it keeps are in `docs/terms-review.md`.
+Reads the shops that refuse the scraper (Caseking, Currys.ie, Currys UK) in your own browser, and sends their pages to the tracker on this PC. The limits it keeps are in `docs/terms-review.md`.
 
 ## Setting up
 
@@ -14,6 +14,6 @@ Reads the shops that refuse the scraper (Caseking, Mindfactory, Currys.ie, Curry
 - **Visit my list:** reads every category of every shop that has a reader, one page every 10 to 20 seconds, in a background tab. Leave the tab alone. Press Stop, or close the tab, to end the visit. Whatever was read so far is kept.
 - **Save pages as samples:** keeps each page you open in `data/samples/<shop>/` and stores no prices. Use it to write a shop's reader. Open each category's first and second page and one product page.
 
-Caseking, Mindfactory, Currys.ie and Currys UK have readers. Newegg UK was dropped (owner, 04 Dec: it ships from abroad, with shipping and VAT unclear). Box shows "No reader yet" until its sample pages are saved and its adapter is written (T-077).
+Newegg UK, Mindfactory and Box were dropped (owner, 04 Dec).
 
 A new shop is **held** (`held: true` in its adapter): what the extension reads is stored, but the site leaves it out until the owner has checked a visit's listings. Prices from these shops are greyed on the site after a day and left off after 7 days without a visit.

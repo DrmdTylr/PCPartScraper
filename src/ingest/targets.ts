@@ -11,10 +11,8 @@ export type Target = {
 
 export const targets: Target[] = [
   { id: 'caseking', name: 'Caseking', host: 'www.caseking.de' },
-  { id: 'mindfactory', name: 'Mindfactory', host: 'www.mindfactory.de' },
   { id: 'currys-ie', name: 'Currys.ie', host: 'www.currys.ie' },
   { id: 'currys-uk', name: 'Currys UK', host: 'www.currys.co.uk' },
-  { id: 'box', name: 'Box', host: 'www.box.co.uk' },
 ]
 
 /** The target a page belongs to, or undefined. */

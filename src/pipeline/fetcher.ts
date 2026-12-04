@@ -3,8 +3,7 @@ import robotsParser from 'robots-parser'
 export const USER_AGENT = 'PCPartPriceTracker/0.1 (+https://github.com/DrmdTylr/PCPartScraper)'
 const MIN_GAP = 2000
 const MAX_BYTES = 20 * 1024 * 1024
-// Mindfactory's bot check is a bare captcha form with no title.
-const CHALLENGE = /<title>\s*(verifying your connection|just a moment|access denied|attention required)|<form[^>]+id="captcha_form"/i
+const CHALLENGE = /<title>\s*(verifying your connection|just a moment|access denied|attention required)/i
 
 /** A bot check or block page in place of the page asked for. */
 export const isChallenge = (html: string) => CHALLENGE.test(html)

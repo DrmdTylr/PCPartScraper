@@ -4,9 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { caseking } from './caseking.ts'
 import { currysIe, currysUk, nextStart } from './currys.ts'
-import { mindfactory } from './mindfactory.ts'
 import { onSite, scraped, shops } from './index.ts'
-import { isChallenge } from '../pipeline/fetcher.ts'
 
 const caseTile = (o: { pid: string; title: string; price: string; available: string }) => `
   <div class="product h-100 w-100" data-pid="${o.pid}"><div class="product-tile">
@@ -32,41 +30,6 @@ test('caseking: list tiles only, price with VAT, in stock but not pre-order, ?pa
   })
   assert.deepEqual(page.listings.map((l) => [l.sku, l.price, l.inStock]), [['GCXX-001', 74900, true], ['GCXX-002', 53950, false]])
   assert.equal(page.next, `${CASE}?page=2`)
-})
-
-const mfTile = (o: { pid: string; title: string; price: string; shipping: string; word: string; lazy?: boolean }) => {
-  const href = `https://www.mindfactory.de/product_info.php/${o.title.replace(/\W+/g, '-')}_${o.pid}.html`
-  const pic = `https://image160.macovi.de/images/product_images/160/${o.pid}_0__1.jpg`
-  return `<div class="p"><div class="pcontent">
-    <a href="${href}" class="p-complete-link visible-xs visible-sm">&nbsp;</a>
-    <div class="phover hidden-xs hidden-sm"><a href="${href}" class="phover-complete-link">&nbsp;</a></div>
-    <div class="pimg"><img src="${o.lazy ? 'https://cdn.macovi.de/templates/mindfactory_new/images/loading.gif' : pic}" data-src="${pic}"></div>
-    <div class="pshipping ${o.shipping}"><span class="${o.shipping}"> ${o.word} </span></div>
-    <div class="pname">${o.title}</div>
-    <div class="pprice"><span class="text-currency">€</span>&nbsp;${o.price}*</div>
-  </div></div>`
-}
-const MF = 'https://www.mindfactory.de/Hardware/Grafikkarten+(VGA).html'
-
-test('mindfactory: list only, "1.049,-" prices, stock from the shipping class, lazy pictures, /page/N paging', () => {
-  const page = mindfactory.parse(`<div class="row hidden-xs">${mfTile({ pid: '1000009', title: 'Top seller', price: '9,-', shipping: 'shipping1', word: 'Lagernd' })}</div>
-    <div id="bProducts">
-      ${mfTile({ pid: '1000001', title: '16GB Maker Radeon RX 9999 Aktiv PCIe 5.0 x16 (Retail)', price: '1.049,-', shipping: 'shipping1', word: 'Storing' })}
-      ${mfTile({ pid: '1000002', title: '12GB Maker GeForce RTX 9999 Aktiv PCIe 5.0 x16 (Retail)', price: '468,88', shipping: 'shipping2', word: 'Verfügbar', lazy: true })}
-      ${mfTile({ pid: '1000003', title: '8GB Maker GeForce RTX 9990 Aktiv (Retail)', price: '299,-', shipping: 'shipping3', word: 'Ordered' })}
-      <div class="p"><div class="pcontent"><a href="konfigurator.php/bundle/1/prad/79941">Ab in den Konfigurator!</a></div></div>
-    </div>
-    <a href="https://www.mindfactory.de/Hardware/Grafikkarten+(VGA).html/page/2" aria-label="Nächste Seite">›</a>`, MF, 'gpu')
-  assert.equal(page.invalid, 0)
-  assert.deepEqual(page.seen, ['1000001', '1000002', '1000003'])
-  assert.deepEqual(page.listings[1], {
-    shop: 'mindfactory', sku: '1000002', category: 'gpu', title: '12GB Maker GeForce RTX 9999 Aktiv PCIe 5.0 x16 (Retail)',
-    url: 'https://www.mindfactory.de/product_info.php/12GB-Maker-GeForce-RTX-9999-Aktiv-PCIe-5-0-x16-Retail-_1000002.html',
-    price: 46888, currency: 'EUR', inStock: true, image: 'https://image160.macovi.de/images/product_images/160/1000002_0__1.jpg',
-  })
-  assert.deepEqual(page.listings.map((l) => [l.price, l.inStock]), [[104900, true], [46888, true], [29900, false]])
-  assert.equal(page.next, `${MF}/page/2`)
-  assert.equal(mindfactory.parse('<div id="bProducts"></div><a href="https://www.mindfactory.de/Hardware.html" aria-label="Nächste Seite">›</a>', MF, 'gpu').next, null)
 })
 
 const currysTile = (o: { pid: string; name: string; price: string; delivery: string; ean?: string }) => {
@@ -129,12 +92,7 @@ test('currys product page: barcode from the page data, specification rows laid o
 
 test('extension shops are not scraped, and stay off the site while held for the owner\'s check', () => {
   const capture = shops.filter((s) => s.capture).map((s) => s.id).sort()
-  assert.deepEqual(capture, ['caseking', 'currys-ie', 'currys-uk', 'mindfactory'])
+  assert.deepEqual(capture, ['caseking', 'currys-ie', 'currys-uk'])
   assert.ok(capture.every((id) => !scraped.some((s) => s.id === id)))
   assert.ok(shops.filter((s) => s.held).every((s) => !onSite.includes(s)))
-})
-
-test('Mindfactory\'s captcha form counts as a challenge page', () => {
-  assert.ok(isChallenge('<html><head></head><body><form name="captcha_form" id="captcha_form" action="https://www.mindfactory.de/" method="post">'))
-  assert.ok(!isChallenge('<html><head><title>Grafikkarten</title></head><body><form id="search_form">'))
 })

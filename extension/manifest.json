@@ -6,10 +6,8 @@
   "permissions": ["storage", "tabs"],
   "host_permissions": [
     "https://www.caseking.de/*",
-    "https://www.mindfactory.de/*",
     "https://www.currys.ie/*",
     "https://www.currys.co.uk/*",
-    "https://www.box.co.uk/*",
     "http://127.0.0.1:4182/*"
   ],
   "background": { "service_worker": "background.js", "type": "module" },
@@ -17,10 +15,8 @@
     {
       "matches": [
         "https://www.caseking.de/*",
-        "https://www.mindfactory.de/*",
         "https://www.currys.ie/*",
-        "https://www.currys.co.uk/*",
-        "https://www.box.co.uk/*"
+        "https://www.currys.co.uk/*"
       ],
       "js": ["content.js"],
       "run_at": "document_idle"

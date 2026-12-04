@@ -43,7 +43,7 @@ The owner chose to show each shop's own picture on the part cards (T-047). Pictu
 
 ## Shops read through the browser extension (2026-12-03, T-012)
 
-Caseking, Mindfactory, Currys.ie, Currys UK and Box refuse the scraper, or were left for the extension, so the scraper does not read them. The owner chose to read them in their own Chrome or Edge with the extension in `extension/`, on these limits:
+Caseking, Currys.ie and Currys UK refuse the scraper, or were left for the extension, so the scraper does not read them. The owner chose to read them in their own Chrome or Edge with the extension in `extension/`, on these limits:
 
 - **Pages the owner opens.** With "Send shop pages I open" switched on, a category or product page the owner opens is sent to the tracker on this PC (`npm run ingest`, listening on 127.0.0.1 only). Nothing is sent from incognito windows.
 - **"Visit my list", only on a click and while the owner is at the PC.** It opens the shop's category pages one at a time in one tab, 10 to 20 seconds apart, up to the adapter's page limit, and stops when the owner presses Stop or closes the tab or window.
