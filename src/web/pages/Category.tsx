@@ -136,13 +136,15 @@ function PartCard({ row, versions, category, data, now, unit, names }: Pick<Page
   const drop = bestDrop(row, '30d')?.pct ?? null
   const image = best?.image ?? p.offers.find((o) => o.image)?.image
   const [broken, setBroken] = useState(false)
-  const specs: [string, string][] = CARD_SPECS[category].flatMap((k): [string, string][] => {
-    if (k === 'brand') return p.brand ? [['Manufacturer', p.brand]] : []
+  // Every card in a category shows the same specs; an unknown one reads N/A, so the cards line up.
+  const specs: [string, string | null][] = CARD_SPECS[category].flatMap((k): [string, string | null][] => {
+    if (k === 'brand') return [['Manufacturer', p.brand || null]]
     const d = SPECS[category].find((x) => x.key === k)
+    if (!d) return []
     const v = p.specs[k]
-    return d && v !== null && v !== undefined ? [[d.label, show(v, d.unit)]] : []
+    return [[d.label, v !== null && v !== undefined && v !== '' ? show(v, d.unit) : null]]
   })
-  if (unit && row.perUnit !== null) specs.push([unit, formatEuro(row.perUnit)])
+  if (unit) specs.push([unit, row.perUnit !== null ? formatEuro(row.perUnit) : null])
   const link = partLink(category, p.id)
   return (
     <li className="card">
@@ -168,7 +170,7 @@ function PartCard({ row, versions, category, data, now, unit, names }: Pick<Page
         )}
         {specs.length > 0 && (
           <dl className={specs.length > 2 ? 'card-specs two' : 'card-specs'}>
-            {specs.map(([label, v]) => <div key={label}><dt>{label}</dt><dd className="num">{v}</dd></div>)}
+            {specs.map(([label, v]) => <div key={label}><dt>{label}</dt>{v === null ? <dd className="muted">N/A</dd> : <dd className="num">{v}</dd>}</div>)}
           </dl>
         )}
         <ShopSpark offers={p.offers} rates={data.manifest.rates} shops={data.manifest.shops.map((s) => s.id)} />

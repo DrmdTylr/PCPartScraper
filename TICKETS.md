@@ -46,6 +46,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-095 The parts column on a category page is 1500 px wide on a 2560 px screen and keeps that share of the width down to phones (1125 px at 1920, 844 px at 1440). Five cards a row when the column is at least 1000 px wide, fewer below that. Card specs always show; a missing one reads N/A. The chart follows the specs directly, on a graph-paper background. Photos no longer make their card taller. Checked at 2560, 1920 and 1440 px, with the type check, 532 tests and 40 browser tests. (04 Dec)
 - [x] T-094 Card picture is the top third of the card. The shop-price chart sits in a bordered box with a faint checked background. The version count moved to the card's bottom right, opposite the shop count, and shows "1 version" too. Checked with screenshots in both themes, the type check, 532 tests and 40 browser tests. (04 Dec)
 - [x] T-092 The estimate to Ireland is gone from the whole site (owner: not needed): the "Price shown" switch in the header, the part page's "To Ireland" column, the drops page line, the About section and the delivery table behind them. `toEur` moved to `src/shared/euro.ts`. The drops page lists only falls of more than 5%. Type check, 532 tests and 40 browser tests pass. (04 Dec)
 - [x] T-080 Dropped with T-092: no landed prices are kept. (04 Dec)
