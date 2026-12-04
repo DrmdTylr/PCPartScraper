@@ -7,7 +7,7 @@ import { seriesNamed, splTier } from '../shared/spl.ts'
 import { isExcluded } from '../shared/money.ts'
 import type { Category, Listing } from '../shared/types.ts'
 import type { Offer, Point } from './prices.ts'
-import { assignFamilies } from './families.ts'
+import { assignFamilies, HEATSINK } from './families.ts'
 import { nameParts } from './naming.ts'
 import { brandOf, flattenSpecs, inScope, titleSpecs, type Specs } from './specs.ts'
 
@@ -137,12 +137,11 @@ export function buildProducts(
   }
   fillFromSeries(merged, parts)
   for (const p of merged) name(p)
-  fillGpuTdp(merged)
   assignFamilies(merged, (p) => sources.get(p)!)
   // Versions of a family with the same label are one part sold by several shops, when nothing they say disagrees.
   const sameVersion = new Map<string, Product[]>()
   for (const p of merged) if (p.family) sameVersion.set(`${p.family}|${p.version}`, [...(sameVersion.get(`${p.family}|${p.version}`) ?? []), p])
-  const joined = joinGroups(merged, sameVersion.values())
+  const joined = joinGroups(merged, sameVersion.values(), Infinity, true)
   for (const p of joined) if (p.family && sameVersion.get(`${p.family}|${p.version}`)!.length > 1) name(p)
   // A family left with one version is no family. Outside supplies, nor is one whose versions all read alike: one drive
   // listed twice, both "Standard", is not two versions (the owner kept supply families as they were, T-072).
@@ -157,6 +156,8 @@ export function buildProducts(
       delete p.version
     }
   }
+  // After the joins: a TDP guessed from the chip would disagree with the catalogue's own figure and keep one card apart.
+  fillGpuTdp(joined)
   return mergeSameCpus(joined)
 }
 
@@ -206,7 +207,7 @@ export function mergeByCode(products: Product[]): Product[] {
  * Joins the products in each group that are the same part, under the rules above; groups larger than max are skipped.
  * Returns the products left, the kept one of each join having taken the others' offers and filled its gaps from them.
  */
-export function joinGroups(products: Product[], groups: Iterable<Product[]>, max = Infinity): Product[] {
+export function joinGroups(products: Product[], groups: Iterable<Product[]>, max = Infinity, sameVersion = false): Product[] {
   const parent = new Map<Product, Product>()
   const root = (p: Product): Product => {
     let r = p
@@ -218,9 +219,14 @@ export function joinGroups(products: Product[], groups: Iterable<Product[]>, max
     parent.set(p, p)
     members.set(p, [p])
   }
-  // A version marker names a different part (Focus GX-1000 and Focus V4 GX-1000; VENTUS 3X OC and VENTUS 3X OC PLUS).
+  // A version marker names a different part (Focus GX-1000 and Focus V4 GX-1000; VENTUS 3X OC and VENTUS 3X OC PLUS;
+  // a drive with a heatsink and one without, which share a model code: Crucial P310 and P310 PS5 with heatsink).
+  // "SATA III" names the connection, not a third version.
   const marks = (ps: Product[]) => [...new Set(ps.flatMap((p) => [p.name, ...p.offers.map((o) => o.title)])
-    .flatMap((t) => t.toLowerCase().match(p0(ps).category === 'gpu' ? /\b(?:ii|iii|iv|v[2-5]|plus)\b/g : /\b(?:ii|iii|iv|v[2-5])\b/g) ?? []))].sort().join()
+    .flatMap((t) => [
+      ...t.toLowerCase().replace(/\bsata\s?(?:ii|iii)\b/g, '').match(p0(ps).category === 'gpu' ? /\b(?:ii|iii|iv|v[2-5]|plus)\b/g : /\b(?:ii|iii|iv|v[2-5])\b/g) ?? [],
+      ...(p0(ps).category === 'storage' && HEATSINK.test(t) ? ['heatsink'] : []),
+    ]))].sort().join()
   const p0 = (ps: Product[]) => ps[0]!
   const agree = (a: Product[], b: Product[]) => {
     if (marks(a) !== marks(b)) return false
@@ -232,8 +238,15 @@ export function joinGroups(products: Product[], groups: Iterable<Product[]>, max
       const x = series(a), y = series(b)
       if (x.size && y.size && ![...x].some((s) => y.has(s))) return false
     }
+    // RGB is lighting, not a colour: a card one shop calls RGB and another black may be the same card. Only for versions
+    // of one family, which already share its key facts; a code join must not lean on it (a G.Skill CL26 kit and a CL30
+    // kit share the code TZ5NRW, and only their colours told them apart).
+    const options = (k: string, v: string[] | undefined) => (sameVersion && k === 'colour' ? v?.filter((o) => o !== 'RGB') : v) ?? []
     return a.every((x) => b.every((y) => !contradicts(x.specs, y.specs)
-      && Object.entries(x.filters).every(([k, v]) => k === 'misc' || !y.filters[k] || v.some((o) => y.filters[k]!.includes(o)))))
+      && Object.entries(x.filters).every(([k, v]) => {
+        const mine = options(k, v), theirs = options(k, y.filters[k])
+        return k === 'misc' || !mine.length || !theirs.length || mine.some((o) => theirs.includes(o))
+      })))
   }
   for (const group of groups) {
     if (group.length < 2 || group.length > max) continue

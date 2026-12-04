@@ -173,3 +173,28 @@ test('versions of one drive are one family: heatsink and PS5 editions; wording t
   const sizes = run([drive('MP600 ELITE'), make('storage', 'Samsung', { type: 'SSD', capacity: 1000 })('MP600 ELITE PS5')])
   assert.equal(sizes[0]!.family, undefined)
 })
+
+test('a white card is labelled White when only its title says so, but an ICE card is not white twice', () => {
+  const titles = new Map<Any, string>()
+  const card = (model: string, title: string) => {
+    const p = make('gpu', 'ASUS', { chipset: 'GeForce RTX 5060', vram: 8 })(model)
+    titles.set(p, title)
+    return p
+  }
+  const list = [card('DUAL OC', 'ASUS GeForce RTX 5060 DUAL OC 8GB GDDR7 Graphics Card - Black'), card('DUAL OC', 'ASUS GeForce RTX 5060 DUAL OC 8GB GDDR7 Graphics Card - White')]
+  assignFamilies(list, (p) => titles.get(p)!)
+  assert.deepEqual(list.map((p) => p.version), ['OC', 'OC White'])
+  const ice = [card('GAMING OC', 'Gigabyte RX 9070 XT GAMING OC'), card('GAMING OC ICE', 'Gigabyte RX 9070 XT GAMING OC ICE - White')]
+  assignFamilies(ice, (p) => titles.get(p)!)
+  assert.deepEqual(ice.map((p) => p.version), ['OC', 'OC Ice'])
+})
+
+test('a graphene label is no heatsink, and one drive made in two sizes says which', () => {
+  const team = make('storage', 'TEAMGROUP', { type: 'SSD', capacity: 1000 })
+  const g50 = [team('T-FORCE G50'), team('T-FORCE G50 Graphen-Kühlkörper'), team('T-FORCE G50 Graphene Heatsink'), team('T-FORCE G50 Heatsink')]
+  assignFamilies(g50, (p) => p.model)
+  assert.deepEqual(g50.map((p) => p.version), ['Standard', 'Standard', 'Standard', 'Heatsink'])
+  const p310 = make('storage', 'Crucial', { type: 'SSD', capacity: 2000 })
+  const sizes = run([p310('P310', { formFactor: ['M.2-2230'] }), p310('P310', { formFactor: ['M.2-2280'] })])
+  assert.deepEqual(sizes.map((p) => p.version), ['M.2-2230', 'M.2-2280'])
+})

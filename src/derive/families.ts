@@ -28,6 +28,8 @@ type Rule = {
   facts: string[]
   /** Version words read from the whole name, where naming cuts them off the model ("990 PRO with Heatsink" is 990 PRO). */
   marks?: [RegExp, string][]
+  /** Wording taken out of a model before it is read, as naming neither the part nor a version (a graphene label). */
+  clean?: RegExp
   /** Years in a name tell versions apart (CX 2023 and 2026). */
   years?: boolean
   /** An unmarked version next to a white one at the same shop is the black one. */
@@ -35,6 +37,8 @@ type Rule = {
 }
 
 const COLOUR_WORD = /^(?:black|white|snow|ice|pink|grey|gray|silver|schwarz|wei(?:ß|ss))$/i
+/** A drive sold with a heatsink. Not a graphene label ("Graphen-Kühlkörper"), which every TEAMGROUP drive has. */
+export const HEATSINK = /(?<!graphene?[\s-]?)(?:heat\s?-?sink|kühlkörper)/i
 /** A part number (WD40EZZX, ST24000NM002H, CMK32GX5M2B6000C36): it names one listing, not the part. */
 const PART_NUMBER = /^[a-z]{0,4}\d[a-z\d]{6,}$/i
 
@@ -61,6 +65,8 @@ const RULES: Partial<Record<Category, Rule>> = {
       || /^(?:ray|tracing|graphics?|grapics|cards?|sff|ready|fans?|triple|edition|\d+mm|\d+gb|gddr\d\w*|\d+)$/.test(w),
     weak: /^gaming$/i,
     facts: ['cooling'],
+    // Naming cuts a shop's "- White" off the end of a title, and a white card is another version.
+    marks: [[/\b(?:white|weiss)\b|\bweiß/i, 'White']],
   },
   ram: {
     anchors: (p) => [p.specs.type, p.specs.capacity, p.specs.modules, p.specs.speed, p.specs.cl],
@@ -76,11 +82,13 @@ const RULES: Partial<Record<Category, Rule>> = {
     anchors: (p) => [p.specs.type, p.specs.capacity],
     split: /[\s\-_/]+/,
     version: /^(?:heatsink|kühlkörper|ps5)$/i,
-    marks: [[/heat\s?-?sink|kühlkörper/i, 'Heatsink']],
+    marks: [[HEATSINK, 'Heatsink']],
+    clean: /graphene?[\s-]?(?:kühlkörper|heat\s?-?sink)/gi,
     // WD Red Plus NAS, Red Plus and WD Red Plus WD40EFZZ are one drive.
     filler: (w) => PART_NUMBER.test(w)
       || /^(?:wd|w|with|mit|in|nas|cctv|surveillance|smart|video|hard|disk|drive|hdd|ssd|nvme|internal|series|class|serial|ata|sata|iii|cache|\d+mb|\d+(?:\.\d+)?k|rpm|pc)$/.test(w),
-    facts: [],
+    // One drive made in two sizes (Crucial P310 in M.2 2230 and 2280).
+    facts: ['formFactor'],
   },
 }
 
@@ -94,6 +102,8 @@ function said(word: string): string {
   return word
 }
 
+const cleaned = (rule: Rule, p: Member) => (rule.clean ? p.model!.replace(rule.clean, ' ').trim() : p.model!)
+
 /**
  * A model as the words that name the part, written one way: split at hyphens (GX-850-V2), without the wattage
  * (GX-750 is GX, RM750x is RMx, "X Mighty 2000" is X Mighty), without stray marks left by naming (".1" of "ATX 3.1-"),
@@ -102,7 +112,7 @@ function said(word: string): string {
  */
 function modelWords(rule: Rule, p: Member): string[] {
   const out: string[] = []
-  const words = p.model!.split(rule.split).filter(Boolean)
+  const words = cleaned(rule, p).split(rule.split).filter(Boolean)
   for (const word of words) {
     const left = rule.strip ? rule.strip(word, p) : word
     if (!left || /^\W/.test(left) || (left !== word && /^[a-z]$/i.test(left) && words.length > 1)) continue
@@ -142,7 +152,7 @@ export function assignFamilies<T extends Member>(products: T[], sourceOf: (p: T)
     if (members.length < 2) continue
     const rule = RULES[members[0]!.category]!
     /** A model less its version and filler words, as the shop wrote it (with the wattage: RM750x). */
-    const named = (p: T) => p.model!.split(' ').filter((w, i, all) => {
+    const named = (p: T) => cleaned(rule, p).split(' ').filter(Boolean).filter((w, i, all) => {
       const parts = w.split(rule.split).filter(Boolean)
       return parts.some((x) => !rule.version.test(x) && !rule.filler?.(x.toLowerCase(), p))
         && all.findIndex((y) => y.toLowerCase() === w.toLowerCase()) === i
@@ -179,7 +189,9 @@ export function assignFamilies<T extends Member>(products: T[], sourceOf: (p: T)
       // A colour the label already gives (White, Snow) is not said twice.
       const facts = differ.filter((k) => k !== 'colour' || !words.some((w) => COLOUR_WORD.test(w)))
         .map((k) => fact(p, k)).map((v) => (v === 'Full' ? 'Fully Modular' : v))
+      // A colour read from the title is not added to one the label already has (GAMING OC ICE is the white card).
       const marked = (rule.marks ?? []).filter(([re]) => re.test(sourceOf(p))).map(([, w]) => w)
+        .filter((w) => !COLOUR_WORD.test(w) || !words.some((x) => COLOUR_WORD.test(x)))
       const label = [...words.map(said), ...marked].map((w) => (/^3\.\d$/.test(w) && !words.some((x) => /^atx$/i.test(x)) ? `ATX ${w}` : w))
       p.version = [...new Set([year, ...label, ...facts].filter(Boolean))].join(' ') || 'Standard'
     }

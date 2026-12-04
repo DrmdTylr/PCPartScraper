@@ -170,3 +170,31 @@ test('a drive listed twice by one shop is not two versions; a heatsink edition i
   assert.ok(editions[0]!.family && editions[0]!.family === editions[1]!.family)
   assert.deepEqual(editions.map((p) => p.version).sort(), ['Heatsink', 'Standard'])
 })
+
+test('a drive with a heatsink does not join the same drive without one on a shared model code', () => {
+  const drive = (shop: string, title: string) => listing({ shop, sku: shop, category: 'storage', title })
+  const out = build([
+    drive('a', 'Crucial P310 2TB M.2 2280 NVMe PCIe Gen4 SSD'),
+    drive('b', 'Crucial P310 PS5 SSD 2TB PCIe Gen4 NVMe M.2 Interne Festplatte mit Kühlkörper'),
+    drive('c', 'Crucial P310 2TB PCIe Gen4 NVMe M.2 SSD with Heatsink'),
+  ], [])
+  assert.deepEqual(out.map((p) => p.offers.map((o) => o.shop).sort().join()).sort(), ['a', 'b,c'])
+  // "SATA III" is the connection, not a third version of the drive.
+  const sata = build([
+    drive('a', 'Seagate IronWolf Pro 4TB 7200RPM 3.5" NAS Hard Drive - ST4000NT001'),
+    drive('b', '4TB Seagate IronWolf Pro ST4000NT001 NAS Hard Drive, 3.5" HDD, SATA III 6Gb/s, 7200rpm'),
+  ], [])
+  assert.equal(sata.length, 1)
+})
+
+test('RGB lighting does not keep two versions of one family apart, but does not join on a shared code alone', () => {
+  const card = (id: string, shop: string, colour: string[]): Product => ({
+    id, category: 'gpu', name: 'ASUS TUF', brand: 'ASUS', specs: {}, filters: { colour }, family: 'f', version: 'OC',
+    offers: [{ shop, sku: id, title: 'ASUS TUF Gaming OC', url: 'https://s.test', price: 1, currency: 'GBP', inStock: true, lastSeen: '', history: [] }],
+  })
+  const pair = () => [card('x-1', 'a', ['RGB']), card('x-2', 'b', ['Black'])]
+  const versions = pair()
+  assert.equal(joinGroups(versions, [versions], Infinity, true).length, 1)
+  const codes = pair()
+  assert.equal(joinGroups(codes, [codes], 4).length, 2)
+})
