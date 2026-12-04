@@ -237,8 +237,8 @@ export function fillFromShops(products: Product[], listings: StoredListing[], pa
 const CODE_FACTS: Partial<Record<Category, string[]>> = {
   psu: ['wattage'], gpu: ['chipset', 'vram'], motherboard: ['chipset', 'memoryType'], ram: ['type', 'capacity', 'speed'], storage: ['capacity'],
 }
-/** Words with letters and digits that are specs or connectors, not a model code. */
-const NOT_CODE = /^(?:\d+(?:W|WATTS?|GB|TB|G|T|MHZ|MT|MM|RPM|A|V|NM|MBS?|CM|PIN|P|X|K)|G?DDR\d\w*|PCIE\w*|12VHPWR|12V\w*|ATX\w*|SFX\w*|CL\d+|\d+X\d+\w*|X\d+|GEN\d\w*|M2\w*|NVME\w*|SATA\w*|HDMI\w*|DP\d\w*|USB\w*|WIFI\w*|AX\d+|BE\d+|AM\d|LGA\d+|[ABHQWXZ]\d{3}E?|(?:RTX|GTX|RX|ARC)\d+\w*|80PLUS\w*|C\d{2})$/
+/** Words with letters and digits that are specs or connectors, not a model code. ASUS's "O16G" (OC, 16 GB) is in every line's part number. */
+const NOT_CODE = /^(?:\d+(?:W|WATTS?|GB|TB|G|T|MHZ|MT|MM|RPM|A|V|NM|MBS?|CM|PIN|P|X|K)|G?DDR\d\w*|PCIE\w*|12VHPWR|12V\w*|ATX\w*|SFX\w*|CL\d+|\d+X\d+\w*|X\d+|GEN\d\w*|M2\w*|NVME\w*|SATA\w*|HDMI\w*|DP\d\w*|USB\w*|WIFI\w*|AX\d+|BE\d+|AM\d|LGA\d+|[ABHQWXZ]\d{3}E?|(?:RTX|GTX|RX|ARC)\d+\w*|80PLUS\w*|C\d{2}|O\d{1,2}G\w?)$/
 
 /** Model codes in a part's name and titles, such as A750GL, GX-1000 (as GX1000) or CMK32GX5M2B6000C36. */
 export function modelCodes(texts: string[]): string[] {
@@ -275,6 +275,19 @@ export function mergeByCode(products: Product[]): Product[] {
   return joinGroups(products, byKey.values(), 4)
 }
 
+/** A card maker's lines (ASUS Prime, TUF, Dual; MSI Ventus, Suprim): words, not "Gaming", which every line uses. */
+const GPU_LINES = /\b(?:prime|tuf|dual|rog|strix|astral|matrix|proart|ko|ventus|suprim|inspire|shadow|vanguard|gaming trio|aorus|aero|eagle|windforce|nitro\+?|pulse|pure|hellhound|red devil|reaper|fighter|swift|mercury|quicksilver|steel legend|challenger|taichi|amp|trinity|solid|twin edge|gamerock|infinity|phantom|ichill|verto)(?![\w+])/g
+const linesOf = (ps: Product[]) => new Set(ps.flatMap((p) => [p.name, ...p.offers.map((o) => o.title)])
+  .flatMap((t) => t.toLowerCase().replace(/[-_]/g, ' ').match(GPU_LINES) ?? []))
+/**
+ * Two cards are of different lines when each names a line the other does not: Prime and TUF, ROG Strix and ROG Astral.
+ * One that names fewer ("Strix" beside "ROG Strix") is not told apart.
+ */
+function otherLines(a: Product[], b: Product[]): boolean {
+  const x = linesOf(a), y = linesOf(b)
+  return [...x].some((l) => !y.has(l)) && [...y].some((l) => !x.has(l))
+}
+
 /**
  * Joins the products in each group that are the same part, under the rules above; groups larger than max are skipped.
  * Returns the products left, the kept one of each join having taken the others' offers and filled its gaps from them.
@@ -302,6 +315,7 @@ export function joinGroups(products: Product[], groups: Iterable<Product[]>, max
   const p0 = (ps: Product[]) => ps[0]!
   const agree = (a: Product[], b: Product[]) => {
     if (marks(a) !== marks(b)) return false
+    if (p0(a).category === 'gpu' && otherLines(a, b)) return false
     if (a.filter((p) => !p.id.startsWith('x-')).length + b.filter((p) => !p.id.startsWith('x-')).length > 1) return false
     const shops = new Set(a.flatMap((p) => p.offers.map((o) => o.shop)))
     if (b.some((p) => p.offers.some((o) => shops.has(o.shop)))) return false

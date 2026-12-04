@@ -224,3 +224,25 @@ test("one maker's model words take one casing, the most used, else the one with 
     'SanDisk 1TB SSD Optimus GX PRO 8100', 'SanDisk 1TB SSD Optimus GX PRO 8100', 'SanDisk 1TB SSD Optimus 5100', 'Other 1TB SSD Evo'])
   assert.equal(ps[1]!.model, '870 EVO')
 })
+
+test("a card's line keeps it apart: ASUS Prime and TUF share \"O16G\" in their part numbers but are not one card (T-089)", () => {
+  const card = (shop: string, title: string) => listing({ shop, sku: shop, category: 'gpu', title })
+  const out = build([
+    card('awd-it', 'ASUS Radeon RX 9070 TUF Gaming OC Edition 16GB GDDR6 Graphics Card - Black - TUF-RX9070-O16G-GAMING'),
+    card('scan', 'ASUS Radeon RX 9070 TUF GAMING OC 16GB GDDR6 Graphics Card, RDNA 4, 3584 Streams, 2670MHz Boost'),
+    card('amazon-uk', 'ASUS Prime Radeon RX 9070 OC Edition 16GB GDDR6 EVO Gaming Graphics Card (AMD Radeon RX9070, PCIe 5.0, 1x HDMI 2.1b, 3X DisplayPort 2.1a, 2.5 Slot Design, PRIME-RX9070-O16G-EVO)'),
+    card('paradigit', 'ASUS Prime Radeon RX 9060 XT O16G AMD 16 GB GDDR6'),
+    card('overclockers', 'Asus Radeon RX 9060 XT TUF Gaming OC 16GB GDDR6 PCI-Express Graphics Card'),
+    card('amazon-de', 'ASUS TUF Gaming Radeon RX 9060 XT OC Edition 16GB GDDR6 Gaming Grafikkarte (AMD Radeon RX9060XT, TUF-RX9060XT-O16G-GAMING)'),
+  ], [])
+  const groups = out.map((p) => p.offers.map((o) => o.shop).sort().join()).sort()
+  assert.ok(groups.includes('amazon-uk'), groups.join(' | '))
+  assert.ok(groups.includes('paradigit'), groups.join(' | '))
+  // ROG Strix and ROG Astral are two lines too, even on a shared code; "Strix" alone is the same line as "ROG Strix".
+  const rog = build([
+    card('a', 'ASUS ROG Strix GeForce RTX 5080 OC 16GB GDDR7 - ROG-STRIX-RTX5080-O16G-GAMING 90YV0M00'),
+    card('b', 'ASUS ROG Astral GeForce RTX 5080 OC 16GB GDDR7 - ROG-ASTRAL-RTX5080-O16G-GAMING 90YV0M00'),
+    card('c', 'ASUS Strix GeForce RTX 5080 OC 16GB GDDR7 ROG-STRIX-RTX5080-O16G-GAMING 90YV0M00'),
+  ], [])
+  assert.deepEqual(rog.map((p) => p.offers.map((o) => o.shop).sort().join()).sort(), ['a,c', 'b'])
+})
