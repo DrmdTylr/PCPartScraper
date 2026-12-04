@@ -158,7 +158,6 @@ function PartCard({ row, versions, category, data, now, unit, names }: Pick<Page
             ? <><strong>{p.name.slice(0, -p.model.length - 1)}</strong> {versions > 1 && p.familyCore ? p.familyCore : p.model}</>
             : <strong>{p.name}</strong>}
         </a>
-        {versions > 1 && <span className="small muted">{versions} versions</span>}
         <div className="card-price">
           {best ? <><Price cents={row.price} /><span className="small muted">at {names[`shop:${best.shop}`]}</span></>
             : isStale(last, now) ? <><Price cents={priceOf(last, data.manifest)} stale /> <StaleNote at={last.lastSeen} /></>
@@ -173,7 +172,10 @@ function PartCard({ row, versions, category, data, now, unit, names }: Pick<Page
           </dl>
         )}
         <ShopSpark offers={p.offers} rates={data.manifest.rates} shops={data.manifest.shops.map((s) => s.id)} />
-        <div className="card-foot small muted num">{row.shops.length ? `${row.shops.length} ${row.shops.length === 1 ? 'shop' : 'shops'}` : 'No current shops'}</div>
+        <div className="card-foot small muted num">
+          <span>{row.shops.length ? `${row.shops.length} ${row.shops.length === 1 ? 'shop' : 'shops'}` : 'No current shops'}</span>
+          <span>{versions} {versions === 1 ? 'version' : 'versions'}</span>
+        </div>
       </div>
     </li>
   )
@@ -193,8 +195,8 @@ function ShopSpark({ offers, rates, shops }: { offers: Row['product']['offers'];
   if (!lines.length) return null
   const paths = sparkPaths(lines, width, height)
   return (
-    <svg className="spark shops" width={width} height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+    <div className="spark-box"><svg className="spark shops" width={width} height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
       {paths.map((d, i) => <path key={i} d={d} style={{ stroke: `var(--s${lines[i]!.slot})` }} vectorEffect="non-scaling-stroke" />)}
-    </svg>
+    </svg></div>
   )
 }

@@ -14,6 +14,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
+- [ ] T-093 Drive names keep title scraps after a join: "Samsung 4TB 2.5\" SSD 870 EVO in", "Lexar 1TB 2.5\" SSD 2", "WD Red Plus NAS-", "WD Red Plus WD120EFGX Hard", "870 Evo" beside "870 EVO". Strip trailing filler words, bare numbers and dashes, and pick one casing per line name.
 - [ ] T-089 Two Prime cards sit inside TUF products, put there by the catalogue match before T-087/T-088: Amazon.co.uk's "ASUS Prime Radeon RX 9070 OC Edition … EVO" (B0FMS9XQF7) in the RX 9070 TUF Gaming OC, and Paradigit's "ASUS Prime Radeon RX 9060 XT O16G" in the RX 9060 XT TUF Gaming OC. Find why they match and keep a card's line (Prime, TUF, Dual) apart.
 - [ ] T-090 **(ask)** 47 repeated version labels are left (24 memory, 20 card, 3 drive), all of two kinds the joins keep apart on purpose: one shop lists the version twice under two of its own numbers (Scan's two "Swift Triple Fan Gaming" listings), or two catalogue parts with different part numbers read alike (Corsair Vengeance RGB 2x16GB 6000 CL36 has three, revisions of one kit). Show the part number in the label when two versions read alike, or leave them?
 - [ ] T-074 Caseking through the extension: samples, adapter, tests, one visit pass; owner's OK before its first publish.
@@ -45,6 +46,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-094 Card picture is the top third of the card. The shop-price chart sits in a bordered box with a faint checked background. The version count moved to the card's bottom right, opposite the shop count, and shows "1 version" too. Checked with screenshots in both themes, the type check, 532 tests and 40 browser tests. (04 Dec)
 - [x] T-092 The estimate to Ireland is gone from the whole site (owner: not needed): the "Price shown" switch in the header, the part page's "To Ireland" column, the drops page line, the About section and the delivery table behind them. `toEur` moved to `src/shared/euro.ts`. The drops page lists only falls of more than 5%. Type check, 532 tests and 40 browser tests pass. (04 Dec)
 - [x] T-080 Dropped with T-092: no landed prices are kept. (04 Dec)
 - [x] T-091 Category cards reworked. Five cards a row from 1280 px. The search is a small rounded box right of Sort by. The picture is the top half of each card, with a grey picture icon when there is none or it fails to load. Names keep two lines and end in an ellipsis, so prices line up. Card specs per category: CPU adds integrated graphics, motherboard adds memory type, GPU shows manufacturer and memory, storage shows capacity, type and per TB, PSU shows wattage and efficiency; more than two specs sit in two columns. A small chart shows every shop's recent prices on one scale, in the part page's shop colours, and the foot shows only the number of shops. Checked with screenshots, the type check, 538 tests and 42 browser tests. (04 Dec)
