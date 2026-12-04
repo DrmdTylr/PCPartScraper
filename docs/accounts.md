@@ -1,12 +1,16 @@
 # Accounts and tracked lists
 
-The owner and a few invited people log in by email link. Each keeps their own lists of tracked parts and saved filters
-("watches"), with target prices, and gets Discord alerts for them in their own channel. The prices stay encrypted on
-GitHub Pages: a small Cloudflare Worker with a D1 database holds the accounts and lists, and gives the data key only to
-someone who is logged in.
+People sign up on the site with a username and password; anyone with the site's address can (owner's choice, 04 Dec),
+and every account sees all prices. Each person keeps their own lists of tracked parts and saved filters ("watches"),
+with target prices, and gets Discord alerts for them in their own channel. No email is used. The prices stay encrypted
+on GitHub Pages: a small Cloudflare Worker with a D1 database holds the accounts and lists, and gives the data key only
+to someone who is logged in.
 
-Until `VITE_API_URL` is in `.env`, the site is built exactly as before, with the unlock code. Nothing changes for the
-live site until the steps below are done.
+Passwords are kept only as salted PBKDF2 hashes. Ten wrong passwords lock a username for 15 minutes, and one address can
+make at most five accounts an hour.
+
+Live since 04 Dec: the Worker is https://part-prices.drmdtylr.workers.dev. Without `VITE_API_URL` in `.env` the site is
+built with the unlock code instead.
 
 ## Set it up (once)
 
@@ -46,41 +50,27 @@ Run these from the repo folder. `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_I
    ADMIN_TOKEN=<the value from step 3>
    ```
 
-6. Invite yourself, then publish. From the next publish on, the site asks for an email instead of the code.
+6. Publish. From then on, the site shows Log in and Sign up instead of the code.
 
    ```
-   npm run accounts -- invite you@example.com
    npm run deploy
    ```
-
-## Login mail
-
-The Worker sends login links with [Resend](https://resend.com) when it has a `RESEND_API_KEY` secret. Resend's free
-tier can send to any address only from a domain you have verified with it. Without a domain it sends only to the
-address the Resend account was made with. Set the sender with a `MAIL_FROM` variable in `wrangler.toml`, such as
-`MAIL_FROM = "Part prices <login@yourdomain>"`.
-
-Without mail, the owner makes a link and sends it to the person (it works once, within 15 minutes):
-
-```
-npm run accounts -- link friend@example.com
-```
 
 ## Everyday commands
 
 ```
-npm run accounts -- list                         who is invited, their lists, whether Discord is set
-npm run accounts -- invite friend@example.com
-npm run accounts -- link friend@example.com      a login link, without mail
-npm run accounts -- webhook friend@example.com https://discord.com/api/webhooks/...   (or "none")
-npm run accounts -- remove friend@example.com
+npm run accounts -- list                               who has an account, their lists, whether Discord is set
+npm run accounts -- password <username> <new password> a forgotten password; logs them out everywhere
+npm run accounts -- webhook <username> <url|none>
+npm run accounts -- remove <username>                  logs them out and keeps them out; the name stays taken
+npm run accounts -- restore <username>
 ```
 
-Each person can also set or remove their own Discord webhook in Settings on the site.
+People change their own password and Discord webhook in Settings on the site.
 
 ## Removing someone
 
-`npm run accounts -- remove <email>` logs them out everywhere: the site checks the account at each visit and drops
+`npm run accounts -- remove <username>` logs them out everywhere: the site checks the account at each visit and drops
 the stored key when the account is gone. A browser that was offline may still hold the old data key, so it could still
 read prices published with that key. To close that too, publish with a new key:
 
@@ -88,7 +78,8 @@ read prices published with that key. To close that too, publish with a new key:
 2. Give the Worker the new key: `npx wrangler@4 secret put DATA_KEY -c src/worker/wrangler.toml`.
 3. Publish: `npm run deploy -- --replace-history` (the old site was made with the old key).
 
-People still invited get the new key at their next visit, without logging in again.
+Everyone still logged in gets the new key at their next visit, without logging in again. Because anyone can sign up, a
+new key keeps out only old copies; a removed person could sign up again under a new name.
 
 ## Alerts
 
@@ -106,7 +97,7 @@ again. The owner's own channel (`DISCORD_WEBHOOK_URL`) keeps getting all drops a
 - `src/worker/api.ts`: the API. The session is a token the site sends in a header, kept in the browser, not a cookie.
   The site (github.io) and the Worker (workers.dev) are different sites, and browsers such as Safari block cookies
   between them. Only the site's own origin may call the API from a browser.
-- `src/worker/schema.sql`: the tables. Login links and sessions are stored only as hashes.
+- `src/worker/schema.sql`: the tables. Passwords and sessions are stored only as hashes.
 - `src/pipeline/list-alerts.ts`: the alerts, run from `src/cycle.ts`.
 - `src/web/data/account.ts`, `src/web/pages/Lists.tsx`, `src/web/components/Track.tsx`: the site.
 - The browser tests run the same API on Node's SQLite (`e2e/server.ts`, `e2e/accounts.spec.ts`).

@@ -1,4 +1,4 @@
-// The accounts and lists API (T-121). Runs on Cloudflare Workers with D1; tests and the browser tests run it on Node's SQLite.
+// The accounts and lists API (T-121, T-148: username and password, anyone may sign up). Runs on Cloudflare Workers with D1; tests and the browser tests run it on Node's SQLite.
 // The site and the API are on different sites (github.io, workers.dev). Browsers such as Safari block cookies between
 // those, so the session is a token the site sends in the Authorization header, kept in that browser's storage.
 import { CATEGORIES } from '../shared/types.ts'
@@ -15,29 +15,30 @@ export interface D1 {
 }
 export type Env = {
   DB: D1
-  /** The site's address, ending in "/": login links open it, and only its origin may call the API. */
+  /** The site's address, ending in "/": only its origin may call the API from a browser. */
   SITE_URL: string
   /** The site's unlock code, given to logged-in accounts. */
   DATA_KEY: string
   /** For the owner's scripts and the scheduled run. */
   ADMIN_TOKEN: string
-  RESEND_API_KEY?: string
-  MAIL_FROM?: string
 }
-export type Deps = { now?: () => number; send?: (to: string, link: string, env: Env) => Promise<void> }
+/** now: for tests. iterations: fewer in tests, so they stay fast. */
+export type Deps = { now?: () => number; iterations?: number }
 
 export type Item = { id: number; kind: 'part' | 'watch'; category: string; partId: string | null; query: string | null; label: string; target: number | null }
 export type List = { id: number; name: string; items: Item[] }
-export type AdminAccount = { id: number; email: string; webhook: string | null; lists: List[] }
+export type AdminAccount = { id: number; username: string; webhook: string | null; lists: List[] }
 
-const LINK_MINUTES = 15
-const LINKS_PER_HOUR = 5
+/** Cloudflare Workers allow at most 100,000 PBKDF2 iterations. */
+const ITERATIONS = 100_000
+const WRONG_PER_15_MIN = 10
+const SIGNUPS_PER_HOUR = 5
 const SESSION_DAYS = 365
 const MAX_LISTS = 50
 const MAX_ITEMS = 500
 const WEBHOOK = /^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\/\d{5,30}\/[\w-]{20,100}$/
 const PART_ID = /^[a-z0-9-]{4,64}$/
-const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/
+const USERNAME = /^[A-Za-z0-9_.-]{3,30}$/
 
 class Problem extends Error {
   readonly status: number
@@ -60,21 +61,48 @@ async function sameSecret(a: string, b: string): Promise<boolean> {
   for (let i = 0; i < x.length; i++) diff |= x.charCodeAt(i) ^ y.charCodeAt(i)
   return diff === 0 && b.length > 0
 }
-export const normalEmail = (e: unknown) => (typeof e === 'string' ? e.trim().toLowerCase() : '')
+const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
+const unb64 = (s: string) => Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0))
 
-/** Resend's API. Without a key no mail is sent: the owner makes links with "npm run accounts -- link". */
-async function sendWithResend(to: string, link: string, env: Env): Promise<void> {
-  if (!env.RESEND_API_KEY) return
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-    body: JSON.stringify({
-      from: env.MAIL_FROM ?? 'Part prices <onboarding@resend.dev>', to: [to], subject: 'Your login link for Part prices',
-      text: `Open this link to log in to Part prices:\n\n${link}\n\nIt works once, within ${LINK_MINUTES} minutes. If you did not ask for it, ignore this email.`,
-    }),
-  })
-  if (!res.ok) console.log(`login mail not sent: Resend answered ${res.status}`)
+async function derive(password: string, salt: Uint8Array<ArrayBuffer>, iterations: number): Promise<Uint8Array> {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits'])
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256))
 }
+export async function hashPassword(password: string, iterations = ITERATIONS): Promise<string> {
+  const salt = crypto.getRandomValues(new Uint8Array(16))
+  return `pbkdf2-sha256$${iterations}$${b64(salt)}$${b64(await derive(password, salt, iterations))}`
+}
+export async function checkPassword(password: string, stored: string): Promise<boolean> {
+  const [kind, n, salt, want] = stored.split('$')
+  if (kind !== 'pbkdf2-sha256' || !n || !salt || !want) return false
+  const got = b64(await derive(password, unb64(salt), Number(n)))
+  let diff = got.length ^ want.length
+  for (let i = 0; i < Math.min(got.length, want.length); i++) diff |= got.charCodeAt(i) ^ want.charCodeAt(i)
+  return diff === 0
+}
+/** Made once, so a wrong username takes as long as a wrong password and does not tell which names exist. */
+let dummy: Promise<string> | null = null
+
+const username = (v: unknown): string => {
+  const s = typeof v === 'string' ? v.trim() : ''
+  if (!USERNAME.test(s)) throw new Problem(400, 'A username is 3 to 30 letters, numbers, dots, dashes or underscores')
+  return s
+}
+const password = (v: unknown): string => {
+  if (typeof v !== 'string' || v.length < 8 || v.length > 200) throw new Problem(400, 'A password is 8 to 200 characters')
+  return v
+}
+
+async function newSession(db: D1, accountId: number, now: number): Promise<string> {
+  const session = newToken()
+  const at = new Date(now).toISOString()
+  await db.prepare('INSERT INTO session (token_hash, account_id, created_at, last_seen) VALUES (?, ?, ?, ?)').bind(await hash(session), accountId, at, at).run()
+  return session
+}
+async function attempts(db: D1, key: string, since: number): Promise<number> {
+  return (await db.prepare('SELECT count(*) AS n FROM attempt WHERE key = ? AND at > ?').bind(key, new Date(since).toISOString()).first<{ n: number }>())?.n ?? 0
+}
+const note = (db: D1, key: string, now: number) => db.prepare('INSERT INTO attempt (key, at) VALUES (?, ?)').bind(key, new Date(now).toISOString()).run()
 
 async function body(req: Request): Promise<Record<string, unknown>> {
   const text = await req.text()
@@ -119,25 +147,18 @@ async function ownItem(db: D1, accountId: number, id: number) {
   if (!row) throw new Problem(404, 'No such item')
 }
 
-async function makeLink(env: Env, accountId: number, now: number): Promise<string> {
-  const token = newToken()
-  await env.DB.prepare('INSERT INTO login_link (token_hash, account_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
-    .bind(await hash(token), accountId, new Date(now).toISOString(), new Date(now + LINK_MINUTES * 60_000).toISOString()).run()
-  return `${env.SITE_URL}#/login/${token}`
-}
-
-async function signedIn(req: Request, env: Env, now: number): Promise<{ id: number; email: string; webhook: string | null; tokenHash: string }> {
+async function signedIn(req: Request, env: Env, now: number): Promise<{ id: number; username: string; webhook: string | null; tokenHash: string }> {
   const token = req.headers.get('authorization')?.match(/^Bearer ([\w-]{43})$/)?.[1]
   if (!token) throw new Problem(401, 'Not logged in')
   const tokenHash = await hash(token)
-  const row = await env.DB.prepare(`SELECT a.id, a.email, a.webhook, s.last_seen FROM session s JOIN account a ON a.id = s.account_id
-    WHERE s.token_hash = ? AND a.revoked_at IS NULL`).bind(tokenHash).first<{ id: number; email: string; webhook: string | null; last_seen: string }>()
+  const row = await env.DB.prepare(`SELECT a.id, a.username, a.webhook, s.last_seen FROM session s JOIN account a ON a.id = s.account_id
+    WHERE s.token_hash = ? AND a.revoked_at IS NULL`).bind(tokenHash).first<{ id: number; username: string; webhook: string | null; last_seen: string }>()
   if (!row || now - Date.parse(row.last_seen) > SESSION_DAYS * 86_400_000) throw new Problem(401, 'Not logged in')
   // Written at most once an hour, so reading lists stays cheap.
   if (now - Date.parse(row.last_seen) > 3_600_000) {
     await env.DB.prepare('UPDATE session SET last_seen = ? WHERE token_hash = ?').bind(new Date(now).toISOString(), tokenHash).run()
   }
-  return { id: row.id, email: row.email, webhook: row.webhook, tokenHash }
+  return { id: row.id, username: row.username, webhook: row.webhook, tokenHash }
 }
 
 async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unknown> {
@@ -152,28 +173,32 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
     const token = req.headers.get('authorization')?.replace(/^Bearer /, '') ?? ''
     if (!(await sameSecret(token, env.ADMIN_TOKEN))) throw new Problem(401, 'Not allowed')
     if (path === '/admin/accounts' && method === 'GET') {
-      const accounts = (await db.prepare('SELECT id, email, webhook FROM account WHERE revoked_at IS NULL ORDER BY id').all<{ id: number; email: string; webhook: string | null }>()).results
+      const accounts = (await db.prepare('SELECT id, username, webhook FROM account WHERE revoked_at IS NULL ORDER BY id').all<{ id: number; username: string; webhook: string | null }>()).results
       return { accounts: await Promise.all(accounts.map(async (a): Promise<AdminAccount> => ({ ...a, lists: await listsOf(db, a.id) }))) }
     }
     const b = await body(req)
-    const email = normalEmail(b.email)
-    if (!EMAIL.test(email)) throw new Problem(400, 'That is not an email address')
-    if (path === '/admin/invite' && method === 'POST') {
-      await db.prepare('INSERT INTO account (email, created_at) VALUES (?, ?) ON CONFLICT (email) DO UPDATE SET revoked_at = NULL')
-        .bind(email, new Date(now).toISOString()).run()
-      return { invited: email }
-    }
-    const account = await db.prepare('SELECT id FROM account WHERE email = ?').bind(email).first<{ id: number }>()
-    if (!account) throw new Problem(404, 'No account has that email')
+    const name = username(b.username)
+    const account = await db.prepare('SELECT id FROM account WHERE username = ?').bind(name).first<{ id: number }>()
+    if (!account) throw new Problem(404, 'No account has that username')
     if (path === '/admin/remove' && method === 'POST') {
       await db.batch([
         db.prepare('UPDATE account SET revoked_at = ? WHERE id = ?').bind(new Date(now).toISOString(), account.id),
         db.prepare('DELETE FROM session WHERE account_id = ?').bind(account.id),
-        db.prepare('DELETE FROM login_link WHERE account_id = ?').bind(account.id),
       ])
-      return { removed: email }
+      return { removed: name }
     }
-    if (path === '/admin/link' && method === 'POST') return { link: await makeLink(env, account.id, now) }
+    if (path === '/admin/restore' && method === 'POST') {
+      await db.prepare('UPDATE account SET revoked_at = NULL WHERE id = ?').bind(account.id).run()
+      return { restored: name }
+    }
+    if (path === '/admin/password' && method === 'POST') {
+      // A reset logs the account out everywhere.
+      await db.batch([
+        db.prepare('UPDATE account SET password_hash = ? WHERE id = ?').bind(await hashPassword(password(b.password), deps.iterations), account.id),
+        db.prepare('DELETE FROM session WHERE account_id = ?').bind(account.id),
+      ])
+      return { ok: true }
+    }
     if (path === '/admin/webhook' && method === 'POST') {
       const webhook = b.webhook === null ? null : text(b.webhook, 'The webhook', 200)
       if (webhook !== null && !WEBHOOK.test(webhook)) throw new Problem(400, 'That is not a Discord webhook address')
@@ -183,39 +208,50 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
     throw new Problem(404, 'Not found')
   }
 
-  if (path === '/login' && method === 'POST') {
-    const mailReady = Boolean(env.RESEND_API_KEY) || deps.send !== sendWithResend
-    const email = normalEmail((await body(req)).email)
-    const account = EMAIL.test(email)
-      ? await db.prepare('SELECT id FROM account WHERE email = ? AND revoked_at IS NULL').bind(email).first<{ id: number }>() : null
-    // The answer is the same for any address, so it does not tell who is invited.
-    if (account) {
-      const recent = await db.prepare('SELECT count(*) AS n FROM login_link WHERE account_id = ? AND created_at > ?')
-        .bind(account.id, new Date(now - 3_600_000).toISOString()).first<{ n: number }>()
-      if ((recent?.n ?? 0) < LINKS_PER_HOUR && mailReady) await deps.send(email, await makeLink(env, account.id, now), env)
-    }
-    // Says whether mail can be sent at all, the same for any address, so the screen can tell people to ask the owner.
-    return { sent: true, mail: mailReady }
+  if (path === '/signup' && method === 'POST') {
+    const b = await body(req)
+    const name = username(b.username)
+    const secret = password(b.password)
+    const ip = `signup:${req.headers.get('cf-connecting-ip') ?? 'local'}`
+    if (await attempts(db, ip, now - 3_600_000) >= SIGNUPS_PER_HOUR) throw new Problem(429, 'Too many sign-ups from here. Try again in an hour.')
+    if (await db.prepare('SELECT id FROM account WHERE username = ?').bind(name).first()) throw new Problem(409, 'That username is taken')
+    const r = await db.prepare('INSERT INTO account (username, password_hash, created_at) VALUES (?, ?, ?) ON CONFLICT (username) DO NOTHING')
+      .bind(name, await hashPassword(secret, deps.iterations), new Date(now).toISOString()).run()
+    if (r.meta.changes !== 1) throw new Problem(409, 'That username is taken')
+    await note(db, ip, now)
+    return { session: await newSession(db, r.meta.last_row_id, now), username: name, dataKey: env.DATA_KEY }
   }
 
-  if (path === '/session' && method === 'POST') {
-    const token = (await body(req)).token
-    if (typeof token !== 'string' || !/^[\w-]{43}$/.test(token)) throw new Problem(400, 'That login link is not complete')
-    const tokenHash = await hash(token)
-    const link = await db.prepare(`SELECT l.account_id, l.expires_at, l.used_at, a.email FROM login_link l JOIN account a ON a.id = l.account_id
-      WHERE l.token_hash = ? AND a.revoked_at IS NULL`).bind(tokenHash).first<{ account_id: number; expires_at: string; used_at: string | null; email: string }>()
-    if (!link || link.used_at || Date.parse(link.expires_at) < now) throw new Problem(400, 'That login link has expired or was already used. Ask for a new one.')
-    // Only one request can mark the link used, even if two arrive together.
-    const used = await db.prepare('UPDATE login_link SET used_at = ? WHERE token_hash = ? AND used_at IS NULL').bind(new Date(now).toISOString(), tokenHash).run()
-    if (used.meta.changes !== 1) throw new Problem(400, 'That login link has expired or was already used. Ask for a new one.')
-    const session = newToken()
-    const at = new Date(now).toISOString()
-    await db.prepare('INSERT INTO session (token_hash, account_id, created_at, last_seen) VALUES (?, ?, ?, ?)').bind(await hash(session), link.account_id, at, at).run()
-    return { session, email: link.email, dataKey: env.DATA_KEY }
+  if (path === '/login' && method === 'POST') {
+    const b = await body(req)
+    const name = typeof b.username === 'string' ? b.username.trim().slice(0, 30) : ''
+    const secret = typeof b.password === 'string' ? b.password.slice(0, 200) : ''
+    const key = `login:${name.toLowerCase()}`
+    if (await attempts(db, key, now - 15 * 60_000) >= WRONG_PER_15_MIN) throw new Problem(429, 'Too many wrong passwords for this username. Try again in 15 minutes.')
+    const account = await db.prepare('SELECT id, username, password_hash FROM account WHERE username = ? AND revoked_at IS NULL').bind(name)
+      .first<{ id: number; username: string; password_hash: string }>()
+    dummy ??= hashPassword('not a password', deps.iterations)
+    const ok = await checkPassword(secret, account?.password_hash ?? await dummy)
+    if (!account || !ok) {
+      await note(db, key, now)
+      throw new Problem(401, 'Wrong username or password')
+    }
+    return { session: await newSession(db, account.id, now), username: account.username, dataKey: env.DATA_KEY }
   }
 
   const me = await signedIn(req, env, now)
-  if (path === '/me' && method === 'GET') return { email: me.email, dataKey: env.DATA_KEY, webhook: me.webhook !== null }
+  if (path === '/me' && method === 'GET') return { username: me.username, dataKey: env.DATA_KEY, webhook: me.webhook !== null }
+  if (path === '/me/password' && method === 'POST') {
+    const b = await body(req)
+    const stored = await db.prepare('SELECT password_hash FROM account WHERE id = ?').bind(me.id).first<{ password_hash: string }>()
+    if (!stored || !(await checkPassword(typeof b.current === 'string' ? b.current : '', stored.password_hash))) throw new Problem(400, 'Your current password is not right')
+    // Other browsers are logged out; this one stays in.
+    await db.batch([
+      db.prepare('UPDATE account SET password_hash = ? WHERE id = ?').bind(await hashPassword(password(b.password), deps.iterations), me.id),
+      db.prepare('DELETE FROM session WHERE account_id = ? AND token_hash != ?').bind(me.id, me.tokenHash),
+    ])
+    return { ok: true }
+  }
   if (path === '/me' && method === 'PATCH') {
     const b = await body(req)
     const webhook = b.webhook === null || b.webhook === '' ? null : text(b.webhook, 'The webhook', 200)
@@ -296,7 +332,7 @@ export async function handle(req: Request, env: Env, deps: Deps = {}): Promise<R
   if (origin && origin !== site) return reply(403, { error: 'Not allowed from this site' })
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
   try {
-    return reply(200, await route(req, env, { now: deps.now ?? Date.now, send: deps.send ?? sendWithResend }))
+    return reply(200, await route(req, env, { now: deps.now ?? Date.now, iterations: deps.iterations ?? ITERATIONS }))
   } catch (e) {
     if (e instanceof Problem) return reply(e.status, { error: e.message })
     console.log(`error: ${(e as Error).message}`)

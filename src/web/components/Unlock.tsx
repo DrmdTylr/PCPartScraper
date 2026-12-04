@@ -24,42 +24,50 @@ export function Unlock({ problem, onUnlock }: { problem: string | undefined; onU
   )
 }
 
-/** Login by email link (T-122). The answer is the same for any address, so it does not tell who is invited. */
-export function Login({ problem, note, onSend }: { problem: string | undefined; note: string | undefined; onSend: (email: string) => Promise<boolean> }) {
-  const [email, setEmail] = useState('')
+/** Log in, or sign up with a new username (T-148). Anyone may sign up. */
+export function Login({ problem, note, onLogin, onSignup }: {
+  problem: string | undefined; note: string | undefined
+  onLogin: (username: string, password: string) => Promise<void>; onSignup: (username: string, password: string) => Promise<void>
+}) {
+  const [mode, setMode] = useState<'login' | 'signup'>('login')
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [again, setAgain] = useState('')
   const [busy, setBusy] = useState(false)
-  const [sent, setSent] = useState<{ email: string; mail: boolean } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const signup = mode === 'signup'
+  const switchTo = (m: 'login' | 'signup') => { setMode(m); setError(null); setAgain('') }
   return (
     <main className="unlock">
       <h1>Part prices</h1>
-      {sent ? (
-        sent.mail ? <Notice title="Check your email">
-          <p>If {sent.email} is invited, a login link is on its way. It works once, within 15 minutes. This browser stays logged in.</p>
-          <button type="button" onClick={() => setSent(null)}>Use another email</button>
-        </Notice> : <Notice title="Login links are not sent by email yet">
-          <p>Ask the owner for a login link. It works once, within 15 minutes, and this browser then stays logged in.</p>
-          <button type="button" onClick={() => setSent(null)}>Use another email</button>
-        </Notice>
-      ) : (
-        <>
-          <p>Log in with the email address you were invited with. We send you a link; there is no password.</p>
-          {note && !problem && !error && <Notice title={note} />}
-          {(problem || error) && <Notice title="Not logged in" error><p>{error ?? problem}</p></Notice>}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              setBusy(true)
-              setError(null)
-              onSend(email.trim()).then((mail) => setSent({ email: email.trim(), mail }), (x: Error) => setError(x.message)).finally(() => setBusy(false))
-            }}
-          >
-            <label htmlFor="email">Email</label>
-            <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
-            <button className="primary" type="submit" disabled={busy}>Send login link</button>
-          </form>
-        </>
-      )}
+      <div className="segmented" role="group" aria-label="Log in or sign up">
+        <button type="button" aria-pressed={!signup} onClick={() => switchTo('login')}>Log in</button>
+        <button type="button" aria-pressed={signup} onClick={() => switchTo('signup')}>Sign up</button>
+      </div>
+      {note && !problem && !error && <Notice title={note} />}
+      {(problem || error) && <Notice title={signup ? 'Not signed up' : 'Not logged in'} error><p>{error ?? problem}</p></Notice>}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (signup && password !== again) return setError('The two passwords are not the same.')
+          setBusy(true)
+          setError(null)
+          ;(signup ? onSignup : onLogin)(username.trim(), password).catch((x: Error) => setError(x.message)).finally(() => setBusy(false))
+        }}
+      >
+        <label htmlFor="username">Username</label>
+        <input id="username" type="text" autoComplete="username" required minLength={signup ? 3 : 1} maxLength={30} value={username} onChange={(e) => setUsername(e.target.value)} autoFocus />
+        {signup && <p className="small muted">3 to 30 letters, numbers, dots, dashes or underscores.</p>}
+        <label htmlFor="password">Password</label>
+        <input id="password" type="password" autoComplete={signup ? 'new-password' : 'current-password'} required minLength={signup ? 8 : 1} maxLength={200} value={password} onChange={(e) => setPassword(e.target.value)} />
+        {signup && <>
+          <p className="small muted">At least 8 characters.</p>
+          <label htmlFor="again">Password again</label>
+          <input id="again" type="password" autoComplete="new-password" required value={again} onChange={(e) => setAgain(e.target.value)} />
+        </>}
+        <button className="primary" type="submit" disabled={busy}>{signup ? 'Sign up' : 'Log in'}</button>
+      </form>
+      <p className="small muted">This browser stays logged in until you log out.</p>
     </main>
   )
 }

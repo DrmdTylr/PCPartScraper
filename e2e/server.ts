@@ -18,18 +18,13 @@ for (const [name, port] of [['main', 4181], ['young', 4183], ['accounts', 4184]]
   }).listen(port, '127.0.0.1')
 }
 
-// The accounts API. Mail is kept here, and the tests read the last login link from /test/mail.
+// The accounts API, as on Cloudflare but on Node's SQLite.
 const env = { DB: sqliteD1(), SITE_URL: ACCOUNTS_SITE, DATA_KEY: CODE, ADMIN_TOKEN }
-const mail: { to: string; link: string }[] = []
 createServer((req, res) => {
   const chunks: Buffer[] = []
   req.on('data', (c: Buffer) => chunks.push(c))
   req.on('end', () => {
     const url = new URL(req.url ?? '/', API_URL)
-    if (url.pathname === '/test/mail') {
-      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(mail.at(-1) ?? null))
-      return
-    }
     if (url.pathname === '/test/key') {
       // A new data key, as after "npm run key" and a publish.
       env.DATA_KEY = url.searchParams.get('code') ?? CODE
@@ -38,8 +33,10 @@ createServer((req, res) => {
     }
     const headers = new Headers()
     for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v)
+    // Each request from its own address, so the sign-up limit (tested in src/worker/api.test.ts) does not stop the tests.
+    headers.set('cf-connecting-ip', `10.${Math.floor(Math.random() * 1e6)}`)
     const body = chunks.length && req.method !== 'GET' && req.method !== 'HEAD' ? Buffer.concat(chunks) : undefined
-    void handle(new Request(url, { method: req.method ?? 'GET', headers, ...(body ? { body } : {}) }), env, { send: async (to, link) => void mail.push({ to, link }) })
+    void handle(new Request(url, { method: req.method ?? 'GET', headers, ...(body ? { body } : {}) }), env, { iterations: 1000 })
       .then(async (r) => {
         res.writeHead(r.status, Object.fromEntries(r.headers))
         res.end(Buffer.from(await r.arrayBuffer()))

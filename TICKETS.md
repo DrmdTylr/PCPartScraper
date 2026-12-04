@@ -34,7 +34,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Accounts and tracked lists
 
-- [ ] T-128 **(ask)** Login mail: the Worker sends login links through Resend when it has a `RESEND_API_KEY` secret. Resend's free tier sends to any address only from a domain verified with it; without one it sends only to the address the Resend account was made with. Make a Resend account and choose a domain to send from, or keep making links with `npm run accounts -- link <email>` (docs/accounts.md). The Cloudflare token and account id are already in `.env`.
 
 ##### Builds
 
@@ -57,7 +56,7 @@ Read at the start of every prompt and checked again before the reply ends.
 ### 05 Dec
 
 - [ ] T-006 Confirm the first real Discord drop alerts arrive and look right. The quiet period ends 04 Dec 22:27 UTC, so the 00:07 run on 05 Dec is the first that can send; 25 falls of 10% or more qualified on 04 Dec afternoon. Check `alerts sent:` in data/logs/2026-12.log.
-- [ ] T-146 Accounts went live 04 Dec (T-145). Check that the owner logged in on PC and phone with the login link, that tracking a part works on the live site, and that the first scheduled run after it logs `list alerts:` in data/logs/2026-12.log (not `list alerts not sent`).
+- [ ] T-146 Accounts went live 04 Dec (T-145, T-148). Check that the owner signed up and logged in on PC and phone, that tracking a part works on the live site, and that the first scheduled run after it logs `list alerts:` in data/logs/2026-12.log (not `list alerts not sent`).
 
 ### 06 Dec
 
@@ -69,6 +68,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-148 Login is a username and password, and anyone can sign up (owner, 04 Dec), in place of email links. Passwords are kept only as salted PBKDF2 hashes (100,000 rounds); a wrong username and a wrong password get the same answer; ten wrong passwords lock a username for 15 minutes; one address can make five accounts an hour. Settings has Change password, which logs out other browsers. Owner commands: list, password (reset), webhook, remove, restore. The live D1 tables were rebuilt (they held only the owner's invite, no lists), the Worker deployed and the site published. Checked with 14 API tests, 8 account browser tests (52 in all), screenshots, and a live sign-up, log in, wrong password and log out with a throwaway account, deleted after. (04 Dec)
+- [x] T-128 Dropped: no login mail is needed with passwords (T-148). (04 Dec)
 - [x] T-147 The login screen no longer says "Check your email" when the Worker cannot send mail (no `RESEND_API_KEY`, T-128): the Worker answers `mail: false` for any address and makes no link, and the screen says to ask the owner for a login link. Checked with a test (586) and 7 browser tests; Worker deployed and site published 04 Dec. (04 Dec)
 - [x] T-145 Accounts are live: D1 database `part-prices` (Western Europe) with its tables, the Worker at https://part-prices.drmdtylr.workers.dev with its data key and a new admin token, `WORKER_URL`, `VITE_API_URL` and `ADMIN_TOKEN` in `.env`, the owner invited, and the site published with the login screen (6,189 products). Checked on the live Worker: the published page may call only the Worker, the Worker answers only the site's origin (another origin gets 403), a link logs in and gives the current data key, a used link is refused and log out ends the session. The owner's first login link is in `.env` as `LOGIN_LINK` (made 19:53 UTC; it works once, within 15 minutes). (04 Dec)
 - [x] T-120 Accounts and tracked lists: built and tested (T-121 to T-127) and live (T-145). (04 Dec)

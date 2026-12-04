@@ -96,7 +96,7 @@ function AccountSettings({ account }: { account: Account }) {
   return (
     <>
       <div className="setting account-setting">
-        <span>Logged in as <strong>{account.email}</strong></span>
+        <span>Logged in as <strong>{account.username}</strong></span>
         <button type="button" onClick={() => void account.logout()}>Log out</button>
       </div>
       <form className="setting webhook-setting" onSubmit={save(hook.trim())}>
@@ -109,6 +109,32 @@ function AccountSettings({ account }: { account: Account }) {
         </div>
         {message && <p className={message.error ? 'track-error small' : 'small'} role={message.error ? 'alert' : 'status'}>{message.text}</p>}
       </form>
+      <PasswordSetting account={account} />
     </>
+  )
+}
+
+/** Change password: other browsers are logged out, this one stays in. */
+function PasswordSetting({ account }: { account: Account }) {
+  const [current, setCurrent] = useState('')
+  const [next, setNext] = useState('')
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null)
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    account.changePassword(current, next).then(
+      () => { setCurrent(''); setNext(''); setMessage({ text: 'Password changed. Other browsers are logged out.', error: false }) },
+      (x: Error) => setMessage({ text: x.message, error: true }),
+    )
+  }
+  return (
+    <form className="setting webhook-setting" onSubmit={submit}>
+      <span className="setting-title">Change password</span>
+      <label className="small" htmlFor="current-password">Current password</label>
+      <input id="current-password" type="password" autoComplete="current-password" required value={current} onChange={(e) => setCurrent(e.target.value)} />
+      <label className="small" htmlFor="new-password">New password (at least 8 characters)</label>
+      <input id="new-password" type="password" autoComplete="new-password" required minLength={8} value={next} onChange={(e) => setNext(e.target.value)} />
+      <div className="row"><button type="submit">Change password</button></div>
+      {message && <p className={message.error ? 'track-error small' : 'small'} role={message.error ? 'alert' : 'status'}>{message.text}</p>}
+    </form>
   )
 }

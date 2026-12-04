@@ -10,65 +10,94 @@ const KEY = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
 function setup() {
   const env: Env = { DB: sqliteD1(), SITE_URL: SITE, DATA_KEY: KEY, ADMIN_TOKEN: ADMIN }
   let now = Date.parse('2026-12-04T12:00:00Z')
-  const mail: { to: string; link: string }[] = []
-  const deps = { now: () => now, send: async (to: string, link: string) => void mail.push({ to, link }) }
-  const call = async (method: string, path: string, opts: { body?: unknown; token?: string; origin?: string | null } = {}) => {
+  const deps = { now: () => now, iterations: 1000 }
+  const call = async (method: string, path: string, opts: { body?: unknown; token?: string; origin?: string | null; ip?: string } = {}) => {
     const headers: Record<string, string> = { 'content-type': 'application/json' }
     if (opts.token) headers.authorization = `Bearer ${opts.token}`
     if (opts.origin !== null) headers.origin = opts.origin ?? 'https://owner.github.io'
+    if (opts.ip) headers['cf-connecting-ip'] = opts.ip
     const res = await handle(new Request(`https://api.example${path}`, { method, headers, ...(opts.body !== undefined ? { body: JSON.stringify(opts.body) } : {}) }), env, deps)
     return { status: res.status, json: await res.json() as Record<string, any>, headers: res.headers }
   }
   const admin = (path: string, body?: unknown, method = 'POST') => call(method, `/admin/${path}`, { token: ADMIN, origin: null, body })
-  /** Invites the email and logs in with the mailed link. */
-  const login = async (email: string) => {
-    await admin('invite', { email })
-    await call('POST', '/login', { body: { email } })
-    const token = mail.at(-1)!.link.split('#/login/')[1]
-    const r = await call('POST', '/session', { body: { token } })
+  let ip = 0
+  /** Signs up (each from its own address) and returns the session. */
+  const login = async (username: string, password = 'correct horse') => {
+    const r = await call('POST', '/signup', { body: { username, password }, ip: `10.0.0.${++ip}` })
     assert.equal(r.status, 200, JSON.stringify(r.json))
     return r.json.session as string
   }
-  return { env, call, admin, login, mail, tick: (ms: number) => { now += ms } }
+  return { env, call, admin, login, tick: (ms: number) => { now += ms } }
 }
 
-test('login is invite only and answers the same for any address', async () => {
+test('sign up gives a session and the data key; the username is then taken, whatever its case', async () => {
   const t = setup()
-  await t.admin('invite', { email: 'Owner@Example.com' })
-  const a = await t.call('POST', '/login', { body: { email: 'stranger@example.com' } })
-  const b = await t.call('POST', '/login', { body: { email: ' owner@example.com ' } })
-  assert.deepEqual(a.json, b.json)
-  assert.equal(t.mail.length, 1)
-  assert.equal(t.mail[0]!.to, 'owner@example.com')
-  assert.match(t.mail[0]!.link, /^https:\/\/owner\.github\.io\/PCPartScraper\/#\/login\/[\w-]{43}$/)
+  const r = await t.call('POST', '/signup', { body: { username: 'Owner', password: 'correct horse' } })
+  assert.equal(r.status, 200)
+  assert.equal(r.json.dataKey, KEY)
+  assert.equal((await t.call('GET', '/me', { token: r.json.session })).json.username, 'Owner')
+  assert.equal((await t.call('POST', '/signup', { body: { username: 'owner', password: 'another one' } })).status, 409)
 })
 
-test('a login link works once, within 15 minutes, and gives the data key', async () => {
+test('usernames and passwords are checked', async () => {
   const t = setup()
-  await t.admin('invite', { email: 'a@example.com' })
-  await t.call('POST', '/login', { body: { email: 'a@example.com' } })
-  const token = t.mail[0]!.link.split('#/login/')[1]
-  const ok = await t.call('POST', '/session', { body: { token } })
+  assert.equal((await t.call('POST', '/signup', { body: { username: 'ab', password: 'correct horse' } })).status, 400)
+  assert.equal((await t.call('POST', '/signup', { body: { username: 'has space', password: 'correct horse' } })).status, 400)
+  assert.equal((await t.call('POST', '/signup', { body: { username: 'fine', password: 'short' } })).status, 400)
+})
+
+test('log in with the right password; a wrong password or unknown name gets the same answer', async () => {
+  const t = setup()
+  await t.login('owner')
+  const ok = await t.call('POST', '/login', { body: { username: 'OWNER', password: 'correct horse' } })
   assert.equal(ok.status, 200)
   assert.equal(ok.json.dataKey, KEY)
-  assert.equal((await t.call('POST', '/session', { body: { token } })).status, 400)
-
-  await t.call('POST', '/login', { body: { email: 'a@example.com' } })
-  t.tick(16 * 60_000)
-  assert.equal((await t.call('POST', '/session', { body: { token: t.mail[1]!.link.split('#/login/')[1] } })).status, 400)
+  const wrong = await t.call('POST', '/login', { body: { username: 'owner', password: 'wrong horse' } })
+  const nobody = await t.call('POST', '/login', { body: { username: 'nobody', password: 'wrong horse' } })
+  assert.equal(wrong.status, 401)
+  assert.deepEqual(wrong.json, nobody.json)
 })
 
-test('at most five links an hour per account', async () => {
+test('ten wrong passwords lock the username for 15 minutes', async () => {
   const t = setup()
-  await t.admin('invite', { email: 'a@example.com' })
-  for (let i = 0; i < 7; i++) await t.call('POST', '/login', { body: { email: 'a@example.com' } })
-  assert.equal(t.mail.length, 5)
+  await t.login('owner')
+  for (let i = 0; i < 10; i++) await t.call('POST', '/login', { body: { username: 'owner', password: 'wrong horse' } })
+  assert.equal((await t.call('POST', '/login', { body: { username: 'owner', password: 'correct horse' } })).status, 429)
+  t.tick(16 * 60_000)
+  assert.equal((await t.call('POST', '/login', { body: { username: 'owner', password: 'correct horse' } })).status, 200)
+})
+
+test('at most five sign-ups an hour from one address', async () => {
+  const t = setup()
+  for (let i = 0; i < 5; i++) assert.equal((await t.call('POST', '/signup', { body: { username: `user${i}`, password: 'correct horse' }, ip: '1.2.3.4' })).status, 200)
+  assert.equal((await t.call('POST', '/signup', { body: { username: 'user5', password: 'correct horse' }, ip: '1.2.3.4' })).status, 429)
+  assert.equal((await t.call('POST', '/signup', { body: { username: 'user5', password: 'correct horse' }, ip: '5.6.7.8' })).status, 200)
+})
+
+test('changing the password needs the current one and logs out other browsers', async () => {
+  const t = setup()
+  const one = await t.login('owner')
+  const two = (await t.call('POST', '/login', { body: { username: 'owner', password: 'correct horse' } })).json.session
+  assert.equal((await t.call('POST', '/me/password', { token: one, body: { current: 'nope', password: 'battery staple' } })).status, 400)
+  assert.equal((await t.call('POST', '/me/password', { token: one, body: { current: 'correct horse', password: 'battery staple' } })).status, 200)
+  assert.equal((await t.call('GET', '/me', { token: one })).status, 200)
+  assert.equal((await t.call('GET', '/me', { token: two })).status, 401)
+  assert.equal((await t.call('POST', '/login', { body: { username: 'owner', password: 'battery staple' } })).status, 200)
+})
+
+test('passwords are kept only as salted hashes', async () => {
+  const t = setup()
+  await t.login('anna', 'correct horse')
+  await t.login('bert', 'correct horse')
+  const rows = (await t.env.DB.prepare('SELECT password_hash FROM account').all<{ password_hash: string }>()).results
+  assert.ok(rows.every((r) => r.password_hash.startsWith('pbkdf2-sha256$') && !r.password_hash.includes('correct')))
+  assert.notEqual(rows[0]!.password_hash, rows[1]!.password_hash)
 })
 
 test('each person reads and writes only their own lists', async () => {
   const t = setup()
-  const a = await t.login('a@example.com')
-  const b = await t.login('b@example.com')
+  const a = await t.login('alice')
+  const b = await t.login('bob')
   const list = (await t.call('POST', '/lists', { token: a, body: { name: 'Next PC' } })).json.id
   const item = (await t.call('POST', `/lists/${list}/items`, { token: a, body: { kind: 'part', category: 'gpu', partId: 'rtx-5070-abc', label: 'RTX 5070', target: 55000 } })).json.id
   assert.equal((await t.call('GET', '/lists', { token: a })).json.lists[0].items[0].target, 55000)
@@ -84,7 +113,7 @@ test('each person reads and writes only their own lists', async () => {
 
 test('lists: watches, targets, rename and delete', async () => {
   const t = setup()
-  const a = await t.login('a@example.com')
+  const a = await t.login('alice')
   const list = (await t.call('POST', '/lists', { token: a, body: { name: 'Watches' } })).json.id
   await t.call('POST', `/lists/${list}/items`, { token: a, body: { kind: 'watch', category: 'ram', query: '?capacity=32', label: 'Any 32GB', target: 9000 } })
   const [item] = (await t.call('GET', '/lists', { token: a })).json.lists[0].items
@@ -101,7 +130,7 @@ test('lists: watches, targets, rename and delete', async () => {
 
 test('tracking a part twice in one list keeps one item with the new target', async () => {
   const t = setup()
-  const a = await t.login('a@example.com')
+  const a = await t.login('alice')
   const list = (await t.call('POST', '/lists', { token: a, body: { name: 'L' } })).json.id
   const add = (target: number) => t.call('POST', `/lists/${list}/items`, { token: a, body: { kind: 'part', category: 'cpu', partId: 'abcd', label: 'x', target } })
   await add(100)
@@ -110,21 +139,23 @@ test('tracking a part twice in one list keeps one item with the new target', asy
   assert.deepEqual(items.map((i: { target: number }) => i.target), [200])
 })
 
-test('removing an account stops it at its next request and keeps it out', async () => {
+test('removing an account stops it at its next request and keeps it out; the owner can reset a password', async () => {
   const t = setup()
-  const a = await t.login('a@example.com')
+  const a = await t.login('alice')
   assert.equal((await t.call('GET', '/me', { token: a })).status, 200)
-  await t.admin('remove', { email: 'a@example.com' })
+  await t.admin('remove', { username: 'alice' })
   assert.equal((await t.call('GET', '/me', { token: a })).status, 401)
-  await t.call('POST', '/login', { body: { email: 'a@example.com' } })
-  assert.equal(t.mail.length, 1)
+  assert.equal((await t.call('POST', '/login', { body: { username: 'alice', password: 'correct horse' } })).status, 401)
+  assert.equal((await t.call('POST', '/signup', { body: { username: 'alice', password: 'correct horse' } })).status, 409)
+  await t.admin('restore', { username: 'alice' })
+  await t.admin('password', { username: 'alice', password: 'new password' })
+  assert.equal((await t.call('POST', '/login', { body: { username: 'alice', password: 'new password' } })).status, 200)
 })
 
 test('log out ends only that session', async () => {
   const t = setup()
-  const one = await t.login('a@example.com')
-  await t.call('POST', '/login', { body: { email: 'a@example.com' } })
-  const two = (await t.call('POST', '/session', { body: { token: t.mail.at(-1)!.link.split('#/login/')[1] } })).json.session
+  const one = await t.login('alice')
+  const two = (await t.call('POST', '/login', { body: { username: 'alice', password: 'correct horse' } })).json.session
   await t.call('POST', '/logout', { token: one })
   assert.equal((await t.call('GET', '/me', { token: one })).status, 401)
   assert.equal((await t.call('GET', '/me', { token: two })).status, 200)
@@ -132,10 +163,10 @@ test('log out ends only that session', async () => {
 
 test('only the site may call it from a browser, and the admin needs its token', async () => {
   const t = setup()
-  const other = await t.call('POST', '/login', { body: { email: 'a@example.com' }, origin: 'https://evil.example' })
+  const other = await t.call('POST', '/login', { body: { username: 'alice', password: 'x' }, origin: 'https://evil.example' })
   assert.equal(other.status, 403)
   assert.equal(other.headers.get('access-control-allow-origin'), null)
-  const ok = await t.call('POST', '/login', { body: { email: 'a@example.com' } })
+  const ok = await t.call('POST', '/login', { body: { username: 'alice', password: 'x' } })
   assert.equal(ok.headers.get('access-control-allow-origin'), 'https://owner.github.io')
   assert.equal((await t.call('GET', '/admin/accounts', { token: 'wrong', origin: null })).status, 401)
   assert.equal((await t.call('GET', '/admin/accounts', { origin: null })).status, 401)
@@ -143,7 +174,7 @@ test('only the site may call it from a browser, and the admin needs its token', 
 
 test('a webhook must be a Discord webhook; the admin list carries it for the scheduled run', async () => {
   const t = setup()
-  const a = await t.login('a@example.com')
+  const a = await t.login('alice')
   assert.equal((await t.call('PATCH', '/me', { token: a, body: { webhook: 'https://evil.example/x' } })).status, 400)
   const hook = 'https://discord.com/api/webhooks/123456789012/abcdefghijklmnopqrstuvwxyz_-0123'
   assert.equal((await t.call('PATCH', '/me', { token: a, body: { webhook: hook } })).json.webhook, true)
@@ -152,24 +183,7 @@ test('a webhook must be a Discord webhook; the admin list carries it for the sch
   await t.call('POST', `/lists/${list}/items`, { token: a, body: { kind: 'part', category: 'cpu', partId: 'abcd', label: 'x' } })
   const accounts = (await t.admin('accounts', undefined, 'GET')).json.accounts
   assert.equal(accounts[0].webhook, hook)
+  assert.equal(accounts[0].username, 'alice')
   assert.equal(accounts[0].lists[0].items[0].partId, 'abcd')
 })
 
-test('the owner can make a login link without mail', async () => {
-  const t = setup()
-  await t.admin('invite', { email: 'a@example.com' })
-  const link = (await t.admin('link', { email: 'a@example.com' })).json.link as string
-  assert.equal((await t.call('POST', '/session', { body: { token: link.split('#/login/')[1] } })).status, 200)
-  assert.equal((await t.admin('link', { email: 'nobody@example.com' })).status, 404)
-})
-
-test('without a mail key no link is made, and the answer says mail is not set up, whoever asks', async () => {
-  const env: Env = { DB: sqliteD1(), SITE_URL: SITE, DATA_KEY: KEY, ADMIN_TOKEN: ADMIN }
-  const ask = async (email: string) => (await handle(new Request('https://api.example/login', {
-    method: 'POST', headers: { origin: 'https://owner.github.io' }, body: JSON.stringify({ email }),
-  }), env)).json()
-  await handle(new Request('https://api.example/admin/invite', { method: 'POST', headers: { authorization: `Bearer ${ADMIN}` }, body: JSON.stringify({ email: 'a@example.com' }) }), env)
-  assert.deepEqual(await ask('a@example.com'), { sent: true, mail: false })
-  assert.deepEqual(await ask('nobody@example.com'), { sent: true, mail: false })
-  assert.equal((await env.DB.prepare('SELECT count(*) AS n FROM login_link').first<{ n: number }>())!.n, 0)
-})

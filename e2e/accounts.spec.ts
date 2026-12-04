@@ -8,8 +8,8 @@ test.beforeEach(({ page }) => {
   problems.length = 0
   page.on('pageerror', (e) => problems.push(e.message))
   page.on('console', (m) => {
-    // Refusals the tests ask for (a used link, a bad webhook, a logged-out session) are logged by the browser.
-    if (m.type() === 'error' && !/status of 40[01]/.test(m.text())) problems.push(m.text())
+    // Refusals the tests ask for (a wrong password, a taken name, a bad webhook, a logged-out session) are logged by the browser.
+    if (m.type() === 'error' && !/status of 40[019]/.test(m.text())) problems.push(m.text())
   })
   page.on('request', (r) => {
     if (!r.url().startsWith('http://127.0.0.1') && !/^(data|blob):/.test(r.url())) problems.push(`outside request ${r.url()}`)
@@ -21,50 +21,68 @@ let n = 0
 const admin = (path: string, body: unknown) => fetch(`${API_URL}/admin/${path}`, {
   method: 'POST', headers: { authorization: `Bearer ${ADMIN_TOKEN}`, 'content-type': 'application/json' }, body: JSON.stringify(body),
 })
+const PASSWORD = 'correct horse battery'
 
-/** Invites a new address, asks for a link on the login screen and opens it. */
+/** Signs up a new username on the site. */
 async function login(page: Page): Promise<string> {
-  const email = `person${++n}-${Date.now()}@example.com`
-  await admin('invite', { email })
+  const username = `person${++n}_${Date.now() % 1e6}`
   await page.goto(ACCOUNTS_SITE)
-  await page.getByLabel('Email').fill(email)
-  await page.getByRole('button', { name: 'Send login link' }).click()
-  await expect(page.getByText('Check your email')).toBeVisible()
-  const mail = await (await fetch(`${API_URL}/test/mail`)).json() as { to: string; link: string }
-  expect(mail.to).toBe(email)
-  await page.goto(mail.link)
+  await page.getByRole('button', { name: 'Sign up', exact: true }).first().click()
+  await page.getByLabel('Username').fill(username)
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
+  await page.getByLabel('Password again').fill(PASSWORD)
+  await page.locator('form').getByRole('button', { name: 'Sign up' }).click()
   await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible()
-  return email
+  return username
 }
 
-test('login: an uninvited address gets the same answer and no link; the link logs in and is remembered', async ({ page }) => {
+test('sign up, stay logged in, log out, and log in again; a wrong password is refused', async ({ page }) => {
   await page.goto(ACCOUNTS_SITE)
   await expect(page.getByLabel('Unlock code')).toHaveCount(0)
-  await page.getByLabel('Email').fill('stranger@example.com')
-  await page.getByRole('button', { name: 'Send login link' }).click()
-  await expect(page.getByText('If stranger@example.com is invited, a login link is on its way.')).toBeVisible()
-  const last = await (await fetch(`${API_URL}/test/mail`)).json() as { to: string } | null
-  expect(last?.to).not.toBe('stranger@example.com')
-
-  const email = await login(page)
-  expect(page.url()).toMatch(/#\/$/)
+  const username = await login(page)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Biggest price drops' })).toBeVisible()
   await page.getByRole('button', { name: 'Settings' }).click()
-  await expect(page.getByText(`Logged in as ${email}`)).toBeVisible()
+  await expect(page.getByText(`Logged in as ${username}`)).toBeVisible()
   await page.getByRole('button', { name: 'Log out' }).click()
   await expect(page.getByText('You are logged out.')).toBeVisible()
-  await page.reload()
-  await expect(page.getByLabel('Email')).toBeVisible()
+
+  await page.getByLabel('Username').fill(username)
+  await page.getByLabel('Password', { exact: true }).fill('wrong password')
+  await page.locator('form').getByRole('button', { name: 'Log in' }).click()
+  await expect(page.getByRole('alert')).toContainText('Wrong username or password')
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
+  await page.locator('form').getByRole('button', { name: 'Log in' }).click()
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible()
 })
 
-test('a used or broken login link is refused', async ({ page }) => {
-  await login(page)
-  const mail = await (await fetch(`${API_URL}/test/mail`)).json() as { link: string }
+test('sign up: a taken username and two different passwords are refused', async ({ page }) => {
+  const username = await login(page)
   await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('button', { name: 'Log out' }).click()
-  await page.goto(mail.link)
-  await expect(page.getByRole('alert')).toContainText('expired or was already used')
+  await page.getByRole('button', { name: 'Sign up', exact: true }).first().click()
+  await page.getByLabel('Username').fill(username)
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD)
+  await page.getByLabel('Password again').fill('something else')
+  await page.locator('form').getByRole('button', { name: 'Sign up' }).click()
+  await expect(page.getByRole('alert')).toContainText('not the same')
+  await page.getByLabel('Password again').fill(PASSWORD)
+  await page.locator('form').getByRole('button', { name: 'Sign up' }).click()
+  await expect(page.getByRole('alert')).toContainText('That username is taken')
+})
+
+test('change password in Settings', async ({ page }) => {
+  const username = await login(page)
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByLabel('Current password').fill(PASSWORD)
+  await page.getByLabel('New password (at least 8 characters)').fill('a new password')
+  await page.getByRole('button', { name: 'Change password' }).click()
+  await expect(page.getByText('Password changed.')).toBeVisible()
+  await page.getByRole('button', { name: 'Log out' }).click()
+  await page.getByLabel('Username').fill(username)
+  await page.getByLabel('Password', { exact: true }).fill('a new password')
+  await page.locator('form').getByRole('button', { name: 'Log in' }).click()
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible()
 })
 
 test('track a part with a target; it shows as tracked on its card, in My lists and on the drops page', async ({ page }) => {
@@ -136,12 +154,12 @@ test('save a search as a watch; its matches show in My lists, and lists can be r
 })
 
 test('a removed account is logged out at its next visit', async ({ page }) => {
-  const email = await login(page)
-  await admin('remove', { email })
+  const username = await login(page)
+  await admin('remove', { username })
   await page.reload()
-  await expect(page.getByText('You have been logged out. Ask for a new login link.')).toBeVisible()
+  await expect(page.getByText('You have been logged out. Log in again.')).toBeVisible()
   await page.reload()
-  await expect(page.getByLabel('Email')).toBeVisible()
+  await expect(page.getByLabel('Username')).toBeVisible()
 })
 
 test('a Discord webhook is checked, saved and removed from Settings', async ({ page }) => {

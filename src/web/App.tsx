@@ -28,7 +28,7 @@ type State =
 
 export type PageProps = { data: Data; reload: () => void }
 
-type Me = { email: string; webhook: boolean; lists: List[] }
+type Me = { username: string; webhook: boolean; lists: List[] }
 
 export function App() {
   const [state, setState] = useState<State>({ at: 'loading' })
@@ -37,7 +37,7 @@ export function App() {
   // A part opens as a pop-up over the page it was opened from, which stays as it was (filters, page, scroll). Opened
   // from a link, it sits over its category.
   const behind = useRef<{ route: Route; hash: string } | null>(null)
-  if (route.page !== 'part' && route.page !== 'login') behind.current = { route, hash: location.hash || '#/' }
+  if (route.page !== 'part') behind.current = { route, hash: location.hash || '#/' }
 
   // With accounts (T-122): the login session, and what the account holds.
   const session = useRef<string | null>(null)
@@ -58,13 +58,13 @@ export function App() {
     if (!session.current) return null
     try {
       const [who, { lists }] = await Promise.all([
-        call<{ email: string; webhook: boolean; dataKey: string }>(session.current, '/me'),
+        call<{ username: string; webhook: boolean; dataKey: string }>(session.current, '/me'),
         call<{ lists: List[] }>(session.current, '/lists'),
       ])
-      setMe({ email: who.email, webhook: who.webhook, lists })
+      setMe({ username: who.username, webhook: who.webhook, lists })
       return who.dataKey
     } catch (e) {
-      if (e instanceof LoggedOut) void toLogin(undefined, 'You have been logged out. Ask for a new login link.')
+      if (e instanceof LoggedOut) void toLogin(undefined, 'You have been logged out. Log in again.')
       return null
     }
   }, [toLogin])
@@ -114,30 +114,11 @@ export function App() {
       })
       return
     }
-    const link = location.hash.match(/^#\/login\/([\w-]{43})$/)?.[1]
-    if (link) {
-      history.replaceState(null, '', '#/')
-      dispatchEvent(new HashChangeEvent('hashchange'))
-      void call<{ session: string; dataKey: string }>(null, '/session', 'POST', { token: link }).then(
-        async (r) => {
-          await saveSession(r.session)
-          await start(r.session, r.dataKey)
-        },
-        (e: Error) => setState({ at: 'login', problem: e.message }),
-      )
-      return
-    }
     void loadSession().then((token) => {
       if (token) void start(token)
       else setState({ at: 'login' })
     })
   }, [open, start])
-
-  // A login link opened while the site is already open in this tab starts again from the link.
-  useEffect(() => {
-    // The live address: on the first load the link is already being used, and the address tidied.
-    if (API && route.page === 'login' && location.hash.startsWith('#/login/')) location.reload()
-  }, [route.page])
 
   const unlock = async (code: string) => {
     try {
@@ -157,7 +138,7 @@ export function App() {
     if (!me || !session.current) return null
     const token = session.current
     const guard = <T,>(p: Promise<T>) => p.catch((e: Error) => {
-      if (e instanceof LoggedOut) void toLogin(undefined, 'You have been logged out. Ask for a new login link.')
+      if (e instanceof LoggedOut) void toLogin(undefined, 'You have been logged out. Log in again.')
       throw e
     })
     return {
@@ -166,6 +147,9 @@ export function App() {
         const out = await guard(call(token, path, method, body))
         await refresh()
         return out
+      },
+      changePassword: async (current, next) => {
+        await guard(call(token, '/me/password', 'POST', { current, password: next }))
       },
       setWebhook: async (webhook) => {
         const r = await guard(call<{ webhook: boolean }>(token, '/me', 'PATCH', { webhook }))
@@ -180,7 +164,14 @@ export function App() {
 
   if (state.at === 'loading') return <p className="unlock" role="status">Loading</p>
   if (state.at === 'locked') return <Unlock problem={state.problem} onUnlock={unlock} />
-  if (state.at === 'login') return <Login problem={state.problem} note={state.note} onSend={(email) => call<{ mail?: boolean }>(null, '/login', 'POST', { email }).then((r) => r.mail !== false)} />
+  if (state.at === 'login') {
+    const enter = (path: '/login' | '/signup') => async (username: string, password: string) => {
+      const r = await call<{ session: string; dataKey: string }>(null, path, 'POST', { username, password })
+      await saveSession(r.session)
+      await start(r.session, r.dataKey)
+    }
+    return <Login problem={state.problem} note={state.note} onLogin={enter('/login')} onSignup={enter('/signup')} />
+  }
   if (state.at === 'failed') {
     return (
       <main>

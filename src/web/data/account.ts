@@ -25,12 +25,13 @@ export async function call<T>(session: string | null, path: string, method = 'GE
 }
 
 export type Account = {
-  email: string
+  username: string
   webhook: boolean
   lists: List[]
   /** Runs a change, then reloads the lists. Errors are shown by the caller. */
   act: (path: string, method: string, body?: unknown) => Promise<unknown>
   setWebhook: (webhook: string | null) => Promise<void>
+  changePassword: (current: string, next: string) => Promise<void>
   logout: () => Promise<void>
 }
 

@@ -382,3 +382,6 @@ input[type='email'], input[type='url'] {
   .list-table td:first-child, .list-table td:last-child { grid-column: 1 / -1; }
   .list-table .drop-trend { display: none; }
 }
+.settings .setting-title { font-weight: 500; }
+.settings.options { overflow-y: auto; }
+.unlock .segmented { justify-self: start; }

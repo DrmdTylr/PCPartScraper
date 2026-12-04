@@ -22,7 +22,7 @@ const product = (id: string, steps: [number, number][], o: { capacity?: number; 
 }
 const part = (id: number, partId: string, target: number | null = null): Item => ({ id, kind: 'part', category: 'ram', partId, query: null, label: partId, target })
 const watch = (id: number, query: string, target: number): Item => ({ id, kind: 'watch', category: 'ram', partId: null, query, label: 'Cheap RAM', target })
-const account = (items: Item[], webhook: string | null = HOOK): AdminAccount => ({ id: 7, email: 'a@example.com', webhook, lists: [{ id: 1, name: 'L', items }] })
+const account = (items: Item[], webhook: string | null = HOOK): AdminAccount => ({ id: 7, username: 'alice', webhook, lists: [{ id: 1, name: 'L', items }] })
 
 function poster() {
   const posts: string[] = []
