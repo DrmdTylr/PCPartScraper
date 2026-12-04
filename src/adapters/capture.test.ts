@@ -5,7 +5,6 @@ import assert from 'node:assert/strict'
 import { caseking } from './caseking.ts'
 import { currysIe, currysUk, nextStart } from './currys.ts'
 import { mindfactory } from './mindfactory.ts'
-import { neweggUk } from './newegg.ts'
 import { onSite, scraped, shops } from './index.ts'
 import { isChallenge } from '../pipeline/fetcher.ts'
 
@@ -107,36 +106,30 @@ test('currys: the page after ?start=20 is the smallest start past it, on the sam
   assert.equal(nextStart(links, `${CURRYS}?start=60&sz=20`), null)
 })
 
-const neweggCell = (o: { id: string; title: string; price: string; model?: string; out?: boolean }) => `
-  <div class="item-cell"><div class="item-container">
-    <a href="https://www.newegg.com/global/uk-en/thing/p/${o.id}" class="item-img"><img src="https://c1.neweggimages.com/productimage/nb300/${o.id}.png"></a>
-    <div class="item-info"><a href="https://www.newegg.com/global/uk-en/thing/p/${o.id}" class="item-title" title="${o.title}">${o.title}</a>
-      ${o.out ? '<p class="item-promo">OUT OF STOCK</p>' : ''}
-      <ul class="item-features"><li><strong>Chipset: </strong>x</li>${o.model ? `<li><strong>Model #: </strong>${o.model}</li>` : ''}</ul></div>
-    <div class="item-action"><ul class="price"><li class="price-current">${o.price}</li><li class="price-ship">£50.99 Shipping</li></ul></div>
-  </div></div>`
-const NEWEGG = 'https://www.newegg.com/global/uk-en/GPUs-Video-Graphics-Cards/SubCategory/ID-48?PageSize=96'
+test('caseking product page: barcode and maker part number from the line under the name, spec table', () => {
+  const d = caseking.parseProduct!(`<script type="application/ld+json">{"@type":"Product","sku":"MEXX-001","mpn":"MEXX-001","gtin":"4895194969037"}</script>
+    <div class="d-inline-flex small"><span class="product-attributes-label me-1">SKU</span><span class="product-attributes-value me-3">MEXX-001</span></div>
+    <div class="d-inline-flex small"><span class="product-attributes-label me-1">EAN</span><span class="product-attributes-value me-3">4895194969037</span></div>
+    <div class="d-inline-flex small"><span class="product-attributes-label me-1">MPN</span><span class="product-attributes-value me-3">KD5XX880-60B280L</span></div>
+    <div id="product-detail-content-accordion-body-id-specification"><table>
+      <tr><td colspan="2">Memory</td></tr><tr><td>Memory Type</td><td>DDR5</td></tr><tr><td>CL (CAS Latency)</td><td>28</td></tr>
+    </table></div>`)
+  assert.deepEqual(d, { ean: '04895194969037', mpn: 'KD5XX880-60B280L', specs: { 'Memory Type': 'DDR5', 'CL (CAS Latency)': '28' } })
+})
 
-test('newegg: own and marketplace ids, model number, out of stock, /Page-N paging that keeps the page size', () => {
-  const page = neweggUk.parse(`
-    ${neweggCell({ id: 'N82E16814000001', title: 'Maker Radeon RX 9999 16GB GDDR6 Graphics Card', price: '£<strong>778</strong><sup>.79</sup>', model: 'RX9999-O16G' })}
-    ${neweggCell({ id: '1Z4-0001-00001', title: 'Maker GeForce RTX 9999 8GB Graphics Card', price: '£<strong>301</strong><sup>.00</sup>', out: true })}
-    <a href="https://www.newegg.com/global/uk-en/GPUs-Video-Graphics-Cards/SubCategory/ID-48/Page-2?PageSize=96" class="btn" title="Next">›</a>`, NEWEGG, 'gpu')
-  assert.equal(page.invalid, 0)
-  assert.deepEqual(page.listings[0], {
-    shop: 'newegg-uk', sku: 'N82E16814000001', category: 'gpu', title: 'Maker Radeon RX 9999 16GB GDDR6 Graphics Card',
-    url: 'https://www.newegg.com/global/uk-en/thing/p/N82E16814000001', price: 77879, currency: 'GBP', inStock: true,
-    mpn: 'RX9999-O16G', image: 'https://c1.neweggimages.com/productimage/nb300/N82E16814000001.png',
-  })
-  assert.deepEqual(page.listings.map((l) => [l.sku, l.inStock]), [['N82E16814000001', true], ['1Z4-0001-00001', false]])
-  assert.equal(page.next, 'https://www.newegg.com/global/uk-en/GPUs-Video-Graphics-Cards/SubCategory/ID-48/Page-2?PageSize=96')
-  const last = 'https://www.newegg.com/global/uk-en/GPUs-Video-Graphics-Cards/SubCategory/ID-48/Page-2?PageSize=96'
-  assert.equal(neweggUk.parse(`<a href="${last}" class="btn" title="Next">›</a>`, last, 'gpu').next, null)
+test('currys product page: barcode from the page data, specification rows laid out as divs', () => {
+  const row = (k: string, v: string) => `<div class="tech-specification-body"><div class="row">
+    <div class="tech-specification-th col-6 col-lg-4">${k}</div><div class="tech-specification-td col-6 col-lg-8"> ${v} </div></div></div>`
+  const d = currysUk.parseProduct!(`<script>{"@type":"Product","gtin13":"4895194968382"}</script>
+    <div class="tab-content tab-tech-specs"><div class="tech-specification-table">${row('CAS latency', 'CL30')}${row('Memory type', 'DDR5')}</div></div>
+    <table><tr><td>Anytime delivery from 7am - 8pm</td><td>£5.99</td></tr></table>`)
+  assert.deepEqual(d, { ean: '04895194968382', specs: { 'CAS latency': 'CL30', 'Memory type': 'DDR5' } })
+  assert.deepEqual(currysIe.parseProduct!('<script>{"gtin13":"1084044048847"}</script>'), {})
 })
 
 test('extension shops are not scraped, and stay off the site while held for the owner\'s check', () => {
   const capture = shops.filter((s) => s.capture).map((s) => s.id).sort()
-  assert.deepEqual(capture, ['caseking', 'currys-ie', 'currys-uk', 'mindfactory', 'newegg-uk'])
+  assert.deepEqual(capture, ['caseking', 'currys-ie', 'currys-uk', 'mindfactory'])
   assert.ok(capture.every((id) => !scraped.some((s) => s.id === id)))
   assert.ok(shops.filter((s) => s.held).every((s) => !onSite.includes(s)))
 })

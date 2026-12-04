@@ -58,9 +58,10 @@ const MAX_ROWS = 120
 
 /**
  * The label and value of each two-cell row (th/td or td/td) in a product page's specification table, and of dt/dd pairs.
+ * pair: for pages that lay rows out as elements, a label selector and the selector of its sibling holding the value.
  * Labels lose a trailing colon; empty values, "N/A" and repeated labels are left out; long values are cut short.
  */
-export function specRows($: CheerioAPI, scope: string): Record<string, string> {
+export function specRows($: CheerioAPI, scope: string, pair?: { label: string; value: string }): Record<string, string> {
   const out: Record<string, string> = {}
   const text = (e: Parameters<CheerioAPI>[0]) => tidy($(e).text()).replace(/^‎|‎$/g, '').trim()
   const add = (label: string, value: string) => {
@@ -73,6 +74,12 @@ export function specRows($: CheerioAPI, scope: string): Record<string, string> {
     if (cells.length === 2) add(text(cells[0]!), text(cells[1]!))
   })
   $(scope).find('dt').each((_, d) => add(text(d), text($(d).next('dd').get(0)!)))
+  if (pair) {
+    $(scope).find(pair.label).each((_, l) => {
+      const v = $(l).siblings(pair.value).get(0)
+      if (v) add(text(l), text(v))
+    })
+  }
   return out
 }
 

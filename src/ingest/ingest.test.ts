@@ -45,11 +45,10 @@ function visit(ingest: ReturnType<typeof createIngest>, id: string, pages: Recor
   return opened
 }
 
-test('pages from other sites, or other parts of a shared host, are refused', () => {
+test('pages from other sites, or not over https, are refused', () => {
   const { ingest } = setup()
   assert.throws(() => ingest.page({ url: 'https://evil.test/cpu', html: '' }), BadRequest)
   assert.throws(() => ingest.page({ url: 'http://www.caseking.de/cpu', html: '' }), BadRequest)
-  assert.throws(() => ingest.page({ url: 'https://www.newegg.com/p/123', html: '' }), BadRequest, 'only Newegg UK')
   assert.throws(() => ingest.page({ url: 'not a url', html: '' }), BadRequest)
 })
 

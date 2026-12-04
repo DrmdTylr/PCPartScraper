@@ -1,6 +1,7 @@
 import { load } from 'cheerio'
+import { toGtin14 } from '../catalog/catalog.ts'
 import type { Shop } from '../shared/types.ts'
-import { toPage } from './page.ts'
+import { specRows, toPage, withSpecs } from './page.ts'
 
 /** The page after this one: Currys pages with ?start=N&sz=M, so the next is the link with the smallest start past this one. */
 export function nextStart(hrefs: (string | undefined)[], pageUrl: string): string | null {
@@ -62,6 +63,12 @@ function currys(o: Pick<Shop, 'id' | 'name' | 'country' | 'host' | 'currency' | 
       })
       const next = nextStart($('a.page-link').toArray().map((e) => $(e).attr('href')), url)
       return toPage(this, category, url, cards, { next })
+    },
+    parseProduct(html) {
+      const ean = toGtin14(html.match(/"gtin13"\s*:\s*"(\d+)"/)?.[1] ?? '')
+      // The specification rows are divs: a label cell and a value cell side by side.
+      const specs = specRows(load(html), '.tab-tech-specs', { label: '.tech-specification-th', value: '.tech-specification-td' })
+      return { ...(ean ? { ean } : {}), ...withSpecs(specs) }
     },
   }
 }

@@ -10,7 +10,6 @@
     "https://www.currys.ie/*",
     "https://www.currys.co.uk/*",
     "https://www.box.co.uk/*",
-    "https://www.newegg.com/global/uk-en/*",
     "http://127.0.0.1:4182/*"
   ],
   "background": { "service_worker": "background.js", "type": "module" },
@@ -21,8 +20,7 @@
         "https://www.mindfactory.de/*",
         "https://www.currys.ie/*",
         "https://www.currys.co.uk/*",
-        "https://www.box.co.uk/*",
-        "https://www.newegg.com/global/uk-en/*"
+        "https://www.box.co.uk/*"
       ],
       "js": ["content.js"],
       "run_at": "document_idle"

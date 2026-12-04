@@ -6,7 +6,6 @@ import { caseking } from './caseking.ts'
 import { currysIe, currysUk } from './currys.ts'
 import { laptopsDirect } from './laptops-direct.ts'
 import { mindfactory } from './mindfactory.ts'
-import { neweggUk } from './newegg.ts'
 import { overclockers } from './overclockers.ts'
 import { paradigit } from './paradigit.ts'
 import { scan } from './scan.ts'
@@ -14,7 +13,7 @@ import type { Shop } from '../shared/types.ts'
 
 export const shops: Shop[] = [
   overclockers, scan, awdIt, alternate, aquatuning, paradigit, laptopsDirect, amazonUk, amazonDe,
-  caseking, mindfactory, currysIe, currysUk, neweggUk,
+  caseking, mindfactory, currysIe, currysUk,
 ]
 
 /** The shops the scraper reads itself; the rest come in through the browser extension. */

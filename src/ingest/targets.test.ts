@@ -8,7 +8,7 @@ const manifest = JSON.parse(readFileSync(new URL('../../extension/manifest.json'
   host_permissions: string[]
   content_scripts: { matches: string[] }[]
 }
-const patterns = targets.map((t) => `https://${t.host}${t.path ?? '/'}*`).sort()
+const patterns = targets.map((t) => `https://${t.host}/*`).sort()
 
 test('the extension reads exactly the capture shops, and may reach only them and the local server', () => {
   assert.deepEqual([...manifest.content_scripts[0]!.matches].sort(), patterns)

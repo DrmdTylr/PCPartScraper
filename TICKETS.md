@@ -11,7 +11,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
-- [ ] T-012 Browser extension for the shops that refuse the scraper. Plan agreed 03 Dec: pages the owner opens plus a "Visit my list" button, Chrome/Edge MV3, a local ingest server that runs the adapters; first shops Caseking, Mindfactory, Currys.ie, Currys UK, Box, Newegg UK. Done when T-073 to T-078 are done.
+- [ ] T-012 Browser extension for the shops that refuse the scraper. Plan agreed 03 Dec: pages the owner opens plus a "Visit my list" button, Chrome/Edge MV3, a local ingest server that runs the adapters; first shops Caseking, Mindfactory, Currys.ie, Currys UK, Box, Newegg UK. Done when T-073 to T-077 are done (Newegg UK dropped, T-078).
 
 ## Open
 
@@ -19,7 +19,6 @@ Read at the start of every prompt and checked again before the reply ends.
 - [ ] T-075 Mindfactory through the extension (as T-074). Adapter and tests done 04 Dec (`src/adapters/mindfactory.ts`); its captcha page now stops a visit. Left as T-074.
 - [ ] T-076 Currys.ie and Currys UK through the extension (as T-074). Adapter and tests done 04 Dec (`src/adapters/currys.ts`); category pages give the barcode. Currys.ie has no internal-SSD page, so its storage reads the SSD page (external SSDs are out of scope). Left as T-074.
 - [ ] T-077 Box through the extension (as T-074). No samples yet: the owner saves Box's category pages (first and second page of each, and one product page) with "Save pages as samples".
-- [ ] T-078 Newegg UK through the extension (as T-074). Adapter and tests done 04 Dec (`src/adapters/newegg.ts`, 96 a page). Left as T-074, and T-129.
 - [ ] T-079 CompuMail and ComputerUniverse through the extension (after T-074 to T-078).
 - [ ] T-089 Two Prime cards sit inside TUF products, put there by the catalogue match before T-087/T-088: Amazon.co.uk's "ASUS Prime Radeon RX 9070 OC Edition … EVO" (B0FMS9XQF7) in the RX 9070 TUF Gaming OC, and Paradigit's "ASUS Prime Radeon RX 9060 XT O16G" in the RX 9060 XT TUF Gaming OC. Find why they match and keep a card's line (Prime, TUF, Dual) apart.
 - [ ] T-090 **(ask)** 47 repeated version labels are left (24 memory, 20 card, 3 drive), all of two kinds the joins keep apart on purpose: one shop lists the version twice under two of its own numbers (Scan's two "Swift Triple Fan Gaming" listings), or two catalogue parts with different part numbers read alike (Corsair Vengeance RGB 2x16GB 6000 CL36 has three, revisions of one kit). Show the part number in the label when two versions read alike, or leave them?
@@ -39,8 +38,8 @@ Read at the start of every prompt and checked again before the reply ends.
 - [ ] T-125 My lists page, linked from the hamburger drawer. Each list shows its parts and watches with the best current price and its shop, the target price, a "below target" badge and a small price graph. Lists can be renamed and deleted, and items edited or removed. Phone and PC show the same lists.
 - [ ] T-126 Alerts for tracked parts: each run (`src/cycle.ts`, `src/pipeline/alerts.ts`) reads every person's lists from the backend and posts to that person's Discord webhook. A post goes out when a tracked part falls more than 5% (the Drops page rule) or a shop goes below its target price. Each fall or crossing is posted once, not on every run. The owner's current channel keeps getting all drops as it does now.
 - [ ] T-127 Drops page: an "Only my tracked parts" switch limits the list to the person's tracked parts and watch matches.
-- [ ] T-129 **(ask)** Newegg UK ships from abroad and shows "£50.99 Shipping" under a card's price; its pages do not say whether the price includes VAT. Check one basket's total for a part, then decide: show Newegg's price as it is, add the VAT and shipping, or leave Newegg out.
-- [ ] T-130 Product-page readers (`parseProduct`: barcode, part number, spec table) for Caseking, Mindfactory and Newegg UK. Needs one saved product page from each; the samples so far are category pages only. Currys already gives the barcode on its category pages.
+- [ ] T-130 Mindfactory product-page reader (`parseProduct`: barcode, part number, spec table). Needs one Mindfactory product page saved with "Save pages as samples"; Caseking's and Currys' readers are done.
+- [ ] T-132 After the owner's visit of 04 Dec ends: restart the ingest task so it runs without Newegg UK and with the product-page readers, the owner reloads the extension in `chrome://extensions` (its Newegg permission is gone), and Newegg UK's stored rows from the visit are deleted. Then check each shop's stored listings (counts, prices, stock, how many match catalogue parts) for T-074 to T-076.
 
 
 ## Waiting on a date
@@ -62,6 +61,9 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-078 Dropped: Newegg UK is left out (owner, 04 Dec). It ships from abroad and its pages do not say whether VAT and the shipping charge are in the price. Its adapter, extension permission and picture hosts are removed. (04 Dec)
+- [x] T-129 Answered with T-078: Newegg UK is left out. (04 Dec)
+- [x] T-133 Product-page readers for Caseking (barcode and maker's part number from the SKU | EAN | MPN line, spec table) and Currys.ie / Currys UK (barcode, specification rows laid out as divs), checked on the owner's saved product pages. Product pages of these shops are read only when the owner opens them, never by the scheduled run. (04 Dec)
 - [x] T-081 Owner's answer: prices from the extension shops are left off the site after 7 days without a visit (`isTooOld` in `src/derive/prices.ts`, applied when publishing); they are still greyed after a day. Test added. (04 Dec)
 - [x] T-082 The "PC part prices ingest" logon task is registered (owner's choice) and runs the server on 127.0.0.1:4182; the extension is loaded and connected, and sample pages came in for five shops. (04 Dec)
 - [x] T-131 A shop can be held (`held: true`): its listings are stored but left off the published site, with its runs, until the owner has checked a visit. The five new extension shops start held, because the scheduled run publishes on its own. (04 Dec)

@@ -1,6 +1,7 @@
 import { load } from 'cheerio'
+import { toGtin14 } from '../catalog/catalog.ts'
 import type { Shop } from '../shared/types.ts'
-import { nextPage, toPage } from './page.ts'
+import { nextPage, specRows, toPage, withSpecs } from './page.ts'
 
 const at = (path: string) => [`https://www.caseking.de/en/pc-components/${path}`]
 
@@ -41,5 +42,15 @@ export const caseking: Shop = {
     })
     const next = nextPage($('a.page-link').toArray().map((e) => $(e).attr('href')), url)
     return toPage(this, category, url, cards, { next })
+  },
+  parseProduct(html) {
+    const $ = load(html)
+    // The SKU | EAN | MPN line under the name. The page data's "mpn" is the shop's own SKU; this MPN is the maker's.
+    const attribute = (label: string) =>
+      $('.product-attributes-label').filter((_, e) => $(e).text().trim() === label).first().next('.product-attributes-value').text().trim()
+    const ean = toGtin14(attribute('EAN') || (html.match(/"gtin\d*"\s*:\s*"(\d+)"/)?.[1] ?? ''))
+    const mpn = attribute('MPN')
+    const specs = specRows($, '#product-detail-content-accordion-body-id-specification')
+    return { ...(ean ? { ean } : {}), ...(/^[\w./#-]{4,40}$/.test(mpn) && /\d/.test(mpn) ? { mpn } : {}), ...withSpecs(specs) }
   },
 }
