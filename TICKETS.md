@@ -31,6 +31,7 @@ Read at the start of every prompt and checked again before the reply ends.
 - [ ] T-105 **(ask)** Product pages are read 25 per shop per run, only for parts the catalogue does not match, so the shop-only parts (about 4,000) take weeks to fill. Raise the limit for the non-Amazon shops (Amazon stays at 25, docs/terms-review.md)?
 - [ ] T-106 AWD-IT and Paradigit have no product-page reader, so their parts get no barcode or specs from pages. Add parseProduct for both, with their spec tables.
 - [ ] T-108 Set up and troubleshoot the Discord server: the channel and webhook the alerts post to are in place, the webhook URL is set where the run reads it, and a test drop alert and a misc summary (`src/pipeline/alerts.ts`, `src/pipeline/misc.ts`) both arrive. If none arrive, find out why from the run log and fix it. Closes T-006 once an alert has come through.
+- [ ] T-110 A card picture whose own ground is not white (the blurred `.pic-ground` behind it takes the picture's top-left colour, `src/web/components/bits.tsx`, `src/web/app.css`) sits on a coloured box. Give it the white box every other card picture has (`#e9e9e6` in the dark theme).
 
 
 ## Waiting on a date
