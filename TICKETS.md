@@ -53,7 +53,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
-- [x] T-113 PSU cards: SPL tier comes before Efficiency, shown as a round badge filled with the tier's colour from the filter tiles (white letter on F). Checked with screenshots in both themes, the type check and 42 browser tests. Not yet published. (04 Dec)
+- [x] T-113 PSU cards: SPL tier comes before Efficiency, shown as a round badge filled with the tier's colour from the filter tiles (white letter on F). Checked with screenshots in both themes, the type check and 42 browser tests. Published 04 Dec. (04 Dec)
 - [x] T-112 PSU filters: SPL Tier List sits right under Wattage; PSU cards show the SPL tier after Efficiency (N/A when the list does not name the supply). Checked with the type check, 547 tests and 42 browser tests. Published 04 Dec. (04 Dec)
 - [x] T-111 Price graph tooltip lists shops highest price first (shops with no price last), each shop name in its line's colour. Checked with the type check and 42 browser tests. Published 04 Dec. (04 Dec)
 - [x] T-109 Category pages sort by "Most popular" (most shops) unless another order is chosen; parts in as many shops come cheapest first. It is first in the Sort by list, replacing "Most shops". Checked with the type check, 547 tests and 42 browser tests. Published 04 Dec. (04 Dec)
