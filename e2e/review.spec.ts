@@ -88,11 +88,14 @@ test('opening a part starts at its heading, with a title', async ({ page }) => {
   await open(page, '#/c/gpu')
   await expect(page).toHaveTitle(/GPUs/)
   await page.locator('.card .name').nth(40).click()
-  const h1 = page.getByRole('heading', { level: 1 })
+  // A pop-up over the list: the list behind stays where it was scrolled to.
+  const before = await page.evaluate(() => scrollY)
+  const h1 = page.getByRole('dialog').getByRole('heading', { level: 1 })
   await expect(h1).toBeFocused()
-  expect(await page.evaluate(() => scrollY)).toBe(0)
+  expect(await page.evaluate(() => scrollY)).toBe(before)
   await expect(page).toHaveTitle(/Vortex/)
   await page.goBack()
+  await expect(page).toHaveTitle(/GPUs/)
   await page.getByRole('button', { name: 'Next' }).click()
   await expect(page.getByText('Page 2 of 3')).toBeAttached()
   expect(await page.evaluate(() => scrollY)).toBe(0)
@@ -102,7 +105,9 @@ test('every page has one main heading', async ({ page }) => {
   await open(page)
   for (const hash of ['#/', '#/c/gpu', '#/p/gpu/gpu-steps', '#/p/gpu/not-there', '#/status', '#/about', '#/nope']) {
     await page.goto(hash)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+    // A part is a modal pop-up: the page behind is inert, so its heading is the one that counts.
+    const scope = hash.startsWith('#/p/') ? page.getByRole('dialog') : page
+    await expect(scope.getByRole('heading', { level: 1 })).toHaveCount(1)
   }
 })
 

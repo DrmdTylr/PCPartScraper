@@ -39,13 +39,45 @@ test('unlock: bad, wrong and right codes, remembered', async ({ page }) => {
 
 test('drops: periods and order', async ({ page }) => {
   await open(page)
-  const items = page.locator('.drops li')
+  const items = page.locator('.drops tbody tr')
   await expect(items.first()).toContainText('Down 12%')
+  await expect(items.first().locator('.drop-image')).toBeVisible()
   await page.getByRole('button', { name: '90 days' }).click()
   const pct = (await page.locator('.drops .fall').allTextContents()).map((t) => Number(t.match(/[\d.]+/)![0]))
   expect(pct).toEqual([...pct].sort((a, b) => b - a))
   await page.getByRole('button', { name: '24 hours' }).click()
   await expect(page.getByText('Nothing has dropped in the last 24 hours')).toBeVisible()
+})
+
+test('drops: any column sorts the table, and again the other way', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: '90 days' }).click()
+  const prices = async () => (await page.locator('.drops tbody .now').allTextContents()).map((t) => Number(t.replace(/[^\d.]/g, '')))
+  await page.getByRole('button', { name: 'Price' }).click()
+  await expect(page.getByRole('columnheader', { name: /Price/ })).toHaveAttribute('aria-sort', 'descending')
+  const down = await prices()
+  expect(down).toEqual([...down].sort((a, b) => b - a))
+  await page.getByRole('button', { name: /Price/ }).click()
+  const up = await prices()
+  expect(up).toEqual([...up].sort((a, b) => a - b))
+  await page.getByRole('button', { name: 'Part' }).click()
+  const names = await page.locator('.drops tbody .name').allTextContents()
+  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
+})
+
+test('a part opens as a pop-up over its list, and Back returns to the list as it was', async ({ page }) => {
+  await open(page, '#/c/gpu')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByText('Page 2 of 3')).toBeVisible()
+  await page.locator('.card .name').first().click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('heading', { level: 1 })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Back to GPUs' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByText('Page 2 of 3')).toBeVisible()
+  await page.locator('.card .name').first().click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
 test('drops: says so when there is not enough history yet', async ({ page }) => {
@@ -141,7 +173,7 @@ test('a part that no longer exists, and unknown pages', async ({ page }) => {
 
 test('names are text and bad links are not links', async ({ page }) => {
   await open(page, '#/p/gpu/gpu-evil')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('<img src=x')
+  await expect(page.getByRole('dialog').getByRole('heading', { level: 1 })).toContainText('<img src=x')
   expect(await page.evaluate(() => (window as unknown as { hacked?: number }).hacked)).toBeUndefined()
   expect(await page.locator('a[href^="javascript"]').count()).toBe(0)
 })
@@ -240,6 +272,6 @@ test('versions of one part are one card, with a versions list on its page', asyn
   const versions = page.getByRole('navigation', { name: /Versions/ })
   await expect(versions.getByRole('link')).toHaveCount(2)
   await versions.getByRole('link', { name: /White/ }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sapphire Staircase White')
+  await expect(page.getByRole('dialog').getByRole('heading', { level: 1 })).toHaveText('Sapphire Staircase White')
   await expect(versions.getByRole('link', { name: /White/ })).toHaveAttribute('aria-current', 'page')
 })

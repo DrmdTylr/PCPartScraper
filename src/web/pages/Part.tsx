@@ -41,7 +41,7 @@ export function Part({ data, reload, category, id }: PageProps & { category: Cat
   if (error) return <Notice title="This part could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>
   if (!value) return <Notice title="Loading" />
   if (!value.product) {
-    return <div className="stack"><Title>Part not found</Title><Notice title="This part is no longer listed"><p>It may have been matched to another entry since the link was made. Search for it by name.</p><a href={`#/c/${category}`}>Go to {CATEGORY_NAMES[category]}</a></Notice></div>
+    return <div className="stack"><Title id="part-title" popup>Part not found</Title><Notice title="This part is no longer listed"><p>It may have been matched to another entry since the link was made. Search for it by name.</p><a href={`#/c/${category}`}>Go to {CATEGORY_NAMES[category]}</a></Notice></div>
   }
 
   const p = value.product
@@ -105,7 +105,7 @@ export function Part({ data, reload, category, id }: PageProps & { category: Cat
       <div className="part-main">
         <div className="stack part-head">
           <a className="chip" href={`#/c/${category}`}>{CATEGORY_NAMES[category]}</a>
-          <Title>{p.name}</Title>
+          <Title id="part-title" popup>{p.name}</Title>
           <dl className="facts">
             {facts.map((d) => <div key={d.key}><dt>{d.label}</dt><dd className="num">{shown(d.key, d.unit) ?? <span className="muted">Unknown</span>}</dd></div>)}
           </dl>

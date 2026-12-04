@@ -80,7 +80,8 @@ export function PriceChart({ series, now }: { series: Series[]; now: number }) {
   const key = (e: React.KeyboardEvent) => {
     const step = (end - start) / 40
     const base = at ?? end
-    if (e.key === 'Escape') return setAt(null)
+    // Escape first hides an open tip; only a second one closes the part's pop-up.
+    if (e.key === 'Escape' && at !== null) { e.preventDefault(); return setAt(null) }
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
     e.preventDefault()
     const t = e.key === 'ArrowLeft' ? Math.max(start, base - step) : Math.min(end, base + step)

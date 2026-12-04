@@ -47,6 +47,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-102 Shop pictures sit on their own background: the box takes the colour of the picture's corner, so a grey studio shot has no white frame (cards, part page, drops). The search box follows the theme, has slightly rounded corners and is 1.5 times as wide (330px). Drops is a table with the picture left of the name, sortable by part, shop, price, was and drop. A part opens as a pop-up over the page it came from, which keeps its filters, page and scroll; "Back to ..." , Escape or a click beside it closes it. Checked with screenshots, the type check, 545 tests and 41 browser tests. (04 Dec)
 - [x] T-100 Part page: Versions box sits below the picture; versions whose labels hold the same words in another order ("80+ Gold White", "White 80+ Gold") take one wording and join as one version, in every category. Checked with the type check and 533 tests. (04 Dec)
 - [x] T-098 A part's page shows the shop's picture above General specifications, on the card's white ground at 4:3, with the card's placeholder when there is none or it fails to load. Card and page share one picture component. Checked with a screenshot, the type check, 532 tests and 39 browser tests. Published 04 Dec. (04 Dec)
 - [x] T-097 Theme is a sun/moon switch in the header instead of a dropdown. It follows the system theme until flipped, then remembers the choice. The search box is square-cornered and white in both themes. Checked with screenshots, the type check, 532 tests and 39 browser tests. (04 Dec)

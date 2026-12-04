@@ -75,11 +75,16 @@ main { padding: var(--sp6); max-width: 1500px; }
 .spark.down path { stroke: var(--drop); stroke-width: 2.5; }
 
 /* Drops */
-.drops { list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.drops li { display: grid; grid-template-columns: 8.5rem 12rem minmax(0, 1fr); gap: var(--sp2) var(--sp6); align-items: center; padding: var(--sp4); border-top: 1px solid var(--line); }
-.drops li:first-child { border-top: 0; }
-.drops .now { font-size: var(--f24); line-height: 1.1; font-weight: 780; font-stretch: var(--wide); }
-.drops .spark { width: 100%; height: 44px; }
+.drops td { padding: var(--sp3); }
+.drop-part { display: flex; align-items: center; gap: var(--sp3); min-width: 280px; }
+.drop-part .name { display: block; margin-bottom: var(--sp1); }
+/* The card's picture, small: on its own ground, left of the name. */
+.card-image.drop-image { flex: none; width: 72px; height: 54px; padding: 0; border-radius: var(--radius); }
+.card-image.drop-image img { inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
+.drop-image .no-image { width: 28px; height: 28px; }
+.drops .now .price { font-size: var(--f18); font-weight: 750; font-stretch: var(--wide); color: var(--drop); }
+.drop-trend { width: 176px; }
+.drops .spark { width: 160px; height: 40px; }
 
 /* Category */
 /* The parts column is 1500px on a 2560px-wide screen, and keeps that share of the width on any screen above phones. */
@@ -197,11 +202,11 @@ tbody tr:hover { background: var(--raised); }
 
 /* Part cards on a category page */
 .category .row .sort { margin-left: auto; }
-/* White in both themes, square-cornered like a form field. */
-.find { display: flex; align-items: center; gap: var(--sp2); width: 220px; padding: 0 var(--sp2); border: 1px solid var(--control); border-radius: 2px; background: #fff; color: #5a5e64; }
+/* In the theme's colours, slightly rounded. */
+.find { display: flex; align-items: center; gap: var(--sp2); width: 330px; max-width: 100%; padding: 0 var(--sp2); border: 1px solid var(--control); border-radius: 6px; background: var(--panel); color: var(--muted); }
 .find:focus-within { border-color: var(--link); box-shadow: 0 0 0 1px var(--link); }
-.find input[type='search'] { border: 0; background: none; color: #1c1d20; min-height: 34px; padding: 0; font-size: var(--f13); outline: none; }
-.find input[type='search']::placeholder { color: #6b7076; }
+.find input[type='search'] { border: 0; background: none; color: var(--ink); min-height: 34px; padding: 0; font-size: var(--f13); outline: none; }
+.find input[type='search']::placeholder { color: var(--muted); }
 .cards { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--sp4); }
 .category > .stack { container-type: inline-size; }
 @container (min-width: 1000px) { .cards { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
@@ -214,6 +219,8 @@ tbody tr:hover { background: var(--raised); }
 .card-image { position: relative; }
 .card-image img { position: absolute; inset: var(--sp3); width: calc(100% - 2 * var(--sp3)); height: calc(100% - 2 * var(--sp3)); object-fit: contain; }
 .card-image:has(.no-image), :root[data-theme='dark'] .card-image:has(.no-image) { background: var(--raised); color: var(--control); }
+/* The picture's top-left corner blown up and softened: the box takes the picture's own background colour. */
+.pic-ground { position: absolute; inset: 0; background-repeat: no-repeat; background-position: 0 0; background-size: 4000% 4000%; filter: blur(6px); transform: scale(1.2); }
 .card-body { display: flex; flex-direction: column; gap: var(--sp2); min-height: 0; padding: var(--sp3) var(--sp4) var(--sp4); min-width: 0; }
 /* Two lines kept for every name, so the prices below line up; longer names end in an ellipsis. */
 .card .name { color: var(--ink); text-decoration: none; font-weight: 400; line-height: 1.3; min-height: 2.6em;
@@ -236,7 +243,11 @@ tbody tr:hover { background: var(--raised); }
 .spark.shops path { fill: none; stroke-width: 2; }
 .card-foot { margin-top: auto; display: flex; justify-content: space-between; gap: var(--sp2); padding-top: var(--sp2); border-top: 1px solid var(--line); }
 
-/* Part */
+/* Part: a pop-up over the page it was opened from */
+.part-dialog { width: min(1400px, calc(100% - 48px)); max-width: none; max-height: calc(100% - 48px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--page); color: var(--ink); box-shadow: 0 20px 60px rgb(0 0 0 / 0.4); }
+.part-dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+.part-dialog-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; padding: var(--sp3) var(--sp6); background: var(--panel); border-bottom: 1px solid var(--line); }
+.part-dialog-body { padding: var(--sp6); }
 .part { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); grid-template-areas: 'side main'; gap: var(--sp6); align-items: start; }
 .part-side { grid-area: side; display: grid; gap: var(--sp4); min-width: 0; }
 .part-main { grid-area: main; display: grid; gap: var(--sp6); min-width: 0; }
@@ -313,7 +324,7 @@ tbody tr:hover { background: var(--raised); }
   .shell-tools { margin-left: 0; }
   .category { grid-template-columns: minmax(0, 1fr); }
   .part { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'side'; }
-  .drops li { grid-template-columns: minmax(0, 1fr) 7rem; }
-  .drops li > :last-child { grid-column: 1 / -1; }
+  .part-dialog { width: 100%; height: 100%; max-height: none; border: 0; border-radius: 0; }
+  .part-dialog-head, .part-dialog-body { padding-left: var(--sp4); padding-right: var(--sp4); }
 }
 

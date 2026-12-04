@@ -57,11 +57,20 @@ export function ShopLink({ url, host, className, children }: { url: string; host
   return <a className={className} href={url} target="_blank" rel="noopener noreferrer nofollow">{children}</a>
 }
 
-/** The shop's own picture, linked rather than copied; no referrer, so shops do not learn this site's address. A missing or broken one shows a placeholder. */
+/**
+ * The shop's own picture, linked rather than copied; no referrer, so shops do not learn this site's address. A missing
+ * or broken one shows a placeholder. Once it loads, its top-left corner, blown up behind it, fills the box, so the box
+ * takes the picture's own background (a grey studio shot sits on grey, not on a white frame). Pictures come from other
+ * sites, so their pixels cannot be read; a CSS background needs no such access.
+ */
 export function ShopPicture({ src, lazy = false }: { src: string | undefined; lazy?: boolean }) {
   const [broken, setBroken] = useState(false)
+  const [loaded, setLoaded] = useState(false)
   return src && !broken
-    ? <img src={src} alt="" loading={lazy ? 'lazy' : undefined} decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
+    ? <>
+      {loaded && <span className="pic-ground" aria-hidden="true" style={{ backgroundImage: `url("${src.replace(/["\\\s]/g, encodeURIComponent)}")` }} />}
+      <img src={src} alt="" loading={lazy ? 'lazy' : undefined} decoding="async" referrerPolicy="no-referrer" onLoad={() => setLoaded(true)} onError={() => setBroken(true)} />
+    </>
     : (
       <svg className="no-image" width="56" height="56" viewBox="0 0 24 24" aria-hidden="true">
         <rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" />

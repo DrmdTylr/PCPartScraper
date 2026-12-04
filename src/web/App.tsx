@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { importKey } from '../shared/crypto.ts'
 import { Notice } from './components/bits.tsx'
 import { Boundary } from './components/Boundary.tsx'
@@ -13,7 +13,7 @@ import { Drops } from './pages/Drops.tsx'
 import { Misc } from './pages/Misc.tsx'
 import { Part } from './pages/Part.tsx'
 import { Status } from './pages/Status.tsx'
-import { useRoute } from './route.ts'
+import { CATEGORY_NAMES, useRoute, type Route } from './route.ts'
 import { saved } from './saved.ts'
 import { useTheme } from './theme.ts'
 
@@ -29,6 +29,10 @@ export function App() {
   const [state, setState] = useState<State>({ at: 'loading' })
   const [, setTheme, shownTheme] = useTheme()
   const route = useRoute()
+  // A part opens as a pop-up over the page it was opened from, which stays as it was (filters, page, scroll). Opened
+  // from a link, it sits over its category.
+  const behind = useRef<{ route: Route; hash: string } | null>(null)
+  if (route.page !== 'part') behind.current = { route, hash: location.hash || '#/' }
 
   // Locking makes every load already under way out of date.
   const turn = useRef(0)
@@ -90,17 +94,44 @@ export function App() {
 
   const props: PageProps = { data: state.data, reload: () => void open(state.key) }
   const build = state.data.manifest.buildId
+  const base: Route = route.page === 'part' ? behind.current?.route ?? { page: 'category', category: route.category, query: '' } : route
+  const back = route.page === 'part' ? behind.current?.hash ?? `#/c/${route.category}` : ''
   return (
     <Shell route={route} theme={shownTheme} onTheme={setTheme} builtAt={state.data.manifest.builtAt}>
-      <Boundary key={build + route.page}>
-      {route.page === 'drops' && <Drops key={build} {...props} />}
-      {route.page === 'category' && <CategoryPage key={build + route.category} {...props} category={route.category} query={route.query} />}
-      {route.page === 'part' && <Part key={build + route.id} {...props} category={route.category} id={route.id} />}
-      {route.page === 'status' && <Status {...props} />}
-      {route.page === 'about' && <About {...props} />}
-      {route.page === 'misc' && <Misc key={build} {...props} />}
-      {route.page === 'missing' && <div className="stack"><Title>Page not found</Title><Notice title="There is no page at this address"><a href="#/">Go to drops</a></Notice></div>}
+      <Boundary key={build + base.page}>
+      {base.page === 'drops' && <Drops key={build} {...props} />}
+      {base.page === 'category' && <CategoryPage key={build + base.category} {...props} category={base.category} query={base.query} />}
+      {base.page === 'status' && <Status {...props} />}
+      {base.page === 'about' && <About {...props} />}
+      {base.page === 'misc' && <Misc key={build} {...props} />}
+      {base.page === 'missing' && <div className="stack"><Title>Page not found</Title><Notice title="There is no page at this address"><a href="#/">Go to drops</a></Notice></div>}
       </Boundary>
+      {route.page === 'part' && (
+        <PartDialog back={() => { location.hash = back }} to={base.page === 'category' ? CATEGORY_NAMES[base.category] : base.page === 'drops' ? 'drops' : 'the list'}>
+          <Boundary key={build + route.id}><Part key={build + route.id} {...props} category={route.category} id={route.id} /></Boundary>
+        </PartDialog>
+      )}
     </Shell>
+  )
+}
+
+/** A part's page as a pop-up: Back, Escape or a click beside it returns to the page behind. */
+function PartDialog({ back, to, children }: { back: () => void; to: string; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  // The page behind keeps its tab title while the pop-up is open, and gets it back after.
+  const [title] = useState(() => document.title)
+  useEffect(() => {
+    const dialog = ref.current!
+    if (!dialog.open) dialog.showModal()
+    // Opening puts the reader at the part's heading, not on Back.
+    document.getElementById('part-title')?.focus({ preventScroll: true })
+    return () => { dialog.close(); document.title = title }
+  }, [title])
+  return (
+    <dialog ref={ref} className="part-dialog" aria-labelledby="part-title"
+      onCancel={(e) => { e.preventDefault(); back() }} onClick={(e) => { if (e.target === e.currentTarget) back() }}>
+      <div className="part-dialog-head"><button type="button" onClick={back}>← Back to {to}</button></div>
+      <div className="part-dialog-body">{children}</div>
+    </dialog>
   )
 }
