@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { axis, segments, stepPath, trendPath, valueAt } from './chart.ts'
+import { axis, segments, sparkPaths, stepPath, trendPath, valueAt } from './chart.ts'
 
 const DAY = 86_400_000
 const T0 = Date.parse('2026-06-01T00:00:00Z')
@@ -50,4 +50,14 @@ test('the value under the pointer', () => {
 test('a trend of one price is a flat line, and none is empty', () => {
   assert.equal(trendPath([], at(1), 100, 20), '')
   assert.match(trendPath([[at(0), 100]], at(1), 100, 20), /^M0 \d+(\.\d+)?H100$/)
+})
+
+test('shop lines share one scale: the cheaper shop sits lower, each ends at its last sighting', () => {
+  const [cheap, dear] = sparkPaths([
+    { points: [[0, 100]], end: 100_000_000 },
+    { points: [[0, 200], [50_000_000, 150]], end: 50_000_000 },
+  ], 100, 20)
+  assert.equal(cheap, 'M0 18H100')
+  assert.equal(dear, 'M0 2H50V10H50')
+  assert.deepEqual(sparkPaths([{ points: [], end: 1 }], 100, 20), [''])
 })

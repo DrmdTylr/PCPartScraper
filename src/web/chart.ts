@@ -63,3 +63,22 @@ export function trendPath(trend: [string, number][], end: string, width: number,
   for (const [t, p] of points.slice(1)) path += `H${x(t)}V${y(p)}`
   return `${path}H${width}`
 }
+
+/** Small step lines for several shops on one shared scale: points are [time, euro cents]. */
+export function sparkPaths(lines: { points: [number, number][]; end: number }[], width: number, height: number): string[] {
+  const all = lines.flatMap((l) => l.points)
+  if (!all.length) return lines.map(() => '')
+  const t0 = Math.min(...all.map((p) => p[0]))
+  const span = Math.max(Math.max(...lines.map((l) => l.end), ...all.map((p) => p[0])) - t0, MIN_LENGTH)
+  const low = Math.min(...all.map((p) => p[1]))
+  const range = Math.max(...all.map((p) => p[1])) - low
+  const x = (t: number) => round(Math.min(width, ((t - t0) / span) * width))
+  const y = (p: number) => round(range ? 2 + (1 - (p - low) / range) * (height - 4) : height / 2)
+  return lines.map(({ points, end }) => {
+    const sorted = [...points].sort((a, b) => a[0] - b[0])
+    if (!sorted.length) return ''
+    let path = `M${x(sorted[0]![0])} ${y(sorted[0]![1])}`
+    for (const [t, p] of sorted.slice(1)) path += `H${x(t)}V${y(p)}`
+    return `${path}H${x(end)}`
+  })
+}

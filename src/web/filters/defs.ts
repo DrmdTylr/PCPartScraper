@@ -64,3 +64,12 @@ export const COLUMNS: Record<Category, string[]> = {
   psu: ['wattage', 'efficiency', 'modular'],
 }
 export const UNIT_NAMES: Partial<Record<Category, string>> = { ram: 'Per GB', storage: 'Per TB' }
+/** The specifications on a part's card: keys of SPECS, or 'brand' for the maker. The price per GB or TB follows on RAM and storage. */
+export const CARD_SPECS: Record<Category, string[]> = {
+  cpu: ['socket', 'cores', 'boostClock', 'igpu'],
+  motherboard: ['socket', 'chipset', 'formFactor', 'memoryType'],
+  ram: ['type', 'capacity', 'speed'],
+  storage: ['capacity', 'type'],
+  gpu: ['brand', 'vram'],
+  psu: ['wattage', 'efficiency'],
+}

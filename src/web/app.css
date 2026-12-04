@@ -185,23 +185,35 @@ tbody tr:hover { background: var(--raised); }
 
 /* Part cards on a category page */
 .category .row .sort { margin-left: auto; }
-.cards { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--sp4); }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: var(--sp4); display: flex; flex-direction: column; gap: var(--sp2); min-width: 0; }
+.find { display: flex; align-items: center; gap: var(--sp2); width: 200px; padding: 0 var(--sp2); border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); }
+.find:focus-within { border-color: var(--link); color: var(--ink); }
+.find input[type='search'] { border: 0; background: none; min-height: 32px; padding: 0; font-size: var(--f13); outline: none; }
+.cards { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--sp4); }
+@media (min-width: 1280px) { .cards { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* Picture and text each take half the card, so pictures line up across a row. */
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; display: grid; grid-template-rows: 1fr 1fr; min-width: 0; overflow: hidden; }
 .card:hover { border-color: var(--control); }
-.card-image { display: flex; align-items: center; justify-content: center; height: 140px; margin: calc(-1 * var(--sp2)) 0 0; padding: var(--sp2); border-radius: 6px; background: #fff; overflow: hidden; }
+.card-image { display: flex; align-items: center; justify-content: center; min-height: 0; padding: var(--sp3); background: #fff; overflow: hidden; }
 :root[data-theme='dark'] .card-image { background: #e9e9e6; }
-.card-image[hidden] { display: none; }
 .card-image img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.card .name { color: var(--ink); text-decoration: none; font-weight: 400; overflow-wrap: anywhere; line-height: 1.3; }
+.card-image:has(.no-image), :root[data-theme='dark'] .card-image:has(.no-image) { background: var(--raised); color: var(--control); }
+.card-body { display: flex; flex-direction: column; gap: var(--sp2); min-height: 0; padding: var(--sp3) var(--sp4) var(--sp4); min-width: 0; }
+/* Two lines kept for every name, so the prices below line up; longer names end in an ellipsis. */
+.card .name { color: var(--ink); text-decoration: none; font-weight: 400; line-height: 1.3; min-height: 2.6em;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .card .name:hover { text-decoration: underline; }
 .card .name strong { font-weight: 650; }
+.card-price { display: grid; justify-items: start; line-height: 1.25; }
+.card-price .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .card-price .price { color: var(--drop); font-size: var(--f18); font-weight: 750; font-stretch: var(--wide); }
 .card-price .price.stale { color: var(--muted); }
-.card-specs { display: grid; gap: var(--sp2); }
+.card-specs { display: grid; gap: var(--sp2) var(--sp3); }
+.card-specs.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .card-specs dt { color: var(--muted); font-size: var(--f13); }
-.card-specs dd { margin: 0; }
-.card-foot { display: flex; justify-content: space-between; align-items: end; gap: var(--sp2); margin-top: auto; padding-top: var(--sp2); border-top: 1px solid var(--line); }
-.card-foot .spark { width: 96px; height: 28px; }
+.card-specs dd { margin: 0; overflow-wrap: anywhere; }
+.spark.shops { width: 100%; height: 36px; margin-top: auto; }
+.spark.shops path { fill: none; stroke-width: 2; }
+.card-foot { padding-top: var(--sp2); border-top: 1px solid var(--line); }
 
 /* Part */
 .part { display: grid; grid-template-columns: minmax(260px, 380px) minmax(0, 1fr); grid-template-areas: 'side main'; gap: var(--sp6); align-items: start; }

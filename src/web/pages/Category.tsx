@@ -3,12 +3,14 @@ import { useMedia, useNow } from '../hooks.ts'
 import { isStale } from '../../derive/prices.ts'
 import type { Category } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
-import { formatEuro, Notice, Price, Spark, StaleNote } from '../components/bits.tsx'
+import { formatEuro, Notice, Price, StaleNote } from '../components/bits.tsx'
+import { sparkPaths } from '../chart.ts'
+import { toEur } from '../../shared/landed.ts'
 import { FilterPanel } from '../components/FilterPanel.tsx'
 import { backToTitle, Title } from '../components/Title.tsx'
 import { useAsync } from '../data/useAsync.ts'
 import { applyFilters, bestDrop, cleanQuery, emptyQuery, facetCounts, parseQuery, rangeBounds, sortRows, toQuery, type Query } from '../facets.ts'
-import { COLUMNS, FILTERS, SPECS, UNIT_NAMES } from '../filters/defs.ts'
+import { CARD_SPECS, FILTERS, SPECS, UNIT_NAMES } from '../filters/defs.ts'
 import { CATEGORY_NAMES, partLink } from '../route.ts'
 import { priceOf, toRows, type Row } from '../rows.ts'
 
@@ -75,11 +77,12 @@ export function CategoryPage({ data, basis, reload, category, query: text }: Pag
               <option value="name">Name</option><option value="-shops">Most shops</option>{unit && <option value="perUnit">{unit}</option>}
               {!["price", "-price", "-drop", "name", "-shops", ...(unit ? ["perUnit"] : [])].includes(query.sort) && <option value={query.sort}>Other</option>}
             </select></label>
+          <form role="search" className="find" onSubmit={(e) => { e.preventDefault(); go({ ...query, page: 1, q: typed.trim() }) }}>
+            <label className="sr" htmlFor="q">Search {CATEGORY_NAMES[category]}</label>
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M11 11l3.5 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+            <input id="q" type="search" placeholder="Search by name" value={typed} onChange={(e) => { setTyped(e.target.value); go({ ...query, page: 1, q: e.target.value }, true) }} />
+          </form>
         </div>
-        <form role="search" onSubmit={(e) => { e.preventDefault(); go({ ...query, page: 1, q: typed.trim() }) }} className="row">
-          <label className="sr" htmlFor="q">Search {CATEGORY_NAMES[category]}</label>
-          <input id="q" type="search" placeholder="Search by name" value={typed} onChange={(e) => { setTyped(e.target.value); go({ ...query, page: 1, q: e.target.value }, true) }} />
-        </form>
         {basis === 'landed' && <p className="small muted">Estimates are shown only for shops whose delivery to Ireland is confirmed. <a href="#/about">How estimates work</a></p>}
         {error && <Notice title="These parts could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
         {!value && !error && <Notice title="Loading" />}
@@ -120,44 +123,79 @@ function byFamily(rows: Row[]): { row: Row; versions: number }[] {
   return out
 }
 
+const NO_IMAGE = (
+  <svg className="no-image" width="56" height="56" viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="9" cy="10" r="1.8" fill="currentColor" />
+    <path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+  </svg>
+)
+
 function PartCard({ row, versions, category, data, basis, now, unit, names }: Pick<PageProps, 'data' | 'basis'> & { row: Row; versions: number; category: Category; now: number; unit?: string; names: Record<string, string> }) {
   const { product: p, best } = row
   const last = p.offers.reduce((a, b) => (a.lastSeen > b.lastSeen ? a : b))
   const drop = bestDrop(row, '30d')?.pct ?? null
   const image = best?.image ?? p.offers.find((o) => o.image)?.image
-  const specs = COLUMNS[category].map((k) => [SPECS[category].find((d) => d.key === k), p.specs[k]] as const).filter(([, v]) => v !== null && v !== undefined)
+  const [broken, setBroken] = useState(false)
+  const specs: [string, string][] = CARD_SPECS[category].flatMap((k): [string, string][] => {
+    if (k === 'brand') return p.brand ? [['Manufacturer', p.brand]] : []
+    const d = SPECS[category].find((x) => x.key === k)
+    const v = p.specs[k]
+    return d && v !== null && v !== undefined ? [[d.label, show(v, d.unit)]] : []
+  })
+  if (unit && row.perUnit !== null) specs.push([unit, formatEuro(row.perUnit)])
+  const link = partLink(category, p.id)
   return (
     <li className="card">
       {/* The shop's own picture, linked rather than copied; no referrer, so shops do not learn this site's address. */}
-      {image && (
-        <a className="card-image" href={partLink(category, p.id)} tabIndex={-1} aria-hidden="true">
-          <img src={image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.parentElement!.hidden = true }} />
-        </a>
-      )}
-      <a className="name" href={partLink(category, p.id)}>
-        {p.model && p.name.endsWith(` ${p.model}`)
-          ? <><strong>{p.name.slice(0, -p.model.length - 1)}</strong> {versions > 1 && p.familyCore ? p.familyCore : p.model}</>
-          : <strong>{p.name}</strong>}
+      <a className="card-image" href={link} tabIndex={-1} aria-hidden="true">
+        {image && !broken
+          ? <img src={image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
+          : NO_IMAGE}
       </a>
-      {versions > 1 && <span className="small muted">{versions} versions</span>}
-      <div className="card-price">
-        {best ? <><Price cents={row.price} /> <span className="small muted">at {names[`shop:${best.shop}`]}</span></>
-          : isStale(last, now) ? <><Price cents={priceOf(last, data.manifest, basis)} stale /> <StaleNote at={last.lastSeen} /></>
-            : <span className="muted">{last.inStock === false ? 'Out of stock' : basis === 'landed' ? 'No estimate' : 'No price'}</span>}
-      </div>
-      {(drop !== null || row.low) && (
-        <div className="row small">{drop !== null && <span className="fall num">Down {drop}%</span>}{row.low && <span className="badge">Lowest tracked</span>}</div>
-      )}
-      {specs.length > 0 && (
-        <dl className="card-specs">
-          {specs.map(([d, v]) => <div key={d?.key}><dt>{d?.label}</dt><dd className="num">{show(v, d?.unit)}</dd></div>)}
-          {unit && row.perUnit !== null && <div><dt>{unit}</dt><dd className="num">{formatEuro(row.perUnit)}</dd></div>}
-        </dl>
-      )}
-      <div className="card-foot">
-        <span className="small muted num">{row.shops.length ? `${row.shops.length} ${row.shops.length === 1 ? 'shop' : 'shops'}` : ''}</span>
-        <Spark trend={(best ?? last).trend} end={(best ?? last).lastSeen} down={drop !== null} />
+      <div className="card-body">
+        <a className="name" href={link}>
+          {p.model && p.name.endsWith(` ${p.model}`)
+            ? <><strong>{p.name.slice(0, -p.model.length - 1)}</strong> {versions > 1 && p.familyCore ? p.familyCore : p.model}</>
+            : <strong>{p.name}</strong>}
+        </a>
+        {versions > 1 && <span className="small muted">{versions} versions</span>}
+        <div className="card-price">
+          {best ? <><Price cents={row.price} /><span className="small muted">at {names[`shop:${best.shop}`]}</span></>
+            : isStale(last, now) ? <><Price cents={priceOf(last, data.manifest, basis)} stale /> <StaleNote at={last.lastSeen} /></>
+              : <span className="muted">{last.inStock === false ? 'Out of stock' : basis === 'landed' ? 'No estimate' : 'No price'}</span>}
+        </div>
+        {(drop !== null || row.low) && (
+          <div className="row small">{drop !== null && <span className="fall num">Down {drop}%</span>}{row.low && <span className="badge">Lowest tracked</span>}</div>
+        )}
+        {specs.length > 0 && (
+          <dl className={specs.length > 2 ? 'card-specs two' : 'card-specs'}>
+            {specs.map(([label, v]) => <div key={label}><dt>{label}</dt><dd className="num">{v}</dd></div>)}
+          </dl>
+        )}
+        <ShopSpark offers={p.offers} rates={data.manifest.rates} shops={data.manifest.shops.map((s) => s.id)} />
+        <div className="card-foot small muted num">{row.shops.length ? `${row.shops.length} ${row.shops.length === 1 ? 'shop' : 'shops'}` : 'No current shops'}</div>
       </div>
     </li>
+  )
+}
+
+/** Every shop's recent prices as one small chart, each in its colour from the part page. */
+function ShopSpark({ offers, rates, shops }: { offers: Row['product']['offers']; rates: Record<string, number>; shops: string[] }) {
+  const width = 200, height = 36
+  const lines = offers.map((o) => ({
+    slot: (Math.max(0, shops.indexOf(o.shop)) % 8) + 1,
+    end: Date.parse(o.lastSeen),
+    points: o.trend.flatMap(([at, price]): [number, number][] => {
+      const eur = toEur(price, o.currency, at, rates)
+      return eur === null ? [] : [[Date.parse(at), eur]]
+    }),
+  })).filter((l) => l.points.length)
+  if (!lines.length) return null
+  const paths = sparkPaths(lines, width, height)
+  return (
+    <svg className="spark shops" width={width} height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+      {paths.map((d, i) => <path key={i} d={d} style={{ stroke: `var(--s${lines[i]!.slot})` }} vectorEffect="non-scaling-stroke" />)}
+    </svg>
   )
 }
