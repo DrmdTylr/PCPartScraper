@@ -3,20 +3,24 @@ import { saved } from './saved.ts'
 
 export type Theme = 'system' | 'light' | 'dark'
 
-export function useTheme(): [Theme, (t: Theme) => void] {
+/** The chosen theme ('system' until the owner flips the switch), a setter, and the theme actually shown. */
+export function useTheme(): [Theme, (t: Theme) => void, 'light' | 'dark'] {
   const [theme, set] = useState<Theme>(() => {
     const t = saved.get('theme')
     return t === 'light' || t === 'dark' ? t : 'system'
   })
+  const [shown, setShown] = useState<'light' | 'dark'>('light')
   useEffect(() => {
     const dark = matchMedia('(prefers-color-scheme: dark)')
     const apply = () => {
-      document.documentElement.dataset.theme = theme === 'system' ? (dark.matches ? 'dark' : 'light') : theme
+      const now = theme === 'system' ? (dark.matches ? 'dark' : 'light') : theme
+      document.documentElement.dataset.theme = now
+      setShown(now)
     }
     apply()
     saved.set('theme', theme)
     dark.addEventListener('change', apply)
     return () => dark.removeEventListener('change', apply)
   }, [theme])
-  return [theme, set]
+  return [theme, set, shown]
 }

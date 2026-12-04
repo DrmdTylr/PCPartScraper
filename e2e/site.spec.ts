@@ -157,7 +157,8 @@ test('status and about', async ({ page }) => {
 
 test('theme follows the choice', async ({ page }) => {
   await open(page)
-  await page.getByLabel('Theme').selectOption('dark')
+  await expect(page.getByRole('switch', { name: 'Dark mode' })).toHaveAttribute('aria-checked', 'false')
+  await page.getByRole('switch', { name: 'Dark mode' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
