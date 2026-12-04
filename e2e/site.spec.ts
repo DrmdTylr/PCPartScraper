@@ -52,12 +52,14 @@ test('drops: periods and order', async ({ page }) => {
 test('drops: any column sorts the table, and again the other way', async ({ page }) => {
   await open(page)
   await page.getByRole('button', { name: '90 days' }).click()
-  const prices = async () => (await page.locator('.drops tbody .now').allTextContents()).map((t) => Number(t.replace(/[^\d.]/g, '')))
-  await page.getByRole('button', { name: 'Price' }).click()
-  await expect(page.getByRole('columnheader', { name: /Price/ })).toHaveAttribute('aria-sort', 'descending')
+  const prices = async () => (await page.locator('.drops tbody .now .price').allTextContents()).map((t) => Number(t.replace(/[^\d.]/g, '')))
+  // Anywhere in the heading cell sorts, not only on its word.
+  const now = page.getByRole('columnheader', { name: /Now/ })
+  await now.click({ position: { x: (await now.boundingBox())!.width - 4, y: 4 } })
+  await expect(now).toHaveAttribute('aria-sort', 'descending')
   const down = await prices()
   expect(down).toEqual([...down].sort((a, b) => b - a))
-  await page.getByRole('button', { name: /Price/ }).click()
+  await page.getByRole('button', { name: /Now/ }).click()
   const up = await prices()
   expect(up).toEqual([...up].sort((a, b) => a - b))
   await page.getByRole('button', { name: 'Part' }).click()

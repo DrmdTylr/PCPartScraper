@@ -76,6 +76,11 @@ main { padding: var(--sp6); max-width: 1500px; }
 
 /* Drops */
 .drops td { padding: var(--sp3); }
+/* The whole heading cell is the sort button. */
+.drops th.sortable { padding: 0; }
+.drops th.sortable button { display: block; width: 100%; min-height: 40px; padding: var(--sp2) var(--sp3); text-align: left; border-radius: 0; }
+.drops th.sortable:hover { background: var(--raised); }
+.drops .was { color: var(--muted); }
 .drop-part { display: flex; align-items: center; gap: var(--sp3); min-width: 280px; }
 .drop-part .name { display: block; margin-bottom: var(--sp1); }
 /* The card's picture, small: on its own ground, left of the name. */

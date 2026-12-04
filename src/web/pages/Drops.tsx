@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { isStale, WINDOWS, type Window } from '../../derive/prices.ts'
 import { CATEGORIES } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
-import { formatDay, formatMoney, formatTime, Notice, Price, Segmented, ShopPicture, Spark } from '../components/bits.tsx'
+import { formatDay, formatEuro, formatMoney, formatTime, Notice, Price, Segmented, ShopPicture, Spark } from '../components/bits.tsx'
 import { Title } from '../components/Title.tsx'
 import { useAsync } from '../data/useAsync.ts'
 import { useNow } from '../hooks.ts'
@@ -13,8 +13,8 @@ import { priceOf } from '../rows.ts'
 const MIN_PCT = 5
 const LABELS: Record<Window, string> = { '24h': '24 hours', '7d': '7 days', '30d': '30 days', '90d': '90 days' }
 type Key = 'name' | 'shop' | 'price' | 'was' | 'pct' | 'trend'
-/** Key, heading, right-aligned. The trend line is not sorted by. */
-const COLUMNS: [Key, string, boolean][] = [['name', 'Part', false], ['shop', 'Shop', false], ['price', 'Price', true], ['was', 'Was', true], ['pct', 'Drop', true], ['trend', 'Trend', false]]
+/** Key and heading; all left-aligned. The trend line is not sorted by. */
+const COLUMNS: [Key, string][] = [['name', 'Part'], ['shop', 'Shop'], ['price', 'Now'], ['was', 'Was'], ['pct', 'Drop'], ['trend', 'Trend']]
 
 export function Drops({ data, reload }: PageProps) {
   const { manifest } = data
@@ -67,8 +67,8 @@ export function Drops({ data, reload }: PageProps) {
           <table>
             <thead>
               <tr>
-                {COLUMNS.map(([k, label, right]) => (
-                  <th key={k} className={right ? 'right' : undefined} aria-sort={k === sort.key ? (sort.up ? 'ascending' : 'descending') : undefined}>
+                {COLUMNS.map(([k, label]) => (
+                  <th key={k} className={k === 'trend' ? undefined : 'sortable'} aria-sort={k === sort.key ? (sort.up ? 'ascending' : 'descending') : undefined}>
                     {k === 'trend' ? label : (
                       <button type="button" onClick={() => setSort({ key: k, up: k === sort.key ? !sort.up : k === 'name' || k === 'shop' })}>
                         {label}{k === sort.key && <span aria-hidden="true">{sort.up ? ' ▲' : ' ▼'}</span>}
@@ -79,7 +79,7 @@ export function Drops({ data, reload }: PageProps) {
               </tr>
             </thead>
             <tbody>
-              {sorted.map(({ p, o, drop, euro }) => (
+              {sorted.map(({ p, o, drop, euro, was }) => (
                 <tr key={`${p.id}${o.shop}${o.sku}`}>
                   <td>
                     <div className="drop-part">
@@ -91,9 +91,15 @@ export function Drops({ data, reload }: PageProps) {
                     </div>
                   </td>
                   <td><div>{names.get(o.shop) ?? o.shop}</div><div className="small muted">checked {formatTime(o.lastSeen)}</div></td>
-                  <td className="right now">{euro === null ? <span className="price">{formatMoney(drop.to, o.currency)}</span> : <Price cents={euro} />}</td>
-                  <td className="right small muted num">{formatMoney(drop.from, o.currency)}{o.currency !== 'EUR' && <div>now {formatMoney(drop.to, o.currency)}</div>}</td>
-                  <td className="right"><span className="fall num">Down {drop.pct}%</span></td>
+                  <td className="now">
+                    {euro === null ? <span className="price">{formatMoney(drop.to, o.currency)}</span> : <Price cents={euro} />}
+                    {euro !== null && o.currency !== 'EUR' && <div className="small muted num">{formatMoney(drop.to, o.currency)}</div>}
+                  </td>
+                  <td className="was num">
+                    {was === null ? formatMoney(drop.from, o.currency) : formatEuro(was)}
+                    {was !== null && o.currency !== 'EUR' && <div className="small muted">{formatMoney(drop.from, o.currency)}</div>}
+                  </td>
+                  <td><span className="fall num">Down {drop.pct}%</span></td>
                   <td className="drop-trend"><Spark trend={o.trend} end={o.lastSeen} down width={160} height={40} /></td>
                 </tr>
               ))}
