@@ -3,7 +3,7 @@ import { useMedia, useNow } from '../hooks.ts'
 import { isStale } from '../../derive/prices.ts'
 import type { Category } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
-import { formatEuro, Notice, Price, StaleNote } from '../components/bits.tsx'
+import { formatEuro, Notice, Price, ShopPicture, StaleNote } from '../components/bits.tsx'
 import { sparkPaths } from '../chart.ts'
 import { toEur } from '../../shared/euro.ts'
 import { FilterPanel } from '../components/FilterPanel.tsx'
@@ -122,20 +122,11 @@ function byFamily(rows: Row[]): { row: Row; versions: number }[] {
   return out
 }
 
-const NO_IMAGE = (
-  <svg className="no-image" width="56" height="56" viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    <circle cx="9" cy="10" r="1.8" fill="currentColor" />
-    <path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-  </svg>
-)
-
 function PartCard({ row, versions, category, data, now, unit, names }: Pick<PageProps, 'data'> & { row: Row; versions: number; category: Category; now: number; unit?: string; names: Record<string, string> }) {
   const { product: p, best } = row
   const last = p.offers.reduce((a, b) => (a.lastSeen > b.lastSeen ? a : b))
   const drop = bestDrop(row, '30d')?.pct ?? null
   const image = best?.image ?? p.offers.find((o) => o.image)?.image
-  const [broken, setBroken] = useState(false)
   // Every card in a category shows the same specs; an unknown one reads N/A, so the cards line up.
   const specs: [string, string | null][] = CARD_SPECS[category].flatMap((k): [string, string | null][] => {
     if (k === 'brand') return [['Manufacturer', p.brand || null]]
@@ -148,12 +139,7 @@ function PartCard({ row, versions, category, data, now, unit, names }: Pick<Page
   const link = partLink(category, p.id)
   return (
     <li className="card">
-      {/* The shop's own picture, linked rather than copied; no referrer, so shops do not learn this site's address. */}
-      <a className="card-image" href={link} tabIndex={-1} aria-hidden="true">
-        {image && !broken
-          ? <img src={image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
-          : NO_IMAGE}
-      </a>
+      <a className="card-image" href={link} tabIndex={-1} aria-hidden="true"><ShopPicture src={image} lazy /></a>
       <div className="card-body">
         <a className="name" href={link}>
           {p.model && p.name.endsWith(` ${p.model}`)

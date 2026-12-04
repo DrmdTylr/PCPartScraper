@@ -3,7 +3,7 @@ import { isStale } from '../../derive/prices.ts'
 import type { Category } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
 import { segments } from '../chart.ts'
-import { formatDay, formatMoney, formatTime, Notice, Price, ShopLink, StaleNote } from '../components/bits.tsx'
+import { formatDay, formatMoney, formatTime, Notice, Price, ShopLink, ShopPicture, StaleNote } from '../components/bits.tsx'
 import { PriceChart, type Series } from '../components/PriceChart.tsx'
 import { Title } from '../components/Title.tsx'
 import { useNow } from '../hooks.ts'
@@ -52,6 +52,7 @@ export function Part({ data, reload, category, id }: PageProps & { category: Cat
   const offers = [...p.offers].sort((a, b) => Number(isStale(a, now)) - Number(isStale(b, now)) || Number(b.inStock) - Number(a.inStock)
     || (priceOf(a, manifest) ?? Infinity) - (priceOf(b, manifest) ?? Infinity))
   const low = row.current.find((o) => o.low)?.low
+  const image = row.best?.image ?? p.offers.find((o) => o.image)?.image
   const since = p.offers.map((o) => o.since).sort()[0]
 
   const shown = (key: string, unit?: string): string | null => {
@@ -83,6 +84,7 @@ export function Part({ data, reload, category, id }: PageProps & { category: Cat
             </ul>
           </nav>
         )}
+        <div className="part-box card-image part-image"><ShopPicture src={image} /></div>
         <details className="part-box" open>
           <summary>General specifications</summary>
           <dl className="part-specs">

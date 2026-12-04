@@ -243,6 +243,8 @@ tbody tr:hover { background: var(--raised); }
 .part-box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .part-box summary { cursor: pointer; padding: var(--sp2) var(--sp3); font-size: var(--f15); font-weight: 700; color: var(--ink); background: var(--raised); border-bottom: 1px solid var(--line); list-style-position: inside; }
 .part-box:not([open]) summary { border-bottom: 0; }
+/* The card's picture made larger, on the shop's white ground. */
+.part-box.part-image { aspect-ratio: 4 / 3; background: #fff; }
 .part-box-head { padding: var(--sp2) var(--sp3); font-size: var(--f15); font-weight: 700; color: var(--ink); background: var(--raised); border-bottom: 1px solid var(--line); }
 .versions { list-style: none; max-height: 420px; overflow-y: auto; }
 .versions li { display: flex; align-items: center; gap: var(--sp3); padding: var(--sp2) var(--sp3); border-bottom: 1px solid var(--line); }

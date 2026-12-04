@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { trendPath } from '../chart.ts'
 
 const euro = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' })
@@ -55,4 +55,18 @@ export function ShopLink({ url, host, className, children }: { url: string; host
   const ok = URL.canParse(url) && new URL(url).protocol === 'https:' && new URL(url).host === host
   if (!ok) return <span>{children}</span>
   return <a className={className} href={url} target="_blank" rel="noopener noreferrer nofollow">{children}</a>
+}
+
+/** The shop's own picture, linked rather than copied; no referrer, so shops do not learn this site's address. A missing or broken one shows a placeholder. */
+export function ShopPicture({ src, lazy = false }: { src: string | undefined; lazy?: boolean }) {
+  const [broken, setBroken] = useState(false)
+  return src && !broken
+    ? <img src={src} alt="" loading={lazy ? 'lazy' : undefined} decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
+    : (
+      <svg className="no-image" width="56" height="56" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="9" cy="10" r="1.8" fill="currentColor" />
+        <path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      </svg>
+    )
 }
