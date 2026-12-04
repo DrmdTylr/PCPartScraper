@@ -10,6 +10,9 @@ import { FilterPanel } from '../components/FilterPanel.tsx'
 import { backToTitle, Title } from '../components/Title.tsx'
 import { useAsync } from '../data/useAsync.ts'
 import { TrackButton, WatchButton } from '../components/Track.tsx'
+import { BuildButton, setChoosing, useChoosing } from '../components/BuildButton.tsx'
+import { slotName, slotPhrase } from '../builds.ts'
+import { buildLink } from '../route.ts'
 import { describeQuery } from '../lists.ts'
 import { applyFilters, bestDrop, cleanQuery, DEFAULT_SORT, emptyQuery, facetCounts, parseQuery, rangeBounds, sortRows, toQuery, type Query } from '../facets.ts'
 import { CARD_SPECS, FILTERS, SPECS, UNIT_NAMES } from '../filters/defs.ts'
@@ -26,6 +29,7 @@ export function CategoryPage({ data, reload, category, query: text }: PageProps 
   const narrow = useMedia('(max-width: 860px)')
   const dialog = useRef<HTMLDialogElement>(null)
   const now = useNow()
+  const choosing = useChoosing()
 
   const rows = useMemo(() => (value ? toRows(value, data.manifest, now) : []), [value, data, now])
   const query = useMemo(() => {
@@ -86,6 +90,16 @@ export function CategoryPage({ data, reload, category, query: text }: PageProps 
             <input id="q" type="search" placeholder="Search by name" value={typed} onChange={(e) => { setTyped(e.target.value); go({ ...query, page: 1, q: e.target.value }, true) }} />
           </form>
         </div>
+        {choosing?.category === category && (
+          <div className="notice choosing" role="status">
+            <strong>Choosing {slotPhrase(slotName(category))} for {choosing.name}</strong>
+            <span>Use Add to build on the part you want.</span>
+            <div className="row">
+              <a href={buildLink(choosing.build)}>Back to the build</a>
+              <button type="button" className="plain" onClick={() => setChoosing(null)}>Stop choosing</button>
+            </div>
+          </div>
+        )}
         {error && <Notice title="These parts could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
         {!value && !error && <Notice title="Loading" />}
         {value && !found.length && (
@@ -145,7 +159,7 @@ function PartCard({ row, versions, category, data, now, unit, names }: Pick<Page
   return (
     <li className="card">
       <a className="card-image" href={link} tabIndex={-1} aria-hidden="true"><ShopPicture src={image} lazy /></a>
-      <div className="card-track"><TrackButton category={category} id={p.id} name={p.name} /></div>
+      <div className="card-track"><BuildButton category={category} id={p.id} name={p.name} /><TrackButton category={category} id={p.id} name={p.name} /></div>
       <div className="card-body">
         <a className="name" href={link}>
           {p.model && p.name.endsWith(` ${p.model}`)

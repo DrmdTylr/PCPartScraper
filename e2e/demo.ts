@@ -89,8 +89,19 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
     id: `ram-00${i}`, category: 'ram' as Category, brand: 'Corsair', name: `Corsair ${[16, 32, 48, 64, 96, 128][i]!}GB DDR5`,
     specs: { type: 'DDR5', capacity: [16, 32, 48, 64, 96, 128][i]!, speed: 6000 }, offers: [offer('elm', `r${i}`, now, [[age(95), 9000 * (i + 1) - 1000 * i]])],
   }))
+  // CPU coolers and cases (T-144), air and liquid, and three case sizes.
+  const coolers: Unplaced[] = [['Air', null, 158], ['Liquid', 240, null], ['Liquid', 360, null]].map(([type, radiator, height], i) => ({
+    id: `cooler-${i}`, category: 'cooler' as Category, brand: 'Noctua', name: `Noctua Breeze ${i}`, model: `Breeze ${i}`,
+    specs: { type: type as string, radiator: radiator as number | null, height: height as number | null, sockets: 'AM4 / AM5 / LGA 1700 / LGA 1851' },
+    offers: [offer('elm', `k${i}`, now, [[age(40), 6000 + i * 3000], [5, 5500 + i * 3000]]), offer('oak', `ko${i}`, now, [[age(30), 6500 + i * 3000]])],
+  }))
+  const cases: Unplaced[] = [['Mid Tower', 'ATX'], ['Full Tower', 'EATX'], ['Small Form Factor', 'Mini-ITX']].map(([size, board], i) => ({
+    id: `case-${i}`, category: 'case' as Category, brand: 'Fractal Design', name: `Fractal Design Shelter ${i}`, model: `Shelter ${i}`,
+    specs: { size: size!, board: board!, sidePanel: 'Tempered Glass', gpuLength: 380 + i * 20 },
+    offers: [offer('ash', `c${i}`, now, [[age(40), 9000 + i * 2000]])],
+  }))
   // Placed in the filters' options the way publishing does it.
-  return [...gpu, ...special.filter((p) => p.id !== 'gpu-steps' || youngDays > 90), ...ram, ...psus, ...boards]
+  return [...gpu, ...special.filter((p) => p.id !== 'gpu-steps' || youngDays > 90), ...ram, ...psus, ...boards, ...coolers, ...cases]
     .map((p) => {
       const { choices, why } = classify(p.category, { specs: p.specs, texts: [p.name, ...p.offers.map((o) => o.title)].map(plainText) })
       // Publishing adds the tier after the other filters (derive/products.ts).

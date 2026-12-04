@@ -1,6 +1,6 @@
 // What a person's lists hold, worked out from the published parts (T-124, T-125, T-127).
 import type { Category } from '../shared/types.ts'
-import type { Item, List } from './data/account.ts'
+import type { Build, Item, List } from './data/account.ts'
 import { applyFilters, parseQuery, sortRows, type Query } from './facets.ts'
 import { FILTERS } from './filters/defs.ts'
 import { CATEGORY_NAMES } from './route.ts'
@@ -13,9 +13,9 @@ export function watchMatches(item: Item, rows: Row[]): Row[] {
   return sortRows(applyFilters(rows, parseQuery(item.query ?? '', defs), defs), 'price')
 }
 
-/** The ids of every tracked part and every part a watch matches now. */
-export function trackedIds(lists: List[], rowsBy: Partial<Record<Category, Row[]>>): Set<string> {
-  const ids = new Set<string>()
+/** The ids of every tracked part, every part a watch matches now, and every part in a build (T-143). */
+export function trackedIds(lists: List[], rowsBy: Partial<Record<Category, Row[]>>, builds: Build[] = []): Set<string> {
+  const ids = new Set<string>(builds.flatMap((b) => b.items.map((i) => i.partId)))
   for (const item of lists.flatMap((l) => l.items)) {
     if (item.kind === 'part' && item.partId) ids.add(item.partId)
     else for (const r of watchMatches(item, rowsBy[item.category as Category] ?? [])) ids.add(r.id)

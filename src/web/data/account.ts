@@ -1,8 +1,8 @@
 // The accounts API (src/worker/api.ts). The site uses it only when it was built with VITE_API_URL.
 import { createContext, useContext } from 'react'
-import type { Item, List } from '../../worker/api.ts'
+import type { Build, BuildItem, Item, List } from '../../worker/api.ts'
 
-export type { Item, List }
+export type { Build, BuildItem, Item, List }
 export const API: string | null = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') || null
 
 export class LoggedOut extends Error {}
@@ -28,6 +28,8 @@ export type Account = {
   username: string
   webhook: boolean
   lists: List[]
+  /** null when the accounts server has no builds yet (an older Worker). */
+  builds: Build[] | null
   /** Runs a change, then reloads the lists. Errors are shown by the caller. */
   act: (path: string, method: string, body?: unknown) => Promise<unknown>
   setWebhook: (webhook: string | null) => Promise<void>

@@ -7,7 +7,7 @@ import { formatEuro } from './bits.tsx'
 const CLOSE = <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
 
 /** Built only while open, so a page of cards does not carry a form for each. Focus goes back to the button on closing. */
-function Window({ title, onClose, children }: { title: string; onClose: () => void; children: (close: () => void) => ReactNode }) {
+export function Window({ title, onClose, children }: { title: string; onClose: () => void; children: (close: () => void) => ReactNode }) {
   const id = useId()
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {

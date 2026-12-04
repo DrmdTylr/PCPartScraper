@@ -5,10 +5,12 @@ import { Boundary } from './components/Boundary.tsx'
 import { Title } from './components/Title.tsx'
 import { Shell } from './components/Shell.tsx'
 import { Login, Unlock } from './components/Unlock.tsx'
-import { AccountContext, API, call, LoggedOut, type Account, type List } from './data/account.ts'
+import { AccountContext, API, call, LoggedOut, type Account, type Build, type List } from './data/account.ts'
 import { forgetKey, forgetSession, loadKey, loadSession, saveKey, saveSession } from './data/keys.ts'
 import { Data, loadManifest, NotFound, WrongCode } from './data/store.ts'
 import { About } from './pages/About.tsx'
+import { Build as BuildPage } from './pages/Build.tsx'
+import { Builds } from './pages/Builds.tsx'
 import { CategoryPage } from './pages/Category.tsx'
 import { Drops } from './pages/Drops.tsx'
 import { Lists } from './pages/Lists.tsx'
@@ -28,7 +30,7 @@ type State =
 
 export type PageProps = { data: Data; reload: () => void }
 
-type Me = { username: string; webhook: boolean; lists: List[] }
+type Me = { username: string; webhook: boolean; lists: List[]; builds: Build[] | null }
 
 export function App() {
   const [state, setState] = useState<State>({ at: 'loading' })
@@ -57,11 +59,16 @@ export function App() {
   const refresh = useCallback(async (): Promise<string | null> => {
     if (!session.current) return null
     try {
-      const [who, { lists }] = await Promise.all([
+      const [who, { lists }, builds] = await Promise.all([
         call<{ username: string; webhook: boolean; dataKey: string }>(session.current, '/me'),
         call<{ lists: List[] }>(session.current, '/lists'),
+        // An accounts server older than builds (T-139) answers 404: the site then works without them.
+        call<{ builds: Build[] }>(session.current, '/builds').then((r) => r.builds, (e: Error) => {
+          if (e instanceof LoggedOut) throw e
+          return null
+        }),
       ])
-      setMe({ username: who.username, webhook: who.webhook, lists })
+      setMe({ username: who.username, webhook: who.webhook, lists, builds })
       return who.dataKey
     } catch (e) {
       if (e instanceof LoggedOut) void toLogin(undefined, 'You have been logged out. Log in again.')
@@ -200,10 +207,12 @@ export function App() {
       {base.page === 'about' && <About {...props} />}
       {base.page === 'misc' && <Misc key={build} {...props} />}
       {base.page === 'lists' && <Lists key={build} {...props} />}
+      {base.page === 'builds' && <Builds key={build} {...props} />}
+      {base.page === 'build' && <BuildPage key={build + base.id} {...props} id={base.id} />}
       {base.page === 'missing' && <div className="stack"><Title>Page not found</Title><Notice title="There is no page at this address"><a href="#/">Go to drops</a></Notice></div>}
       </Boundary>
       {route.page === 'part' && (
-        <PartDialog back={() => { location.hash = back }} to={base.page === 'category' ? CATEGORY_NAMES[base.category] : base.page === 'drops' ? 'drops' : 'the list'}>
+        <PartDialog back={() => { location.hash = back }} to={base.page === 'category' ? CATEGORY_NAMES[base.category] : base.page === 'drops' ? 'drops' : base.page === 'build' ? 'the build' : 'the list'}>
           <Boundary key={build + route.id}><Part key={build + route.id} {...props} category={route.category} id={route.id} /></Boundary>
         </PartDialog>
       )}

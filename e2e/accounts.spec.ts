@@ -191,3 +191,69 @@ test('after a publish with a new data key, a logged-in browser gets the new key 
     await fetch(`${API_URL}/test/key?code=${CODE}`)
   }
 })
+
+test('a build: start one, choose parts, pin a shop, two of a part, total and history; copy, rename and delete (T-140, T-141, T-143)', async ({ page }) => {
+  await login(page)
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await page.getByRole('link', { name: 'My builds' }).click()
+  await expect(page.getByText('You have no builds yet')).toBeVisible()
+  await page.getByLabel('New build').fill('Gaming PC')
+  await page.getByLabel(/Target total/).fill('500')
+  await page.getByRole('button', { name: 'Start build' }).click()
+  await expect(page.getByRole('heading', { name: 'Gaming PC' })).toBeVisible()
+  const table = page.locator('.build-table')
+  for (const slot of ['a CPU', 'a CPU cooler', 'a motherboard', 'a memory', 'a storage', 'a graphics card', 'a case', 'a power supply']) {
+    await expect(table.getByRole('button', { name: `Choose ${slot}`, exact: true })).toBeVisible()
+  }
+
+  // Choose a part from its category page, which adds straight to the build.
+  await table.getByRole('button', { name: 'Choose a CPU cooler' }).click()
+  await expect(page.getByText('Choosing a CPU cooler for Gaming PC')).toBeVisible()
+  await page.getByRole('button', { name: 'Add to Gaming PC: Noctua Breeze 1' }).click()
+  await expect(table.getByRole('link', { name: 'Noctua Breeze 1' })).toBeVisible()
+  await expect(table).toContainText('€85.00')
+
+  // Memory takes several: the same kit again is two of it.
+  await table.getByRole('button', { name: 'Choose a memory' }).click()
+  await page.getByRole('button', { name: 'Add to Gaming PC: Corsair 16GB DDR5' }).click()
+  await table.getByRole('button', { name: 'Add another memory' }).click()
+  await page.getByRole('button', { name: 'Add to Gaming PC: Corsair 16GB DDR5' }).click()
+  await expect(table.getByText('2 × €90.00')).toBeVisible()
+  await table.getByRole('button', { name: 'One fewer: Corsair 16GB DDR5' }).click()
+  await expect(table.getByText('2 × €90.00')).toHaveCount(0)
+
+  // From a part's page, into a build picked in a window.
+  await page.goto(`${ACCOUNTS_SITE}#/p/case/case-0`)
+  await page.getByRole('button', { name: 'Add to build: Fractal Design Shelter 0' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add Fractal Design Shelter 0 to a build' })
+  await dialog.getByRole('button', { name: 'Add to build' }).click()
+  await expect(table.getByRole('link', { name: 'Fractal Design Shelter 0' })).toBeVisible()
+
+  // Pinned to a shop, the part takes that shop's price.
+  await table.getByRole('button', { name: 'Choose the shop: Noctua Breeze 1' }).click()
+  await table.getByLabel('Shop for Noctua Breeze 1').selectOption({ label: 'Oak Computers' })
+  await expect(table.getByText('(chosen)')).toBeVisible()
+  // Oak sells in pounds: £95 at the demo rate of 1.2.
+  await expect(table).toContainText('€114.00')
+  await expect(table.locator('tfoot')).toContainText('€294.00')
+  await expect(table.locator('tfoot').getByText('Below target')).toBeVisible()
+  await expect(page.getByRole('img', { name: /total by day/ })).toBeVisible()
+
+  // My lists and the drops page know the build.
+  await page.goto(`${ACCOUNTS_SITE}#/lists`)
+  const builds = page.locator('.builds-table')
+  await expect(builds.getByRole('link', { name: 'Gaming PC' })).toBeVisible()
+  await expect(builds.getByText('€294.00')).toBeVisible()
+  await builds.getByRole('link', { name: 'Gaming PC' }).click()
+
+  await page.getByRole('button', { name: 'Copy' }).click()
+  await expect(page.getByRole('heading', { name: 'Copy of Gaming PC' })).toBeVisible()
+  await page.getByRole('button', { name: 'Rename' }).click()
+  await page.getByLabel('Build name').fill('Spare')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('heading', { name: 'Spare' })).toBeVisible()
+  page.once('dialog', (d) => void d.accept())
+  await page.getByRole('button', { name: 'Delete' }).click()
+  await expect(page.getByRole('heading', { name: 'My builds' })).toBeVisible()
+  await expect(page.locator('.builds-table tbody tr')).toHaveCount(1)
+})

@@ -385,3 +385,43 @@ input[type='email'], input[type='url'] {
 .settings .setting-title { font-weight: 500; }
 .settings.options { overflow-y: auto; }
 .unlock .segmented { justify-self: start; }
+
+/* Builds (T-140 to T-143). */
+.card-track { display: flex; gap: var(--sp1); }
+.card-track .build-button { background: var(--panel); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
+.track-button.build-button.choose, .card-track .build-button.choose { background: var(--action); border-color: var(--action); color: var(--on-action); font-weight: 650; }
+.notice.choosing { max-width: none; }
+.build-table, .builds-table { width: 100%; }
+.build-table th[scope='row'] { text-align: left; font-weight: 650; white-space: nowrap; vertical-align: top; padding: var(--sp3); width: 9em; }
+.build-table td { padding: var(--sp3); vertical-align: top; }
+.build-table tr.more td, .build-table tr.more th { padding-top: 0; }
+.build-table tfoot th, .build-table tfoot td { border-top: 2px solid var(--line); }
+.build-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp3); }
+.build-total .price { font-size: var(--f18); }
+.build-actions { flex-wrap: nowrap; justify-content: flex-end; }
+.build-table button.icon { display: inline-grid; place-items: center; width: 32px; height: 32px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 20px; }
+.build-table button.icon:hover { color: var(--ink); background: var(--raised); }
+.build-table .quantity { margin-top: var(--sp1); gap: var(--sp2); }
+.build-table .quantity button { min-height: 28px; min-width: 28px; padding: 0; }
+.build-table .pin { display: block; margin-top: var(--sp1); }
+.builds-table td { padding: var(--sp3); vertical-align: top; }
+.new-build input { width: 220px; }
+.new-build input[inputmode='decimal'] { width: 100px; }
+.build-page .target-form input { width: 120px; }
+.chart-box .day.on rect { opacity: 0.85; }
+/* On a phone each part is a block: its slot and name on top, then price, shop and buttons. */
+@media (max-width: 700px) {
+  .build-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .build-table, .build-table tbody, .build-table tfoot, .build-table tr, .build-table td, .build-table th { display: block; }
+  .build-table tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--sp3); border-bottom: 1px solid var(--line); padding: var(--sp2) 0; }
+  .build-table th[scope='row'] { grid-column: 1 / -1; width: auto; padding-bottom: 0; }
+  .build-table th[scope='row']:empty { display: none; }
+  .build-table td { padding: var(--sp2) var(--sp3); border: 0; }
+  .build-table td:nth-of-type(1), .build-table tr.empty td, .build-table tr.more td { grid-column: 1 / -1; }
+  .build-table td.right { text-align: left; }
+  .build-table td:last-child { grid-column: 1 / -1; }
+  .build-table .build-actions { justify-content: flex-start; }
+  .build-table .drop-part { min-width: 0; }
+  .builds-table td:not(:first-child), .builds-table th:not(:first-child) { white-space: nowrap; }
+  .new-build input, .new-build input[inputmode='decimal'] { width: 100%; }
+}

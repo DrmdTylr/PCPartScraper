@@ -3,6 +3,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { CATEGORIES, type Category } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
 import { formatEuro, Notice, Price, ShopPicture, Spark } from '../components/bits.tsx'
+import { BuildsTable } from '../components/BuildsTable.tsx'
 import { Title } from '../components/Title.tsx'
 import { euroToCents, useAccount, type Account, type Item, type List } from '../data/account.ts'
 import { useAsync } from '../data/useAsync.ts'
@@ -36,6 +37,12 @@ export function Lists({ data, reload }: PageProps) {
         </Notice>
       )}
       {value && account.lists.map((l) => <ListBlock key={l.id} list={l} account={account} rowsBy={rowsBy} names={names} />)}
+      {account.builds && account.builds.length > 0 && (
+        <section className="list-block" aria-labelledby="lists-builds">
+          <div className="row list-head"><h2 id="lists-builds">Builds</h2><a href="#/builds">All builds</a></div>
+          <BuildsTable builds={account.builds} data={data} reload={reload} />
+        </section>
+      )}
     </div>
   )
 }

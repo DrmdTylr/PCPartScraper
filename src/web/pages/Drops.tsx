@@ -33,7 +33,7 @@ export function Drops({ data, reload }: PageProps) {
     if (!account || !value) return null
     const rowsBy: Partial<Record<Category, ReturnType<typeof toRows>>> = {}
     for (const c of CATEGORIES) rowsBy[c] = toRows(value.filter((p) => p.category === c), manifest, now)
-    return trackedIds(account.lists, rowsBy)
+    return trackedIds(account.lists, rowsBy, account.builds ?? [])
   }, [account, value, manifest, now])
   const tracked = useMemo(() => new Set(account?.lists.flatMap((l) => l.items.flatMap((i) => (i.partId ? [i.partId] : []))) ?? []), [account])
   const onlyMine = mineOnly && mine !== null
