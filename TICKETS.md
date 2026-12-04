@@ -53,6 +53,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-117 A card with no price ("Out of stock", "No price") keeps the height of a price and its shop line, so its specs, chart and footer line up with the priced cards beside it. Checked by measuring (38.75px either way), a screenshot and 42 browser tests. Not yet published. (04 Dec)
 - [x] T-116 SPL tier colours match the owner's sample: A #6cced1, B #638aff, C #efcc00, D #eb9800, E #e6416f, F #8a427e (D and E were dimmed in the sample, so taken back from about 40% opacity). The filter tiles show the same round badge as the cards, which keeps the yellow readable in the light theme. Checked with screenshots in both themes, the type check and 42 browser tests. Not yet published. (04 Dec)
 - [x] T-115 SPL badge is a fixed 28px circle for every rating (A+ to F), the rating centred in it. Checked with zoomed screenshots, measured sizes and 42 browser tests. Published 04 Dec. (04 Dec)
 - [x] T-114 SPL badge on PSU cards and part pages keeps the sheet's sub-tier (A+, B-); the SPL filter stays A to F, each letter holding its + and - (rows that fit but differ only in sub-tier give the plain letter). Checked with a screenshot, the type check, 548 tests and 42 browser tests. Published 04 Dec. (04 Dec)

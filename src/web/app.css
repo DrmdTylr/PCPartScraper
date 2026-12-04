@@ -228,7 +228,8 @@ tbody tr:hover { background: var(--raised); }
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .card .name:hover { text-decoration: underline; }
 .card .name strong { font-weight: 650; }
-.card-price { display: grid; justify-items: start; line-height: 1.25; }
+/* As tall as a price and its shop line even when there is none ("Out of stock"), so cards in a row line up. */
+.card-price { display: grid; justify-items: start; align-content: start; line-height: 1.25; min-height: calc(1.25 * (var(--f18) + var(--f13))); }
 .card-price .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .card-price .price { color: var(--drop); font-size: var(--f18); font-weight: 750; font-stretch: var(--wide); }
 .card-price .price.stale { color: var(--muted); }
