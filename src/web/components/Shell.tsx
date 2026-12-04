@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useRef, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import { CATEGORIES } from '../../shared/types.ts'
 import { CATEGORY_NAMES, type Route } from '../route.ts'
 import type { Theme } from '../theme.ts'
@@ -10,28 +10,60 @@ type Props = {
   builtAt: string; children: ReactNode
 }
 
+const icon = (d: ReactNode, size = 20) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+)
+const MENU = icon(<path d="M4 6h16M4 12h16M4 18h16" />)
+const GEAR = icon(<><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></>)
+const CLOSE = icon(<path d="M18 6 6 18M6 6l12 12" />)
+
+/** Closes a window opened with showModal when the click lands on its backdrop. */
+const closeOnBackdrop = (ref: RefObject<HTMLDialogElement | null>) => (e: MouseEvent) => {
+  if (e.target === ref.current) ref.current?.close()
+}
+
 export function Shell({ route, theme, onTheme, builtAt, children }: Props) {
+  const menu = useRef<HTMLDialogElement>(null)
+  const settings = useRef<HTMLDialogElement>(null)
   const current = (on: boolean) => (on ? { 'aria-current': 'page' as const } : {})
   const category = route.page === 'category' || route.page === 'part' ? route.category : null
   const days = Math.floor((useNow() - Date.parse(builtAt)) / 86_400_000)
+  const closeMenu = () => menu.current?.close()
   return (
     <>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>Skip to content</a>
       <header className="shell-head">
+        <button type="button" className="icon" aria-label="Menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>{MENU}</button>
         <a className="brand" href="#/">Part prices</a>
-        <nav aria-label="Main">
-          <a href="#/" {...current(route.page === 'drops')}>Drops</a>
-          {CATEGORIES.map((c) => <a key={c} href={`#/c/${c}`} {...current(category === c)}>{CATEGORY_NAMES[c]}</a>)}
-        </nav>
-        <div className="shell-tools">
-          <button type="button" role="switch" className="theme-switch" aria-checked={theme === 'dark'} aria-label="Dark mode"
+        <button type="button" className="icon shell-settings" aria-label="Settings" aria-haspopup="dialog" onClick={() => settings.current?.showModal()}>{GEAR}</button>
+      </header>
+      <dialog ref={menu} className="menu-drawer" aria-label="Menu" onClick={closeOnBackdrop(menu)}>
+        <div className="menu-drawer-body">
+          <div className="options-head">
+            <a className="brand" href="#/" onClick={closeMenu}>Part prices</a>
+            <button type="button" className="icon" aria-label="Close menu" onClick={closeMenu}>{CLOSE}</button>
+          </div>
+          <nav aria-label="Main">
+            <a href="#/" onClick={closeMenu} {...current(route.page === 'drops')}>Drops</a>
+            {CATEGORIES.map((c) => <a key={c} href={`#/c/${c}`} onClick={closeMenu} {...current(category === c)}>{CATEGORY_NAMES[c]}</a>)}
+          </nav>
+        </div>
+      </dialog>
+      <dialog ref={settings} className="options settings" aria-labelledby="settings-title" onClick={closeOnBackdrop(settings)}>
+        <div className="options-head">
+          <h2 id="settings-title">Settings</h2>
+          <button type="button" className="icon" aria-label="Close settings" onClick={() => settings.current?.close()}>{CLOSE}</button>
+        </div>
+        <div className="setting">
+          <span id="dark-mode">Dark mode</span>
+          <button type="button" role="switch" className="theme-switch" aria-checked={theme === 'dark'} aria-labelledby="dark-mode"
             onClick={() => onTheme(theme === 'dark' ? 'light' : 'dark')}>
             <svg className="sun" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor" /><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
             <svg className="moon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor" /></svg>
             <span className="knob" />
           </button>
         </div>
-      </header>
+      </dialog>
       <main id="main" tabIndex={-1}>
         {days >= 1 && <Notice title={`Prices have not been published for ${days} ${days === 1 ? 'day' : 'days'}`}><p>Check that your PC is on and the schedule is running. Old prices are greyed out.</p></Notice>}
         {children}

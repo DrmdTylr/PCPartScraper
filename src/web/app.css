@@ -29,15 +29,24 @@ button:disabled { opacity: 0.5; cursor: default; }
 .skip:focus { left: var(--sp2); top: var(--sp2); z-index: 9; background: var(--panel); padding: var(--sp2); }
 
 /* Shell */
-.shell-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp2) var(--sp6); padding: var(--sp3) var(--sp6); border-bottom: 1px solid var(--line); background: var(--panel); }
-.shell-head nav { display: flex; flex-wrap: wrap; gap: var(--sp1) var(--sp4); }
-.shell-head nav a { color: var(--ink); text-decoration: none; padding: var(--sp1) 0; border-bottom: 2px solid transparent; }
-.shell-head nav a:hover { border-color: var(--control); }
-.shell-head nav a[aria-current] { border-color: var(--action); font-weight: 650; }
+.shell-head { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: var(--sp3); padding: var(--sp2) var(--sp6); border-bottom: 1px solid var(--line); background: var(--panel); }
+.shell-head .shell-settings { margin-left: auto; }
+.shell-head button.icon, .menu-drawer button.icon, .settings button.icon { display: inline-grid; place-items: center; width: 40px; min-height: 0; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); }
+.shell-head button.icon:hover, .menu-drawer button.icon:hover, .settings button.icon:hover { background: var(--raised); }
 .brand { font-weight: 800; font-stretch: 125%; font-size: var(--f18); letter-spacing: -0.01em; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .brand::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: var(--sp2); border-radius: 2px; background: var(--action); transform: rotate(45deg) translateY(-2px); }
-.shell-tools { display: flex; flex-wrap: wrap; gap: var(--sp2) var(--sp4); margin-left: auto; align-items: center; }
-/* Sun and moon sit in the track; the knob slides over the one not in use. */
+.menu-drawer { width: min(300px, calc(100% - 48px)); max-width: none; height: 100%; max-height: none; margin: 0 auto 0 0; padding: 0; border: 0; border-right: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.menu-drawer::backdrop { background: rgb(0 0 0 / 0.5); }
+.menu-drawer[open] { animation: menu-in 0.2s ease; }
+@keyframes menu-in { from { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .menu-drawer[open] { animation: none; } }
+.menu-drawer-body { height: 100%; box-sizing: border-box; padding: var(--sp2) var(--sp4) var(--sp4); display: grid; align-content: start; gap: var(--sp4); }
+.menu-drawer nav { display: grid; }
+.menu-drawer nav a { color: var(--ink); text-decoration: none; padding: var(--sp2) var(--sp3); border-left: 3px solid transparent; border-radius: 0 var(--radius) var(--radius) 0; }
+.menu-drawer nav a:hover { background: var(--raised); }
+.menu-drawer nav a[aria-current] { border-color: var(--action); font-weight: 650; background: var(--raised); }
+.settings[open] { grid-template-rows: none; }
+.settings .setting { display: flex; align-items: center; justify-content: space-between; gap: var(--sp4); padding: var(--sp2) 0; border-top: 1px solid var(--line); font-weight: 500; }
 .theme-switch { position: relative; display: inline-flex; align-items: center; justify-content: space-between; width: 60px; min-height: 0; height: 30px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--control); background: var(--raised); color: var(--muted); }
 .theme-switch .sun { color: #c98a00; }
 .theme-switch .moon { color: var(--ink); }
@@ -325,8 +334,7 @@ tbody tr:hover { background: var(--raised); }
 }
 @media (max-width: 860px) {
   main { padding: var(--sp4); }
-  .shell-head { padding: var(--sp3) var(--sp4); }
-  .shell-tools { margin-left: 0; }
+  .shell-head { padding: var(--sp2) var(--sp4); }
   .category { grid-template-columns: minmax(0, 1fr); }
   .part { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'side'; }
   .part-dialog { width: 100%; height: 100%; max-height: none; border: 0; border-radius: 0; }

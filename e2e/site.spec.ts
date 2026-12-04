@@ -19,7 +19,7 @@ async function open(page: Page, hash = '#/', base = '') {
   await page.goto(`${base}${hash}`)
   await page.getByLabel('Unlock code').fill(CODE)
   await page.getByRole('button', { name: 'Unlock' }).click()
-  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible()
 }
 
 test('unlock: bad, wrong and right codes, remembered', async ({ page }) => {
@@ -201,11 +201,40 @@ test('status and about', async ({ page }) => {
 
 test('theme follows the choice', async ({ page }) => {
   await open(page)
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
   await expect(page.getByRole('switch', { name: 'Dark mode' })).toHaveAttribute('aria-checked', 'false')
   await page.getByRole('switch', { name: 'Dark mode' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+
+test('the menu opens from the left, leads to a category and closes', async ({ page }) => {
+  await open(page)
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden()
+  await page.getByRole('button', { name: 'Menu' }).click()
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  await expect(nav.getByRole('link', { name: 'Drops' })).toHaveAttribute('aria-current', 'page')
+  await expect.poll(async () => (await page.getByRole('dialog', { name: 'Menu' }).boundingBox())?.x).toBe(0)
+  await nav.getByRole('link', { name: 'GPUs' }).click()
+  await expect(page.getByRole('heading', { name: 'GPUs', level: 1 })).toBeVisible()
+  await expect(nav).toBeHidden()
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await expect(nav.getByRole('link', { name: 'GPUs' })).toHaveAttribute('aria-current', 'page')
+  await page.keyboard.press('Escape')
+  await expect(nav).toBeHidden()
+})
+
+test('the header stays at the top when the page scrolls', async ({ page }) => {
+  await open(page, '#/c/gpu')
+  await page.mouse.wheel(0, 2000)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(500)
+  expect((await page.locator('.shell-head').boundingBox())?.y).toBe(0)
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await expect(page.getByRole('switch', { name: 'Dark mode' })).toBeVisible()
+  await page.getByRole('button', { name: 'Close settings' }).click()
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeHidden()
 })
 
 test('the misc page lists misc parts with their shops and reasons', async ({ page }) => {

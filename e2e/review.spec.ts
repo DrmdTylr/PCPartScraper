@@ -6,7 +6,7 @@ async function open(page: Page, hash = '#/') {
   await page.goto(hash)
   await page.getByLabel('Unlock code').fill(CODE)
   await page.getByRole('button', { name: 'Unlock' }).click()
-  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible()
 }
 const filters = (page: Page) => page.getByRole('region', { name: 'Filters' })
 
@@ -138,9 +138,9 @@ test('a retry after a failed first unlock is remembered', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('could not be loaded')
   fail = false
   await page.getByRole('button', { name: 'Try again' }).click()
-  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible()
 })
 
 test('moving the mouse over the graph does not flood screen readers', async ({ page }) => {
