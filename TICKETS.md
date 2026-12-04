@@ -46,7 +46,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
-- [x] T-098 A part's page shows the shop's picture above General specifications, on the card's white ground at 4:3, with the card's placeholder when there is none or it fails to load. Card and page share one picture component. Checked with a screenshot, the type check, 532 tests and 39 browser tests. (04 Dec)
+- [x] T-098 A part's page shows the shop's picture above General specifications, on the card's white ground at 4:3, with the card's placeholder when there is none or it fails to load. Card and page share one picture component. Checked with a screenshot, the type check, 532 tests and 39 browser tests. Published 04 Dec. (04 Dec)
 - [x] T-097 Theme is a sun/moon switch in the header instead of a dropdown. It follows the system theme until flipped, then remembers the choice. The search box is square-cornered and white in both themes. Checked with screenshots, the type check, 532 tests and 39 browser tests. (04 Dec)
 - [x] T-096 The Lock button is gone from the header (owner: not needed). The unlock code stays remembered in the browser; "Use another code" on a failed load still clears it. Published with T-092. (04 Dec)
 - [x] T-095 The parts column on a category page is 1500 px wide on a 2560 px screen and keeps that share of the width down to phones (1125 px at 1920, 844 px at 1440). Five cards a row when the column is at least 1000 px wide, fewer below that. Card specs always show; a missing one reads N/A. The chart follows the specs directly, on a graph-paper background. Photos no longer make their card taller. Checked at 2560, 1920 and 1440 px, with the type check, 532 tests and 40 browser tests. (04 Dec)
