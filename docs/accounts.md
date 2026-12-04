@@ -87,10 +87,20 @@ Each scheduled run reads every account's lists through the Worker (`WORKER_URL`,
 person's webhook:
 
 - a tracked part whose in-stock price at a shop fell more than 5% in 24 hours (the Drops page rule);
-- a tracked part, or a watch's match, at or under the item's target price at a shop.
+- a tracked part, or a watch's match, at or under the item's target price at a shop;
+- a build whose total fell more than 5% since the last post about it (or since it was first seen), with the parts that
+  got cheaper and where, or went to or below its target total. Parts in builds also count as tracked parts.
 
 Each fall and each crossing is posted once. A price that goes back over its target and then under it again is posted
 again. Everyone also sees the shared drop channels; see docs/discord.md for the server and for giving someone their own channel.
+
+## Builds
+
+A build (T-138) is a parts list for one PC: a CPU, CPU cooler, motherboard, graphics card, case and power supply, and
+any number of memory kits and drives, each with a quantity and optionally pinned to one shop. Its page (`#/b/<id>`) shows
+each part's price, the total and the total by day. Builds live in the `build` and `build_item` tables; an existing
+database gets them by running the schema again (step 2 above: every statement is `IF NOT EXISTS`), then deploying the
+Worker (step 4). Until then the site hides builds.
 
 ## How it fits together
 
@@ -99,5 +109,6 @@ again. Everyone also sees the shared drop channels; see docs/discord.md for the 
   between them. Only the site's own origin may call the API from a browser.
 - `src/worker/schema.sql`: the tables. Passwords and sessions are stored only as hashes.
 - `src/pipeline/list-alerts.ts`: the alerts, run from `src/cycle.ts`.
-- `src/web/data/account.ts`, `src/web/pages/Lists.tsx`, `src/web/components/Track.tsx`: the site.
+- `src/web/data/account.ts`, `src/web/pages/Lists.tsx`, `src/web/components/Track.tsx`: the site; builds in
+  `src/web/builds.ts`, `src/web/pages/Build.tsx`, `src/web/pages/Builds.tsx` and `src/web/components/BuildButton.tsx`.
 - The browser tests run the same API on Node's SQLite (`e2e/server.ts`, `e2e/accounts.spec.ts`).
