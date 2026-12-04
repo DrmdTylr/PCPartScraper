@@ -571,6 +571,12 @@ const PSU: FilterSet[] = [
   { ...brandFilter(PSU_MAKERS), label: 'Manufacturer', order: 'popular', help: 'Who made the supply. Supplies from other makers are under Misc at the bottom.' },
   { kind: 'range', key: 'wattage', label: 'Wattage', unit: 'W', help: 'The most power the supply can deliver.', value: (f) => num(f.specs.wattage) },
   {
+    // Set when the site is published (derive/products.ts), from the SPL tier table, which stays out of the page itself.
+    key: 'tier', label: 'SPL Tier List', options: ['A', 'B', 'C', 'D', 'E', 'F'], display: 'tiles',
+    help: 'Tier on the SPL PSU Tier List by Cultists Network (CC BY-NC-SA 4.0): A is best, F is to be avoided. Only supplies the list names have a tier.',
+    classify: () => null,
+  },
+  {
     key: 'modular', label: 'Modularity', options: ['Full', 'Non-Modular', 'Semi-Modular'], display: 'tiles',
     help: 'Full: every cable unplugs. Semi: the main cables are fixed. Non-modular: all cables are fixed.',
     classify: (f) => {
@@ -619,12 +625,6 @@ const PSU: FilterSet[] = [
       const out = new Set([...(said.length ? said : read.filter((c): c is string => !!c)), ...(f.texts.some((t) => /\ba?rgb\b/.test(t)) ? ['RGB'] : [])])
       return out.size ? [...out] : null
     },
-  },
-  {
-    // Set when the site is published (derive/products.ts), from the SPL tier table, which stays out of the page itself.
-    key: 'tier', label: 'SPL Tier List', options: ['A', 'B', 'C', 'D', 'E', 'F'], display: 'tiles',
-    help: 'Tier on the SPL PSU Tier List by Cultists Network (CC BY-NC-SA 4.0): A is best, F is to be avoided. Only supplies the list names have a tier.',
-    classify: () => null,
   },
 ]
 

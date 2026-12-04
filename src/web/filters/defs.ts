@@ -71,5 +71,5 @@ export const CARD_SPECS: Record<Category, string[]> = {
   ram: ['type', 'capacity', 'speed'],
   storage: ['capacity', 'type'],
   gpu: ['brand', 'vram'],
-  psu: ['wattage', 'efficiency'],
+  psu: ['wattage', 'efficiency', 'splTier'],
 }
