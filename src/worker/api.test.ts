@@ -187,3 +187,65 @@ test('a webhook must be a Discord webhook; the admin list carries it for the sch
   assert.equal(accounts[0].lists[0].items[0].partId, 'abcd')
 })
 
+
+test('builds: each person reads and writes only their own (T-139)', async () => {
+  const t = setup()
+  const a = await t.login('alice')
+  const b = await t.login('bob')
+  const build = (await t.call('POST', '/builds', { token: a, body: { name: 'Gaming PC', target: 150000 } })).json.id
+  const item = (await t.call('POST', `/builds/${build}/items`, { token: a, body: { category: 'cpu', partId: 'ryzen-7-9800x3d', label: 'AMD Ryzen 7 9800X3D' } })).json.id
+  const mine = (await t.call('GET', '/builds', { token: a })).json.builds
+  assert.deepEqual(mine, [{ id: build, name: 'Gaming PC', target: 150000, items: [{ id: item, category: 'cpu', partId: 'ryzen-7-9800x3d', label: 'AMD Ryzen 7 9800X3D', quantity: 1, shop: null }] }])
+
+  assert.deepEqual((await t.call('GET', '/builds', { token: b })).json.builds, [])
+  assert.equal((await t.call('PATCH', `/builds/${build}`, { token: b, body: { name: 'mine' } })).status, 404)
+  assert.equal((await t.call('DELETE', `/builds/${build}`, { token: b })).status, 404)
+  assert.equal((await t.call('POST', `/builds/${build}/copy`, { token: b, body: {} })).status, 404)
+  assert.equal((await t.call('POST', `/builds/${build}/items`, { token: b, body: { category: 'gpu', partId: 'xxxx', label: 'x' } })).status, 404)
+  assert.equal((await t.call('PATCH', `/build-items/${item}`, { token: b, body: { quantity: 2 } })).status, 404)
+  assert.equal((await t.call('DELETE', `/build-items/${item}`, { token: b })).status, 404)
+  assert.equal((await t.call('GET', '/builds', { token: a })).json.builds[0].items.length, 1)
+  assert.equal((await t.call('GET', '/builds')).status, 401)
+})
+
+test('builds: one part per slot, several memory kits and drives, quantities and pinned shops', async () => {
+  const t = setup()
+  const a = await t.login('alice')
+  const id = (await t.call('POST', '/builds', { token: a, body: { name: 'NAS' } })).json.id
+  const add = (category: string, partId: string, extra: Record<string, unknown> = {}) =>
+    t.call('POST', `/builds/${id}/items`, { token: a, body: { category, partId, label: partId, ...extra } })
+  await add('case', 'case-one')
+  await add('case', 'case-two')
+  await add('storage', 'drive-a')
+  await add('storage', 'drive-a')
+  await add('storage', 'drive-b', { shop: 'scan' })
+  const items = () => t.call('GET', '/builds', { token: a }).then((r) => r.json.builds[0].items as { id: number; partId: string; quantity: number; shop: string | null }[])
+  assert.deepEqual((await items()).map((i) => [i.partId, i.quantity, i.shop]), [['case-two', 1, null], ['drive-a', 2, null], ['drive-b', 1, 'scan']])
+
+  const driveB = (await items()).find((i) => i.partId === 'drive-b')!.id
+  assert.equal((await t.call('PATCH', `/build-items/${driveB}`, { token: a, body: { quantity: 3, shop: null } })).status, 200)
+  assert.deepEqual((await items()).find((i) => i.id === driveB), { id: driveB, category: 'storage', partId: 'drive-b', label: 'drive-b', quantity: 3, shop: null })
+  assert.equal((await t.call('PATCH', `/build-items/${driveB}`, { token: a, body: { quantity: 0 } })).status, 400)
+  assert.equal((await t.call('PATCH', `/build-items/${driveB}`, { token: a, body: { shop: 'Not a shop!' } })).status, 400)
+  assert.equal((await add('fridge', 'cold-one')).status, 400)
+  assert.equal((await t.call('DELETE', `/build-items/${driveB}`, { token: a })).status, 200)
+  assert.equal((await items()).length, 2)
+})
+
+test('builds: rename, target, copy and delete', async () => {
+  const t = setup()
+  const a = await t.login('alice')
+  const id = (await t.call('POST', '/builds', { token: a, body: { name: 'First' } })).json.id
+  await t.call('POST', `/builds/${id}/items`, { token: a, body: { category: 'gpu', partId: 'card-1', label: 'Card', shop: 'elm' } })
+  assert.equal((await t.call('PATCH', `/builds/${id}`, { token: a, body: { name: 'Renamed', target: 99900 } })).status, 200)
+  assert.equal((await t.call('PATCH', `/builds/${id}`, { token: a, body: { target: 0.5 } })).status, 400)
+  const copy = (await t.call('POST', `/builds/${id}/copy`, { token: a, body: {} })).json.id
+  const builds = (await t.call('GET', '/builds', { token: a })).json.builds
+  assert.deepEqual(builds.map((b: { name: string; target: number; items: { partId: string; shop: string }[] }) => [b.name, b.target, b.items.map((i) => `${i.partId}@${i.shop}`)]),
+    [['Renamed', 99900, ['card-1@elm']], ['Copy of Renamed', 99900, ['card-1@elm']]])
+  assert.equal((await t.call('DELETE', `/builds/${id}`, { token: a })).status, 200)
+  assert.deepEqual((await t.call('GET', '/builds', { token: a })).json.builds.map((b: { id: number }) => b.id), [copy])
+  // The admin list carries builds for the scheduled run's alerts (T-142).
+  const accounts = (await t.admin('accounts', undefined, 'GET')).json.accounts
+  assert.equal(accounts[0].builds[0].name, 'Copy of Renamed')
+})

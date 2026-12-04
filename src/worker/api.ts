@@ -27,7 +27,12 @@ export type Deps = { now?: () => number; iterations?: number }
 
 export type Item = { id: number; kind: 'part' | 'watch'; category: string; partId: string | null; query: string | null; label: string; target: number | null }
 export type List = { id: number; name: string; items: Item[] }
-export type AdminAccount = { id: number; username: string; webhook: string | null; lists: List[] }
+/** quantity: two of one drive count twice. shop: the shop the part is pinned to, or null for the cheapest. */
+export type BuildItem = { id: number; category: string; partId: string; label: string; quantity: number; shop: string | null }
+/** target: euro cents, or null. */
+export type Build = { id: number; name: string; target: number | null; items: BuildItem[] }
+/** builds: absent from a Worker older than builds (T-139). */
+export type AdminAccount = { id: number; username: string; webhook: string | null; lists: List[]; builds?: Build[] }
 
 /** Cloudflare Workers allow at most 100,000 PBKDF2 iterations. */
 const ITERATIONS = 100_000
@@ -36,6 +41,11 @@ const SIGNUPS_PER_HOUR = 5
 const SESSION_DAYS = 365
 const MAX_LISTS = 50
 const MAX_ITEMS = 500
+const MAX_BUILDS = 50
+const MAX_BUILD_ITEMS = 40
+/** Slots that take several parts; in the rest, a new part takes the place of the one there. */
+const MANY = new Set(['ram', 'storage'])
+const SHOP_ID = /^[a-z0-9-]{2,40}$/
 const WEBHOOK = /^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\/\d{5,30}\/[\w-]{20,100}$/
 const PART_ID = /^[a-z0-9-]{4,64}$/
 const USERNAME = /^[A-Za-z0-9_.-]{3,30}$/
@@ -136,6 +146,37 @@ async function listsOf(db: D1, accountId: number): Promise<List[]> {
   }))
 }
 
+async function buildsOf(db: D1, accountId: number): Promise<Build[]> {
+  const builds = (await db.prepare('SELECT id, name, target FROM build WHERE account_id = ? ORDER BY id').bind(accountId).all<{ id: number; name: string; target: number | null }>()).results
+  const items = (await db.prepare(`SELECT i.id, i.build_id, i.category, i.part_id, i.label, i.quantity, i.shop FROM build_item i
+    JOIN build b ON b.id = i.build_id WHERE b.account_id = ? ORDER BY i.id`).bind(accountId).all<{
+    id: number; build_id: number; category: string; part_id: string; label: string; quantity: number; shop: string | null
+  }>()).results
+  return builds.map((b) => ({
+    ...b,
+    items: items.filter((i) => i.build_id === b.id).map((i) => ({ id: i.id, category: i.category, partId: i.part_id, label: i.label, quantity: i.quantity, shop: i.shop })),
+  }))
+}
+async function ownBuild(db: D1, accountId: number, id: number) {
+  const row = await db.prepare('SELECT id FROM build WHERE id = ? AND account_id = ?').bind(id, accountId).first<{ id: number }>()
+  if (!row) throw new Problem(404, 'No such build')
+}
+async function ownBuildItem(db: D1, accountId: number, id: number) {
+  const row = await db.prepare('SELECT i.id FROM build_item i JOIN build b ON b.id = i.build_id WHERE i.id = ? AND b.account_id = ?')
+    .bind(id, accountId).first<{ id: number }>()
+  if (!row) throw new Problem(404, 'No such part in your builds')
+}
+const quantity = (v: unknown): number => {
+  if (v === undefined || v === null) return 1
+  if (!Number.isInteger(v) || (v as number) < 1 || (v as number) > 16) throw new Problem(400, 'The quantity is a whole number from 1 to 16')
+  return v as number
+}
+const pinned = (v: unknown): string | null => {
+  if (v === undefined || v === null || v === '') return null
+  if (typeof v !== 'string' || !SHOP_ID.test(v)) throw new Problem(400, 'Unknown shop')
+  return v
+}
+
 /** A list or item belongs to the account, or it does not exist as far as the caller can tell. */
 async function ownList(db: D1, accountId: number, id: number) {
   const row = await db.prepare('SELECT id FROM list WHERE id = ? AND account_id = ?').bind(id, accountId).first<{ id: number }>()
@@ -174,7 +215,7 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
     if (!(await sameSecret(token, env.ADMIN_TOKEN))) throw new Problem(401, 'Not allowed')
     if (path === '/admin/accounts' && method === 'GET') {
       const accounts = (await db.prepare('SELECT id, username, webhook FROM account WHERE revoked_at IS NULL ORDER BY id').all<{ id: number; username: string; webhook: string | null }>()).results
-      return { accounts: await Promise.all(accounts.map(async (a): Promise<AdminAccount> => ({ ...a, lists: await listsOf(db, a.id) }))) }
+      return { accounts: await Promise.all(accounts.map(async (a): Promise<AdminAccount> => ({ ...a, lists: await listsOf(db, a.id), builds: await buildsOf(db, a.id) }))) }
     }
     const b = await body(req)
     const name = username(b.username)
@@ -312,6 +353,82 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
     }
     if (method === 'DELETE') {
       await db.prepare('DELETE FROM list_item WHERE id = ?').bind(id).run()
+      return { ok: true }
+    }
+  }
+
+  // Builds (T-139).
+  if (path === '/builds' && method === 'GET') return { builds: await buildsOf(db, me.id) }
+  if (path === '/builds' && method === 'POST') {
+    const b = await body(req)
+    const count = await db.prepare('SELECT count(*) AS n FROM build WHERE account_id = ?').bind(me.id).first<{ n: number }>()
+    if ((count?.n ?? 0) >= MAX_BUILDS) throw new Problem(400, `You can keep up to ${MAX_BUILDS} builds`)
+    const r = await db.prepare('INSERT INTO build (account_id, name, target, created_at) VALUES (?, ?, ?, ?)')
+      .bind(me.id, text(b.name, 'A build name', 60), target(b.target), new Date(now).toISOString()).run()
+    return { id: r.meta.last_row_id }
+  }
+  const buildMatch = path.match(/^\/builds\/(\d{1,12})(\/items|\/copy)?$/)
+  if (buildMatch) {
+    const id = Number(buildMatch[1])
+    await ownBuild(db, me.id, id)
+    if (!buildMatch[2] && method === 'PATCH') {
+      const b = await body(req)
+      if ('name' in b) await db.prepare('UPDATE build SET name = ? WHERE id = ?').bind(text(b.name, 'A build name', 60), id).run()
+      if ('target' in b) await db.prepare('UPDATE build SET target = ? WHERE id = ?').bind(target(b.target), id).run()
+      return { ok: true }
+    }
+    if (!buildMatch[2] && method === 'DELETE') {
+      await db.batch([db.prepare('DELETE FROM build_item WHERE build_id = ?').bind(id), db.prepare('DELETE FROM build WHERE id = ?').bind(id)])
+      return { ok: true }
+    }
+    if (buildMatch[2] === '/copy' && method === 'POST') {
+      const b = await body(req)
+      const count = await db.prepare('SELECT count(*) AS n FROM build WHERE account_id = ?').bind(me.id).first<{ n: number }>()
+      if ((count?.n ?? 0) >= MAX_BUILDS) throw new Problem(400, `You can keep up to ${MAX_BUILDS} builds`)
+      const from = await db.prepare('SELECT name, target FROM build WHERE id = ?').bind(id).first<{ name: string; target: number | null }>()
+      const name = b.name === undefined ? `Copy of ${from!.name}`.slice(0, 60) : text(b.name, 'A build name', 60)
+      const at = new Date(now).toISOString()
+      const r = await db.prepare('INSERT INTO build (account_id, name, target, created_at) VALUES (?, ?, ?, ?)').bind(me.id, name, from!.target, at).run()
+      await db.prepare(`INSERT INTO build_item (build_id, category, part_id, label, quantity, shop, created_at)
+        SELECT ?, category, part_id, label, quantity, shop, ? FROM build_item WHERE build_id = ? ORDER BY id`).bind(r.meta.last_row_id, at, id).run()
+      return { id: r.meta.last_row_id }
+    }
+    if (buildMatch[2] === '/items' && method === 'POST') {
+      const b = await body(req)
+      const category = b.category
+      if (typeof category !== 'string' || !(CATEGORIES as readonly string[]).includes(category)) throw new Problem(400, 'Unknown category')
+      if (typeof b.partId !== 'string' || !PART_ID.test(b.partId)) throw new Problem(400, 'Unknown part')
+      const label = text(b.label, 'A label', 200)
+      const shop = pinned(b.shop)
+      const there = await db.prepare('SELECT id, quantity FROM build_item WHERE build_id = ? AND part_id = ?').bind(id, b.partId).first<{ id: number; quantity: number }>()
+      // The same memory kit or drive again is one more of it; the CPU, board or case already there stays as it is.
+      if (there) {
+        if (MANY.has(category) && there.quantity < 16) await db.prepare('UPDATE build_item SET quantity = quantity + 1 WHERE id = ?').bind(there.id).run()
+        return { id: there.id }
+      }
+      const count = await db.prepare('SELECT count(*) AS n FROM build_item WHERE build_id = ?').bind(id).first<{ n: number }>()
+      if ((count?.n ?? 0) >= MAX_BUILD_ITEMS) throw new Problem(400, `A build holds up to ${MAX_BUILD_ITEMS} parts`)
+      const insert = db.prepare('INSERT INTO build_item (build_id, category, part_id, label, quantity, shop, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, category, b.partId, label, quantity(b.quantity), shop, new Date(now).toISOString())
+      // One CPU, cooler, board, card, case and supply: a new one takes the place of the old.
+      if (!MANY.has(category)) await db.batch([db.prepare('DELETE FROM build_item WHERE build_id = ? AND category = ?').bind(id, category), insert])
+      else await insert.run()
+      const row = await db.prepare('SELECT id FROM build_item WHERE build_id = ? AND part_id = ?').bind(id, b.partId).first<{ id: number }>()
+      return { id: row!.id }
+    }
+  }
+  const buildItemMatch = path.match(/^\/build-items\/(\d{1,12})$/)
+  if (buildItemMatch) {
+    const id = Number(buildItemMatch[1])
+    await ownBuildItem(db, me.id, id)
+    if (method === 'PATCH') {
+      const b = await body(req)
+      if ('quantity' in b) await db.prepare('UPDATE build_item SET quantity = ? WHERE id = ?').bind(quantity(b.quantity), id).run()
+      if ('shop' in b) await db.prepare('UPDATE build_item SET shop = ? WHERE id = ?').bind(pinned(b.shop), id).run()
+      return { ok: true }
+    }
+    if (method === 'DELETE') {
+      await db.prepare('DELETE FROM build_item WHERE id = ?').bind(id).run()
       return { ok: true }
     }
   }

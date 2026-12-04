@@ -45,3 +45,25 @@ CREATE TABLE IF NOT EXISTS list_item (
   UNIQUE (list_id, part_id)
 );
 CREATE INDEX IF NOT EXISTS list_item_list ON list_item(list_id);
+-- Builds (T-139): a named parts list for one PC, with an optional target total in euro cents.
+CREATE TABLE IF NOT EXISTS build (
+  id INTEGER PRIMARY KEY,
+  account_id INTEGER NOT NULL REFERENCES account(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  target INTEGER,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS build_account ON build(account_id);
+-- One part in a build: how many (two of one drive count twice), and the shop it is pinned to, if any.
+CREATE TABLE IF NOT EXISTS build_item (
+  id INTEGER PRIMARY KEY,
+  build_id INTEGER NOT NULL REFERENCES build(id) ON DELETE CASCADE,
+  category TEXT NOT NULL,
+  part_id TEXT NOT NULL,
+  label TEXT NOT NULL,
+  quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity BETWEEN 1 AND 16),
+  shop TEXT,
+  created_at TEXT NOT NULL,
+  UNIQUE (build_id, part_id)
+);
+CREATE INDEX IF NOT EXISTS build_item_build ON build_item(build_id);
