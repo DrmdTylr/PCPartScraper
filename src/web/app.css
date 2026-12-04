@@ -229,8 +229,6 @@ tbody tr:hover { background: var(--raised); }
 .card-image { position: relative; }
 .card-image img { position: absolute; inset: var(--sp3); width: calc(100% - 2 * var(--sp3)); height: calc(100% - 2 * var(--sp3)); object-fit: contain; }
 .card-image:has(.no-image), :root[data-theme='dark'] .card-image:has(.no-image) { background: var(--raised); color: var(--control); }
-/* The picture's top-left corner blown up and softened: the box takes the picture's own background colour. */
-.pic-ground { position: absolute; inset: 0; background-repeat: no-repeat; background-position: 0 0; background-size: 4000% 4000%; filter: blur(6px); transform: scale(1.2); }
 .card-body { display: flex; flex-direction: column; gap: var(--sp2); min-height: 0; padding: var(--sp3) var(--sp4) var(--sp4); min-width: 0; }
 /* Two lines kept for every name, so the prices below line up; longer names end in an ellipsis. */
 .card .name { color: var(--ink); text-decoration: none; font-weight: 400; line-height: 1.3; min-height: 2.6em;

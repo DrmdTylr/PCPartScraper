@@ -1,6 +1,7 @@
 import { load } from 'cheerio'
+import { toGtin14 } from '../catalog/catalog.ts'
 import type { Shop } from '../shared/types.ts'
-import { toPage } from './page.ts'
+import { specRows, toPage, withSpecs } from './page.ts'
 
 const at = (...paths: string[]) => paths.map((p) => `https://www.paradigit.ie/${p}/`)
 
@@ -38,5 +39,15 @@ export const paradigit: Shop = {
     })
     // shortcut: first page only; later pages need a script call behind reCAPTCHA.
     return toPage(this, category, url, cards, { next: null, partial: true })
+  },
+  parseProduct(html) {
+    const $ = load(html)
+    // Specification rows are pairs of half-width columns; ticks and crosses are pictures.
+    $('.productdetail_specifications .specification-yes').text('Yes')
+    $('.productdetail_specifications .specification-no').text('No')
+    const rows = specRows($, '.productdetail_specifications', { label: '.col-xs-6.no-padding', value: '.col-xs-6' })
+    const { 'EAN / Barcode': code = '', 'Product number manufacturer': mpn = '', 'Product number': _, ...specs } = rows
+    const ean = toGtin14(code.split(/[\s,;]+/)[0] ?? '')
+    return { ...(ean ? { ean } : {}), ...(/^[\w./#-]{4,40}$/.test(mpn) && /\d/.test(mpn) ? { mpn } : {}), ...withSpecs(specs) }
   },
 }

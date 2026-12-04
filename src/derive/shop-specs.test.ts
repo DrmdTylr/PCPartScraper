@@ -96,3 +96,22 @@ test("rows that look alike but say something else: a bare socket number, Amazon.
   assert.deepEqual(readShopSpecs('ram', { 'Data integrity check': 'Non-ECC', 'Registered/Buffered': 'Unbuffered', 'Form Factor': 'DIMM 288-pin' }).specs,
     { ecc: false, registered: 'Unbuffered', formFactor: '288-pin DIMM' })
 })
+
+test("Paradigit's rows: a drive's size in inches is its form factor, not its capacity; a card's depth is its length", () => {
+  assert.deepEqual(readShopSpecs('storage', {
+    'Hard disk capacity': '2 TB', 'Hard disk size': '2.5"', 'Hard drive speed': '5400 RPM', Interface: 'Serial ATA III', 'Storage media type': 'HDD, Internal HDD',
+  }).specs, { capacity: 2000, formFactor: '2.5"', rpm: 5400, interface: 'SATA 6.0 Gb/s', type: 'HDD' })
+  assert.equal(readShopSpecs('storage', { 'Hard disk size': '4 TB' }).specs.capacity, 4000)
+  const card = readShopSpecs('gpu', {
+    'Graphics processor': 'GeForce RTX 3060', 'Graphics adapter memory': '12 GB', 'Graphics adapter memory type': 'GDDR6', Depth: '200 mm',
+    'Number of slots': '2', 'Number of fan(s)': '2 fan(s)', 'Processor clock speed (Boost)': '1837 MHz, 1867 MHz', 'Supplementary power connectors': '1x 8-pin',
+  }).specs
+  assert.deepEqual([card.chipset, card.vram, card.vramType, card.length, card.slots, card.cooling, card.boostClock, card.power],
+    ['GeForce RTX 3060', 12, 'GDDR6', 200, 2, '2 Fans', 1837, '1x 8-pin'])
+})
+
+test("AWD-IT's rows: socket type, CPU clocks and GPU core clock", () => {
+  assert.deepEqual(readShopSpecs('cpu', { 'Socket Type': 'Socket AM4', 'CPU Base Clock': '3.4GHz', 'CPU Boost Clock': '4.9GHz' }).specs,
+    { socket: 'AM4', baseClock: 3.4, boostClock: 4.9 })
+  assert.equal(readShopSpecs('gpu', { 'GPU Core Clock': '954 MHz' }).specs.baseClock, 954)
+})

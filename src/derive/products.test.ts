@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildProducts, fillFromSeries, joinGroups, type Product } from './products.ts'
+import { buildProducts, fillFromSeries, joinGroups, oneCasing, type Product } from './products.ts'
 import type { Part } from '../catalog/catalog.ts'
 import { createMatcher } from '../match/matcher.ts'
 import type { StoredListing } from '../pipeline/store.ts'
@@ -212,4 +212,15 @@ test("blank specs fill from the shops' product pages and titles; catalogue value
   assert.deepEqual(p?.upc, ['730143315289', '810152850206'])
   const [cpu] = build([listing({ category: 'cpu', title: 'AMD Athlon 3000G 3.5GHz 2-Core 4-Threads AM4 35W Processor', specs: { 'CPU Model': '3000G', 'Secondary cache': '1 MB' } })], [])
   assert.deepEqual([cpu?.specs.cores, cpu?.specs.threads, cpu?.specs.tdp, cpu?.specs.l2, cpu?.modelNumber], [2, 4, 35, 1, '3000G'])
+})
+
+test("one maker's model words take one casing, the most used, else the one with more capitals (T-093)", () => {
+  const drive = (id: string, model: string, brand = 'Samsung'): Product =>
+    ({ id, category: 'storage', name: `${brand} 1TB SSD ${model}`, brand, model, specs: {}, filters: {}, offers: [] })
+  const ps = [drive('a', '870 EVO'), drive('b', '870 Evo'), drive('c', '990 EVO Plus'), drive('d', 'Optimus GX Pro 8100', 'SanDisk'),
+    drive('e', 'OPTIMUS GX PRO 8100', 'SanDisk'), drive('f', 'Optimus 5100', 'SanDisk'), drive('g', 'Evo', 'Other')]
+  oneCasing(ps)
+  assert.deepEqual(ps.map((p) => p.name), ['Samsung 1TB SSD 870 EVO', 'Samsung 1TB SSD 870 EVO', 'Samsung 1TB SSD 990 EVO Plus',
+    'SanDisk 1TB SSD Optimus GX PRO 8100', 'SanDisk 1TB SSD Optimus GX PRO 8100', 'SanDisk 1TB SSD Optimus 5100', 'Other 1TB SSD Evo'])
+  assert.equal(ps[1]!.model, '870 EVO')
 })

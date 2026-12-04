@@ -83,7 +83,7 @@ test('a part opens as a pop-up over its list, and Back returns to the list as it
 })
 
 test('drops: says so when there is not enough history yet', async ({ page }) => {
-  await open(page, '#/', 'http://127.0.0.1:4182/PCPartScraper/')
+  await open(page, '#/', 'http://127.0.0.1:4183/PCPartScraper/')
   await page.getByRole('button', { name: '30 days' }).click()
   await expect(page.getByText('Not enough history for 30 days yet')).toBeVisible()
 })

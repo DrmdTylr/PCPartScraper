@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { aquatuning } from './aquatuning.ts'
 import { awdIt } from './awd-it.ts'
 import { laptopsDirect } from './laptops-direct.ts'
+import { paradigit } from './paradigit.ts'
 import { scan } from './scan.ts'
 
 const scanCard = (o: { wpid: string; ln: string; title: string; price: string; stock: 'in' | 'out'; extra?: string }) => `
@@ -126,4 +127,43 @@ test('product pages: Scan part number; Aquatuning barcode and part number; Lapto
   { ean: '04006381333931', mpn: 'ACME-123-XYZ' })
   assert.deepEqual(aquatuning.parseProduct!('<p></p>'), {})
   assert.deepEqual(laptopsDirect.parseProduct!('<script type="application/ld+json">{"gtin13": "4006381333931", "mpn": "X"}</script>'), { ean: '04006381333931' })
+})
+
+// Trimmed from real product pages, values as the pages gave them.
+test('product pages: AWD-IT barcode, part number and Features tables', () => {
+  const html = `<div class="product-info-barcode"><div class="product-barcode"><strong class="type">EAN</strong>
+    <span class="value">0730143312745</span></div></div>
+    <script>{"c2c_gtin":"0730143312745","c2c_mpn":"100-100000059WOF","c2c_modelnumber":"100-100000059WOF "}</script>
+    <div id="features"><table class="specs-table custom-table"><tr class="table-row"><td class="table-title">SKU</td><td class="table-value">566-6A6-770</td></tr></table>
+    <table class="specs-table custom-table">
+      <tr class="table-row"><td class="table-title">Number of Cores</td><td class="table-value">16</td></tr>
+      <tr class="table-row"><td class="table-title">CPU Base Clock</td><td class="table-value">3.4GHz</td></tr>
+      <tr class="table-row"><td class="table-title">GPU Boost Clock</td><td class="table-value">N/A</td></tr>
+      <tr class="table-row"><td class="table-title">Socket Type</td><td class="table-value">Socket AM4</td></tr>
+    </table></div>`
+  assert.deepEqual(awdIt.parseProduct!(html), {
+    ean: '00730143312745', mpn: '100-100000059WOF',
+    specs: { 'Number of Cores': '16', 'CPU Base Clock': '3.4GHz', 'Socket Type': 'Socket AM4' },
+  })
+  // No barcode block: the page data's.
+  assert.deepEqual(awdIt.parseProduct!('<script>{"c2c_gtin":"4719072448233","c2c_mpn":"GT 710 2GD3H LP"}</script>'), { ean: '04719072448233' })
+  assert.deepEqual(awdIt.parseProduct!('<p></p>'), {})
+})
+
+test('product pages: Paradigit barcode, part number and specification rows laid out as divs', () => {
+  const row = (label: string, value: string) => `<div class="row"><div class="col-xs-6 no-padding" style="display: flex;">
+    <div class="feature-title"></div><div class="">${label}</div></div><div class="col-xs-6">${value}</div></div>`
+  const html = `<div class="productdetail_specifications readmore_collapse_specifications"><div class="row"></div>
+    <div class="row"><div class="col-xs-6 no-padding"><div class="basicfeature-title"> Brand: </div></div><div class="col-xs-6"> Seagate </div></div>
+    <div class="row"><div class="col-xs-6 no-padding"><div class="basicfeature-title"> Product number: </div></div><div class="col-xs-6"> 20808015 </div></div>
+    <div class="row"><div class="col-xs-6 no-padding"><div class="basicfeature-title"> Product number manufacturer: </div></div><div class="col-xs-6"> ST2000LM015 </div></div>
+    <div class="row"><div class="col-xs-6 no-padding"><div class="basicfeature-title"> EAN / Barcode: </div></div><div class="col-xs-6"> 0763649110997 </div></div>
+    <div class="featuregroup-title"><h3>Storage</h3></div>
+    ${row('Hard disk capacity:', '2 TB')}${row('Hard disk size:', '2.5"')}${row('RoHS compliance:', '<span class="specification-yes"></span>')}
+    </div>`
+  assert.deepEqual(paradigit.parseProduct!(html), {
+    ean: '00763649110997', mpn: 'ST2000LM015',
+    specs: { Brand: 'Seagate', 'Hard disk capacity': '2 TB', 'Hard disk size': '2.5"', 'RoHS compliance': 'Yes' },
+  })
+  assert.deepEqual(paradigit.parseProduct!('<p></p>'), {})
 })

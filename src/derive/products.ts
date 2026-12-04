@@ -169,7 +169,37 @@ export function buildProducts(
   fillGpuTdp(joined)
   const out = mergeSameCpus(joined)
   fillFromShops(out, listings, byId)
+  oneCasing(out)
   return out
+}
+
+/**
+ * Shops spell one maker's model words in their own case ("870 EVO", "870 Evo"); each word takes the spelling most of
+ * that maker's parts in the category use, and on a tie the one with more capitals.
+ */
+export function oneCasing(products: Product[]): void {
+  const counts = new Map<string, Map<string, number>>()
+  const keyOf = (p: Product, w: string) => `${p.category}|${p.brand}|${w.toLowerCase()}`
+  for (const p of products) {
+    for (const w of p.model?.split(' ') ?? []) {
+      if (!/[a-z]/i.test(w)) continue
+      const spellings = counts.get(keyOf(p, w)) ?? new Map<string, number>()
+      counts.set(keyOf(p, w), spellings.set(w, (spellings.get(w) ?? 0) + 1))
+    }
+  }
+  const capitals = (w: string) => w.replace(/[^A-Z]/g, '').length
+  const best = new Map<string, string>()
+  for (const [key, spellings] of counts) {
+    if (spellings.size < 2) continue
+    best.set(key, [...spellings].sort((a, b) => b[1] - a[1] || capitals(b[0]) - capitals(a[0]))[0]![0])
+  }
+  for (const p of products) {
+    if (!p.model) continue
+    const model = p.model.split(' ').map((w) => best.get(keyOf(p, w)) ?? w).join(' ')
+    if (model === p.model) continue
+    p.name = p.name.slice(0, p.name.length - p.model.length) + model
+    p.model = model
+  }
 }
 
 /**

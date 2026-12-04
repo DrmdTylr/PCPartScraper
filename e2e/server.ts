@@ -5,7 +5,7 @@ import { extname, join, normalize } from 'node:path'
 import { root } from './demo.ts'
 
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.bin': 'application/octet-stream' }
-for (const [name, port] of [['main', 4181], ['young', 4182]] as const) {
+for (const [name, port] of [['main', 4181], ['young', 4183]] as const) {
   createServer((req, res) => {
     const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname)
     const file = path === '/PCPartScraper/' ? '/index.html' : path.replace(/^\/PCPartScraper/, '')

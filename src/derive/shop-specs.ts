@@ -105,20 +105,20 @@ const storageForm: Read = (v) => {
 const storageInterface: Read = (v) => {
   const gen = v.match(/pci[- ]?e(?:xpress)?\s?(?:gen\s?)?([345])(?:\.0)?/i)?.[1]
   if (gen) return `M.2 PCIe ${gen}.0 x4`
-  return /sata/i.test(v) ? (/m\.?2/i.test(v) ? 'M.2 SATA' : 'SATA 6.0 Gb/s') : null
+  return /sata|serial ata/i.test(v) ? (/m\.?2/i.test(v) ? 'M.2 SATA' : 'SATA 6.0 Gb/s') : null
 }
 
 // Labels, lower case ------------------------------------------------------------------------------------------------------
 
 const CPU: Rule[] = [
-  [/^(cpu )?socket$|^sockel$|^(cpu|processor|prozessor)[ -]?sockel$|^processor socket$/, 'socket', socket],
+  [/^(cpu )?socket( type)?$|^sockel$|^(cpu|processor|prozessor)[ -]?sockel$|^processor socket$/, 'socket', socket],
   [/^(cpu[ -]typ|cpu type|processor series|prozessorfamilie|processor family|cpu model|cpu-modell|prozessortyp|model line)$/, 'line', (v) => cpuLine(v)],
   [/^(architecture|architektur|microarchitecture|mikroarchitektur)$/, 'microarchitecture', text(30)],
   [/^(codename|code name|core family)$/, 'family', text(30)],
   [/^(no\. of cores|number of cores|processor core count|cores|kerne|anzahl (der )?(prozessor)?kerne|prozessorkerne)$/, 'cores', whole],
   [/^(no\. of threads|number of threads|threads|processor number of concurrent threads|anzahl (der )?threads|anzahl der gleichzeitigen threads des prozessors)$/, 'threads', whole],
-  [/^(clock speed|base clock|base clock speed|basistakt|grundtakt)$/, 'baseClock', ghz],
-  [/^(turbo speed|boost clock|max\.? (turbo|boost)( clock| frequency)?|turbotakt|turbo-takt|boost-takt|max\. turbotakt)$/, 'boostClock', ghz],
+  [/^(clock speed|(cpu )?base clock|base clock speed|basistakt|grundtakt)$/, 'baseClock', ghz],
+  [/^(turbo speed|(cpu )?boost clock|max\.? (turbo|boost)( clock| frequency)?|turbotakt|turbo-takt|boost-takt|max\. turbotakt)$/, 'boostClock', ghz],
   [/^(l2 cache|l2-cache|level 2 cache|secondary cache|sekundärer cache)$/, 'l2', mb],
   [/^(l3 cache|l3-cache|level 3 cache)$/, 'l3', mb],
   [/^(tdp|stromverbrauch \(tdp\)|thermal design power|wattage|wattzahl|elektrische leistung|default tdp|verlustleistung)$/, 'tdp', (v) => ((n) => (n !== null && n >= 10 && n <= 500 ? n : null))(watts(v) as number | null)],
@@ -131,7 +131,7 @@ const CPU: Rule[] = [
   [/^(package type|packaging|verpackung|lieferumfang|hinweis)$/, 'packaging', packaging],
 ]
 const BOARD: Rule[] = [
-  [/^(cpu )?socket$|^sockel$|^prozessorsockel$|^processor socket$/, 'socket', socket],
+  [/^(cpu )?socket( type)?$|^sockel$|^prozessorsockel$|^processor socket$/, 'socket', socket],
   [/^(chipset|chipsatz|motherboard chipset|chipset type)$/, 'chipset', (v) => v.match(/(?<![A-Z0-9])([ABHQWXZ]\d{3}E?)(?![0-9])/i)?.[1]?.toUpperCase() ?? null],
   [/^(form factor|formfaktor|bauform|motherboard form factor)$/, 'formFactor', formFactor],
   [/^(memory type|speichertyp|ram type|arbeitsspeicher(-typ)?|ram memory technology|unterstützter speicher)$/, 'memoryType', ddr],
@@ -161,26 +161,28 @@ const RAM: Rule[] = [
   [/^(colour|color|farbe|primary colour)$/, 'color', colour],
 ]
 const DRIVE: Rule[] = [
-  [/^(storage type|drive type|laufwerkstyp|festplattentyp|hard disk description)$/, 'type', (v) => (/ssd|solid/i.test(v) ? 'SSD' : /hdd|hard|mechan/i.test(v) ? 'HDD' : null)],
-  [/^(capacity|kapazität|speicherkapazität|hard disk size|digital storage capacity|storage capacity|memory storage capacity)$/, 'capacity', gb],
-  [/^(form factor|formfaktor|bauform|hard disk form factor)$/, 'formFactor', storageForm],
+  [/^(storage type|drive type|laufwerkstyp|festplattentyp|hard disk description|storage media type)$/, 'type', (v) => (/ssd|solid/i.test(v) ? 'SSD' : /hdd|hard|mechan/i.test(v) ? 'HDD' : null)],
+  // Some shops' "hard disk size" is the capacity, others' the form factor (2.5"): a size in inches is no capacity.
+  [/^(capacity|kapazität|speicherkapazität|hard disk size|hard disk capacity|digital storage capacity|storage capacity|memory storage capacity)$/, 'capacity', (v) => (/["”]|''|inch|zoll/i.test(v) ? null : gb(v))],
+  [/^(form factor|formfaktor|bauform|hard disk form factor|hard disk size)$/, 'formFactor', storageForm],
   [/^(interface|schnittstelle|hard disk interface|connectivity technology|anschluss)$/, 'interface', storageInterface],
   [/^(nvme)$/, 'nvme', yesNo],
-  [/^(rotational speed|rpm|umdrehungen|drehzahl|spindle speed|umdrehungsgeschwindigkeit)$/, 'rpm', (v) => ((n) => (n !== null && n >= 4000 && n <= 20000 ? n : null))(whole(v.replace(/[.,](?=\d{3}\b)/g, '')) as number | null)],
+  [/^(rotational speed|rpm|umdrehungen|drehzahl|spindle speed|umdrehungsgeschwindigkeit|hard drive speed)$/, 'rpm', (v) => ((n) => (n !== null && n >= 4000 && n <= 20000 ? n : null))(whole(v.replace(/[.,](?=\d{3}\b)/g, '')) as number | null)],
 ]
 const GPU: Rule[] = [
-  [/^(gpu model|gpu series name|grafikkarte|gpu-serienname|grafikprozessor|graphics coprocessor|chipset|chipsatz|gpu)$/, 'chipset', (v) => gpuChip(v)?.chipset ?? null],
-  [/^(graphics card memory|gpu-speichergröße|memory size|speichergröße|video memory|graphics card ram size|graphics ram size|grafikspeicher|grafikspeichergröße|memory)$/, 'vram', (v) => ((n) => (n !== null && n >= 2 && n <= 96 ? n : null))(gb(v) as number | null)],
-  [/^(graphics card memory type|memory type|gpu-speichertyp|speichertyp|graphics ram type|grafikspeichertyp|video memory type)$/, 'vramType', (v) => v.match(/GDDR\dX?|HBM\d?/i)?.[0].toUpperCase() ?? null],
+  [/^(gpu model|gpu series name|grafikkarte|gpu-serienname|grafikprozessor|graphics coprocessor|graphics processor|chipset|chipsatz|gpu)$/, 'chipset', (v) => gpuChip(v)?.chipset ?? null],
+  [/^(graphics card memory|gpu-speichergröße|memory size|speichergröße|video memory|graphics card ram size|graphics ram size|grafikspeicher|grafikspeichergröße|memory|graphics adapter memory)$/, 'vram', (v) => ((n) => (n !== null && n >= 2 && n <= 96 ? n : null))(gb(v) as number | null)],
+  [/^(graphics card memory type|memory type|gpu-speichertyp|speichertyp|graphics ram type|grafikspeichertyp|video memory type|graphics adapter memory type)$/, 'vramType', (v) => v.match(/GDDR\dX?|HBM\d?/i)?.[0].toUpperCase() ?? null],
   [/^(memory bus|memory interface|speicherschnittstelle|gpu-speicherschnittstelle \(bit\)|speicheranbindung|memory bus width)$/, 'bus', (v) => ((n) => (n !== null && [64, 96, 128, 160, 192, 256, 320, 384, 448, 512].includes(n) ? n : null))(whole(v) as number | null)],
   [/^(interface type|interface|schnittstelle|bus standard|hardware interface|bus type)$/, 'interface', pcie],
-  [/^(base clock|basistakt|core clock|gpu clock|gpu base clock|chiptakt|base clock speed)$/, 'baseClock', mhz],
-  [/^(boost clock|boost-takt|boosttakt|gpu boost clock|boost clock speed|max\. boost)$/, 'boostClock', mhz],
+  [/^(base clock|basistakt|core clock|gpu clock|gpu core clock|gpu base clock|chiptakt|base clock speed)$/, 'baseClock', mhz],
+  [/^(boost clock|boost-takt|boosttakt|gpu boost clock|boost clock speed|max\. boost|processor clock speed \(boost\))$/, 'boostClock', mhz],
   [/^(tdp|tgp|power consumption|leistungsaufnahme|stromverbrauch|total board power|total graphics power|graphics card power)$/, 'tdp', watts],
-  [/^(length|länge|length \/ depth|card length|kartenlänge)$/, 'length', mm],
-  [/^(slot width|benötigte erweiterungssteckplätze|slots|steckplatzbreite|slot size|bauhöhe \(slots\))$/, 'slots', (v) => ((n) => (n !== null && n >= 1 && n <= 5 ? n : null))(number(v))],
-  [/^(cooling type|cooler type|kühlung|cooling|kühlungsart|lüfter)$/, 'cooling', cooling],
-  [/^(power connectors|power connector|stromanschlüsse|benötigte stromanschlüsse|stromanschluss|zusätzliche stromversorgung)$/, 'power', text(40)],
+  // Paradigit's "depth" is the card's length (its "width" is the thickness).
+  [/^(length|länge|length \/ depth|card length|kartenlänge|depth)$/, 'length', mm],
+  [/^(slot width|benötigte erweiterungssteckplätze|slots|steckplatzbreite|slot size|bauhöhe \(slots\)|number of slots)$/, 'slots', (v) => ((n) => (n !== null && n >= 1 && n <= 5 ? n : null))(number(v))],
+  [/^(cooling type|cooler type|kühlung|cooling|kühlungsart|lüfter|number of fan\(s\)|number of fans)$/, 'cooling', cooling],
+  [/^(power connectors|power connector|stromanschlüsse|benötigte stromanschlüsse|stromanschluss|zusätzliche stromversorgung|supplementary power connectors)$/, 'power', text(40)],
   [/^(hdmi|hdmi ports|hdmi outputs|anzahl hdmi)$/, 'hdmi', (v) => count(v) ?? outputs(/hdmi/i)(v)],
   [/^(displayport|display ?ports?|displayport outputs|anzahl displayport)$/, 'displayPort', (v) => count(v) ?? outputs(/display ?port|\bdp\b/i)(v)],
   [/^(outputs|video outputs|displayanschlüsse|anschlüsse|ausgänge|video output interface|bildschirmanschlüsse)$/, 'hdmi', outputs(/hdmi/i)],

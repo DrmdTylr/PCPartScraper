@@ -30,6 +30,13 @@ export function nameParts(category: Category, brand: string, source: string, spe
       const series = m.family === 'Ryzen' ? `Ryzen ${m.tier} ${name}` : m.family === 'Ultra' ? `Core Ultra ${m.tier} ${name}` : `Core i${m.tier}-${name}`
       return { lead: `${m.maker} ${series}`, model: '' }
     }
+    // Athlon, Pentium and Celeron: the line and the model number ("AMD Athlon 3000G", "Intel Pentium Gold G7400").
+    const other = source.match(/\b(athlon|pentium|celeron)(?:®|\(r\))?\s+(?:(gold|silver|x4)\s+)?([a-z]?\d{3,4}[a-z]{0,2})\b/i)
+    if (other) {
+      const cap = (w: string) => w.length <= 2 ? w.toUpperCase() : w[0]!.toUpperCase() + w.slice(1).toLowerCase()
+      const line = cap(other[1]!)
+      return { lead: join([line === 'Athlon' ? 'AMD' : 'Intel', line, other[2] ? cap(other[2]) : null, other[3]!.toUpperCase()]), model: '' }
+    }
     return { lead: join([brand, model(source, brand, CPU_WORDS)]), model: '' }
   }
   if (category === 'motherboard') {
@@ -73,7 +80,7 @@ const word = (s: string) => new RegExp(`(?<![\\w-])${escape(s)}(?![\\w-])`, 'gi'
 const join = (parts: (string | null)[]) => parts.filter(Boolean).join(' ')
 
 /** A shop title goes on to describe the part ("… Graphics Card with …"); the model ends where that starts. */
-const CUT = /,|\s[-–|]\s|\b(?:with|for|graphics card|grafikkarte|video card|power supply|netzteil|motherboard|mainboard|processor|prozessor|desktop|internal|interne|solid state|hard drive|festplatte|memory|arbeitsspeicher|gaming pc)\b/i
+const CUT = /,(?!\d)|\s[-–|]\s|\b(?:with|for|graphics card|grafikkarte|video card|power supply|netzteil|motherboard|mainboard|processor|prozessor|desktop|internal|interne|solid state|hard drive|hard disk|disk drive|(?:nas-)?festplatte|interner speicher|memory|arbeitsspeicher|gaming pc)\b/i
 const COMMON = [/\b(?:certified|edition|kit|retail|boxed|oem|tray)\b/gi, /\((?:[^()]*)\)/g, /[™®©]/g]
 const CPU_WORDS = [/\b\d+[- ]core\b/gi]
 const BOARD_WORDS = [
@@ -86,8 +93,8 @@ const RAM_WORDS = [
 ]
 const DRIVE_WORDS = [
   /\bsata(?:\s?(?:\d(?:\.\d)?\s?gb\/s|iii|ii|3))?(?![\w/])/gi,/\b\d+(?:[.,]\d+)?\s?(?:gb|tb|to)\b/gi, /\b(?:ssd|hdd|sshd)\b/gi, /\bm\.2(?:[- ]?22\d{2,3})?\b/gi, /\b22(?:30|42|60|80|110)\b/g,
-  /\b[23]\.5(?:"|''|\s?inch\b|\s?zoll\b)?/gi, /\b(?:pcie|pci express|nvme|gen\s?\d)\b/gi, /\b\d\.\d\b/g, /\bx[1-4]\b/gi,
-  /\b\d{4,5}\s?rpm\b/gi, /\b3d\s?nand\b/gi, /\b\d{3,5}\s?mb\/s(?!\w)/gi, /\b(?:read|write)\b/gi,
+  /\b[23][.,]5(?:"|''|”|[\s-]?inch\b|in\b|\s?zoll\b)?(?:\s?\/\s?\d+(?:[.,]\d+)?\s?mm\b)?/gi, /\b[68][.,][39]\s?cm\b/gi, /\b(?:pcie|pci express|nvme|gen\s?\d)\b/gi, /\b\d\.\d\b/g, /\bx[1-4]\b/gi,
+  /\b\d{4,5}\s?rpm\b/gi, /\b3d\s?nand\b/gi, /\bseri(?:e|al)\s?ata(?:\s?(?:iii|ii|3))?\b/gi, /\b(?:v-?nand|[mtq]lc)\b/gi, /\b\d{3,5}\s?mb\/s(?!\w)/gi, /\b(?:read|write)\b/gi,
 ]
 const GPU_WORDS = [/\b(?:amd|nvidia|intel)\b/gi, /\b\d{1,2}\s?gb?\b/gi, /\bg?ddr\dx?\b/gi, /\bpci-?e(?:xpress)?(?:\s?\d(?:\.\d)?)?\b/gi]
 const PSU_WORDS = [
@@ -98,8 +105,10 @@ const PSU_WORDS = [
 
 /** What is left of the name once the maker and the facts shown before it are taken out: at most five words. */
 function model(source: string, brand: string, words: RegExp[]): string {
-  let s = source.split(CUT)[0] ?? ''
+  // The model is the first stretch with words in it: "Prozessor AMD Athlon 3000G" starts with a describing word.
+  let s = source.split(CUT).find((part) => part.trim()) ?? ''
   for (const re of [word(brand), word(brand.replace(/[\s-]/g, '')), ...words, ...COMMON]) s = s.replace(re, ' ')
-  const words5 = s.replace(/(^|\s)[-–|,+]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 5).join(' ')
-  return words5.replace(/^(?:\/\s*)+|(?:\s*\/)+$/g, '').replace(/(?:\s\/)+(?=\s\/)/g, '').trim()
+  // A word cut off at its dash ("NAS-" from "NAS-Festplatte") loses the dash.
+  const words5 = s.replace(/(^|\s)[-–|,+]+(?=\s|$)/g, ' ').replace(/(?<=\w)[-–]+(?=\s|$)/g, '').replace(/\s+/g, ' ').trim().split(' ').slice(0, 5).join(' ')
+  return words5.replace(/^(?:\/\s*)+|(?:\s*\/)+$|\s*\($/g, '').replace(/(?:\s\/)+(?=\s\/)/g, '').trim()
 }

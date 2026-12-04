@@ -123,3 +123,36 @@ test('PSU: "ATX 3.1-1200W" leaves nothing behind in the model', () => {
   assert.equal(partName('psu', 'NZXT', 'NZXT C1200 Gold ATX 3.1-1200W Fully Modular Power Supply', { wattage: 1200 }, { efficiency: ['80+ Gold'], modular: ['Full'] }),
     'NZXT 1200W 80+ Gold Fully Modular C1200')
 })
+
+test('CPUs outside Ryzen and Core keep their line and model number (T-103)', () => {
+  assert.equal(partName('cpu', 'AMD', 'Prozessor AMD Athlon 3000G Socket AM4%283%2C5 Ghz%29', {}, {}), 'AMD Athlon 3000G')
+  assert.equal(partName('cpu', 'AMD', 'Amd Athlon 3000g 3.5GHz 2-Color, 4-Threads, 5mb Cache, Am4 Processor - Yd3000c6fhsbx', {}, {}), 'AMD Athlon 3000G')
+  assert.equal(partName('cpu', 'AMD', 'AMD AM4 Athlon X4 950 Prozessor (3,80GHz, 4 x Core, 2MB, 65W)', {}, {}), 'AMD Athlon X4 950')
+  assert.equal(partName('cpu', 'Intel', 'Intel® Pentium® Gold G7400, Prozessor Boxed-Version', {}, {}), 'Intel Pentium Gold G7400')
+  assert.equal(partName('cpu', 'Intel', 'Intel Celeron G6900, S 1700, Alder Lake, 2 Cores, 2 Threads, 3.4GHz, 4MB Cache, 46W, Retail', {}, {}), 'Intel Celeron G6900')
+})
+
+test('a title that starts with a describing word still gives a model', () => {
+  assert.equal(partName('gpu', 'ASUS', 'Grafikkarte ASUS Dual GeForce RTX 5060 8GB', { chipset: 'GeForce RTX 5060', vram: 8 }, {}), 'ASUS GeForce RTX 5060 8GB Dual')
+})
+
+test('drive names keep no title scraps (T-093)', () => {
+  const drive = (brand: string, title: string, gb: number, ff: string | null, type = 'SSD') =>
+    partName('storage', brand, title, { capacity: gb, ...(ff ? { formFactor: ff } : {}), type }, {})
+  assert.equal(drive('Samsung', 'Samsung 870 EVO 4TB SATA 2.5in SSD 560MB/s Read 530MB/s Write - MZ-77E4T0B/EU', 4000, '2.5"'), 'Samsung 4TB 2.5" SSD 870 EVO')
+  assert.equal(drive('Samsung', 'Samsung 870 Evo 2,5 Zoll 500 GB Serie ATA III V-NAND MLC', 500, '2.5"'), 'Samsung 500GB 2.5" SSD 870 Evo')
+  assert.equal(drive('Lexar', 'Lexar 2,5 Zoll SATA III SSD, 1TB', 1000, '2.5"'), 'Lexar 1TB 2.5" SSD')
+  assert.equal(drive('Western Digital', 'WD Red Plus NAS-Festplatte 4 TB SATA 6 Gb/s, 3,5", 24/7', 4000, '3.5"', 'HDD'), 'Western Digital 4TB 3.5" HDD WD Red Plus')
+  assert.equal(drive('Western Digital', '12TB WD Red Plus WD120EFGX Hard Disk Drive, 3.5", SATA III (6Gb/s), CMR', 12000, '3.5"', 'HDD'), 'Western Digital 12TB 3.5" HDD WD Red Plus WD120EFGX')
+  assert.equal(drive('Western Digital', 'WD Blue SA510 2,5”/7mm SATA SSD interner Speicher 1 TB (bis zu 560 MB/s', 1000, '2.5"'), 'Western Digital 1TB 2.5" SSD WD Blue SA510')
+  assert.equal(drive('Patriot', 'Patriot Burst Elite 1,92 TB, SSD schwarz, SATA 6 Gb/s, 2,5"', 1920, '2.5"'), 'Patriot 1.92TB 2.5" SSD Burst Elite')
+  assert.equal(drive('Western Digital', 'WD WD40EZRZ 8,9 cm (3,5 Zoll), SATA 6 Gb/s Desktop-Festplatte, 4 TB, Blau', 4000, '3.5"', 'HDD'), 'Western Digital 4TB 3.5" HDD WD WD40EZRZ')
+  assert.equal(drive('Seagate', 'SEAGATE 1000 GB Disk Drive', 1000, null, 'HDD'), 'Seagate 1TB HDD')
+  assert.equal(drive('Toshiba', '4TB Toshiba MQ04ABB400 Hard Disk Drive, 2.5", SATA III (6Gb/s)', 4000, '2.5"', 'HDD'), 'Toshiba 4TB 2.5" HDD MQ04ABB400')
+  assert.equal(drive('OWC', 'OWC Aura Pro 3 1 TB, SSD PCIe 3.1 x4, NVMe 1.3, M.2 2242', 1000, 'M.2-2242'), 'OWC 1TB M.2-2242 SSD Aura Pro 3')
+})
+
+test('"2.5-Inch" and a bracket left open leave nothing behind', () => {
+  assert.equal(partName('storage', 'Integral', 'Integral V Series 2 120GB SATA III 2.5-Inch Internal Solid State Drive (SSD)', { capacity: 120, type: 'SSD' }, {}), 'Integral 120GB SSD V Series 2')
+  assert.equal(partName('storage', 'Intel', 'Intel SSD 660P Series (2.0TB, m.2 80mm PCIe 3.0 X4, 3D2, Qlc)', { capacity: 2000, type: 'SSD' }, {}), 'Intel 2TB SSD 660P Series')
+})

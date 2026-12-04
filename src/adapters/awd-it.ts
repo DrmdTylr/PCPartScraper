@@ -1,6 +1,7 @@
 import { load } from 'cheerio'
+import { toGtin14 } from '../catalog/catalog.ts'
 import type { Shop } from '../shared/types.ts'
-import { nextPage, toPage } from './page.ts'
+import { nextPage, specRows, toPage, withSpecs } from './page.ts'
 
 const at = (path: string) => [`https://www.awd-it.co.uk/components/${path}.html`]
 
@@ -41,6 +42,15 @@ export const awdIt: Shop = {
     const next = isLastPage($('#toolbar-amount').first().text(), url) ? null
       : nextPage($('a[href*="?p="]').toArray().map((e) => $(e).attr('href')), url, 'p')
     return toPage(this, category, url, cards, { next })
+  },
+  parseProduct(html) {
+    const $ = load(html)
+    // The barcode under the price, else the page data's "c2c_gtin"; the maker's part number is in the page data too.
+    const ean = toGtin14($('.product-barcode .value').first().text().trim() || (html.match(/"c2c_gtin"\s*:\s*"(\d+)"/)?.[1] ?? ''))
+    const mpn = html.match(/"c2c_mpn"\s*:\s*"([^"]+)"/)?.[1]?.trim() ?? ''
+    // The Features tab's tables; its "SKU" row is the shop's own number.
+    const { SKU: _, ...specs } = specRows($, '#features')
+    return { ...(ean ? { ean } : {}), ...(/^[\w./#-]{4,40}$/.test(mpn) && /\d/.test(mpn) ? { mpn } : {}), ...withSpecs(specs) }
   },
 }
 
