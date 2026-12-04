@@ -7,10 +7,10 @@ import { formatTime, Notice } from './bits.tsx'
 
 type Props = {
   route: Route; theme: Theme; onTheme: (t: Theme) => void
-  onLock: () => void; builtAt: string; children: ReactNode
+  builtAt: string; children: ReactNode
 }
 
-export function Shell({ route, theme, onTheme, onLock, builtAt, children }: Props) {
+export function Shell({ route, theme, onTheme, builtAt, children }: Props) {
   const current = (on: boolean) => (on ? { 'aria-current': 'page' as const } : {})
   const category = route.page === 'category' || route.page === 'part' ? route.category : null
   const days = Math.floor((useNow() - Date.parse(builtAt)) / 86_400_000)
@@ -32,7 +32,6 @@ export function Shell({ route, theme, onTheme, onLock, builtAt, children }: Prop
               <option value="dark">Dark</option>
             </select>
           </label>
-          <button type="button" onClick={onLock}>Lock</button>
         </div>
       </header>
       <main id="main" tabIndex={-1}>

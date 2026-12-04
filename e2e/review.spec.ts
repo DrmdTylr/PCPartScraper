@@ -76,21 +76,6 @@ test('blocked storage still shows the site', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Biggest price drops' })).toBeVisible()
 })
 
-test('locking while a reload is pending stays locked', async ({ page }) => {
-  await open(page, '#/status')
-  let release = () => {}
-  const held = new Promise<void>((f) => { release = f })
-  await page.route(/manifest\.bin/, async (r) => { await held; await r.continue() })
-  await page.route(/index-cpu\.bin/, (r) => r.fulfill({ status: 404, contentType: 'text/plain', body: 'no' }))
-  await page.goto('#/c/cpu')
-  await page.waitForTimeout(200)
-  await page.getByRole('button', { name: 'Lock' }).click()
-  await expect(page.getByLabel('Unlock code')).toBeVisible()
-  release()
-  await page.waitForTimeout(400)
-  await expect(page.getByLabel('Unlock code')).toBeVisible()
-})
-
 test('phones can sort', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await open(page, '#/c/gpu')

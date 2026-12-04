@@ -22,7 +22,7 @@ async function open(page: Page, hash = '#/', base = '') {
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
 }
 
-test('unlock: bad, wrong and right codes, remembered, then locked', async ({ page }) => {
+test('unlock: bad, wrong and right codes, remembered', async ({ page }) => {
   await page.goto('')
   await page.getByLabel('Unlock code').fill('short')
   await page.keyboard.press('Enter')
@@ -35,10 +35,6 @@ test('unlock: bad, wrong and right codes, remembered, then locked', async ({ pag
   await expect(page.getByRole('heading', { name: 'Biggest price drops' })).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Biggest price drops' })).toBeVisible()
-  await page.getByRole('button', { name: 'Lock' }).click()
-  await expect(page.getByLabel('Unlock code')).toBeVisible()
-  await page.reload()
-  await expect(page.getByLabel('Unlock code')).toBeVisible()
 })
 
 test('drops: periods and order', async ({ page }) => {

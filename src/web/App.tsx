@@ -91,7 +91,7 @@ export function App() {
   const props: PageProps = { data: state.data, reload: () => void open(state.key) }
   const build = state.data.manifest.buildId
   return (
-    <Shell route={route} theme={theme} onTheme={setTheme} onLock={() => void lock()} builtAt={state.data.manifest.builtAt}>
+    <Shell route={route} theme={theme} onTheme={setTheme} builtAt={state.data.manifest.builtAt}>
       <Boundary key={build + route.page}>
       {route.page === 'drops' && <Drops key={build} {...props} />}
       {route.page === 'category' && <CategoryPage key={build + route.category} {...props} category={route.category} query={route.query} />}

@@ -7,7 +7,7 @@ export function Unlock({ problem, onUnlock }: { problem: string | undefined; onU
   return (
     <main className="unlock">
       <h1>Part prices</h1>
-      <p>Enter your unlock code. This browser remembers it until you lock the site.</p>
+      <p>Enter your unlock code. This browser remembers it.</p>
       {problem && <Notice title="Not unlocked" error><p>{problem}</p></Notice>}
       <form
         onSubmit={(e) => {
