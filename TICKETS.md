@@ -69,6 +69,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-147 The login screen no longer says "Check your email" when the Worker cannot send mail (no `RESEND_API_KEY`, T-128): the Worker answers `mail: false` for any address and makes no link, and the screen says to ask the owner for a login link. Checked with a test (586) and 7 browser tests; Worker deployed and site published 04 Dec. (04 Dec)
 - [x] T-145 Accounts are live: D1 database `part-prices` (Western Europe) with its tables, the Worker at https://part-prices.drmdtylr.workers.dev with its data key and a new admin token, `WORKER_URL`, `VITE_API_URL` and `ADMIN_TOKEN` in `.env`, the owner invited, and the site published with the login screen (6,189 products). Checked on the live Worker: the published page may call only the Worker, the Worker answers only the site's origin (another origin gets 403), a link logs in and gives the current data key, a used link is refused and log out ends the session. The owner's first login link is in `.env` as `LOGIN_LINK` (made 19:53 UTC; it works once, within 15 minutes). (04 Dec)
 - [x] T-120 Accounts and tracked lists: built and tested (T-121 to T-127) and live (T-145). (04 Dec)
 - [x] T-127 Drops page: "Only my tracked parts" (shown when logged in, remembered in the browser) limits the list to tracked parts and today's watch matches; tracked parts carry a Tracked badge there. Checked with a browser test. (04 Dec)

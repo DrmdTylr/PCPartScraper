@@ -180,7 +180,7 @@ export function App() {
 
   if (state.at === 'loading') return <p className="unlock" role="status">Loading</p>
   if (state.at === 'locked') return <Unlock problem={state.problem} onUnlock={unlock} />
-  if (state.at === 'login') return <Login problem={state.problem} note={state.note} onSend={(email) => call(null, '/login', 'POST', { email }).then(() => undefined)} />
+  if (state.at === 'login') return <Login problem={state.problem} note={state.note} onSend={(email) => call<{ mail?: boolean }>(null, '/login', 'POST', { email }).then((r) => r.mail !== false)} />
   if (state.at === 'failed') {
     return (
       <main>

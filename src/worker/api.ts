@@ -184,6 +184,7 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
   }
 
   if (path === '/login' && method === 'POST') {
+    const mailReady = Boolean(env.RESEND_API_KEY) || deps.send !== sendWithResend
     const email = normalEmail((await body(req)).email)
     const account = EMAIL.test(email)
       ? await db.prepare('SELECT id FROM account WHERE email = ? AND revoked_at IS NULL').bind(email).first<{ id: number }>() : null
@@ -191,9 +192,10 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
     if (account) {
       const recent = await db.prepare('SELECT count(*) AS n FROM login_link WHERE account_id = ? AND created_at > ?')
         .bind(account.id, new Date(now - 3_600_000).toISOString()).first<{ n: number }>()
-      if ((recent?.n ?? 0) < LINKS_PER_HOUR) await deps.send(email, await makeLink(env, account.id, now), env)
+      if ((recent?.n ?? 0) < LINKS_PER_HOUR && mailReady) await deps.send(email, await makeLink(env, account.id, now), env)
     }
-    return { sent: true }
+    // Says whether mail can be sent at all, the same for any address, so the screen can tell people to ask the owner.
+    return { sent: true, mail: mailReady }
   }
 
   if (path === '/session' && method === 'POST') {

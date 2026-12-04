@@ -162,3 +162,14 @@ test('the owner can make a login link without mail', async () => {
   assert.equal((await t.call('POST', '/session', { body: { token: link.split('#/login/')[1] } })).status, 200)
   assert.equal((await t.admin('link', { email: 'nobody@example.com' })).status, 404)
 })
+
+test('without a mail key no link is made, and the answer says mail is not set up, whoever asks', async () => {
+  const env: Env = { DB: sqliteD1(), SITE_URL: SITE, DATA_KEY: KEY, ADMIN_TOKEN: ADMIN }
+  const ask = async (email: string) => (await handle(new Request('https://api.example/login', {
+    method: 'POST', headers: { origin: 'https://owner.github.io' }, body: JSON.stringify({ email }),
+  }), env)).json()
+  await handle(new Request('https://api.example/admin/invite', { method: 'POST', headers: { authorization: `Bearer ${ADMIN}` }, body: JSON.stringify({ email: 'a@example.com' }) }), env)
+  assert.deepEqual(await ask('a@example.com'), { sent: true, mail: false })
+  assert.deepEqual(await ask('nobody@example.com'), { sent: true, mail: false })
+  assert.equal((await env.DB.prepare('SELECT count(*) AS n FROM login_link').first<{ n: number }>())!.n, 0)
+})
