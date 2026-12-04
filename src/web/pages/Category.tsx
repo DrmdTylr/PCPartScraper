@@ -128,11 +128,13 @@ function PartCard({ row, versions, category, data, now, unit, names }: Pick<Page
   const drop = bestDrop(row, '30d')?.pct ?? null
   const image = best?.image ?? p.offers.find((o) => o.image)?.image
   // Every card in a category shows the same specs; an unknown one reads N/A, so the cards line up.
-  const specs: [string, string | null][] = CARD_SPECS[category].flatMap((k): [string, string | null][] => {
+  const specs: [string, ReactNode | null][] = CARD_SPECS[category].flatMap((k): [string, ReactNode | null][] => {
     if (k === 'brand') return [['Manufacturer', p.brand || null]]
     const d = SPECS[category].find((x) => x.key === k)
     if (!d) return []
     const v = p.specs[k]
+    // The SPL tier is a round badge in the tier's colour, as on the filter's tiles.
+    if (k === 'splTier' && typeof v === 'string' && v) return [[d.label, <span className={`tier-badge tier-bg-${v}`}>{v}</span>]]
     return [[d.label, v !== null && v !== undefined && v !== '' ? show(v, d.unit) : null]]
   })
   if (unit) specs.push([unit, row.perUnit !== null ? formatEuro(row.perUnit) : null])

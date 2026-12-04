@@ -240,6 +240,10 @@ tbody tr:hover { background: var(--raised); }
 .card-specs.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .card-specs dt { color: var(--muted); font-size: var(--f13); }
 .card-specs dd { margin: 0; overflow-wrap: anywhere; }
+/* Dark text on every tier but F, where white reads better on the deep red. */
+.tier-badge { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; font-weight: 800; font-size: var(--f13); color: #111; }
+.tier-bg-A { background: #2e9d4f; } .tier-bg-B { background: #7cb342; } .tier-bg-C { background: #c9a227; }
+.tier-bg-D { background: #e68a00; } .tier-bg-E { background: #e5532d; } .tier-bg-F { background: #c62828; color: #fff; }
 /* Graph paper: thin grey lines on a plain ground. */
 .spark-box { padding: var(--sp2); border: 1px solid var(--line); border-radius: var(--radius); background-color: var(--panel);
   background-image: linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px);
