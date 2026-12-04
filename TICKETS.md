@@ -53,8 +53,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
-- [x] T-115 SPL badge is a fixed 28px circle for every rating (A+ to F), the rating centred in it. Checked with zoomed screenshots, measured sizes and 42 browser tests. Not yet published. (04 Dec)
-- [x] T-114 SPL badge on PSU cards and part pages keeps the sheet's sub-tier (A+, B-); the SPL filter stays A to F, each letter holding its + and - (rows that fit but differ only in sub-tier give the plain letter). Checked with a screenshot, the type check, 548 tests and 42 browser tests. Not yet published. (04 Dec)
+- [x] T-115 SPL badge is a fixed 28px circle for every rating (A+ to F), the rating centred in it. Checked with zoomed screenshots, measured sizes and 42 browser tests. Published 04 Dec. (04 Dec)
+- [x] T-114 SPL badge on PSU cards and part pages keeps the sheet's sub-tier (A+, B-); the SPL filter stays A to F, each letter holding its + and - (rows that fit but differ only in sub-tier give the plain letter). Checked with a screenshot, the type check, 548 tests and 42 browser tests. Published 04 Dec. (04 Dec)
 - [x] T-113 PSU cards: SPL tier comes before Efficiency, shown as a round badge filled with the tier's colour from the filter tiles (white letter on F). Checked with screenshots in both themes, the type check and 42 browser tests. Published 04 Dec. (04 Dec)
 - [x] T-112 PSU filters: SPL Tier List sits right under Wattage; PSU cards show the SPL tier after Efficiency (N/A when the list does not name the supply). Checked with the type check, 547 tests and 42 browser tests. Published 04 Dec. (04 Dec)
 - [x] T-111 Price graph tooltip lists shops highest price first (shops with no price last), each shop name in its line's colour. Checked with the type check and 42 browser tests. Published 04 Dec. (04 Dec)
