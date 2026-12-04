@@ -2,6 +2,9 @@
 // A tracked part is posted when a current, in-stock shop price falls more than 5% in 24 hours (the Drops page's rule),
 // or when a shop's price goes to or below the item's target. A watch is posted only when a match goes under its target:
 // a broad filter would otherwise post most of a category.
+// Builds (T-142): their parts count as tracked parts for the drop alerts, and a build is posted when its total falls more
+// than 5% below the total of the last post about it (or the total when it was first seen), naming the parts that got
+// cheaper and where, and when its total goes to or below its target. Each fall or crossing is posted once.
 import { drops, isStale } from '../derive/prices.ts'
 import type { Product } from '../derive/products.ts'
 import { toIndex, type Manifest } from '../publish/bundle.ts'
@@ -9,7 +12,7 @@ import type { Category } from '../shared/types.ts'
 import { applyFilters, parseQuery } from '../web/facets.ts'
 import { FILTERS } from '../web/filters/defs.ts'
 import { priceOf, toRows } from '../web/rows.ts'
-import type { AdminAccount, Item } from '../worker/api.ts'
+import type { AdminAccount, Build, BuildItem, Item } from '../worker/api.ts'
 import { postEmbeds, safe } from './alerts.ts'
 import type { Store } from './store.ts'
 
@@ -57,8 +60,10 @@ export function listAlerts(products: Product[], account: AdminAccount, prices: P
     }
   }
 
-  for (const item of items.filter((i) => i.kind === 'part')) {
-    const p = byId.get(item.partId!)
+  // Parts in builds are tracked parts too; a part both tracked and in a build is posted once.
+  const tracked = new Set([...items.flatMap((i) => (i.kind === 'part' ? [i.partId!] : [])), ...(account.builds ?? []).flatMap((b) => b.items.map((i) => i.partId))])
+  for (const id of tracked) {
+    const p = byId.get(id)
     if (!p) continue
     for (const o of p.offers) {
       const d = isStale(o, now) || o.inStock === false ? null : drops(o, now)['24h']
@@ -66,8 +71,12 @@ export function listAlerts(products: Product[], account: AdminAccount, prices: P
         add({ key: `list:d:${account.id}:${o.shop}:${o.sku}`, value: String(d.to), text: `**${safe(p.name)}** is down ${d.pct}% at ${safe(names.get(o.shop) ?? o.shop)}: ${new Intl.NumberFormat('en-IE', { style: 'currency', currency: o.currency }).format(d.from / 100)} → ${new Intl.NumberFormat('en-IE', { style: 'currency', currency: o.currency }).format(d.to / 100)}\n<${o.url}> · [history](<${link(p)}>)` })
       }
     }
-    targetAlerts(item, p)
   }
+  for (const item of items.filter((i) => i.kind === 'part')) {
+    const p = byId.get(item.partId!)
+    if (p) targetAlerts(item, p)
+  }
+  for (const build of account.builds ?? []) out.push(...buildAlerts(build, account.id, byId, prices, names, `${site}#/b/${build.id}`, now, last))
 
   const watches = items.filter((i) => i.kind === 'watch' && i.target !== null)
   const rowsBy = new Map<Category, ReturnType<typeof toRows>>()
@@ -84,6 +93,53 @@ export function listAlerts(products: Product[], account: AdminAccount, prices: P
       if (p) targetAlerts(item, p)
     }
   }
+  return out
+}
+
+/** One part of a build, priced as the build page prices it: the cheapest current in-stock offer, or its pinned shop's. */
+function partPrice(p: Product, item: BuildItem, prices: Prices, now: number): { each: number; shop: string } | null {
+  let out: { each: number; shop: string } | null = null
+  for (const o of p.offers) {
+    if ((item.shop && o.shop !== item.shop) || o.price === null || o.inStock !== true || isStale(o, now)) continue
+    const eur = priceOf(o, prices as Manifest)
+    if (eur !== null && (!out || eur < out.each)) out = { each: eur, shop: o.shop }
+  }
+  return out
+}
+
+/**
+ * A build's alerts. Its last posted state is kept as "total~parts~prices": a change of parts, quantities or pinned shops
+ * (the parts signature) starts again from the new total without a post, so adding a part is never taken for a fall. A
+ * build with a part that has no price has no total: nothing is posted or changed for it.
+ */
+export function buildAlerts(build: Build, accountId: number, byId: Map<string, Product>, prices: Prices, names: Map<string, string>,
+  link: string, now: number, last: (key: string) => { value: string; at: number }): ListAlert[] {
+  if (!build.items.length) return []
+  const priced = build.items.map((item) => {
+    const p = byId.get(item.partId)
+    return { item, p, price: p ? partPrice(p, item, prices, now) : null }
+  })
+  if (priced.some((x) => !x.price)) return []
+  const total = priced.reduce((sum, x) => sum + x.price!.each * x.item.quantity, 0)
+  const parts = build.items.map((i) => `${i.id}x${i.quantity}@${i.shop ?? ''}`).join(',')
+  const value = `${total}~${parts}~${priced.map((x) => `${x.item.id}:${x.price!.each}`).join(',')}`
+  const out: ListAlert[] = []
+  const key = `build:f:${accountId}:${build.id}`
+  const [was = '', wasParts = '', wasPrices = ''] = last(key).value.split('~')
+  const before = Number(was)
+  if (!was || wasParts !== parts) out.push({ key, value, text: '' })
+  else if (total < before * (1 - MIN_PCT / 100)) {
+    const then = new Map(wasPrices.split(',').map((s) => s.split(':')).map(([id, each]) => [Number(id), Number(each)]))
+    const cheaper = priced.filter((x) => x.price!.each < (then.get(x.item.id) ?? Infinity))
+      .map((x) => `• ${safe(x.p!.name)}: ${euro(then.get(x.item.id)!)} → ${euro(x.price!.each)} at ${safe(names.get(x.price!.shop) ?? x.price!.shop)}`)
+    const pct = Math.round(((before - total) / before) * 1000) / 10
+    out.push({ key, value, text: [`**${safe(build.name)}** is down ${pct}%: ${euro(before)} → ${euro(total)}`, ...cheaper, `[open the build](<${link}>)`].join('\n') })
+  }
+  const targetKey = `build:t:${accountId}:${build.id}`
+  const below = build.target !== null && total <= build.target
+  if (below && last(targetKey).value !== 'below') {
+    out.push({ key: targetKey, value: 'below', text: `**${safe(build.name)}** is ${euro(total)}, under your target of ${euro(build.target!)}\n[open the build](<${link}>)` })
+  } else if (!below && last(targetKey).value === 'below') out.push({ key: targetKey, value: '', text: '' })
   return out
 }
 

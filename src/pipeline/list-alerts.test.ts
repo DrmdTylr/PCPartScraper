@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import type { Product } from '../derive/products.ts'
-import type { AdminAccount, Item } from '../worker/api.ts'
+import type { AdminAccount, Build, Item } from '../worker/api.ts'
 import { listAlerts, sendListAlerts } from './list-alerts.ts'
 import { openStore } from './store.ts'
 
@@ -111,4 +111,73 @@ test('a broken webhook is logged and the next person is still told', async () =>
     prices, SITE, { store, now: NOW, fetch: fetchFn, log: (l) => log.push(l) })
   assert.equal(told, 1)
   assert.match(log[0]!, /account 1 not sent: Discord answered 404/)
+})
+
+// Builds (T-142).
+const builder = (builds: AdminAccount['builds'], items: Item[] = []): AdminAccount => ({ ...account(items), builds })
+/** The product as last seen an hour before the run at t, so it is current then. */
+const seenAt = (p: Product, t: number): Product => ({ ...p, offers: p.offers.map((o) => ({ ...o, lastSeen: new Date(t - HOUR).toISOString() })) })
+const inBuild = (id: number, partId: string, o: { quantity?: number; shop?: string | null } = {}) =>
+  ({ id, category: 'ram', partId, label: partId, quantity: o.quantity ?? 1, shop: o.shop ?? null })
+
+test('a build is posted when its total falls more than 5% since the last post, naming the parts that got cheaper', async () => {
+  const store = openStore(':memory:')
+  const { posts, fetchFn } = poster()
+  const build = { id: 3, name: 'Gaming PC', target: null, items: [inBuild(1, 'a', { quantity: 2 }), inBuild(2, 'b')] }
+  const send = (a: number, b: number, at: number) =>
+    sendListAlerts([seenAt(product('a', [[200, a]]), at), seenAt(product('b', [[200, b]]), at)], [builder([build])], prices, SITE, { store, now: at, fetch: fetchFn })
+  // First seen: the total is kept, nothing is posted.
+  await send(10000, 20000, NOW)
+  assert.deepEqual(posts, [])
+  // Down 4.9%: not yet.
+  await send(9000, 20000, NOW + HOUR)
+  assert.deepEqual(posts, [])
+  await send(8000, 20000, NOW + 2 * HOUR)
+  assert.equal(posts.length, 1)
+  assert.match(posts[0]!, /^\*\*Gaming PC\*\* is down 10%: €400\.00 → €360\.00/)
+  assert.match(posts[0]!, /Kit a: €100\.00 → €80\.00 at Ash Parts/)
+  assert.doesNotMatch(posts[0]!, /Kit b/)
+  assert.match(posts[0]!, /\[open the build\]\(<https:\/\/me\.github\.io\/x\/#\/b\/3>\)/)
+  // The same total again is not posted again; only a further fall from it is.
+  await send(8000, 20000, NOW + 80 * HOUR)
+  assert.equal(posts.length, 1)
+  await send(8000, 18000, NOW + 81 * HOUR)
+  assert.equal(posts.length, 2)
+})
+
+test('a build is posted when it crosses below its target, once; changing its parts is not a fall', async () => {
+  const store = openStore(':memory:')
+  const { posts, fetchFn } = poster()
+  let build: Build = { id: 4, name: 'NAS', target: 30000, items: [inBuild(1, 'a')] }
+  const send = (a: number, at: number, extra: Product[] = []) =>
+    sendListAlerts([product('a', [[200, a]]), ...extra].map((p) => seenAt(p, at)), [builder([build])], prices, SITE, { store, now: at, fetch: fetchFn })
+  await send(31000, NOW)
+  await send(30000, NOW + HOUR)
+  assert.equal(posts.length, 1)
+  assert.match(posts[0]!, /NAS\*\* is €300\.00, under your target of €300\.00/)
+  await send(30000, NOW + 100 * HOUR)
+  assert.equal(posts.length, 1)
+  // Back over, and under again: posted again.
+  await send(32000, NOW + 101 * HOUR)
+  await send(29000, NOW + 102 * HOUR)
+  // Under the target again, and 6.5% under the total first seen: both are posted.
+  assert.equal(posts.length, 3)
+  assert.match(posts.at(-1)!, /under your target/)
+  assert.ok(posts.at(-2)!.startsWith('**NAS** is down 6.5%: €310.00 → €290.00'))
+  // A part taken out is not a fall in the total.
+  build = { ...build, target: null, items: [inBuild(1, 'a'), inBuild(2, 'b')] }
+  await send(29000, NOW + 103 * HOUR, [product('b', [[200, 50000]])])
+  build = { ...build, items: [inBuild(1, 'a')] }
+  await send(29000, NOW + 104 * HOUR)
+  assert.equal(posts.length, 3)
+})
+
+test('build parts are tracked parts: a fall is posted once, though the part is in a list and a build', () => {
+  const store = openStore(':memory:')
+  const fall = product('a', [[48, 10000], [10, 9000]])
+  const alerts = listAlerts([fall], builder([{ id: 5, name: 'B', target: null, items: [inBuild(1, 'a')] }], [part(1, 'a')]), prices, SITE, NOW, store)
+  assert.equal(alerts.filter((a) => a.text.includes('is down 10% at Ash Parts')).length, 1)
+  // A build with a part that has no price has no total: nothing about it.
+  const none = listAlerts([product('gone', [[48, 10000]], { inStock: false })], builder([{ id: 6, name: 'C', target: 1, items: [inBuild(1, 'gone')] }]), prices, SITE, NOW, store)
+  assert.deepEqual(none, [])
 })
