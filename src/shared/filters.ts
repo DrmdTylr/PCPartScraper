@@ -631,36 +631,36 @@ const PSU: FilterSet[] = [
 
 /** Spellings shops use for makers of coolers and cases. */
 const SHARED_MAKERS: Record<string, Brand> = {
-  ASUS: brand('ASUS', /\basus\b|\brog\b|\btuf gaming\b/), 'be quiet!': brand('be quiet!', /be ?quiet/), Gigabyte: brand('Gigabyte', /gigabyte|aorus/),
+  ASUS: brand('ASUS', /\basus\b|\brog\b|\btuf gaming\b|^prime ap\d/), 'be quiet!': brand('be quiet!', /be ?quiet/), Gigabyte: brand('Gigabyte', /gigabyte|aorus/),
   'ID-COOLING': brand('ID-COOLING', /\bid[ -]?cooling\b/), 'In Win': brand('In Win', /\bin[ -]?win\b/), 'FSP Group': brand('FSP Group', /\bfsp(?![a-z])/),
   Silverstone: brand('Silverstone', /silver ?stone/), 'G.SKILL': brand('G.SKILL', /g\.? ?skill/), darkFlash: brand('darkFlash', /dark ?flash/),
   'Gelid Solutions': brand('Gelid Solutions', /\bgelid\b/), 'Iceberg Thermal': brand('Iceberg Thermal', /\biceberg\b/), EK: brand('EK', /\bek(?:-|\s?water)|\bekwb\b|^ek\b/),
   'Formula V Line': brand('Formula V Line', /formula ?v\b/), 'DAN Cases': brand('DAN Cases', /\bdan[ -]?cases?\b|\bdan a4\b/), DeepCool: brand('DeepCool', /deep ?cool/),
-  Alpenföhn: brand('Alpenföhn', /alpenf(ö|oe)hn/), 'Lian Li': brand('Lian Li', /lian[ -]?li\b/), 'Cooler Master': brand('Cooler Master', /cooler ?master/),
+  Alpenföhn: brand('Alpenföhn', /alpenf(ö|oe)hn/), 'Lian Li': brand('Lian Li', /lian[ -]?li\b|\blancool\b/), 'Cooler Master': brand('Cooler Master', /cooler ?master/),
+  Thermalright: brand('Thermalright', /thermalright|^tr(?:-trofeo)?\b/), 'Fractal Design': brand('Fractal Design', /\bfractal\b/),
+  MSI: brand('MSI', /\bmsi\b|^m[ap]g\b/), 'Thermal Grizzly': brand('Thermal Grizzly', /thermal ?grizzly/),
   // Common words that are also makers count only at the start of a name.
   Ultra: brand('Ultra', /^ultra\b/), Apex: brand('Apex', /^apex\b/), Tempest: brand('Tempest', /^tempest\b/), Genesis: brand('Genesis', /^genesis\b/),
   Armoury: brand('Armoury', /^armoury\b/), Valkyrie: brand('Valkyrie', /^valkyrie\b/), HEC: brand('HEC', /^hec\b/), CiT: brand('CiT', /^cit\b/),
 }
-/** Makers of CPU coolers in the catalogue, with its two spellings of one maker merged; any other maker is misc. */
-const COOLER_MAKERS: Brand[] = ['ABKONCORE', 'ADATA', 'Aerocool', 'aigo', 'Akasa', 'Alpenföhn', 'Alphacool', 'Antec', 'APNX', 'AQIRYS',
-  'ARCTIC', 'ARESGAME', 'ASRock', 'ASUS', 'Azza', 'be quiet!', 'BitFenix', 'Cooler Master', 'Corsair', 'Cougar', 'CRYORIG', 'darkFlash', 'DeepCool',
-  'Dracaena', 'Dynatron', 'EK', 'ENDORFY', 'Enermax', 'EVGA', 'Formula V Line', 'Fractal Design', 'FSP Group', 'GAMDIAS', 'GameMax', 'Gelid Solutions',
-  'Geometric Future', 'Gigabyte', 'HYTE', 'Iceberg Thermal', 'IceGiant', 'ID-COOLING', 'In Win', 'Inter-Tech', 'iTek', 'Jonsbo', 'KOLINK',
-  'LC-Power', 'Lian Li', 'Mars Gaming', 'Montech', 'MSI', 'Noctua', 'NoFan', 'Noua', 'NZXT', 'Ocypus', 'PC Cooler', 'Phanteks', 'RAIJINTEK',
-  'Razer', 'Rosewill', 'SAMA', 'Sapphire', 'Scythe', 'SilentiumPC', 'Silverstone', 'TCOMAS', 'TEAMGROUP', 'Tempest', 'Thermalright', 'Thermaltake',
-  'TRYX', 'upHere', 'Valkyrie', 'Vetroo', 'Xigmatek', 'Xilence', 'Yeston', 'YEYIAN', 'Zalman'].map((b) => SHARED_MAKERS[b] ?? brand(b))
-/** Makers of cases in the catalogue, with its two spellings of one maker merged; any other maker is misc. */
-const CASE_MAKERS: Brand[] = ['1STPLAYER', 'ABKONCORE', 'ABYSS-TR', 'Acer', 'ADATA', 'Aerocool', 'aigo', 'AMANSON', 'Anidees', 'Antec', 'Apevia',
-  'Apex', 'APNX', 'AQIRYS', 'ARCTIC', 'Armoury', 'ASIAHORSE', 'ASUS', 'Athenatech', 'AvP', 'Azza', 'be quiet!', 'BGears', 'BitFenix', 'Chieftec',
-  'CiT', 'Cooler Master', 'Cooltek', 'Corsair', 'Cougar', 'CyberPowerPC', 'DAN Cases', 'darkFlash', 'DARKROCK', 'DeepCool', 'DIYPC', 'eBlaztr',
-  'Empire Gaming', 'ENDORFY', 'Enermax', 'EVGA', 'EVOLVEO', 'FOIFKIN', 'FormD', 'Formula V Line', 'Foxconn', 'Fractal Design', 'Frontier Technology',
-  'FSP Group', 'G.SKILL', 'GALAX', 'GAMDIAS', 'GameMax', 'Genesis', 'Geometric Future', 'Gigabyte', 'Golden Field', 'HAVN', 'HEC', 'HG Computers',
-  'HP', 'HYTE', 'iBUYPOWER', 'Inter-Tech', 'In Win', 'iStarUSA', 'iTek', 'Jonsbo', 'JOYJOM', 'KEDIERS', 'KOLINK', 'KRUX', 'Lazer3D', 'LC-Power',
-  'Lian Li', 'Linkworld', 'Logisys', 'MagniumGear', 'Maingear', 'Mars Gaming', 'Montech', 'MOROVOL', 'MSI', 'MUSETEX', 'Nanoxia', 'NCASE',
-  'nMEDIAPC', 'Noua', 'NOX', 'NZXT', 'Ocelot', 'OCPC', 'Ocypus', 'Okinos', 'PC Cooler', 'Phanteks', 'PrimoChill', 'Raidmax', 'RAIJINTEK', 'Razer',
-  'RIOTORO', 'Rosewill', 'SaharaGaming', 'SAMA', 'SeaSonic', 'Segotep', 'Sentey', 'SHARKOON', 'SilentiumPC', 'Silverstone', 'SSUPD', 'Streacom',
-  'Supermicro', 'Svive', 'Tecware', 'teenage engineering', 'Tempest', 'TGDGAMER', 'Thermaltake', 'Topower', 'TRYX', 'Ultra', 'UNYKAch', 'Vetroo',
-  'Xigmatek', 'Xilence', 'Xion', 'YEYIAN', 'Zalman', 'ZZEW'].map((b) => SHARED_MAKERS[b] ?? brand(b))
+/**
+ * The owner's list of cooler makers (05 Dec: established makers only); a cooler from any other maker is left out
+ * (derive/products.ts). Amazon writes Thermalright as "TR" and its Trofeo line as "TR-Trofeo".
+ */
+const COOLER_MAKERS: Brand[] = ['Akasa', 'Alpenföhn', 'Alphacool', 'Antec', 'ARCTIC', 'ASRock', 'ASUS', 'be quiet!', 'Cooler Master', 'Corsair',
+  'Cougar', 'CRYORIG', 'DeepCool', 'EK', 'ENDORFY', 'Enermax', 'EVGA', 'Fractal Design', 'FSP Group', 'Gelid Solutions', 'Geometric Future',
+  'Gigabyte', 'HYTE', 'Iceberg Thermal', 'ID-COOLING', 'In Win', 'Jonsbo', 'Lian Li', 'Montech', 'MSI', 'Noctua', 'NZXT', 'Phanteks', 'Razer',
+  'Scythe', 'SHARKOON', 'SilentiumPC', 'Silverstone', 'Thermal Grizzly', 'Thermalright', 'Thermaltake', 'TRYX', 'Valkyrie', 'Zalman',
+].map((b) => SHARED_MAKERS[b] ?? brand(b))
+/**
+ * The owner's list of case makers (05 Dec: established makers only); a case from any other maker is left out
+ * (derive/products.ts). Shops name some cases by line alone: LANCOOL is Lian Li's, MAG and MPG MSI's, Prime ASUS's.
+ */
+const CASE_MAKERS: Brand[] = ['Alphacool', 'Antec', 'ARCTIC', 'ASUS', 'be quiet!', 'Cooler Master', 'Corsair', 'Cougar', 'DAN Cases', 'DeepCool',
+  'ENDORFY', 'EVGA', 'FormD', 'Fractal Design', 'FSP Group', 'Geometric Future', 'Gigabyte', 'HAVN', 'HYTE', 'In Win', 'Jonsbo', 'Lian Li', 'Montech',
+  'MSI', 'Nanoxia', 'NCASE', 'NZXT', 'Phanteks', 'Razer', 'SeaSonic', 'SHARKOON', 'Silverstone', 'SSUPD', 'Streacom', 'Thermal Grizzly',
+  'Thermalright', 'Thermaltake', 'TRYX', 'Zalman',
+].map((b) => SHARED_MAKERS[b] ?? brand(b))
 /** A part's colours from the catalogue, else its titles; RGB when it has lighting. */
 const colours = (label: string, help: string): ChoiceSet => ({
   key: 'colour', label, options: COLOURS, display: 'swatches', tiles: 4, help,

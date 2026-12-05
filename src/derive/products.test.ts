@@ -86,6 +86,18 @@ test('drives from makers not on the list are left out; ranges and typos are read
   const [kioxia] = build([drive('KIOXIA BG4 256GB SSD Internal NVMe PCIe M.2 22330 M.2 NVMe PCIe 3.0 x4', 'd')])
   assert.deepEqual([kioxia?.filters.formFactor, kioxia?.filters.misc], [['M.2-2230'], undefined])
 })
+test('coolers and cases from makers not on the list are left out; lines and short names find the maker', () => {
+  const part = (category: 'cooler' | 'case', title: string, sku: string) => listing({ category, title, sku })
+  assert.equal(build([
+    part('cooler', 'Xilence M705D, CPU-Kühler schwarz, 120 mm', 'a'), part('cooler', 'Gamma A40 BK CPU Kühler,133mm Kompakter Tower CPU Cooler Luftkühler', 'b'),
+    part('case', 'CiT Galaxy Black Micro ATX Gaming Case with Tempered Glass', 'c'), part('case', 'H3 ATX PC Case - Pre-Installed with 3 ARGB Fans - Compact Mid-Tower Gaming PC Case', 'd'),
+  ]).length, 0)
+  const kept = build([
+    part('cooler', 'TR AssassinX120 SE ARGB CPU-Luftkühler, 4 Heatpipes', 'e'), part('case', 'Fractal Meshify 2 Compact, Black, Mid Tower Chassis', 'f'),
+    part('case', 'LANCOOL 217 Infinity - White', 'g'), part('case', 'MPG VELOX 300R AIRFLOW PZ WHITE - Mid-tower Gaming PC Case', 'h'),
+  ])
+  assert.deepEqual(kept.map((p) => p.brand).sort(), ['Fractal Design', 'Lian Li', 'MSI', 'Thermalright'])
+})
 test('out of scope titles are kept when the catalogue identifies them', () => {
   assert.equal(build([listing({ title: 'Corsair RM850x', mpn: 'CP9020200' })]).length, 1)
 })
