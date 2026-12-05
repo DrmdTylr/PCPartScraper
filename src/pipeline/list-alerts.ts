@@ -1,6 +1,6 @@
 // Alerts for each person's tracked parts and watches (T-126), posted to their own Discord webhook.
-// A tracked part is posted when a current, in-stock shop price falls more than 5% in 24 hours (the Drops page's rule),
-// or when a shop's price goes to or below the item's target. A watch is posted only when a match goes under its target:
+// A tracked part is posted when a current, in-stock shop price falls 10% or more in 24 hours (owner, 05 Dec: the shared
+// drop channels' rule), or when a shop's price goes to or below the item's target. A watch is posted only when a match goes under its target:
 // a broad filter would otherwise post most of a category.
 // Builds (T-142): their parts count as tracked parts for the drop alerts, and a build is posted when its total falls more
 // than 5% below the total of the last post about it (or the total when it was first seen), naming the parts that got
@@ -16,7 +16,10 @@ import type { AdminAccount, Build, BuildItem, Item } from '../worker/api.ts'
 import { postEmbeds, safe } from './alerts.ts'
 import type { Store } from './store.ts'
 
-const MIN_PCT = 5
+/** A tracked part's fall in 24 hours that is posted: this much or more. */
+const PART_PCT = 10
+/** A build's total must fall more than this since the last post about it. */
+const BUILD_PCT = 5
 const REPEAT_HOURS = 72
 /** Personal alerts are one colour, apart from the shared channels' part colours. */
 const COLOUR = 0xf43f5e
@@ -67,7 +70,7 @@ export function listAlerts(products: Product[], account: AdminAccount, prices: P
     if (!p) continue
     for (const o of p.offers) {
       const d = isStale(o, now) || o.inStock === false ? null : drops(o, now)['24h']
-      if (d && d.pct > MIN_PCT) {
+      if (d && d.pct >= PART_PCT) {
         add({ key: `list:d:${account.id}:${o.shop}:${o.sku}`, value: String(d.to), text: `**${safe(p.name)}** is down ${d.pct}% at ${safe(names.get(o.shop) ?? o.shop)}: ${new Intl.NumberFormat('en-IE', { style: 'currency', currency: o.currency }).format(d.from / 100)} → ${new Intl.NumberFormat('en-IE', { style: 'currency', currency: o.currency }).format(d.to / 100)}\n<${o.url}> · [history](<${link(p)}>)` })
       }
     }
@@ -128,7 +131,7 @@ export function buildAlerts(build: Build, accountId: number, byId: Map<string, P
   const [was = '', wasParts = '', wasPrices = ''] = last(key).value.split('~')
   const before = Number(was)
   if (!was || wasParts !== parts) out.push({ key, value, text: '' })
-  else if (total < before * (1 - MIN_PCT / 100)) {
+  else if (total < before * (1 - BUILD_PCT / 100)) {
     const then = new Map(wasPrices.split(',').map((s) => s.split(':')).map(([id, each]) => [Number(id), Number(each)]))
     const cheaper = priced.filter((x) => x.price!.each < (then.get(x.item.id) ?? Infinity))
       .map((x) => `• ${safe(x.p!.name)}: ${euro(then.get(x.item.id)!)} → ${euro(x.price!.each)} at ${safe(names.get(x.price!.shop) ?? x.price!.shop)}`)

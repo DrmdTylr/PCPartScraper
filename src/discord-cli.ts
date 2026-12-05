@@ -45,7 +45,7 @@ const LAYOUT: Group[] = [
       '- Drops of **25% or more** go to {#big-deals} as well as to their part channel.',
       '- Prices are checked about every 6 hours, so a deal may already be gone. Check the shop before you buy.',
       '',
-      '**Your own alerts** (get a channel in {#get-alerts}, see {#welcome}): you are told when a tracked part falls more than 5% in a day, goes under your target, or when a build gets cheaper.',
+      '**Your own alerts** (get a channel in {#get-alerts}, see {#welcome}): you are told when a tracked part falls 10% or more in a day, goes under your target, or when the total of a build falls more than 5% or goes under its target.',
     ].join('\n') },
     { name: 'get-alerts', kind: 'chat', topic: 'Send: new user alert for <site username>', post: [
       'Send `new user alert for <site username>` here to get your own alerts channel, for example `new user alert for sam`.',

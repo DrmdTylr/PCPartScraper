@@ -35,7 +35,7 @@ function poster() {
   return { posts, fetchFn }
 }
 
-test('a tracked part falling more than 5% in a day is posted once, and again only when it falls further', async () => {
+test('a tracked part falling 10% or more in a day is posted once, and again only when it falls further', async () => {
   const store = openStore(':memory:')
   const { posts, fetchFn } = poster()
   const send = (p: Product, at = NOW) => sendListAlerts([p], [account([part(1, 'a')])], prices, SITE, { store, now: at, fetch: fetchFn })
@@ -48,10 +48,10 @@ test('a tracked part falling more than 5% in a day is posted once, and again onl
   assert.equal(posts.length, 2)
 })
 
-test('5% or less, out of stock, or old prices are not posted', () => {
+test('under 10%, out of stock, or old prices are not posted', () => {
   const store = openStore(':memory:')
   const alerts = listAlerts([
-    product('small', [[48, 10000], [10, 9500]]),
+    product('small', [[48, 10000], [10, 9100]]),
     product('gone', [[48, 10000], [10, 8000]], { inStock: false }),
   ], account([part(1, 'small'), part(2, 'gone')]), prices, SITE, NOW, store)
   assert.deepEqual(alerts, [])

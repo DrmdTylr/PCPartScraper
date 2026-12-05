@@ -86,7 +86,7 @@ new key keeps out only old copies; a removed person could sign up again under a 
 Each scheduled run reads every account's lists through the Worker (`WORKER_URL`, `ADMIN_TOKEN`) and posts to that
 person's webhook:
 
-- a tracked part whose in-stock price at a shop fell more than 5% in 24 hours (the Drops page rule);
+- a tracked part whose in-stock price at a shop fell 10% or more in 24 hours (the drop channels' rule);
 - a tracked part, or a watch's match, at or under the item's target price at a shop;
 - a build whose total fell more than 5% since the last post about it (or since it was first seen), with the parts that
   got cheaper and where, or went to or below its target total. Parts in builds also count as tracked parts.
