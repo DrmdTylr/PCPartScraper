@@ -42,7 +42,7 @@ channels and webhooks with a bot. The Worker also uses the bot, once a minute, t
 
    It also prints an invite link. Running it again is safe: it makes only what is missing and puts the permissions back.
 4. **People get their own channel themselves** in #get-alerts (T-159), as #welcome explains: they sign up on the
-   site, join the server, and send `new user alert for <site username>, <Discord name>`. Within a minute the
+   site, join the server, and send `new user alert for <site username>`. Within a minute the
    Worker's cron makes `#alerts-<username>`, sets its webhook on their account, and answers with ✅ (or ❌ and what to
    fix). An account that already has a webhook is not moved, so one member cannot take another's alerts. This needs
    **Message Content Intent** on, on the Bot page (otherwise the bot sees no text), and the bot token as a Worker

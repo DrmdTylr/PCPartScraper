@@ -58,14 +58,16 @@ const msg = (id: string, content: string, o: Partial<Message> = {}): Message =>
   ({ id, content, author: { id: SAM, username: 'sam_builds', global_name: 'Sam' }, ...o })
 
 test('the request is read the way the welcome message shows it', () => {
-  assert.deepEqual(SIGNUP.exec('new user alert for sam, sam_builds')?.slice(1), ['sam', 'sam_builds'])
-  assert.deepEqual(SIGNUP.exec('  New User Alert for Sam ,@sam_builds ')?.slice(1), ['Sam', 'sam_builds'])
-  assert.equal(SIGNUP.exec('new user alert for sam'), null)
-  assert.equal(SIGNUP.exec('new user alert for sam, sam builds'), null)
+  assert.equal(SIGNUP.exec('new user alert for sam')?.[1], 'sam')
+  assert.equal(SIGNUP.exec('  New User Alert for Sam ')?.[1], 'Sam')
+  // The first version's form, with the Discord name, still works.
+  assert.equal(SIGNUP.exec('new user alert for sam, sam_builds')?.[1], 'sam')
+  assert.equal(SIGNUP.exec('new user alert for'), null)
+  assert.equal(SIGNUP.exec('new user alert for sam smith'), null)
 })
 
 test('a request makes the private channel, sets the webhook on the account, and answers ✅', async () => {
-  const t = await setup([msg('50', 'new user alert for sam, sam_builds')])
+  const t = await setup([msg('50', 'new user alert for sam')])
   assert.equal(t.n, 1)
   assert.equal(t.hook, 'https://discord.com/api/webhooks/900000000000000000/tok-tok-tok-tok-tok-tok-tok')
   const made = t.calls.find((c) => c.method === 'POST' && c.path === `/guilds/${GUILD}/channels`)!.body
@@ -74,27 +76,26 @@ test('a request makes the private channel, sets the webhook on the account, and 
   // Hidden from everyone, seen by the bot and by Sam.
   assert.deepEqual(made.permission_overwrites.map((o: { id: string }) => o.id), [GUILD, BOT, SAM])
   assert.equal(made.permission_overwrites[0].deny, String(1n << 10n))
-  assert.match(t.replies[0]!, /^Done: <#\d+> is \*\*Sam\*\*'s alerts channel/)
+  assert.match(t.replies[0]!, /^Done: <#\d+> is your alerts channel for \*\*Sam\*\*/)
   assert.deepEqual(t.reactions, ['✅'])
 })
 
-test('another member can be named by their Discord name', async () => {
-  const t = await setup([msg('50', 'new user alert for sam, sammy', { author: { id: '100000000000000009', username: 'owner' } })], [{ id: SAM, username: 'sammy' }])
+test('the channel is for whoever sent the message, whatever name follows the comma', async () => {
+  const t = await setup([msg('50', 'new user alert for sam, someone_else')])
   const made = t.calls.find((c) => c.method === 'POST' && c.path === `/guilds/${GUILD}/channels`)!.body
   assert.equal(made.permission_overwrites[2].id, SAM)
+  assert.equal(t.calls.filter((c) => c.path.includes('/members/search')).length, 0)
   assert.deepEqual(t.reactions, ['✅'])
 })
 
-test('an unknown account, an unknown Discord name and a garbled request get ❌ and what to fix', async () => {
+test('an unknown account and a garbled request get ❌ and what to fix', async () => {
   const t = await setup([
-    msg('53', 'new user alert for nobody, sam_builds'),
-    msg('52', 'new user alert for sam, ghost'),
+    msg('52', 'new user alert for nobody'),
     msg('51', 'hello can I have alerts'),
   ])
-  assert.deepEqual(t.reactions, ['❌', '❌', '❌'])
-  assert.match(t.replies[0]!, /did not understand/)
-  assert.match(t.replies[1]!, /could not find that Discord name: no member called ghost/)
-  assert.match(t.replies[2]!, /no account called \*\*nobody\*\*/)
+  assert.deepEqual(t.reactions, ['❌', '❌'])
+  assert.match(t.replies[0]!, /did not understand.*new user alert for sam`/)
+  assert.match(t.replies[1]!, /no account called \*\*nobody\*\*/)
   assert.equal(t.hook, null)
 })
 

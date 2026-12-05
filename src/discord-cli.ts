@@ -33,9 +33,9 @@ const LAYOUT: Group[] = [
       '',
       '**Get your own alerts channel**',
       `1. Make an account on the site (${SITE}, menu, Log in, Sign up) and track some parts, with a target price if you like.`,
-      '2. In {#get-alerts}, send this, with your site username and your Discord name:',
-      '```new user alert for <site username>, <Discord name>```',
-      '   For example: `new user alert for sam, sam_builds`',
+      '2. In {#get-alerts}, send this with your site username:',
+      '```new user alert for <site username>```',
+      '   For example: `new user alert for sam`',
       '3. Within a minute the bot answers and you get **#alerts-<site username>**, which only you (and the owner) can see. Your alerts are posted there after the next price check.',
     ].join('\n') },
     { name: 'how-alerts-work', topic: 'What gets posted and when', post: [
@@ -47,8 +47,8 @@ const LAYOUT: Group[] = [
       '',
       '**Your own alerts** (get a channel in {#get-alerts}, see {#welcome}): you are told when a tracked part falls more than 5% in a day, goes under your target, or when a build gets cheaper.',
     ].join('\n') },
-    { name: 'get-alerts', kind: 'chat', topic: 'Send: new user alert for <site username>, <Discord name>', post: [
-      'Send `new user alert for <site username>, <Discord name>` here to get your own alerts channel, for example `new user alert for sam, sam_builds`.',
+    { name: 'get-alerts', kind: 'chat', topic: 'Send: new user alert for <site username>', post: [
+      'Send `new user alert for <site username>` here to get your own alerts channel, for example `new user alert for sam`.',
       'The bot answers within a minute: ✅ with a link to your channel, or ❌ with what to fix.',
     ].join('\n') },
   ] },
