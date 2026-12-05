@@ -29,8 +29,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
+- [ ] T-193 **(ask)** The €500 template (Ryzen 5 8600G, T-192) costs €682 on 05 Dec prices, mostly 16 GB of DDR5 (€240 for one stick) on an A620 board, so it is not made. Owner to choose: wait for DDR5 prices, list it as a €700 template, or use a DDR4 CPU with its own graphics (i3-14100 build about €456).
 - [ ] T-184 Gaming scores still missing. CPUs (about 60 in stock): Ryzen 5 5500/5600/5600X/7500F/7600/9600/8400F/8500G, Ryzen 7 5700X/5700X3D/5800X/7500X3D, Ryzen 3000/4000, i3-12100/14100(F), i5-12400(F)/12500/13500/14500, non-K i7/i9 and Ultra 7 265/Ultra 9 285, Pentium/Athlon. Graphics (12): RTX 3080 Ti/3090/3090 Ti/3060 8 GB, RX 6400/6500 XT/7900 GRE/9060, Arc A310/A380/A580/A770 8 GB. Tom's $100 DDR4 shootout (i3-14100F, i3-12100F, Ryzen 5 5500) still shares no chip with a scored chart; the i5-14400 review's gaming chart was not found. T-180 may fill graphics.
-- [ ] T-187 The €500 template build (T-186) appears once a cheap CPU with its own graphics has a gaming score: today the scored ones start at the €165 i5-14400 (€547 build); an i3-12100 (€118) would make about €483. Comes with T-184 (i3-12100/14100); check All Builds after.
 
 ## Waiting on a date
 
@@ -51,6 +51,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-192 Owner's €500 build and leftover money. The pasted €500 list could not be built (Ryzen 5 9600X is AM5, the A520 board AM4 with DDR4, no cooler); owner chose the Ryzen 5 8600G and prices to be followed. €500 and under: one stick any speed, a hard drive beside a small SSD when cheaper. Money left: board (B850/enthusiast, Wi-Fi, 3+ M.2), twice the memory, twice the storage, SPL tier A supply, front USB-C case, in that order. 697 unit and 59 browser tests. Replaces T-187. (05 Dec)
 - [x] T-190 €1,000 itself allows DDR4 (owner); DDR5 only above €1,000. The €1,000 template now matches the entry guides: i3-13100F, Arc B570 10 GB, B760 DDR4, 16 GB DDR4. (05 Dec)
 - [x] T-191 All four guide habits from €1,000 (owner): no single-fan, blower, mini, ITX or low-profile cards (SFF-Ready cards kept); a tower cooler always; PCIe 4.0+ drives; from €2,000 fully modular supplies with 3+ PCIe 8-pin plugs. €3,000 now leaves €406 unspent: a 5070 Ti is only 3.6% faster than the 9070 XT and €40 over with the 9850X3D. 695 unit and 59 browser tests. (05 Dec)
 - [x] T-189 Builder floors from PCPartPicker's guides (eight pasted: Entry, Modest, Great and Excellent, AMD and Intel; Budget Home Office not pasted; notes and rules in `docs/builder-guides.md`). Owner chose: DDR4 only under €1,000, DDR5 boards without entry chipsets from it; 16 GB under €2,000, 32 GB from it; supplies SPL tier B or better, Bronze under €1,000, Gold from it, 550/650/850 W; 1 TB under €2,500. Templates on 05 Dec prices: €1,500 Ryzen 7 9700X + RTX 5060 Ti 8 GB, €2,000 i5-14400F + RX 9070 XT on DDR5, €2,500 9800X3D + 9070 XT, €3,000 9850X3D + RTX 5070 Ti. 694 unit and 59 browser tests. (05 Dec)

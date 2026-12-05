@@ -113,7 +113,7 @@ the best CPU for the class.
 
 - Platforms by tier: up to €1,000 DDR4 platforms are allowed (T-190); above €1,000 only DDR5 boards; from €1,000
   never an entry chipset (A520, A620, H610, H810, B840).
-- Memory: 16 GB (two sticks) under €2,000, 32 GB from €2,000. One stick is never chosen, though the Modest guides do.
+- Memory: 16 GB (two sticks) under €2,000, 32 GB from €2,000. One stick is chosen only at €500 and under.
 - Supplies: only units with an SPL tier of B or better (units with no tier are left out); 80+ Bronze under €1,000,
   Gold from €1,000; at least 550 W, 650 W from €1,000, 850 W from €2,000.
 - Storage: 1 TB under €2,500, 2 TB from €2,500.
@@ -124,3 +124,11 @@ From €1,000 also (T-191): no single-fan, blower, mini, ITX or low-profile card
 whose cooling is not on record is kept; NVIDIA "SFF-Ready" cards are full-size and kept); a tower cooler (air at least
 140 mm tall, or liquid) even when the CPU has its own; PCIe 4.0 or 5.0 drives. From €2,000: fully modular supplies with
 three or more PCIe 8-pin plugs.
+
+€500 and under (owner's own €500 build, T-192): one memory stick of any speed is allowed, and a 1 TB hard drive beside a
+240 GB+ SSD replaces a 1 TB SSD when that costs less. The €500 template keeps the Ryzen 5 8600G and its Radeon 760M
+graphics.
+
+Money left (owner, T-192): after the board and case levels, one step each in this order while money lasts: a board with
+a B850 or enthusiast chipset, Wi-Fi and 3+ M.2 slots; twice the memory; twice the storage; a supply of SPL tier A; a
+case with a USB-C port at the front.
