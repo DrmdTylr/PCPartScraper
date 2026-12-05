@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { toGtin14, type Part } from '../catalog/catalog.ts'
 import type { Match } from '../match/matcher.ts'
 import type { StoredListing } from '../pipeline/store.ts'
-import { classify, plainText } from '../shared/filters.ts'
+import { classify, FILTER_SETS, plainText } from '../shared/filters.ts'
 import { seriesNamed, splTier } from '../shared/spl.ts'
 import { isExcluded } from '../shared/money.ts'
 import type { Category, Listing } from '../shared/types.ts'
@@ -204,9 +204,9 @@ export function oneCasing(products: Product[]): void {
 
 /**
  * Specs the catalogue and titles left blank are filled from the shops' product pages, then from more facts in their
- * titles; the first offer that gives a value wins. This runs after every join and after the filters were chosen, so
- * it only adds to the part's page: it never joins or splits parts or moves one between filter options. Barcodes
- * come from the catalogue, the listings and the pages.
+ * titles; the first offer that gives a value wins. This runs after every join, so it never joins or splits parts.
+ * The filled specs also place the part in filters it had no option in (T-104), but never move it from an option it
+ * had, and a shop's odd wording never makes a part misc. Barcodes come from the catalogue, the listings and the pages.
  */
 export function fillFromShops(products: Product[], listings: StoredListing[], parts: Map<string, Part>): void {
   const byOffer = new Map(listings.map((l) => [`${l.shop}|${l.sku}`, l]))
@@ -218,6 +218,7 @@ export function fillFromShops(products: Product[], listings: StoredListing[], pa
     for (const facts of [...read.map((r) => r.specs), ...pages.map((l) => titleExtras(p.category, l.title))]) {
       for (const [k, v] of Object.entries(facts)) if (blank(p.specs[k]) && !blank(v)) p.specs[k] = v
     }
+    placeInFilters(p)
     for (const l of pages) {
       const gtin = l.ean ? toGtin14(l.ean) : null
       if (gtin) gtins.add(gtin)
@@ -230,6 +231,22 @@ export function fillFromShops(products: Product[], listings: StoredListing[], pa
     if (variant) p.variant = variant
     const model = read.find((r) => r.model)?.model
     if (model && !p.model) p.modelNumber = model
+  }
+}
+
+/** Adds the filter options a part's specs now give where it had none, and drops misc reasons those options settle. */
+function placeInFilters(p: Product): void {
+  const texts = [p.name, ...p.offers.map((o) => o.title)].map(plainText)
+  const { choices } = classify(p.category, { specs: p.specs, texts })
+  for (const set of FILTER_SETS[p.category]) {
+    // The SPL tier is set from the sheet, not from specs.
+    if (set.kind === 'range' || set.key === 'tier' || p.filters[set.key] || !choices[set.key]) continue
+    p.filters[set.key] = choices[set.key]!
+    if (p.miscWhy) p.miscWhy = p.miscWhy.filter((w) => !w.startsWith(`${set.label}: `))
+  }
+  if (p.miscWhy && !p.miscWhy.length) {
+    delete p.miscWhy
+    delete p.filters.misc
   }
 }
 

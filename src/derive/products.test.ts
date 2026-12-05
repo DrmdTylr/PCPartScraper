@@ -258,3 +258,9 @@ test("a card's line keeps it apart: ASUS Prime and TUF share \"O16G\" in their p
   ], [])
   assert.deepEqual(rog.map((p) => p.offers.map((o) => o.shop).sort().join()).sort(), ['a,c', 'b'])
 })
+test('a shop page places a part in a filter it had no option in, never moves one it had (T-104)', () => {
+  const [p] = build([listing({ title: 'Corsair RM850e 850W', specs: { Modular: 'Semi-modular' } })], [])
+  assert.deepEqual(p?.filters.modular, ['Semi-Modular'])
+  const [q] = build([listing({ title: 'Corsair RM850e 850W Fully Modular', specs: { Modular: 'Semi-modular' } })], [])
+  assert.deepEqual(q?.filters.modular, ['Full'])
+})
