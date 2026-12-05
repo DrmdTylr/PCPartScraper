@@ -110,6 +110,14 @@ takes only JPEGs of up to 800 KB and keeps them in D1 (`build_image`). Pictures 
 logged-in accounts see them. Anyone else's shared build opens read-only, and each account has one vote per build (not
 its own). `build_share`, `build_image` and `build_vote` come with the schema, as above.
 
+Anyone can copy a shared build into their own builds with Copy to my builds (T-185). The owner account, named by `OWNER`
+in `src/worker/wrangler.toml`, can tick Featured on any shared build; featured builds come first in All Builds, under
+Featured (T-186), and stop being featured when unshared. The owner account also holds the template builds, one per
+budget (€500 to €3,000): after each publish the scheduled run makes a gaming build at each budget with the builder
+(`src/pipeline/templates.ts`) and sends it to `POST /admin/templates`, which replaces that budget's parts and keeps it
+shared and featured. A template the owner deletes comes back at the next run; a budget the builder cannot fill is left as
+it was. `build_feature` and `build_template` come with the schema.
+
 ## How it fits together
 
 - `src/worker/api.ts`: the API. The session is a token the site sends in a header, kept in the browser, not a cookie.

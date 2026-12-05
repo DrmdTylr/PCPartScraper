@@ -26,12 +26,11 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Accounts and tracked lists
 
-- [ ] T-185 "Copy to my builds" on someone else's shared build: copies its parts into a new build of one's own. The Worker's `POST /builds/<id>/copy` already copies one's own build; widen it to shared ones (owner chose it, T-168, 05 Dec).
-- [ ] T-186 Featured builds (owner, T-168, 05 Dec): template builds at €500, €1,000, €1,500, €2,000, €2,500 and €3,000, shown as Featured on All Builds. Settle with the owner how they are made (from the builder, kept up to date as prices change, or picked once by hand) and who may mark a build featured.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
 - [ ] T-184 Gaming scores still missing. CPUs (about 60 in stock): Ryzen 5 5500/5600/5600X/7500F/7600/9600/8400F/8500G, Ryzen 7 5700X/5700X3D/5800X/7500X3D, Ryzen 3000/4000, i3-12100/14100(F), i5-12400(F)/12500/13500/14500, non-K i7/i9 and Ultra 7 265/Ultra 9 285, Pentium/Athlon. Graphics (12): RTX 3080 Ti/3090/3090 Ti/3060 8 GB, RX 6400/6500 XT/7900 GRE/9060, Arc A310/A380/A580/A770 8 GB. Tom's $100 DDR4 shootout (i3-14100F, i3-12100F, Ryzen 5 5500) still shares no chip with a scored chart; the i5-14400 review's gaming chart was not found. T-180 may fill graphics.
+- [ ] T-187 The €500 template build (T-186) appears once a cheap CPU with its own graphics has a gaming score: today the scored ones start at the €165 i5-14400 (€547 build); an i3-12100 (€118) would make about €483. Comes with T-184 (i3-12100/14100); check All Builds after.
 
 ## Waiting on a date
 
@@ -52,6 +51,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-185 Copy to my builds on anyone's shared build (Worker `POST /builds/<id>/copy` now takes shared builds too). Checked with an API test, a browser test and on the live Worker. (05 Dec)
+- [x] T-186 Featured builds (owner: templates follow prices, only the owner account features). `OWNER = "drmdtylr"` in the Worker; Featured tick on build pages for that account; Featured first in All Builds; the scheduled run sends a gaming build per budget (€1,000 to €3,000 today, 1080p up to €1,000, 1440p up to €2,000, 4K above) after each publish. The builder now spends money left after the CPU and card on a non-entry board, then an ATX board in a mid tower; uses the CPU's own graphics when no card fits; Bronze allowed at exactly €500. €2,000 and €3,000 keep an i5-14400F with DDR4 because 32 GB of DDR5 costs €498 against €171. 693 unit and 59 browser tests; live: 5 templates shared and featured, checked with a throwaway account, then removed. (05 Dec)
 - [x] T-167 Builds gallery live: schema run on the live D1 (10 tables), Worker deployed, site published. Checked on the live Worker with a throwaway account: share, picture upload and read-back, All Builds listing; the account and its build then deleted from D1. (05 Dec)
 - [x] T-179 Owner OK'd publishing the Builder and Benchmarks pages with the gallery; published 05 Dec with T-167. (05 Dec)
 - [x] T-168 Owner chose from the gallery parts left out: Copy to my builds (T-185) and Featured template builds at €500 to €3,000 (T-186); not comments, not CPU overclocked. (05 Dec)
