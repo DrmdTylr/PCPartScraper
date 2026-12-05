@@ -1,43 +1,44 @@
 @import '@fontsource-variable/archivo/wdth.css';
 
-/* The logo's colours: light is its teal tile and navy on white, dark its navy tile with teal and white.
+/* The logo's colours: light is its teal and navy on white and pale grey; dark is deep navy with a lighter teal,
+   since the logo's own teal is too dim for links and buttons there.
    Teal is the one accent; green and red carry meaning. */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
-  --page: #eef2f4;
+  --page: #f3f6f8;
   --panel: #ffffff;
-  --raised: #f5f8f9;
-  --ink: #20303a;
-  --muted: #56646d;
-  --line: #d6dde1;
+  --raised: #e6edf1;
+  --ink: #20313b;
+  --muted: #52646f;
+  --line: #d3dde3;
   --control: #87949b;
   --action: #0f7a9b;
   --on-action: #ffffff;
-  --link: #0c6582;
+  --link: #0b6481;
   --mark: url(./brand/mark-light.png);
-  --drop: #0b6e45;
-  --drop-wash: #dff2e8;
-  --rise: #b3261e;
+  --drop: #1e7f4f;
+  --drop-wash: #ecf7f1;
+  --rise: #c0392b;
   --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #c98a00;
   --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --page: #1a2730;
-  --panel: #20303a;
-  --raised: #283a46;
-  --ink: #f2f5f6;
-  --muted: #a3b1b9;
-  --line: #34495a;
+  --page: #121c22;
+  --panel: #1a2830;
+  --raised: #20313b;
+  --ink: #eaf1f4;
+  --muted: #9bb0bb;
+  --line: #2e434f;
   --control: #6c8090;
-  --action: #0f7a9b;
-  --on-action: #ffffff;
-  --link: #5cb8d6;
+  --action: #3bb0d3;
+  --on-action: #0b1a20;
+  --link: #3bb0d3;
   --mark: url(./brand/mark-dark.png);
-  --drop: #6fd39f;
+  --drop: #4cc38a;
   --drop-wash: #1f3a2c;
-  --rise: #ff8f86;
+  --rise: #f07167;
   --s1: #4a9af0; --s2: #e76624; --s3: #00a888; --s4: #e0a21a;
   --s5: #e24d8b; --s6: #2bbf45; --s7: #a594f2; --s8: #eb6263;
 }
