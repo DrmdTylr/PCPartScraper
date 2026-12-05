@@ -1,19 +1,21 @@
 @import '@fontsource-variable/archivo/wdth.css';
 
-/* Neutral greys in both themes; amber is the one accent (a price tag), green and red carry meaning. */
+/* The logo's colours: light is its teal tile and navy on white, dark its navy tile with teal and white.
+   Teal is the one accent; green and red carry meaning. */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
-  --page: #f1f2f2;
+  --page: #eef2f4;
   --panel: #ffffff;
-  --raised: #f7f7f6;
-  --ink: #1c1d20;
-  --muted: #5a5e64;
-  --line: #dcdddf;
-  --control: #8b8f95;
-  --action: #f2b33d;
-  --on-action: #1c1d20;
-  --link: #8a4a00;
+  --raised: #f5f8f9;
+  --ink: #20303a;
+  --muted: #56646d;
+  --line: #d6dde1;
+  --control: #87949b;
+  --action: #0f7a9b;
+  --on-action: #ffffff;
+  --link: #0c6582;
+  --mark: url(./brand/mark-light.svg);
   --drop: #0b6e45;
   --drop-wash: #dff2e8;
   --rise: #b3261e;
@@ -22,16 +24,17 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --page: #1a1a1c;
-  --panel: #232326;
-  --raised: #2b2b2f;
-  --ink: #ededea;
-  --muted: #a5a59f;
-  --line: #36363a;
-  --control: #707076;
-  --action: #f2b33d;
-  --on-action: #1c1d20;
-  --link: #f5c260;
+  --page: #1a2730;
+  --panel: #20303a;
+  --raised: #283a46;
+  --ink: #f2f5f6;
+  --muted: #a3b1b9;
+  --line: #34495a;
+  --control: #6c8090;
+  --action: #0f7a9b;
+  --on-action: #ffffff;
+  --link: #5cb8d6;
+  --mark: url(./brand/mark-dark.svg);
   --drop: #6fd39f;
   --drop-wash: #1f3a2c;
   --rise: #ff8f86;

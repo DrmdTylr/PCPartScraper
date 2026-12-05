@@ -14,6 +14,11 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
+##### Logo
+
+- [ ] T-201 Set the Discord server icon to `src/discord/avatar.png` by hand (Server Settings, Overview): the bot may not change the server.
+- [ ] T-202 Webhooks the Worker makes for new #alerts- channels (#get-alerts) start without the logo until `npm run discord -- avatar` is run again; give them the picture when they are made.
+
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
 - [ ] T-184 Gaming scores still missing. CPUs (about 60 in stock): Ryzen 5 5500/5600/5600X/7500F/7600/9600/8400F/8500G, Ryzen 7 5700X/5700X3D/5800X/7500X3D, Ryzen 3000/4000, i3-12100/14100(F), i5-12400(F)/12500/13500/14500, non-K i7/i9 and Ultra 7 265/Ultra 9 285, Pentium/Athlon. Graphics (12): RTX 3080 Ti/3090/3090 Ti/3060 8 GB, RX 6400/6500 XT/7900 GRE/9060, Arc A310/A380/A580/A770 8 GB. Tom's $100 DDR4 shootout (i3-14100F, i3-12100F, Ryzen 5 5500) still shares no chip with a scored chart; the i5-14400 review's gaming chart was not found. T-180 may fill graphics.
@@ -37,6 +42,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-200 New logo (owner, 05 Dec). The teal tile with the mark is the site icon (`src/web/brand/icon.svg`); the header shows the mark (teal and navy in light, teal and white in dark). Light theme takes the logo's teal (#0f7a9b) and navy (#20303a) on white and pale grey; dark theme its navy tile with teal and white. `npm run discord -- avatar` set `src/discord/avatar.png` on the bot and all 13 webhooks. Checked with 713 tests, the typecheck, 61 browser tests and screenshots in both themes. (05 Dec)
 - [x] T-199 T-197 and T-198 live: `alert_pref` added to D1, Worker deployed (admin list now carries each person's alert settings), site deployed and checked live, `discord -- setup` updated #welcome and #how-alerts-work. On the real server the bot hid #cpu-drops for the owner's member and showed it again. (05 Dec)
 - [x] T-198 Settings has General and Notifications tabs. Notifications: part alerts and build alerts each on or off with their own % (default 5), the shared Discord channels each shown or hidden for that person (bot member overwrites; `discord -- setup` keeps them), and the webhook form moved there. Menu parts in the Discord order: CPUs, coolers, motherboards, RAM, GPUs, storage, PSUs, cases. Fixed the Settings dialog squeezing its third section. (05 Dec)
 - [x] T-197 Home page at `#/` (counts, and every page in groups with a line on each); Drops moved to `#/drops`; menu split into Prices, Parts and Builds headings. Not yet deployed. (05 Dec)

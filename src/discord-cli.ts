@@ -1,11 +1,11 @@
-// npm run discord -- setup | person <site username> <Discord name or user id> | invite
+// npm run discord -- setup | person <site username> <Discord name or user id> | invite | avatar
 // Builds the Discord server's channels and webhooks with a bot (docs/discord.md). The scheduled run posts through the
 // webhooks this saves in .env; the Worker uses the bot to answer #get-alerts (T-159).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
   BOT_PERMS, discordApi, ensureChannel, ensureWebhook, findMember, overwrites, personChannel,
-  type Channel, type Kind, type Message,
+  HOOK_NAME, type Channel, type Kind, type Message, type Webhook,
 } from './discord/rest.ts'
 import { accounts, adminCall, adminFromEnv } from './worker/admin.ts'
 
@@ -170,8 +170,20 @@ async function person(username: string, who: string) {
   console.log(`#${channel.name} ${made ? 'made' : 'updated'} for ${account.username}, and set as their webhook on the site.`)
 }
 
+/** The logo (src/discord/avatar.png) as the bot's picture and every alerts webhook's, so posts carry it too. */
+async function avatar() {
+  const picture = `data:image/png;base64,${readFileSync(new URL('./discord/avatar.png', import.meta.url)).toString('base64')}`
+  await api('PATCH', '/users/@me', { avatar: picture })
+  console.log('Bot picture set.')
+  const guild = await findGuild()
+  const hooks = (await api<Webhook[]>('GET', `/guilds/${guild.id}/webhooks`)).filter((h) => h.name === HOOK_NAME)
+  for (const h of hooks) await api('PATCH', `/webhooks/${h.id}`, { avatar: picture })
+  console.log(`Picture set on ${hooks.length} webhooks. The server's own icon is set by hand: Server Settings, Overview, upload src/discord/avatar.png.`)
+}
+
 const [command, a, b] = process.argv.slice(2)
 if (command === 'setup') await setup()
 else if (command === 'invite') console.log(await invite())
 else if (command === 'person' && a && b) await person(a, b)
-else throw new Error('use: setup, invite, or person <site username> <Discord name or user id>')
+else if (command === 'avatar') await avatar()
+else throw new Error('use: setup, invite, avatar, or person <site username> <Discord name or user id>')
