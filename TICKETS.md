@@ -14,9 +14,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
-##### Extension shops
-
-
 ##### Names, specs and matching
 
 
