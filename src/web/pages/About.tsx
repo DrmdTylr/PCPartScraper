@@ -19,6 +19,10 @@ export function About(_: PageProps) {
         <p>Data from <a href="https://github.com/buildcores/buildcores-open-db" target="_blank" rel="noopener noreferrer">BuildCores OpenDB</a>, licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>. Changed here: limited to recent parts, simplified and combined with details read from shop titles. Parts not in OpenDB show only what their titles say. This site is for personal, non-commercial use.</p>
       </section>
       <section className="panel">
+        <h2>Benchmarks</h2>
+        <p>Graphics card gaming scores from <a href="https://www.techpowerup.com/gpu-specs/" target="_blank" rel="noopener noreferrer">TechPowerUp's GPU database</a>. Work scores from <a href="https://opendata.blender.org/" target="_blank" rel="noopener noreferrer">Blender Open Data</a> (CC0): each chip's median Blender render speed, scaled so the fastest here is 100. CPU gaming scores, and graphics cards TechPowerUp's free data leaves out, were typed in from published reviews, each linked on the Benchmarks page. Scores are per chip: two cards with one chip share a score.</p>
+      </section>
+      <section className="panel">
         <h2>Power supply tiers</h2>
         <p>Tiers from <a href="https://psutierlist.org/" target="_blank" rel="noopener noreferrer">SPL's PSU Tier List</a> (version {SPL_REVISION}), main list only, without its limited-confidence ratings. Changed here: reduced to maker, series, wattages and tier; sub-tiers (such as A+ or B-) shown on the part but filtered by their letter; supplies matched to the list by name, and given no tier when the match is not certain.</p>
       </section>

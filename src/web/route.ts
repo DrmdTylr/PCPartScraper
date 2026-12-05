@@ -4,6 +4,10 @@ import { CATEGORIES, type Category } from '../shared/types.ts'
 export type Route =
   | { page: 'drops' | 'status' | 'about' | 'misc' | 'lists' | 'builds' | 'missing' }
   | { page: 'build'; id: number }
+  /** Chip scores (T-175): CPUs, or graphics cards. */
+  | { page: 'benchmarks'; tab: 'cpu' | 'gpu' }
+  /** The budget builder (T-176). */
+  | { page: 'builder' }
   | { page: 'category'; category: Category; query: string }
   | { page: 'part'; category: Category; id: string }
 
@@ -18,6 +22,8 @@ export function parseRoute(hash: string): Route {
   if (!head) return { page: 'drops' }
   if (head === 'status' || head === 'about' || head === 'misc' || head === 'lists' || head === 'builds') return { page: head }
   if (head === 'b' && a && /^\d{1,12}$/.test(a)) return { page: 'build', id: Number(a) }
+  if (head === 'benchmarks' && (!a || a === 'gpu') && !b) return { page: 'benchmarks', tab: a === 'gpu' ? 'gpu' : 'cpu' }
+  if (head === 'builder' && !a) return { page: 'builder' }
   if (head === 'c' && category) return { page: 'category', category, query }
   if (head === 'p' && category && b && /^[a-z0-9-]{4,64}$/.test(b)) return { page: 'part', category, id: b }
   return { page: 'missing' }
@@ -29,5 +35,7 @@ const subscribe = (f: () => void) => {
 }
 export const useRoute = (): Route => parseRoute(useSyncExternalStore(subscribe, () => location.hash))
 export const buildLink = (id: number) => `#/b/${id}`
+export const benchmarksLink = (tab: 'cpu' | 'gpu') => (tab === 'gpu' ? '#/benchmarks/gpu' : '#/benchmarks')
+export const builderLink = '#/builder'
 export const partLink = (category: Category, id: string) => `#/p/${category}/${id}`
 export const categoryLink = (category: Category, query: string) => `#/c/${category}${query ? `?${query}` : ''}`

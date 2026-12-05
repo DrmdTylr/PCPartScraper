@@ -9,6 +9,7 @@ import { AccountContext, API, call, LoggedOut, type Account, type Build, type Li
 import { forgetKey, forgetSession, loadKey, loadSession, saveKey, saveSession } from './data/keys.ts'
 import { Data, loadManifest, NotFound, WrongCode } from './data/store.ts'
 import { About } from './pages/About.tsx'
+import { Benchmarks } from './pages/Benchmarks.tsx'
 import { Build as BuildPage } from './pages/Build.tsx'
 import { Builds } from './pages/Builds.tsx'
 import { CategoryPage } from './pages/Category.tsx'
@@ -208,6 +209,7 @@ export function App() {
       {base.page === 'misc' && <Misc key={build} {...props} />}
       {base.page === 'lists' && <Lists key={build} {...props} />}
       {base.page === 'builds' && <Builds key={build} {...props} />}
+      {base.page === 'benchmarks' && <Benchmarks key={build + base.tab} {...props} tab={base.tab} />}
       {base.page === 'build' && <BuildPage key={build + base.id} {...props} id={base.id} />}
       {base.page === 'missing' && <div className="stack"><Title>Page not found</Title><Notice title="There is no page at this address"><a href="#/">Go to drops</a></Notice></div>}
       </Boundary>

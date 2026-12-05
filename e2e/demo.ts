@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 import type { Offer } from '../src/derive/prices.ts'
 import type { Product } from '../src/derive/products.ts'
+import { gpuKey, type Bench } from '../src/bench/bench.ts'
 import { makeBundle } from '../src/publish/bundle.ts'
 import { importKey } from '../src/shared/crypto.ts'
 import { classify, plainText } from '../src/shared/filters.ts'
@@ -110,6 +111,18 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
     })
 }
 
+/** Invented scores for the demo's graphics chips (T-175): gaming rises with the chip's place in the list. */
+export function demoBench(products: Product[]): Bench {
+  const chips = [...new Set(products.filter((p) => p.category === 'gpu' && typeof p.specs.chipset === 'string').map((p) => String(p.specs.chipset)))].sort()
+  return {
+    builtAt: '2026-12-05T00:00:00Z', cpu: [], gpuFacts: {},
+    gpu: chips.map((name, i) => ({
+      key: gpuKey(name, null), name, gaming: 40 + i * 10, work: i % 3 ? 20 + i * 5 : null,
+      gamingFrom: { name: 'TechPowerUp', url: 'https://www.techpowerup.com/gpu-specs/' }, workFrom: i % 3 ? { name: 'Blender Open Data', url: 'https://opendata.blender.org/' } : null,
+    })),
+  }
+}
+
 export async function writeData(out: string, code: string, products: Product[], now: number): Promise<void> {
   const rates = Object.fromEntries(Array.from({ length: 120 }, (_, i) => [new Date(now - i * DAY).toISOString().slice(0, 10), 1.2]))
   const files = await makeBundle(products, {
@@ -118,7 +131,7 @@ export async function writeData(out: string, code: string, products: Product[], 
       { shop: 'elm', category: 'gpu', at: new Date(now).toISOString(), complete: 1, count: 120, status: 'ok' },
       { shop: 'oak', category: 'gpu', at: new Date(now).toISOString(), complete: 0, count: 0, status: 'refused: HTTP 403' },
     ],
-  }, await importKey(code, true), now)
+  }, await importKey(code, true), now, demoBench(products))
   rmSync(join(out, 'data'), { recursive: true, force: true })
   for (const [path, bytes] of files) {
     mkdirSync(dirname(join(out, path)), { recursive: true })
