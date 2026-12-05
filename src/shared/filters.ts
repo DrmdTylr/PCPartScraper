@@ -647,18 +647,18 @@ const SHARED_MAKERS: Record<string, Brand> = {
  * The owner's list of cooler makers (05 Dec: established makers only); a cooler from any other maker is left out
  * (derive/products.ts). Amazon writes Thermalright as "TR" and its Trofeo line as "TR-Trofeo".
  */
-const COOLER_MAKERS: Brand[] = ['Akasa', 'Alpenföhn', 'Alphacool', 'Antec', 'ARCTIC', 'ASRock', 'ASUS', 'be quiet!', 'Cooler Master', 'Corsair',
-  'Cougar', 'CRYORIG', 'DeepCool', 'EK', 'ENDORFY', 'Enermax', 'EVGA', 'Fractal Design', 'FSP Group', 'Gelid Solutions', 'Geometric Future',
-  'Gigabyte', 'HYTE', 'Iceberg Thermal', 'ID-COOLING', 'In Win', 'Jonsbo', 'Lian Li', 'Montech', 'MSI', 'Noctua', 'NZXT', 'Phanteks', 'Razer',
+const COOLER_MAKERS: Brand[] = ['Akasa', 'Alpenföhn', 'Alphacool', 'Antec', 'ARCTIC', 'ASRock', 'ASUS', 'be quiet!', 'Chieftec', 'CiT',
+  'Cooler Master', 'Corsair', 'Cougar', 'CRYORIG', 'DeepCool', 'EK', 'ENDORFY', 'Enermax', 'EVGA', 'Fractal Design', 'FSP Group', 'Gelid Solutions', 'Geometric Future',
+  'Gigabyte', 'HYTE', 'Iceberg Thermal', 'ID-COOLING', 'In Win', 'Jonsbo', 'Lian Li', 'Montech', 'MSI', 'Noctua', 'NZXT', 'Ocypus', 'Phanteks', 'Razer',
   'Scythe', 'SHARKOON', 'SilentiumPC', 'Silverstone', 'Thermal Grizzly', 'Thermalright', 'Thermaltake', 'TRYX', 'Valkyrie', 'Zalman',
 ].map((b) => SHARED_MAKERS[b] ?? brand(b))
 /**
  * The owner's list of case makers (05 Dec: established makers only); a case from any other maker is left out
  * (derive/products.ts). Shops name some cases by line alone: LANCOOL is Lian Li's, MAG and MPG MSI's, Prime ASUS's.
  */
-const CASE_MAKERS: Brand[] = ['Alphacool', 'Antec', 'ARCTIC', 'ASUS', 'be quiet!', 'Cooler Master', 'Corsair', 'Cougar', 'DAN Cases', 'DeepCool',
+const CASE_MAKERS: Brand[] = ['Alphacool', 'Antec', 'ARCTIC', 'ASUS', 'be quiet!', 'Chieftec', 'CiT', 'Cooler Master', 'Corsair', 'Cougar', 'DAN Cases', 'DeepCool',
   'ENDORFY', 'EVGA', 'FormD', 'Fractal Design', 'FSP Group', 'Geometric Future', 'Gigabyte', 'HAVN', 'HYTE', 'In Win', 'Jonsbo', 'Lian Li', 'Montech',
-  'MSI', 'Nanoxia', 'NCASE', 'NZXT', 'Phanteks', 'Razer', 'SeaSonic', 'SHARKOON', 'Silverstone', 'SSUPD', 'Streacom', 'Thermal Grizzly',
+  'MSI', 'Nanoxia', 'NCASE', 'NZXT', 'Ocypus', 'Phanteks', 'Razer', 'SeaSonic', 'SHARKOON', 'Silverstone', 'SSUPD', 'Streacom', 'Thermal Grizzly',
   'Thermalright', 'Thermaltake', 'TRYX', 'Zalman',
 ].map((b) => SHARED_MAKERS[b] ?? brand(b))
 /** A part's colours from the catalogue, else its titles; RGB when it has lighting. */

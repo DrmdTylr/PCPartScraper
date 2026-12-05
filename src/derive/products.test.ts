@@ -90,7 +90,7 @@ test('coolers and cases from makers not on the list are left out; lines and shor
   const part = (category: 'cooler' | 'case', title: string, sku: string) => listing({ category, title, sku })
   assert.equal(build([
     part('cooler', 'Xilence M705D, CPU-Kühler schwarz, 120 mm', 'a'), part('cooler', 'Gamma A40 BK CPU Kühler,133mm Kompakter Tower CPU Cooler Luftkühler', 'b'),
-    part('case', 'CiT Galaxy Black Micro ATX Gaming Case with Tempered Glass', 'c'), part('case', 'H3 ATX PC Case - Pre-Installed with 3 ARGB Fans - Compact Mid-Tower Gaming PC Case', 'd'),
+    part('case', 'Powercool Pure Black ATX Gaming Case Dual Chamber With 3 x Tempered Glass Panels', 'c'), part('case', 'H3 ATX PC Case - Pre-Installed with 3 ARGB Fans - Compact Mid-Tower Gaming PC Case', 'd'),
   ]).length, 0)
   const kept = build([
     part('cooler', 'TR AssassinX120 SE ARGB CPU-Luftkühler, 4 Heatpipes', 'e'), part('case', 'Fractal Meshify 2 Compact, Black, Mid Tower Chassis', 'f'),
