@@ -82,7 +82,8 @@ function currys(o: Pick<Shop, 'id' | 'name' | 'country' | 'host' | 'currency' | 
 /** Read through the browser extension (T-076). */
 export const currysUk = currys({
   id: 'currys-uk', name: 'Currys UK', country: 'GB', host: 'www.currys.co.uk', currency: 'GBP', vat: 0.2,
-  storage: ['data-storage/solid-state-hard-drives/internal-ssd', 'components-and-upgrades/internal-hard-drives'],
+  // Its internal-hard-drives page sends you to the internal-SSD page: SSDs only (T-196).
+  storage: ['data-storage/solid-state-hard-drives/internal-ssd'],
   // Its menu links only the whole fans-and-coolers page; fans and paste on it are left out by scope.
   cooler: ['pc-fans-and-coolers'], case: ['pc-cases'],
 })
@@ -90,6 +91,7 @@ export const currysUk = currys({
 /** Read through the browser extension (T-076). Currys.ie has no internal-SSD page; external SSDs are left out by scope. */
 export const currysIe = currys({
   id: 'currys-ie', name: 'Currys.ie', country: 'IE', host: 'www.currys.ie', currency: 'EUR', vat: 0.23,
-  storage: ['data-storage/solid-state-hard-drives', 'components-and-upgrades/internal-hard-drives'],
+  // Its internal-hard-drives page sends you to the home page: SSDs only (T-196).
+  storage: ['data-storage/solid-state-hard-drives'],
   cooler: ['pc-fans-and-coolers/aio-coolers', 'pc-fans-and-coolers/cpu-fans'], case: ['tower-cases'],
 })
