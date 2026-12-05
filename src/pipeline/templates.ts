@@ -11,12 +11,12 @@ import type { Template } from '../worker/api.ts'
 import { adminCall, type Admin } from '../worker/admin.ts'
 
 /** Euro, as the owner asked (05 Dec). */
-export const BUDGETS = [500, 1000, 1500, 2000, 2500, 3000]
+export const BUDGETS = [700, 1000, 1500, 2000, 2500, 3000]
 /** The screen each budget is made for. */
 export const resolutionFor = (euro: number): Resolution => (euro <= 1000 ? '1080p' : euro <= 2000 ? '1440p' : '4k')
 const label: Record<Resolution, string> = { '1080p': '1080p', '1440p': '1440p', '4k': '4K' }
-/** CPUs the owner picked for a budget (05 Dec, T-192): the €500 one uses the Ryzen 5 8600G and its own graphics. */
-export const PINNED_CPU: Record<number, RegExp> = { 500: /\bRyzen 5 8600G\b/i }
+/** CPUs the owner picked for a budget (05 Dec, T-193): the €700 one uses the Ryzen 5 9600X and its own graphics. */
+export const PINNED_CPU: Record<number, RegExp> = { 700: /\bRyzen 5 9600X\b/i }
 
 export function templateBuilds(rowsBy: Record<Category, Row[]>, bench: Bench, manifest: Manifest, now: number, run = runBuilder): Template[] {
   return BUDGETS.flatMap((euro) => {

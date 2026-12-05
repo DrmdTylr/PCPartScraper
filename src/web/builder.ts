@@ -140,8 +140,8 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
   const modern = budget >= 100_000
   const ddr5Only = budget > 100_000
   const high = budget >= 200_000
-  // €500 and under (owner's €500 build, 05 Dec, T-192): one memory stick, any speed; a hard drive with a small SSD.
-  const basic = budget <= 50_000
+  // €700 and under (owner's own build, 05 Dec, T-192, T-193): one memory stick, any speed; a hard drive with a small SSD.
+  const basic = budget <= 70_000
 
   /** The cheapest current in-stock price at the chosen countries. */
   const priced = (row: Row): { each: number; shop: string } | null => {

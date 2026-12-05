@@ -11,17 +11,17 @@ test('a gaming build for each budget, the screen growing with it; a budget the b
   const asked: BuilderInput[] = []
   const run = (input: BuilderInput): BuilderOutput => {
     asked.push(input)
-    if (input.budget === 50000) return { best: null, alternatives: [], problem: 'Too little' }
+    if (input.budget === 70000) return { best: null, alternatives: [], problem: 'Too little' }
     const row = { product: { id: 'ryzen-5-7600', name: 'AMD Ryzen 5 7600' } } as unknown as Row
     const card = { product: { id: 'rx-9060-xt', name: 'RX 9060 XT' } } as unknown as Row
     return { best: { picks: [{ category: 'cpu', row, quantity: 1, each: 18000, shop: 'scan', owned: false, reason: '' }, { category: 'gpu', row: card, quantity: 1, each: 30000, shop: 'scan', owned: false, reason: '' }], total: 48000, left: 0, score: 1, checks: [], notes: [] }, alternatives: [], problem: null }
   }
-  const apu = { id: 'cpu-8600g', price: 17400, product: { name: 'AMD Ryzen 5 8600G' } } as unknown as Row
+  const apu = { id: 'cpu-9600x', price: 17000, product: { name: 'AMD Ryzen 5 9600X' } } as unknown as Row
   const out = templateBuilds({ cpu: [apu] } as unknown as Record<Category, Row[]>, {} as Bench, {} as Manifest, 0, run)
-  assert.deepEqual(asked[0]!.keep, { cpu: 'cpu-8600g' }, 'the €500 build keeps the 8600G')
+  assert.deepEqual(asked[0]!.keep, { cpu: 'cpu-9600x' }, 'the €700 build keeps the 9600X')
   assert.deepEqual(asked[1]!.keep, {})
   assert.deepEqual(asked.map((a) => [a.budget, a.use, a.resolution]), [
-    [50000, 'gaming', '1080p'], [100000, 'gaming', '1080p'], [150000, 'gaming', '1440p'],
+    [70000, 'gaming', '1080p'], [100000, 'gaming', '1080p'], [150000, 'gaming', '1440p'],
     [200000, 'gaming', '1440p'], [250000, 'gaming', '4k'], [300000, 'gaming', '4k'],
   ])
   assert.deepEqual(out.map((t) => t.budget), [100000, 150000, 200000, 250000, 300000])

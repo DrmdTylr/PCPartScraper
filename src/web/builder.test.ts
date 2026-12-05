@@ -272,7 +272,7 @@ test('from €1,000: a tower cooler always, no small cards, PCIe 4.0 drives; fro
     assert.match(String(pick(r, 'storage')?.row.product.specs.interface), /PCIe [45]\.0/, `€${b}: PCIe 4.0 or newer`)
   }
   // Under €1,000 the cheap card is fine, the CPU's own cooler does, and a PCIe 3.0 drive will do.
-  const low = run(leastFor({ keep: { cpu: 'c4' } }, 505), { keep: { cpu: 'c4' } }, rows)
+  const low = run(leastFor({ keep: { cpu: 'c4' } }, 705), { keep: { cpu: 'c4' } }, rows)
   assert.equal(pick(low, 'cooler'), undefined)
   assert.equal(pick(low, 'storage')?.row.id, 's5')
   const high = run(2500)
@@ -307,7 +307,7 @@ test('money left buys, in order, a better board, twice the memory, twice the sto
   }
 })
 
-test('€500 and under: one memory stick of any speed, a hard drive beside a small SSD when cheaper (owner, T-192)', () => {
+test('€700 and under: one memory stick of any speed, a hard drive beside a small SSD when cheaper (owner, T-192, T-193)', () => {
   const extra: IndexProduct[] = []
   const add = (category: Category, id: string, name: string, euro: number, specs: IndexProduct['specs']) => {
     const base = all.find((x) => x.category === category)!
@@ -323,7 +323,7 @@ test('€500 and under: one memory stick of any speed, a hard drive beside a sma
   const drives = r.best!.picks.filter((x) => x.category === 'storage').map((x) => x.row.id)
   assert.deepEqual(drives, ['s6', 's4'])
   assert.match(r.best!.picks.find((x) => x.row.id === 's4')!.reason, /hard drive/)
-  // Above €500: two sticks at the speed floor, one SSD.
+  // Above €700: two sticks at the speed floor, one SSD.
   const mid = run(800, o, rows)
   assert.notEqual(pick(mid, 'ram')?.row.id, 'r7')
   assert.equal(mid.best!.picks.filter((x) => x.category === 'storage').length, 1)
