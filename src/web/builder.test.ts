@@ -55,11 +55,13 @@ p('cooler', 'k2', 'Thermalright PA120', 50, { type: 'Air', height: 157, sockets:
 p('cooler', 'k3', 'Arctic Liquid 240', 90, { type: 'Liquid', radiator: 240, sockets: 'AM4 / AM5 / LGA 1700' })
 p('case', 'x1', 'Fractal Pop Air', 70, { boards: 'ATX / Micro ATX / Mini-ITX', gpuLength: 340, coolerHeight: 165, size: 'Mid Tower' })
 p('case', 'x2', 'Cooler Master Q300L', 50, { boards: 'Micro ATX / Mini-ITX', gpuLength: 300, coolerHeight: 158, size: 'Mini Tower' })
-p('psu', 'p0', 'Tiny TFX 500', 30, { wattage: 500, efficiency: '80+ Gold', pcie8: 2, pcie16: 0, formFactor: 'TFX' })
-p('psu', 'p1', 'Corsair CV550', 45, { wattage: 550, efficiency: '80+ Bronze', pcie8: 2, pcie16: 0, formFactor: 'ATX' })
-p('psu', 'p2', 'Corsair RM650e', 70, { wattage: 650, efficiency: '80+ Gold', pcie8: 2, pcie16: 0, formFactor: 'ATX' })
-p('psu', 'p3', 'Corsair RM850e', 110, { wattage: 850, efficiency: '80+ Gold', pcie8: 4, pcie16: 1, formFactor: 'ATX' })
-p('psu', 'p4', 'Corsair RM1000e', 150, { wattage: 1000, efficiency: '80+ Gold', pcie8: 4, pcie16: 1, formFactor: 'ATX' })
+p('psu', 'p0', 'Tiny TFX 500', 30, { wattage: 500, efficiency: '80+ Gold', pcie8: 2, pcie16: 0, formFactor: 'TFX', splTier: 'B' })
+p('psu', 'p1', 'Corsair CV550', 45, { wattage: 550, efficiency: '80+ Bronze', pcie8: 2, pcie16: 0, formFactor: 'ATX', splTier: 'B' })
+p('psu', 'p2', 'Corsair RM650e', 70, { wattage: 650, efficiency: '80+ Gold', pcie8: 2, pcie16: 0, formFactor: 'ATX', splTier: 'B' })
+p('psu', 'p3', 'Corsair RM850e', 110, { wattage: 850, efficiency: '80+ Gold', pcie8: 4, pcie16: 1, formFactor: 'ATX', splTier: 'B' })
+p('psu', 'pj', 'Junk 1000 Gold', 20, { wattage: 1000, efficiency: '80+ Gold', pcie8: 4, pcie16: 1, formFactor: 'ATX', splTier: 'E' })
+p('psu', 'pn', 'Unrated 1000 Gold', 21, { wattage: 1000, efficiency: '80+ Gold', pcie8: 4, pcie16: 1, formFactor: 'ATX' })
+p('psu', 'p4', 'Corsair RM1000e', 150, { wattage: 1000, efficiency: '80+ Gold', pcie8: 4, pcie16: 1, formFactor: 'ATX', splTier: 'B' })
 
 const chip = (key: string, gaming: number, work: number): ChipScore =>
   ({ key, name: key, gaming, work, gamingFrom: { name: 'R', url: 'https://r.test' }, workFrom: { name: 'B', url: 'https://b.test' } })
@@ -113,24 +115,33 @@ test('parts in the build pass every check', () => {
   }
 })
 
-test('storage and PSU floors follow the budget', () => {
+test('storage and PSU floors follow the budget (T-189: as the build guides)', () => {
   const low = run(450)
   assert.equal(pick(low, 'storage')?.row.id, 's1', 'under €500 a SATA SSD will do')
-  assert.equal(pick(low, 'psu')?.row.id, 'p1', 'under €500 80+ Bronze is allowed')
+  assert.equal(pick(low, 'psu')?.row.id, 'p1', 'under €1,000 80+ Bronze is allowed')
   const mid = run(1000)
   assert.equal(pick(mid, 'storage')?.row.id, 's2')
-  assert.match(String(pick(mid, 'psu')?.row.product.specs.efficiency), /Gold|Platinum|Titanium/)
-  assert.equal(pick(run(1600), 'storage')?.row.id, 's3')
+  assert.equal(pick(mid, 'psu')?.row.id, 'p2', 'from €1,000: Gold and 650 W or more')
+  assert.equal(pick(run(2000), 'psu')?.row.id, 'p3', 'from €2,000: 850 W or more')
+  assert.equal(pick(run(2400), 'storage')?.row.id, 's2', '1 TB up to €2,500')
+  assert.equal(pick(run(2600), 'storage')?.row.id, 's3', '2 TB from €2,500')
+  for (let b = 450; b <= 3000; b += 250) assert.ok(!['pj', 'pn'].includes(pick(run(b), 'psu')?.row.id ?? ''), 'tier B or better only, not an unrated one')
 })
 
 test('memory floors: speed by platform, size by budget, two sticks', () => {
   const am5 = run(1200, { keep: { cpu: 'c1' } })
   assert.equal(pick(am5, 'ram')?.row.product.specs.type, 'DDR5')
   assert.ok(Number(pick(am5, 'ram')?.row.product.specs.speed) >= 6000)
-  assert.equal(pick(am5, 'ram')?.row.id, 'r1', '32 GB from €900')
-  assert.equal(pick(run(850, { keep: { cpu: 'c1' }, gpuBrand: 'Intel' }), 'ram')?.row.id, 'r2', '16 GB under €900')
+  assert.equal(pick(am5, 'ram')?.row.id, 'r2', '16 GB under €2,000')
+  assert.equal(pick(run(2000, { keep: { cpu: 'c1' } }), 'ram')?.row.id, 'r1', '32 GB from €2,000')
   const am4 = run(800, { keep: { cpu: 'c4' } })
-  assert.equal(pick(am4, 'ram')?.row.product.specs.type, 'DDR4')
+  assert.equal(pick(am4, 'ram')?.row.product.specs.type, 'DDR4', 'DDR4 under €1,000')
+  assert.equal(run(1200, { keep: { cpu: 'c4' } }).best, null, 'from €1,000 only DDR5 platforms')
+  for (const b of [1000, 1500, 2500]) {
+    const board = pick(run(b), 'motherboard')?.row.product.specs
+    assert.equal(board?.memoryType, 'DDR5', `€${b}`)
+    assert.ok(!/^(A\d{3}|H610)$/.test(String(board?.chipset)), `€${b}: no entry chipset`)
+  }
   for (let b = 450; b <= 3000; b += 250) assert.notEqual(pick(run(b), 'ram')?.row.id, 'r6', 'one stick is never chosen')
 })
 

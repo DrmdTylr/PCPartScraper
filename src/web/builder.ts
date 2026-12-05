@@ -48,6 +48,7 @@ const euro = (cents: number) => `€${Math.round(cents / 100).toLocaleString('en
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 const str = (v: unknown) => (typeof v === 'string' && v ? v : null)
 const GOLD = /80\+ (Gold|Platinum|Titanium)/
+const GOOD_TIER = /^(A[+-]?|B\+?)$/
 const BRONZE = /80\+ (Bronze|Silver|Gold|Platinum|Titanium)/
 const SIZES: Record<Exclude<BuilderInput['caseSize'], 'any'>, string[]> = {
   Small: ['Mini Tower', 'Small Form Factor', 'Desktop'], Mid: ['Mid Tower'], Full: ['Full Tower'],
@@ -183,7 +184,10 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
   const gpus = frontier(gpus0, gpuPart)
 
   // Floors (owner, 05 Dec; spec "Filling the rest").
-  const ramGb = input.memoryGb ?? (budget < 90_000 ? 16 : 32)
+  // Floors by tier, from PCPartPicker's build guides (owner, 05 Dec, T-189; docs/builder-guides.md): entry under
+  // €1,000 may use DDR4 platforms; from €1,000 DDR5 boards without an entry chipset; 32 GB from €2,000.
+  const modern = budget >= 100_000
+  const ramGb = input.memoryGb ?? (budget < 200_000 ? 16 : 32)
   const ramFor = new Map<string, Item | null>()
   const ram = (type: string, socket: string) => {
     const key = `${type}|${socket}`
@@ -196,14 +200,17 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
     }
     return ramFor.get(key)!
   }
-  const storageTb = input.storageTb ?? (budget < 150_000 ? 1 : 2)
+  const storageTb = input.storageTb ?? (budget < 250_000 ? 1 : 2)
   const storage = pools.storage.find((i) => {
     const s = i.row.product.specs
     return s.type === 'SSD' && (num(s.capacity) ?? 0) >= storageTb * 1000 * 0.95 && (budget < 50_000 || s.nvme === true)
   }) ?? null
   // Only ATX supplies: they fit every tower case, while TFX and SFX need a case made for them (T-174 ruling).
-  // 80+ Gold above €500; at €500 and under, Bronze will do (owner, 05 Dec).
-  const psuOk = (i: Item) => i.row.product.specs.formFactor === 'ATX' && (budget <= 50_000 ? BRONZE : GOLD).test(String(i.row.product.specs.efficiency))
+  // Supplies (T-189): only well-reviewed ones (SPL tier B or better; no tier, left out), Bronze under €1,000 and Gold
+  // from it, and at least 550 W, 650 W from €1,000 and 850 W from €2,000, as the guides size them.
+  const psuOk = (i: Item) => i.row.product.specs.formFactor === 'ATX' && GOOD_TIER.test(String(i.row.product.specs.splTier))
+    && (modern ? GOLD : BRONZE).test(String(i.row.product.specs.efficiency))
+  const psuFloor = budget >= 200_000 ? 850 : modern ? 650 : 550
   const sizeOk = (i: Item, level: Level) => input.caseSize === 'any' ? level < 2 || ['Mid Tower', 'Full Tower'].includes(String(i.row.product.specs.size))
     : SIZES[input.caseSize].includes(String(i.row.product.specs.size))
 
@@ -260,11 +267,12 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
     for (const b of pools.motherboard) {
       const s = b.row.product.specs
       if (s.socket !== socket || !str(s.memoryType) || !str(s.formFactor)) continue
+      if (!b.owned && modern && (s.memoryType !== 'DDR5' || !str(s.chipset) || ENTRY_CHIPSETS.test(String(s.chipset)))) continue
       if (!b.owned && (!boardFits(cpuTier(cpu.row.product.name), s) || (level >= 1 && !boardFits('upper', s)) || (level >= 2 && s.formFactor !== 'ATX'))) continue
       const k = `${s.memoryType}|${s.formFactor}`
       if (!boards.has(k)) boards.set(k, b)
     }
-    const psu = skip.has('psu') ? null : pools.psu.find((i) => psuOk(i) && (num(i.row.product.specs.wattage) ?? 0) >= need
+    const psu = skip.has('psu') ? null : pools.psu.find((i) => psuOk(i) && (num(i.row.product.specs.wattage) ?? 0) >= Math.max(need, psuFloor)
       && checkBuild({ gpu: gpu ? [gpu.row.product] : [], psu: [i.row.product] }, bench).every((c) => c.status !== 'fail'))
     if (!skip.has('psu') && !psu) return remember(null)
     if (!skip.has('storage') && !storage) return remember(null)

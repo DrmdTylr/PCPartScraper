@@ -61,7 +61,7 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
   })
   // Supplies with each SPL tier, and boards with 2 and 4 memory slots, for the tier tiles and the slot bars.
   const psus: Unplaced[] = ['A+', 'B-', 'C', 'D', 'E', 'F'].map((tier, i) => ({
-    id: `psu-${tier[0]!.toLowerCase()}`, category: 'psu', brand: 'Corsair', name: `Corsair RM${750 + i * 50}x`, specs: { wattage: 750 + i * 50, splTier: tier, efficiency: '80+ Gold', formFactor: 'ATX', pcie8: 4, pcie16: 1 },
+    id: `psu-${tier[0]!.toLowerCase()}`, category: 'psu', brand: 'Corsair', name: `Corsair RM${850 + i * 50}x`, specs: { wattage: 850 + i * 50, splTier: tier, efficiency: '80+ Gold', formFactor: 'ATX', pcie8: 4, pcie16: 1 },
     offers: [offer('elm', `p${tier[0]}`, now, [[age(60), 9000 + i * 1000]])],
   }))
   const boards: Unplaced[] = [2, 4, 4].map((slots, i) => ({
