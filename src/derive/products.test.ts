@@ -264,3 +264,14 @@ test('a shop page places a part in a filter it had no option in, never moves one
   const [q] = build([listing({ title: 'Corsair RM850e 850W Fully Modular', specs: { Modular: 'Semi-modular' } })], [])
   assert.deepEqual(q?.filters.modular, ['Full'])
 })
+
+test('specs read from a shop name that shop; catalogue specs name none (T-169)', () => {
+  const [x] = build([listing({ shop: 'scan', sku: 'z', title: 'Corsair RM750e 750W 80 PLUS Gold Fully Modular ATX PSU' })], [])
+  assert.equal(x?.specs.wattage, 750)
+  assert.equal(x?.specFrom?.wattage, 'scan')
+  const [p] = build([listing({ shop: 'alternate', mpn: 'CP9020200', specs: { Effizienz: '80 PLUS Gold' } })])
+  assert.equal(p?.specs.efficiency, '80+ Gold')
+  assert.equal(p?.specFrom?.efficiency, 'alternate')
+  assert.equal(p?.specFrom?.wattage, undefined, 'the catalogue gave the wattage')
+  assert.equal(p?.specFrom?.modular, undefined)
+})

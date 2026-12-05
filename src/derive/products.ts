@@ -33,6 +33,15 @@ export type Product = {
   variant?: string
   /** The maker's model number when the name has no model words (CPUs), from a shop's product page. */
   modelNumber?: string
+  /** Spec key to the shop whose title or product page gave it, for specs not from the catalogue (T-169). */
+  specFrom?: Record<string, string>
+}
+
+/** Fills a blank spec, remembering the shop it came from when it is not the catalogue. */
+function fillSpec(p: Product, k: string, v: Specs[string] | undefined, from: string | undefined): void {
+  if ((p.specs[k] !== null && p.specs[k] !== undefined && p.specs[k] !== '') || v === null || v === undefined || v === '') return
+  p.specs[k] = v
+  if (from) (p.specFrom ??= {})[k] = from
 }
 
 const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16)
@@ -106,6 +115,8 @@ export function buildProducts(
     }
     const id = `x-${hash(code && !known ? code : `${l.shop}:${l.sku}`)}`
     const p: Product = { id, category: l.category, name: l.title, brand: brandOf(l.title), specs, filters: {}, offers: [toOffer(l)] }
+    const read = Object.keys(specs).filter((k) => specs[k] !== null && specs[k] !== undefined && specs[k] !== '')
+    if (read.length) p.specFrom = Object.fromEntries(read.map((k) => [k, l.shop]))
     products.set(id, p)
     if (code && !known) byBarcode.set(code, p)
   }
@@ -228,9 +239,11 @@ export function fillFromShops(products: Product[], listings: StoredListing[], pa
     const gtins = new Set(parts.get(p.id)?.eans ?? [])
     const pages = p.offers.map((o) => byOffer.get(`${o.shop}|${o.sku}`)).filter((l): l is StoredListing => !!l)
     const read = pages.map((l) => readShopSpecs(p.category, l.specs ?? {}))
-    for (const facts of [...read.map((r) => r.specs), ...pages.map((l) => titleExtras(p.category, l.title))]) {
-      for (const [k, v] of Object.entries(facts)) if (blank(p.specs[k]) && !blank(v)) p.specs[k] = v
-    }
+    const sources: [Specs, string][] = [
+      ...read.map((r, i): [Specs, string] => [r.specs, pages[i]!.shop]),
+      ...pages.map((l): [Specs, string] => [titleExtras(p.category, l.title), l.shop]),
+    ]
+    for (const [facts, shop] of sources) for (const [k, v] of Object.entries(facts)) fillSpec(p, k, v, shop)
     placeInFilters(p)
     for (const l of pages) {
       const gtin = l.ean ? toGtin14(l.ean) : null
@@ -388,7 +401,7 @@ export function joinGroups(products: Product[], groups: Iterable<Product[]>, max
       || y.offers.length - x.offers.length || (x.id < y.id ? -1 : 1))
     for (const q of rest) {
       keep!.offers.push(...q.offers)
-      for (const [k, v] of Object.entries(q.specs)) if ((keep!.specs[k] === null || keep!.specs[k] === undefined) && v !== null && v !== undefined) keep!.specs[k] = v
+      for (const [k, v] of Object.entries(q.specs)) fillSpec(keep!, k, v, q.specFrom?.[k])
       for (const [k, v] of Object.entries(q.filters)) if (!keep!.filters[k] && k !== 'misc') keep!.filters[k] = v
     }
     out.push(keep!)
@@ -460,7 +473,7 @@ export function mergeSameCpus(products: Product[]): Product[] {
     const keep = first!
     for (const p of rest) {
       for (const o of p.offers) if (!keep.offers.some((k) => k.shop === o.shop && k.sku === o.sku)) keep.offers.push(o)
-      for (const [k, v] of Object.entries(p.specs)) if ((keep.specs[k] === null || keep.specs[k] === undefined) && v !== null && v !== undefined) keep.specs[k] = v
+      for (const [k, v] of Object.entries(p.specs)) fillSpec(keep, k, v, p.specFrom?.[k])
       gone.add(p)
     }
   }
