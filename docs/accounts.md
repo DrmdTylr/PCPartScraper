@@ -102,6 +102,14 @@ each part's price, the total and the total by day. Builds live in the `build` an
 database gets them by running the schema again (step 2 above: every statement is `IF NOT EXISTS`), then deploying the
 Worker (step 4). Until then the site hides builds.
 
+The Builds page (`#/builds`, T-165) has two headings to switch between: All Builds, the builds people have shared, and
+My Builds (`#/builds/mine`), one's own, shared or not. Both are cards with filters (price, when shared, cooler type, CPU
+socket, graphics chip, case type), a sort and a search; New build starts one. On its own build's page an owner ticks
+Show in All Builds and adds a picture. The browser makes the picture a JPEG of at most 1600 pixels a side; the Worker
+takes only JPEGs of up to 800 KB and keeps them in D1 (`build_image`). Pictures are fetched with the session, so only
+logged-in accounts see them. Anyone else's shared build opens read-only, and each account has one vote per build (not
+its own). `build_share`, `build_image` and `build_vote` come with the schema, as above.
+
 ## How it fits together
 
 - `src/worker/api.ts`: the API. The session is a token the site sends in a header, kept in the browser, not a cookie.
@@ -110,5 +118,6 @@ Worker (step 4). Until then the site hides builds.
 - `src/worker/schema.sql`: the tables. Passwords and sessions are stored only as hashes.
 - `src/pipeline/list-alerts.ts`: the alerts, run from `src/cycle.ts`.
 - `src/web/data/account.ts`, `src/web/pages/Lists.tsx`, `src/web/components/Track.tsx`: the site; builds in
-  `src/web/builds.ts`, `src/web/pages/Build.tsx`, `src/web/pages/Builds.tsx` and `src/web/components/BuildButton.tsx`.
+  `src/web/builds.ts`, `src/web/gallery.ts`, `src/web/picture.ts`, `src/web/pages/Build.tsx`, `src/web/pages/Builds.tsx` and
+  `src/web/components/BuildButton.tsx`.
 - The browser tests run the same API on Node's SQLite (`e2e/server.ts`, `e2e/accounts.spec.ts`).

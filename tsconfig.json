@@ -21,6 +21,7 @@
     "src/web/data",
     "src/web/filters",
     "src/web/route.ts",
-    "src/web/lists.ts"
+    "src/web/lists.ts",
+    "src/web/picture.ts"
   ]
 }

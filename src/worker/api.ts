@@ -29,8 +29,14 @@ export type Item = { id: number; kind: 'part' | 'watch'; category: string; partI
 export type List = { id: number; name: string; items: Item[] }
 /** quantity: two of one drive count twice. shop: the shop the part is pinned to, or null for the cheapest. */
 export type BuildItem = { id: number; category: string; partId: string; label: string; quantity: number; shop: string | null }
-/** target: euro cents, or null. */
-export type Build = { id: number; name: string; target: number | null; items: BuildItem[] }
+/**
+ * target: euro cents, or null. shared: when the owner put it in All Builds (T-165), or null while it is theirs alone.
+ * image: when its picture was last changed (it is fetched from /builds/<id>/image?v=<image>), or null with none.
+ * votes: how many others voted for it.
+ */
+export type Build = { id: number; name: string; target: number | null; shared: string | null; image: string | null; votes: number; items: BuildItem[] }
+/** A build in All Builds: whose it is, and whether the reader voted for it. */
+export type SharedBuild = Build & { owner: string; mine: boolean; voted: boolean }
 /** builds: absent from a Worker older than builds (T-139). */
 export type AdminAccount = { id: number; username: string; webhook: string | null; lists: List[]; builds?: Build[] }
 
@@ -43,6 +49,9 @@ const MAX_LISTS = 50
 const MAX_ITEMS = 500
 const MAX_BUILDS = 50
 const MAX_BUILD_ITEMS = 40
+/** The site sends pictures as JPEGs of at most 1600 pixels a side; this leaves room for a detailed one. */
+const MAX_IMAGE_BYTES = 800_000
+const MAX_SHARED = 500
 /** Slots that take several parts; in the rest, a new part takes the place of the one there. */
 const MANY = new Set(['ram', 'storage'])
 const SHOP_ID = /^[a-z0-9-]{2,40}$/
@@ -146,16 +155,34 @@ async function listsOf(db: D1, accountId: number): Promise<List[]> {
   }))
 }
 
-async function buildsOf(db: D1, accountId: number): Promise<Build[]> {
-  const builds = (await db.prepare('SELECT id, name, target FROM build WHERE account_id = ? ORDER BY id').bind(accountId).all<{ id: number; name: string; target: number | null }>()).results
-  const items = (await db.prepare(`SELECT i.id, i.build_id, i.category, i.part_id, i.label, i.quantity, i.shop FROM build_item i
-    JOIN build b ON b.id = i.build_id WHERE b.account_id = ? ORDER BY i.id`).bind(accountId).all<{
+type BuildRow = { id: number; name: string; target: number | null; shared: string | null; image: string | null; votes: number }
+const BUILD_COLUMNS = `b.id, b.name, b.target, s.shared_at AS shared, g.updated_at AS image,
+  (SELECT count(*) FROM build_vote v WHERE v.build_id = b.id) AS votes
+  FROM build b LEFT JOIN build_share s ON s.build_id = b.id LEFT JOIN build_image g ON g.build_id = b.id`
+
+async function itemsOf<T extends BuildRow>(db: D1, builds: T[]): Promise<(T & { items: BuildItem[] })[]> {
+  if (!builds.length) return []
+  // One query for every build's parts; D1 takes up to 100 values in one statement, so the ids go in as JSON.
+  const items = (await db.prepare(`SELECT id, build_id, category, part_id, label, quantity, shop FROM build_item
+    WHERE build_id IN (SELECT value FROM json_each(?)) ORDER BY id`).bind(JSON.stringify(builds.map((b) => b.id))).all<{
     id: number; build_id: number; category: string; part_id: string; label: string; quantity: number; shop: string | null
   }>()).results
   return builds.map((b) => ({
     ...b,
     items: items.filter((i) => i.build_id === b.id).map((i) => ({ id: i.id, category: i.category, partId: i.part_id, label: i.label, quantity: i.quantity, shop: i.shop })),
   }))
+}
+async function buildsOf(db: D1, accountId: number): Promise<Build[]> {
+  return itemsOf(db, (await db.prepare(`SELECT ${BUILD_COLUMNS} WHERE b.account_id = ? ORDER BY b.id`).bind(accountId).all<BuildRow>()).results)
+}
+/** Every shared build of an account still invited, newest first. */
+async function sharedBuilds(db: D1, readerId: number): Promise<SharedBuild[]> {
+  const rows = (await db.prepare(`SELECT a.username AS owner, b.account_id, b.id, b.name, b.target, s.shared_at AS shared, g.updated_at AS image,
+    (SELECT count(*) FROM build_vote v WHERE v.build_id = b.id) AS votes
+    FROM build b JOIN build_share s ON s.build_id = b.id LEFT JOIN build_image g ON g.build_id = b.id JOIN account a ON a.id = b.account_id
+    WHERE a.revoked_at IS NULL ORDER BY s.shared_at DESC, b.id DESC LIMIT ?`).bind(MAX_SHARED).all<BuildRow & { owner: string; account_id: number }>()).results
+  const voted = new Set((await db.prepare('SELECT build_id FROM build_vote WHERE account_id = ?').bind(readerId).all<{ build_id: number }>()).results.map((v) => v.build_id))
+  return (await itemsOf(db, rows)).map(({ account_id, ...b }) => ({ ...b, mine: account_id === readerId, voted: voted.has(b.id) }))
 }
 async function ownBuild(db: D1, accountId: number, id: number) {
   const row = await db.prepare('SELECT id FROM build WHERE id = ? AND account_id = ?').bind(id, accountId).first<{ id: number }>()
@@ -367,6 +394,50 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
       .bind(me.id, text(b.name, 'A build name', 60), target(b.target), new Date(now).toISOString()).run()
     return { id: r.meta.last_row_id }
   }
+  // All Builds (T-165): every account's shared builds, their pictures and votes.
+  if (path === '/shared-builds' && method === 'GET') return { builds: await sharedBuilds(db, me.id) }
+  const imageMatch = path.match(/^\/builds\/(\d{1,12})\/image$/)
+  if (imageMatch && method === 'GET') {
+    // Its owner's own, or shared by an account still invited; to anyone else there is no such picture.
+    const row = await db.prepare(`SELECT g.data FROM build_image g JOIN build b ON b.id = g.build_id JOIN account a ON a.id = b.account_id
+      WHERE g.build_id = ? AND (b.account_id = ? OR (a.revoked_at IS NULL AND EXISTS (SELECT 1 FROM build_share s WHERE s.build_id = b.id)))`)
+      .bind(Number(imageMatch[1]), me.id).first<{ data: Uint8Array | ArrayBuffer | number[] }>()
+    if (!row) throw new Problem(404, 'No such picture')
+    // D1 gives a BLOB as an array of numbers; Node's SQLite as bytes.
+    const bytes = new Uint8Array(row.data)
+    // Its address changes with each new picture (?v=), so the browser may keep it.
+    return new Response(bytes, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } })
+  }
+  if (imageMatch && (method === 'PUT' || method === 'DELETE')) {
+    const id = Number(imageMatch[1])
+    await ownBuild(db, me.id, id)
+    if (method === 'DELETE') {
+      await db.prepare('DELETE FROM build_image WHERE build_id = ?').bind(id).run()
+      return { image: null }
+    }
+    if (Number(req.headers.get('content-length') ?? 0) > MAX_IMAGE_BYTES) throw new Problem(413, 'That picture is too big')
+    const bytes = new Uint8Array(await req.arrayBuffer())
+    if (bytes.length > MAX_IMAGE_BYTES) throw new Problem(413, 'That picture is too big')
+    // The site always sends a JPEG it made itself; anything else is refused, so nothing but a picture is ever served.
+    if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) throw new Problem(400, 'Send the picture as a JPEG')
+    const at = new Date(now).toISOString()
+    await db.prepare(`INSERT INTO build_image (build_id, data, updated_at) VALUES (?, ?, ?)
+      ON CONFLICT (build_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`).bind(id, bytes.buffer, at).run()
+    return { image: at }
+  }
+  const voteMatch = path.match(/^\/builds\/(\d{1,12})\/vote$/)
+  if (voteMatch && (method === 'POST' || method === 'DELETE')) {
+    const id = Number(voteMatch[1])
+    const build = await db.prepare(`SELECT b.account_id FROM build b JOIN build_share s ON s.build_id = b.id JOIN account a ON a.id = b.account_id
+      WHERE b.id = ? AND a.revoked_at IS NULL`).bind(id).first<{ account_id: number }>()
+    if (!build) throw new Problem(404, 'No such build')
+    if (build.account_id === me.id) throw new Problem(400, 'You cannot vote for your own build')
+    if (method === 'POST') {
+      await db.prepare('INSERT INTO build_vote (build_id, account_id, created_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING').bind(id, me.id, new Date(now).toISOString()).run()
+    } else await db.prepare('DELETE FROM build_vote WHERE build_id = ? AND account_id = ?').bind(id, me.id).run()
+    const votes = await db.prepare('SELECT count(*) AS n FROM build_vote WHERE build_id = ?').bind(id).first<{ n: number }>()
+    return { votes: votes?.n ?? 0, voted: method === 'POST' }
+  }
   const buildMatch = path.match(/^\/builds\/(\d{1,12})(\/items|\/copy)?$/)
   if (buildMatch) {
     const id = Number(buildMatch[1])
@@ -375,6 +446,11 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
       const b = await body(req)
       if ('name' in b) await db.prepare('UPDATE build SET name = ? WHERE id = ?').bind(text(b.name, 'A build name', 60), id).run()
       if ('target' in b) await db.prepare('UPDATE build SET target = ? WHERE id = ?').bind(target(b.target), id).run()
+      if ('shared' in b) {
+        if (typeof b.shared !== 'boolean') throw new Problem(400, 'Shared is true or false')
+        if (b.shared) await db.prepare('INSERT INTO build_share (build_id, shared_at) VALUES (?, ?) ON CONFLICT DO NOTHING').bind(id, new Date(now).toISOString()).run()
+        else await db.prepare('DELETE FROM build_share WHERE build_id = ?').bind(id).run()
+      }
       return { ok: true }
     }
     if (!buildMatch[2] && method === 'DELETE') {
@@ -440,7 +516,7 @@ export async function handle(req: Request, env: Env, deps: Deps = {}): Promise<R
   const site = new URL(env.SITE_URL).origin
   const cors: Record<string, string> = origin === site ? {
     'access-control-allow-origin': site, 'access-control-allow-headers': 'authorization, content-type',
-    'access-control-allow-methods': 'GET, POST, PATCH, DELETE', 'access-control-max-age': '86400', vary: 'origin',
+    'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE', 'access-control-max-age': '86400', vary: 'origin',
   } : {}
   const reply = (status: number, value: unknown) => new Response(JSON.stringify(value), {
     status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors },
@@ -449,7 +525,10 @@ export async function handle(req: Request, env: Env, deps: Deps = {}): Promise<R
   if (origin && origin !== site) return reply(403, { error: 'Not allowed from this site' })
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
   try {
-    return reply(200, await route(req, env, { now: deps.now ?? Date.now, iterations: deps.iterations ?? ITERATIONS }))
+    const out = await route(req, env, { now: deps.now ?? Date.now, iterations: deps.iterations ?? ITERATIONS })
+    if (!(out instanceof Response)) return reply(200, out)
+    for (const [k, v] of Object.entries(cors)) out.headers.set(k, v)
+    return out
   } catch (e) {
     if (e instanceof Problem) return reply(e.status, { error: e.message })
     console.log(`error: ${(e as Error).message}`)

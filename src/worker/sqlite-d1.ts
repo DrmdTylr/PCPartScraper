@@ -8,7 +8,8 @@ export function sqliteD1(path = ':memory:'): D1 {
   db.exec('PRAGMA foreign_keys = ON')
   db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'))
   const statement = (sql: string, values: SQLInputValue[] = []): D1Statement => ({
-    bind: (...v) => statement(sql, v.map((x) => (x === undefined ? null : x)) as SQLInputValue[]),
+    // D1 stores an ArrayBuffer as a BLOB; Node's SQLite takes bytes.
+    bind: (...v) => statement(sql, v.map((x) => (x === undefined ? null : x instanceof ArrayBuffer ? new Uint8Array(x) : x)) as SQLInputValue[]),
     first: async <T>() => (db.prepare(sql).get(...values) ?? null) as T | null,
     all: async <T>() => ({ results: db.prepare(sql).all(...values) as T[] }),
     run: async () => {

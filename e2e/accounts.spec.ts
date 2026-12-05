@@ -195,11 +195,15 @@ test('after a publish with a new data key, a logged-in browser gets the new key 
 test('a build: start one, choose parts, pin a shop, two of a part, total and history; copy, rename and delete (T-140, T-141, T-143)', async ({ page }) => {
   await login(page)
   await page.getByRole('button', { name: 'Menu' }).click()
-  await page.getByRole('link', { name: 'My builds' }).click()
+  await page.getByRole('link', { name: 'Builds' }).click()
+  await expect(page.getByRole('heading', { name: 'All Builds' })).toBeVisible()
+  await page.getByRole('link', { name: 'My Builds' }).click()
   await expect(page.getByText('You have no builds yet')).toBeVisible()
-  await page.getByLabel('New build').fill('Gaming PC')
-  await page.getByLabel(/Target total/).fill('500')
-  await page.getByRole('button', { name: 'Start build' }).click()
+  await page.getByRole('button', { name: 'New build' }).click()
+  const start = page.getByRole('dialog', { name: 'New build' })
+  await start.getByLabel('Name').fill('Gaming PC')
+  await start.getByLabel(/Target total/).fill('500')
+  await start.getByRole('button', { name: 'Start build' }).click()
   await expect(page.getByRole('heading', { name: 'Gaming PC' })).toBeVisible()
   const table = page.locator('.build-table')
   for (const slot of ['a CPU', 'a CPU cooler', 'a motherboard', 'a memory', 'a storage', 'a graphics card', 'a case', 'a power supply']) {
@@ -254,6 +258,76 @@ test('a build: start one, choose parts, pin a shop, two of a part, total and his
   await expect(page.getByRole('heading', { name: 'Spare' })).toBeVisible()
   page.once('dialog', (d) => void d.accept())
   await page.getByRole('button', { name: 'Delete' }).click()
-  await expect(page.getByRole('heading', { name: 'My builds' })).toBeVisible()
-  await expect(page.locator('.builds-table tbody tr')).toHaveCount(1)
+  await expect(page.getByRole('heading', { name: 'My Builds' })).toBeVisible()
+  await expect(page.locator('.build-cards > li')).toHaveCount(1)
+  await expect(page.locator('.build-cards')).toContainText('Gaming PC')
+  await expect(page.locator('.build-cards')).toContainText('€294.00')
+})
+
+/** A small JPEG made in the page, as a person's photo would be. */
+const photo = (page: Page) => page.evaluate(async () => {
+  const c = document.createElement('canvas')
+  c.width = 640; c.height = 480
+  const x = c.getContext('2d')!
+  x.fillStyle = '#c026d3'; x.fillRect(0, 0, 640, 480)
+  const blob = await new Promise<Blob>((done) => c.toBlob((b) => done(b!), 'image/png'))
+  return [...new Uint8Array(await blob.arrayBuffer())]
+})
+
+test('All Builds: a build shared with a picture shows to another account, who can open it, vote and filter (T-165)', async ({ page, browser }) => {
+  const owner = await login(page)
+  await page.goto(`${ACCOUNTS_SITE}#/builds/mine`)
+  await page.getByRole('button', { name: 'New build' }).click()
+  await page.getByRole('dialog', { name: 'New build' }).getByLabel('Name').fill('Purple build')
+  await page.getByRole('dialog', { name: 'New build' }).getByRole('button', { name: 'Start build' }).click()
+  await page.locator('.build-table').getByRole('button', { name: 'Choose a CPU cooler' }).click()
+  await page.getByRole('button', { name: 'Add to Purple build: Noctua Breeze 1' }).click()
+  await expect(page.locator('.build-table').getByRole('link', { name: 'Noctua Breeze 1' })).toBeVisible()
+
+  // A PNG is turned into a JPEG in the browser and sent.
+  await page.locator('#build-picture').setInputFiles({ name: 'build.png', mimeType: 'image/png', buffer: Buffer.from(await photo(page)) })
+  await expect(page.getByRole('button', { name: 'Change picture' })).toBeVisible()
+  await expect(page.locator('.build-share img')).toHaveAttribute('src', /^blob:/)
+  await page.getByLabel('Show in All Builds').check()
+  await expect(page.getByLabel('Show in All Builds')).toBeChecked()
+  await page.goto(`${ACCOUNTS_SITE}#/builds/mine`)
+  await expect(page.locator('.build-cards').getByText('Shared')).toBeVisible()
+
+  // Another account sees it, with its picture and owner, and votes once.
+  const other = await (await browser.newContext()).newPage()
+  await login(other)
+  await other.goto(`${ACCOUNTS_SITE}#/builds`)
+  const card = other.locator('.build-cards > li', { hasText: 'Purple build' })
+  await expect(card).toContainText(owner)
+  await expect(card).toContainText('€85.00')
+  await expect(card.locator('img')).toHaveAttribute('src', /^blob:/)
+  await card.getByRole('button', { name: /^Vote for Purple build/ }).click()
+  await expect(card.getByRole('button', { name: /^Take back your vote/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(card.getByRole('button', { name: /Purple build, 1 vote$/ })).toBeVisible()
+
+  // Filters come from the parts in the builds.
+  await other.getByLabel('Liquid cooler (240 mm)').check()
+  await expect(card).toBeVisible()
+  await other.getByPlaceholder('Search builds').fill('nothing like this')
+  await expect(other.getByText('No builds match these filters')).toBeVisible()
+  await other.getByRole('button', { name: 'Clear all filters' }).click()
+
+  // Opened, it can be looked at but not changed.
+  await card.getByRole('link', { name: 'Purple build' }).click()
+  await expect(other.getByRole('heading', { name: 'Purple build' })).toBeVisible()
+  await expect(other.getByText(`By ${owner}`)).toBeVisible()
+  await expect(other.locator('.build-table').getByRole('link', { name: 'Noctua Breeze 1' })).toBeVisible()
+  await expect(other.getByRole('button', { name: 'Rename' })).toHaveCount(0)
+  await expect(other.getByRole('button', { name: /^Remove / })).toHaveCount(0)
+  await expect(other.getByRole('button', { name: /^Choose / })).toHaveCount(0)
+  await expect(other.getByRole('button', { name: 'Voted · 1' })).toBeVisible()
+
+  // Unshared, it is gone for others.
+  await page.goto(`${ACCOUNTS_SITE}#/builds/mine`)
+  await page.locator('.build-cards').getByRole('link', { name: 'Purple build' }).click()
+  await page.getByLabel('Show in All Builds').uncheck()
+  await expect(page.getByLabel('Show in All Builds')).not.toBeChecked()
+  await other.reload()
+  await expect(other.getByText('There is no such build, or its owner has stopped sharing it')).toBeVisible()
+  await other.context().close()
 })

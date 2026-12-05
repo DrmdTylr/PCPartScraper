@@ -2,7 +2,9 @@ import { useSyncExternalStore } from 'react'
 import { CATEGORIES, type Category } from '../shared/types.ts'
 
 export type Route =
-  | { page: 'drops' | 'status' | 'about' | 'misc' | 'lists' | 'builds' | 'missing' }
+  | { page: 'drops' | 'status' | 'about' | 'misc' | 'lists' | 'missing' }
+  /** All Builds, or the reader's own (T-165). */
+  | { page: 'builds'; mine: boolean }
   | { page: 'build'; id: number }
   /** Chip scores (T-175): CPUs, or graphics cards. */
   | { page: 'benchmarks'; tab: 'cpu' | 'gpu' }
@@ -20,7 +22,8 @@ export function parseRoute(hash: string): Route {
   const [head, a, b] = path.split('/')
   const category = CATEGORIES.find((c) => c === a)
   if (!head) return { page: 'drops' }
-  if (head === 'status' || head === 'about' || head === 'misc' || head === 'lists' || head === 'builds') return { page: head }
+  if (head === 'status' || head === 'about' || head === 'misc' || head === 'lists') return { page: head }
+  if (head === 'builds' && (!a || a === 'mine') && !b) return { page: 'builds', mine: a === 'mine' }
   if (head === 'b' && a && /^\d{1,12}$/.test(a)) return { page: 'build', id: Number(a) }
   if (head === 'benchmarks' && (!a || a === 'gpu') && !b) return { page: 'benchmarks', tab: a === 'gpu' ? 'gpu' : 'cpu' }
   if (head === 'builder' && !a) return { page: 'builder' }
@@ -35,6 +38,7 @@ const subscribe = (f: () => void) => {
 }
 export const useRoute = (): Route => parseRoute(useSyncExternalStore(subscribe, () => location.hash))
 export const buildLink = (id: number) => `#/b/${id}`
+export const buildsLink = (mine: boolean) => (mine ? '#/builds/mine' : '#/builds')
 export const benchmarksLink = (tab: 'cpu' | 'gpu') => (tab === 'gpu' ? '#/benchmarks/gpu' : '#/benchmarks')
 export const builderLink = '#/builder'
 export const partLink = (category: Category, id: string) => `#/p/${category}/${id}`

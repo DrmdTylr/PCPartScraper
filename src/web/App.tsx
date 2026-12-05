@@ -32,6 +32,9 @@ type State =
 
 export type PageProps = { data: Data; reload: () => void }
 
+/** Build pictures fetched this visit, by build and version. */
+const pictures = new Map<string, Promise<string>>()
+
 type Me = { username: string; webhook: boolean; lists: List[]; builds: Build[] | null }
 
 export function App() {
@@ -157,6 +160,20 @@ export function App() {
         await refresh()
         return out
       },
+      read: (path) => guard(call(token, path)),
+      picture: (build, version) => {
+        const key = `${build}|${version}`
+        let p = pictures.get(key)
+        if (!p) {
+          // Kept for the visit, so going back and forth between pages does not fetch it again.
+          p = fetch(`${API}/builds/${build}/image?v=${encodeURIComponent(version)}`, { headers: { authorization: `Bearer ${token}` } })
+            .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`The picture could not be loaded (${r.status}).`))))
+            .then((b) => URL.createObjectURL(b))
+          p.catch(() => pictures.delete(key))
+          pictures.set(key, p)
+        }
+        return p
+      },
       changePassword: async (current, next) => {
         await guard(call(token, '/me/password', 'POST', { current, password: next }))
       },
@@ -209,7 +226,7 @@ export function App() {
       {base.page === 'about' && <About {...props} />}
       {base.page === 'misc' && <Misc key={build} {...props} />}
       {base.page === 'lists' && <Lists key={build} {...props} />}
-      {base.page === 'builds' && <Builds key={build} {...props} />}
+      {base.page === 'builds' && <Builds key={build} {...props} mine={base.mine} />}
       {base.page === 'benchmarks' && <Benchmarks key={build + base.tab} {...props} tab={base.tab} />}
       {base.page === 'builder' && <Builder key={build} {...props} />}
       {base.page === 'build' && <BuildPage key={build + base.id} {...props} id={base.id} />}

@@ -48,7 +48,7 @@ export function Shell({ route, theme, onTheme, builtAt, children }: Props) {
           <nav aria-label="Main">
             <a href="#/" onClick={closeMenu} {...current(route.page === 'drops')}>Drops</a>
             {account && <a href="#/lists" onClick={closeMenu} {...current(route.page === 'lists')}>My lists</a>}
-            {account?.builds && <a href="#/builds" onClick={closeMenu} {...current(route.page === 'builds' || route.page === 'build')}>My builds</a>}
+            {account?.builds && <a href="#/builds" onClick={closeMenu} {...current(route.page === 'builds' || route.page === 'build')}>Builds</a>}
             <a href="#/builder" onClick={closeMenu} {...current(route.page === 'builder')}>Builder</a>
             <a href="#/benchmarks" onClick={closeMenu} {...current(route.page === 'benchmarks')}>Benchmarks</a>
             {CATEGORIES.map((c) => <a key={c} href={`#/c/${c}`} onClick={closeMenu} {...current(category === c)}>{CATEGORY_NAMES[c]}</a>)}

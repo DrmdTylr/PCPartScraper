@@ -67,3 +67,22 @@ CREATE TABLE IF NOT EXISTS build_item (
   UNIQUE (build_id, part_id)
 );
 CREATE INDEX IF NOT EXISTS build_item_build ON build_item(build_id);
+-- Builds others can see (T-165): a build is in All Builds from shared_at until its owner stops sharing it.
+CREATE TABLE IF NOT EXISTS build_share (
+  build_id INTEGER PRIMARY KEY REFERENCES build(id) ON DELETE CASCADE,
+  shared_at TEXT NOT NULL
+);
+-- The owner's picture of a build, a JPEG the site has made small. updated_at tells browsers a new one is there.
+CREATE TABLE IF NOT EXISTS build_image (
+  build_id INTEGER PRIMARY KEY REFERENCES build(id) ON DELETE CASCADE,
+  data BLOB NOT NULL,
+  updated_at TEXT NOT NULL
+);
+-- One vote per account per shared build, for "Highest rated".
+CREATE TABLE IF NOT EXISTS build_vote (
+  build_id INTEGER NOT NULL REFERENCES build(id) ON DELETE CASCADE,
+  account_id INTEGER NOT NULL REFERENCES account(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (build_id, account_id)
+);
+CREATE INDEX IF NOT EXISTS build_vote_account ON build_vote(account_id);

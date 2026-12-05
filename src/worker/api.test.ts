@@ -11,13 +11,15 @@ function setup() {
   const env: Env = { DB: sqliteD1(), SITE_URL: SITE, DATA_KEY: KEY, ADMIN_TOKEN: ADMIN }
   let now = Date.parse('2026-12-04T12:00:00Z')
   const deps = { now: () => now, iterations: 1000 }
-  const call = async (method: string, path: string, opts: { body?: unknown; token?: string; origin?: string | null; ip?: string } = {}) => {
-    const headers: Record<string, string> = { 'content-type': 'application/json' }
+  const call = async (method: string, path: string, opts: { body?: unknown; raw?: Uint8Array<ArrayBuffer>; token?: string; origin?: string | null; ip?: string } = {}) => {
+    const headers: Record<string, string> = { 'content-type': opts.raw ? 'image/jpeg' : 'application/json' }
     if (opts.token) headers.authorization = `Bearer ${opts.token}`
     if (opts.origin !== null) headers.origin = opts.origin ?? 'https://owner.github.io'
     if (opts.ip) headers['cf-connecting-ip'] = opts.ip
-    const res = await handle(new Request(`https://api.example${path}`, { method, headers, ...(opts.body !== undefined ? { body: JSON.stringify(opts.body) } : {}) }), env, deps)
-    return { status: res.status, json: await res.json() as Record<string, any>, headers: res.headers }
+    const body = opts.raw ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined)
+    const res = await handle(new Request(`https://api.example${path}`, { method, headers, ...(body !== undefined ? { body } : {}) }), env, deps)
+    if (res.headers.get('content-type') === 'image/jpeg') return { status: res.status, json: {} as Record<string, any>, headers: res.headers, bytes: new Uint8Array(await res.arrayBuffer()) }
+    return { status: res.status, json: await res.json() as Record<string, any>, headers: res.headers, bytes: null }
   }
   const admin = (path: string, body?: unknown, method = 'POST') => call(method, `/admin/${path}`, { token: ADMIN, origin: null, body })
   let ip = 0
@@ -195,7 +197,7 @@ test('builds: each person reads and writes only their own (T-139)', async () => 
   const build = (await t.call('POST', '/builds', { token: a, body: { name: 'Gaming PC', target: 150000 } })).json.id
   const item = (await t.call('POST', `/builds/${build}/items`, { token: a, body: { category: 'cpu', partId: 'ryzen-7-9800x3d', label: 'AMD Ryzen 7 9800X3D' } })).json.id
   const mine = (await t.call('GET', '/builds', { token: a })).json.builds
-  assert.deepEqual(mine, [{ id: build, name: 'Gaming PC', target: 150000, items: [{ id: item, category: 'cpu', partId: 'ryzen-7-9800x3d', label: 'AMD Ryzen 7 9800X3D', quantity: 1, shop: null }] }])
+  assert.deepEqual(mine, [{ id: build, name: 'Gaming PC', target: 150000, shared: null, image: null, votes: 0, items: [{ id: item, category: 'cpu', partId: 'ryzen-7-9800x3d', label: 'AMD Ryzen 7 9800X3D', quantity: 1, shop: null }] }])
 
   assert.deepEqual((await t.call('GET', '/builds', { token: b })).json.builds, [])
   assert.equal((await t.call('PATCH', `/builds/${build}`, { token: b, body: { name: 'mine' } })).status, 404)
@@ -248,4 +250,80 @@ test('builds: rename, target, copy and delete', async () => {
   // The admin list carries builds for the scheduled run's alerts (T-142).
   const accounts = (await t.admin('accounts', undefined, 'GET')).json.accounts
   assert.equal(accounts[0].builds[0].name, 'Copy of Renamed')
+})
+
+const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 0xff, 0xd9])
+
+test('All Builds: a build shows to others only once shared, with its owner, picture and votes (T-165)', async () => {
+  const t = setup()
+  const a = await t.login('alice')
+  const b = await t.login('bob')
+  const id = (await t.call('POST', '/builds', { token: a, body: { name: 'White build' } })).json.id
+  await t.call('POST', `/builds/${id}/items`, { token: a, body: { category: 'cpu', partId: 'ryzen-7-9800x3d', label: 'AMD Ryzen 7 9800X3D' } })
+  assert.equal((await t.call('PUT', `/builds/${id}/image`, { token: a, raw: JPEG })).status, 200)
+
+  // Not shared yet: others see nothing, not even the picture.
+  assert.deepEqual((await t.call('GET', '/shared-builds', { token: b })).json.builds, [])
+  assert.equal((await t.call('GET', `/builds/${id}/image`, { token: b })).status, 404)
+  assert.equal((await t.call('POST', `/builds/${id}/vote`, { token: b })).status, 404)
+  assert.deepEqual((await t.call('GET', `/builds/${id}/image`, { token: a })).bytes, JPEG)
+
+  assert.equal((await t.call('PATCH', `/builds/${id}`, { token: a, body: { shared: true } })).status, 200)
+  const [seen] = (await t.call('GET', '/shared-builds', { token: b })).json.builds
+  assert.equal(seen.owner, 'alice')
+  assert.equal(seen.name, 'White build')
+  assert.equal(seen.mine, false)
+  assert.equal(seen.shared, '2026-12-04T12:00:00.000Z')
+  assert.equal(seen.image, '2026-12-04T12:00:00.000Z')
+  assert.equal(seen.items[0].partId, 'ryzen-7-9800x3d')
+  const picture = await t.call('GET', `/builds/${id}/image`, { token: b })
+  assert.deepEqual(picture.bytes, JPEG)
+  assert.equal(picture.headers.get('x-content-type-options'), 'nosniff')
+  assert.equal(picture.headers.get('access-control-allow-origin'), 'https://owner.github.io')
+  // Others can look but not change it.
+  assert.equal((await t.call('PATCH', `/builds/${id}`, { token: b, body: { shared: false } })).status, 404)
+  assert.equal((await t.call('PUT', `/builds/${id}/image`, { token: b, raw: JPEG })).status, 404)
+
+  // One vote each, and not for your own.
+  assert.deepEqual((await t.call('POST', `/builds/${id}/vote`, { token: b })).json, { votes: 1, voted: true })
+  assert.deepEqual((await t.call('POST', `/builds/${id}/vote`, { token: b })).json, { votes: 1, voted: true })
+  assert.equal((await t.call('POST', `/builds/${id}/vote`, { token: a })).status, 400)
+  const [voted] = (await t.call('GET', '/shared-builds', { token: b })).json.builds
+  assert.equal(voted.votes, 1)
+  assert.equal(voted.voted, true)
+  assert.equal((await t.call('GET', '/shared-builds', { token: a })).json.builds[0].mine, true)
+  assert.deepEqual((await t.call('DELETE', `/builds/${id}/vote`, { token: b })).json, { votes: 0, voted: false })
+
+  // Unshared, it is gone from All Builds again; a removed account's builds go too.
+  await t.call('PATCH', `/builds/${id}`, { token: a, body: { shared: false } })
+  assert.deepEqual((await t.call('GET', '/shared-builds', { token: b })).json.builds, [])
+  await t.call('PATCH', `/builds/${id}`, { token: a, body: { shared: true } })
+  await t.admin('remove', { username: 'alice' })
+  assert.deepEqual((await t.call('GET', '/shared-builds', { token: b })).json.builds, [])
+  assert.equal((await t.call('GET', `/builds/${id}/image`, { token: b })).status, 404)
+})
+
+test('build pictures: only JPEGs, not too big, and they can be taken off; deleting a build takes its picture, share and votes', async () => {
+  const t = setup()
+  const a = await t.login('alice')
+  const b = await t.login('bob')
+  const id = (await t.call('POST', '/builds', { token: a, body: { name: 'Box' } })).json.id
+  assert.equal((await t.call('PUT', `/builds/${id}/image`, { token: a, raw: new TextEncoder().encode('<svg onload=alert(1)>') })).status, 400)
+  const big = new Uint8Array(900_000)
+  big.set([0xff, 0xd8, 0xff])
+  assert.equal((await t.call('PUT', `/builds/${id}/image`, { token: a, raw: big })).status, 413)
+  assert.equal((await t.call('PATCH', `/builds/${id}`, { token: a, body: { shared: 'yes' } })).status, 400)
+
+  await t.call('PUT', `/builds/${id}/image`, { token: a, raw: JPEG })
+  t.tick(60_000)
+  assert.equal((await t.call('PUT', `/builds/${id}/image`, { token: a, raw: JPEG })).json.image, '2026-12-04T12:01:00.000Z')
+  assert.equal((await t.call('DELETE', `/builds/${id}/image`, { token: a })).status, 200)
+  assert.equal((await t.call('GET', '/builds', { token: a })).json.builds[0].image, null)
+
+  await t.call('PUT', `/builds/${id}/image`, { token: a, raw: JPEG })
+  await t.call('PATCH', `/builds/${id}`, { token: a, body: { shared: true } })
+  await t.call('POST', `/builds/${id}/vote`, { token: b })
+  assert.equal((await t.call('DELETE', `/builds/${id}`, { token: a })).status, 200)
+  assert.deepEqual((await t.call('GET', '/shared-builds', { token: b })).json.builds, [])
+  assert.equal((await t.call('GET', `/builds/${id}/image`, { token: a })).status, 404)
 })

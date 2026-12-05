@@ -123,7 +123,7 @@ const inBuild = (id: number, partId: string, o: { quantity?: number; shop?: stri
 test('a build is posted when its total falls more than 5% since the last post, naming the parts that got cheaper', async () => {
   const store = openStore(':memory:')
   const { posts, fetchFn } = poster()
-  const build = { id: 3, name: 'Gaming PC', target: null, items: [inBuild(1, 'a', { quantity: 2 }), inBuild(2, 'b')] }
+  const build = { id: 3, name: 'Gaming PC', target: null, shared: null, image: null, votes: 0, items: [inBuild(1, 'a', { quantity: 2 }), inBuild(2, 'b')] }
   const send = (a: number, b: number, at: number) =>
     sendListAlerts([seenAt(product('a', [[200, a]]), at), seenAt(product('b', [[200, b]]), at)], [builder([build])], prices, SITE, { store, now: at, fetch: fetchFn })
   // First seen: the total is kept, nothing is posted.
@@ -148,7 +148,7 @@ test('a build is posted when its total falls more than 5% since the last post, n
 test('a build is posted when it crosses below its target, once; changing its parts is not a fall', async () => {
   const store = openStore(':memory:')
   const { posts, fetchFn } = poster()
-  let build: Build = { id: 4, name: 'NAS', target: 30000, items: [inBuild(1, 'a')] }
+  let build: Build = { id: 4, name: 'NAS', target: 30000, shared: null, image: null, votes: 0, items: [inBuild(1, 'a')] }
   const send = (a: number, at: number, extra: Product[] = []) =>
     sendListAlerts([product('a', [[200, a]]), ...extra].map((p) => seenAt(p, at)), [builder([build])], prices, SITE, { store, now: at, fetch: fetchFn })
   await send(31000, NOW)
@@ -165,7 +165,7 @@ test('a build is posted when it crosses below its target, once; changing its par
   assert.match(posts.at(-1)!, /under your target/)
   assert.ok(posts.at(-2)!.startsWith('**NAS** is down 6.5%: €310.00 → €290.00'))
   // A part taken out is not a fall in the total.
-  build = { ...build, target: null, items: [inBuild(1, 'a'), inBuild(2, 'b')] }
+  build = { ...build, target: null, shared: null, image: null, votes: 0, items: [inBuild(1, 'a'), inBuild(2, 'b')] }
   await send(29000, NOW + 103 * HOUR, [product('b', [[200, 50000]])])
   build = { ...build, items: [inBuild(1, 'a')] }
   await send(29000, NOW + 104 * HOUR)
@@ -175,9 +175,9 @@ test('a build is posted when it crosses below its target, once; changing its par
 test('build parts are tracked parts: a fall is posted once, though the part is in a list and a build', () => {
   const store = openStore(':memory:')
   const fall = product('a', [[48, 10000], [10, 9000]])
-  const alerts = listAlerts([fall], builder([{ id: 5, name: 'B', target: null, items: [inBuild(1, 'a')] }], [part(1, 'a')]), prices, SITE, NOW, store)
+  const alerts = listAlerts([fall], builder([{ id: 5, name: 'B', target: null, shared: null, image: null, votes: 0, items: [inBuild(1, 'a')] }], [part(1, 'a')]), prices, SITE, NOW, store)
   assert.equal(alerts.filter((a) => a.text.includes('is down 10% at Ash Parts')).length, 1)
   // A build with a part that has no price has no total: nothing about it.
-  const none = listAlerts([product('gone', [[48, 10000]], { inStock: false })], builder([{ id: 6, name: 'C', target: 1, items: [inBuild(1, 'gone')] }]), prices, SITE, NOW, store)
+  const none = listAlerts([product('gone', [[48, 10000]], { inStock: false })], builder([{ id: 6, name: 'C', target: 1, shared: null, image: null, votes: 0, items: [inBuild(1, 'gone')] }]), prices, SITE, NOW, store)
   assert.deepEqual(none, [])
 })

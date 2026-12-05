@@ -17,7 +17,7 @@ const SLOT_BARS: [number, number] = [1, 16]
 const icon = (d: ReactNode, size = 16) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
 )
-const SLIDERS = icon(<><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></>, 18)
+export const SLIDERS = icon(<><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></>, 18)
 const COLLAPSE = icon(<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />, 14)
 const EXPAND = icon(<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />, 14)
 const HELP = icon(<><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></>)
@@ -49,7 +49,7 @@ const SWATCH: Record<string, string> = {
 }
 
 /** A titled part of the panel that can be folded away, with a note on what it means. */
-function Section({ id, title, help, open, onToggle, children }: { id: string; title: string; help?: string | undefined; open: boolean; onToggle: () => void; children: ReactNode }) {
+export function Section({ id, title, help, open, onToggle, children }: { id: string; title: string; help?: string | undefined; open: boolean; onToggle: () => void; children: ReactNode }) {
   const [helpOpen, setHelpOpen] = useState(false)
   const body = useId()
   return (
@@ -164,7 +164,7 @@ const STEPS = 1000
  * Two handles on one track. Prices spread over three orders of magnitude, so they move on a log scale;
  * a handle at either end means no limit on that side.
  */
-function Slider({ label, bounds: [lo, hi], value, log, format, slots, onChange }: {
+export function Slider({ label, bounds: [lo, hi], value, log, format, slots, onChange }: {
   label: string; bounds: [number, number]; value: Range | undefined; log: boolean; format: (n: number) => string; slots?: boolean
   onChange: (r: Range | null) => void
 }) {

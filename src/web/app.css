@@ -87,12 +87,12 @@ main { padding: var(--sp6); max-width: 1500px; }
 .drops td { padding: var(--sp3); }
 /* The whole heading cell is the sort button. */
 .drops th.sortable { padding: 0; }
-.drops th.sortable button { display: block; width: 100%; min-height: 40px; padding: var(--sp2) var(--sp3); text-align: left; border-radius: 0; }
-.drops th.sortable:hover { background: var(--raised); }
 .bench td { vertical-align: top; }
 .bench .score { display: grid; gap: var(--sp1); min-width: 8em; }
 .bench .score-bar { display: block; height: 6px; border-radius: var(--radius); background: var(--raised); overflow: hidden; }
 .bench .score-bar > span { display: block; height: 100%; background: var(--action); }
+.drops th.sortable button { display: block; width: 100%; min-height: 40px; padding: var(--sp2) var(--sp3); text-align: left; border-radius: 0; }
+.drops th.sortable:hover { background: var(--raised); }
 .bench-tabs { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp4); }
 .builder-form label.check { display: inline-flex; gap: var(--sp2); align-items: center; font-weight: 500; }
 .builder-form { max-width: 70ch; }
@@ -424,9 +424,38 @@ input[type='email'], input[type='url'] {
 .build-table .quantity button { min-height: 28px; min-width: 28px; padding: 0; }
 .build-table .pin { display: block; margin-top: var(--sp1); }
 .builds-table td { padding: var(--sp3); vertical-align: top; }
-.new-build input { width: 220px; }
-.new-build input[inputmode='decimal'] { width: 100px; }
 .build-page .target-form input { width: 120px; }
+.build-share { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp4); align-items: start; max-width: 760px; }
+.build-share .share { display: flex; gap: var(--sp2); align-items: center; font-weight: 600; }
+.card-image.build-photo { border-radius: 8px; border: 1px solid var(--line); }
+.card-image.build-photo.large { max-width: 640px; }
+
+/* The builds gallery (T-165): All Builds and My Builds as headings to switch between, then cards with the build's picture. */
+.category.gallery { grid-template-columns: 268px minmax(0, 1fr); }
+.gallery-head .build-tabs { display: flex; align-items: baseline; gap: var(--sp4); }
+.build-tabs > * { white-space: nowrap; }
+.build-tabs a { font-size: var(--f24); line-height: 1.15; font-weight: 780; font-stretch: var(--wide); letter-spacing: -0.01em; color: var(--muted); text-decoration: none; }
+.build-tabs a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.gallery-head .sort { margin-left: auto; }
+.build-cards { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+@container (min-width: 1000px) { .cards.build-cards { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } }
+.build-card { grid-template-rows: auto 1fr; }
+/* Photos fill their box, cropped, rather than sit on white as shop pictures do. */
+.build-card .card-image, .card-image.build-photo { aspect-ratio: 7 / 6; padding: 0; background: var(--raised); }
+:root[data-theme='dark'] .build-card .card-image, :root[data-theme='dark'] .card-image.build-photo { background: var(--raised); }
+.build-card .card-image img, .card-image.build-photo img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card-image.build-photo { aspect-ratio: 4 / 3; }
+.build-card .owner { color: var(--link); font-weight: 600; min-height: 1.4em; }
+.build-card .name { min-height: 0; }
+.build-card .parts { display: grid; gap: 2px; }
+.build-card .parts span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.build-card .card-foot { align-items: center; }
+.build-card .card-foot .price { font-weight: 650; }
+.vote { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 var(--sp2); font-size: var(--f13); }
+button.vote { min-height: 30px; padding: 0 var(--sp2); border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font-size: var(--f13); }
+button.vote:hover { border-color: var(--control); }
+button.vote[aria-pressed='true'] { border-color: var(--drop); color: var(--drop); background: var(--drop-wash); }
+.filters select { width: 100%; }
 .chart-box .day.on rect { opacity: 0.85; }
 /* On a phone each part is a block: its slot and name on top, then price, shop and buttons. */
 @media (max-width: 700px) {
@@ -442,5 +471,6 @@ input[type='email'], input[type='url'] {
   .build-table .build-actions { justify-content: flex-start; }
   .build-table .drop-part { min-width: 0; }
   .builds-table td:not(:first-child), .builds-table th:not(:first-child) { white-space: nowrap; }
-  .new-build input, .new-build input[inputmode='decimal'] { width: 100%; }
+  .build-share { grid-template-columns: 1fr; }
+  .gallery-head .find { width: 100%; }
 }
