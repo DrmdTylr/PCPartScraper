@@ -8,8 +8,8 @@ type Options = {
   store: Store
   get: Get
   now: () => string
-  /** Most pages to read per shop in this run. */
-  limit: number
+  /** Most pages to read per shop in this run, the same for every shop or set per shop. */
+  limit: number | ((shop: Shop) => number)
   wanted: (listing: Listing) => boolean
   log: (line: string) => void
 }
@@ -26,7 +26,8 @@ async function lookupShop(shop: Shop, o: Options): Promise<void> {
     // A page read before its specification rows were kept is read once more for them.
     return !d || (d.ok && !d.specs) || (!d.ok && Date.parse(o.now()) - Date.parse(d.at) > RETRY_AFTER)
   }
-  const todo = CATEGORIES.flatMap((c) => o.store.current(shop.id, c)).filter((l) => due(l) && o.wanted(l)).slice(0, o.limit)
+  const todo = CATEGORIES.flatMap((c) => o.store.current(shop.id, c)).filter((l) => due(l) && o.wanted(l))
+    .slice(0, typeof o.limit === 'number' ? o.limit : o.limit(shop))
   let found = 0
   for (const l of todo) {
     try {

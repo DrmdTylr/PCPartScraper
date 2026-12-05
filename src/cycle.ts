@@ -21,7 +21,8 @@ import { accounts, adminFromEnv } from './worker/admin.ts'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const data = join(root, 'data')
 const SITE = 'https://drmdtylr.github.io/PCPartScraper/'
-const LOOKUPS_PER_SHOP = 25
+/** Product pages read per shop per run: Amazon's are capped at 25 (docs/terms-review.md), the other shops' at 50 (T-105). */
+const lookupsPerShop = (shop: { id: string }) => (shop.id.startsWith('amazon') ? 25 : 50)
 
 /** Log lines that also go to #run-status (docs/discord.md). */
 const PROBLEM = /NOT STORED|not sent|failed/
@@ -52,7 +53,7 @@ try {
     if (!(await scrape(scraped, { store, get, now, log }))) failed = true
     const match = createMatcher(loadCatalog(), JSON.parse(readFileSync(join(root, 'src/match/overrides.json'), 'utf8')))
     await lookup(scraped, {
-      store, get, now, limit: LOOKUPS_PER_SHOP, log,
+      store, get, now, limit: lookupsPerShop, log,
       wanted: (l) => !match(l).partId && !isExcluded(l.title) && inScope(l.category, l.title, titleSpecs(l.category, l.title)),
     })
   } finally {

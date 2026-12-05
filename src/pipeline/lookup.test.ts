@@ -37,7 +37,7 @@ function setup(skus: string[]) {
   const store = openStore(':memory:')
   store.commitRun({ shop: 's', category: 'psu', at: '2026-01-01T00:00:00Z', complete: true, short: false, listings: skus.map(item), hold: [], seen: skus })
   const seen: string[] = []
-  const run = (now: string, o: { limit?: number; wanted?: (l: Listing) => boolean; fail?: Error } = {}) =>
+  const run = (now: string, o: { limit?: number | ((s: Shop) => number); wanted?: (l: Listing) => boolean; fail?: Error } = {}) =>
     lookup([shop], {
       store, now: () => now, limit: o.limit ?? 99, wanted: o.wanted ?? (() => true), log: () => {},
       get: async (url) => {
@@ -66,6 +66,11 @@ test('only wanted listings, up to the limit', async () => {
   const { seen, run } = setup(['a', 'b', 'c', 'd'])
   await run('2026-01-01T00:00:00Z', { wanted: (l) => l.sku !== 'a', limit: 2 })
   assert.deepEqual(seen, ['https://s.test/b', 'https://s.test/c'])
+})
+test('the limit can be set per shop', async () => {
+  const { seen, run } = setup(['a', 'b', 'c', 'd'])
+  await run('2026-01-01T00:00:00Z', { limit: (s) => (s.id === 's' ? 3 : 1) })
+  assert.equal(seen.length, 3)
 })
 test('a failure is retried after 7 days, not before', async () => {
   const { seen, run } = setup(['a'])
