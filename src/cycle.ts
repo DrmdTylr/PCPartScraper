@@ -12,6 +12,7 @@ import { createFetcher } from './pipeline/fetcher.ts'
 import { lock } from './pipeline/lock.ts'
 import { lookup } from './pipeline/lookup.ts'
 import { sendMiscSummary } from './pipeline/misc.ts'
+import { sendTemplates } from './pipeline/templates.ts'
 import { scrape } from './pipeline/scrape.ts'
 import { openStore } from './pipeline/store.ts'
 import { deploy } from './publish/cli.ts'
@@ -82,6 +83,15 @@ try {
         },
         (e: Error) => log(`list alerts not sent: ${e.message}`),
       )
+      // The featured template builds (T-186) follow the new prices. Skipped before the first bench:sync.
+      const bench = join(root, 'catalog/bench.json')
+      if (existsSync(bench)) {
+        await sendTemplates(products, { shops: shops.map(({ id, name, country, host, currency }) => ({ id, name, country, host, currency })), rates: alerts.rates() },
+          JSON.parse(readFileSync(bench, 'utf8')), admin, Date.now()).then(
+          (n) => log(`template builds: ${n} updated`),
+          (e: Error) => log(`template builds not sent: ${e.message}`),
+        )
+      }
     }
   } finally {
     alerts.close()

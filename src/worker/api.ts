@@ -21,6 +21,8 @@ export type Env = {
   DATA_KEY: string
   /** For the owner's scripts and the scheduled run. */
   ADMIN_TOKEN: string
+  /** The owner account's username: the one account that features builds and holds the template builds (T-186). */
+  OWNER?: string
 }
 /** now: for tests. iterations: fewer in tests, so they stay fast. */
 export type Deps = { now?: () => number; iterations?: number }
@@ -32,9 +34,11 @@ export type BuildItem = { id: number; category: string; partId: string; label: s
 /**
  * target: euro cents, or null. shared: when the owner put it in All Builds (T-165), or null while it is theirs alone.
  * image: when its picture was last changed (it is fetched from /builds/<id>/image?v=<image>), or null with none.
- * votes: how many others voted for it.
+ * votes: how many others voted for it. featured: when the owner account featured it (T-186), or null.
  */
-export type Build = { id: number; name: string; target: number | null; shared: string | null; image: string | null; votes: number; items: BuildItem[] }
+export type Build = { id: number; name: string; target: number | null; shared: string | null; image: string | null; votes: number; featured: string | null; items: BuildItem[] }
+/** A template build the scheduled run sends: its budget in euro cents, its name and the builder's parts. */
+export type Template = { budget: number; name: string; items: Omit<BuildItem, 'id'>[] }
 /** A build in All Builds: whose it is, and whether the reader voted for it. */
 export type SharedBuild = Build & { owner: string; mine: boolean; voted: boolean }
 /** builds: absent from a Worker older than builds (T-139). */
@@ -52,6 +56,7 @@ const MAX_BUILD_ITEMS = 40
 /** The site sends pictures as JPEGs of at most 1600 pixels a side; this leaves room for a detailed one. */
 const MAX_IMAGE_BYTES = 800_000
 const MAX_SHARED = 500
+const MAX_TEMPLATES = 20
 /** Slots that take several parts; in the rest, a new part takes the place of the one there. */
 const MANY = new Set(['ram', 'storage'])
 const SHOP_ID = /^[a-z0-9-]{2,40}$/
@@ -155,10 +160,10 @@ async function listsOf(db: D1, accountId: number): Promise<List[]> {
   }))
 }
 
-type BuildRow = { id: number; name: string; target: number | null; shared: string | null; image: string | null; votes: number }
+type BuildRow = { id: number; name: string; target: number | null; shared: string | null; image: string | null; votes: number; featured: string | null }
 const BUILD_COLUMNS = `b.id, b.name, b.target, s.shared_at AS shared, g.updated_at AS image,
-  (SELECT count(*) FROM build_vote v WHERE v.build_id = b.id) AS votes
-  FROM build b LEFT JOIN build_share s ON s.build_id = b.id LEFT JOIN build_image g ON g.build_id = b.id`
+  (SELECT count(*) FROM build_vote v WHERE v.build_id = b.id) AS votes, f.featured_at AS featured
+  FROM build b LEFT JOIN build_share s ON s.build_id = b.id LEFT JOIN build_image g ON g.build_id = b.id LEFT JOIN build_feature f ON f.build_id = b.id`
 
 async function itemsOf<T extends BuildRow>(db: D1, builds: T[]): Promise<(T & { items: BuildItem[] })[]> {
   if (!builds.length) return []
@@ -178,8 +183,9 @@ async function buildsOf(db: D1, accountId: number): Promise<Build[]> {
 /** Every shared build of an account still invited, newest first. */
 async function sharedBuilds(db: D1, readerId: number): Promise<SharedBuild[]> {
   const rows = (await db.prepare(`SELECT a.username AS owner, b.account_id, b.id, b.name, b.target, s.shared_at AS shared, g.updated_at AS image,
-    (SELECT count(*) FROM build_vote v WHERE v.build_id = b.id) AS votes
-    FROM build b JOIN build_share s ON s.build_id = b.id LEFT JOIN build_image g ON g.build_id = b.id JOIN account a ON a.id = b.account_id
+    (SELECT count(*) FROM build_vote v WHERE v.build_id = b.id) AS votes, f.featured_at AS featured
+    FROM build b JOIN build_share s ON s.build_id = b.id LEFT JOIN build_image g ON g.build_id = b.id LEFT JOIN build_feature f ON f.build_id = b.id
+    JOIN account a ON a.id = b.account_id
     WHERE a.revoked_at IS NULL ORDER BY s.shared_at DESC, b.id DESC LIMIT ?`).bind(MAX_SHARED).all<BuildRow & { owner: string; account_id: number }>()).results
   const voted = new Set((await db.prepare('SELECT build_id FROM build_vote WHERE account_id = ?').bind(readerId).all<{ build_id: number }>()).results.map((v) => v.build_id))
   return (await itemsOf(db, rows)).map(({ account_id, ...b }) => ({ ...b, mine: account_id === readerId, voted: voted.has(b.id) }))
@@ -188,6 +194,29 @@ async function ownBuild(db: D1, accountId: number, id: number) {
   const row = await db.prepare('SELECT id FROM build WHERE id = ? AND account_id = ?').bind(id, accountId).first<{ id: number }>()
   if (!row) throw new Problem(404, 'No such build')
 }
+/** A build its owner shares, from an account still invited: others may see and copy it. */
+async function sharedBuild(db: D1, id: number) {
+  const row = await db.prepare(`SELECT b.id FROM build b JOIN build_share s ON s.build_id = b.id JOIN account a ON a.id = b.account_id
+    WHERE b.id = ? AND a.revoked_at IS NULL`).bind(id).first<{ id: number }>()
+  if (!row) throw new Problem(404, 'No such build')
+}
+const isOwner = (env: Env, username: string) => !!env.OWNER && env.OWNER.toLowerCase() === username.toLowerCase()
+const buildItem = (v: unknown): Omit<BuildItem, 'id'> => {
+  const i = (v ?? {}) as Record<string, unknown>
+  if (typeof i.category !== 'string' || !(CATEGORIES as readonly string[]).includes(i.category)) throw new Problem(400, 'Unknown category')
+  if (typeof i.partId !== 'string' || !PART_ID.test(i.partId)) throw new Problem(400, 'Unknown part')
+  return { category: i.category, partId: i.partId, label: text(i.label, 'A label', 200), quantity: quantity(i.quantity), shop: pinned(i.shop) }
+}
+const template = (v: unknown): Template => {
+  const t = (v ?? {}) as Record<string, unknown>
+  const budget = target(t.budget)
+  if (budget === null) throw new Problem(400, 'A template needs a budget')
+  if (!Array.isArray(t.items) || t.items.length > MAX_BUILD_ITEMS) throw new Problem(400, `A build holds up to ${MAX_BUILD_ITEMS} parts`)
+  const items = t.items.map(buildItem)
+  if (new Set(items.map((i) => i.partId)).size !== items.length) throw new Problem(400, 'A part is there twice')
+  return { budget, name: text(t.name, 'A build name', 60), items }
+}
+
 async function ownBuildItem(db: D1, accountId: number, id: number) {
   const row = await db.prepare('SELECT i.id FROM build_item i JOIN build b ON b.id = i.build_id WHERE i.id = ? AND b.account_id = ?')
     .bind(id, accountId).first<{ id: number }>()
@@ -245,6 +274,7 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
       return { accounts: await Promise.all(accounts.map(async (a): Promise<AdminAccount> => ({ ...a, lists: await listsOf(db, a.id), builds: await buildsOf(db, a.id) }))) }
     }
     const b = await body(req)
+    if (path === '/admin/templates' && method === 'POST') return { builds: await saveTemplates(db, env, b.templates, now) }
     const name = username(b.username)
     const account = await db.prepare('SELECT id FROM account WHERE username = ?').bind(name).first<{ id: number }>()
     if (!account) throw new Problem(404, 'No account has that username')
@@ -308,7 +338,7 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
   }
 
   const me = await signedIn(req, env, now)
-  if (path === '/me' && method === 'GET') return { username: me.username, dataKey: env.DATA_KEY, webhook: me.webhook !== null }
+  if (path === '/me' && method === 'GET') return { username: me.username, dataKey: env.DATA_KEY, webhook: me.webhook !== null, owner: isOwner(env, me.username) }
   if (path === '/me/password' && method === 'POST') {
     const b = await body(req)
     const stored = await db.prepare('SELECT password_hash FROM account WHERE id = ?').bind(me.id).first<{ password_hash: string }>()
@@ -438,10 +468,21 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
     const votes = await db.prepare('SELECT count(*) AS n FROM build_vote WHERE build_id = ?').bind(id).first<{ n: number }>()
     return { votes: votes?.n ?? 0, voted: method === 'POST' }
   }
+  const featureMatch = path.match(/^\/builds\/(\d{1,12})\/feature$/)
+  if (featureMatch && (method === 'PUT' || method === 'DELETE')) {
+    const id = Number(featureMatch[1])
+    await sharedBuild(db, id)
+    if (!isOwner(env, me.username)) throw new Problem(403, 'Only the site owner features builds')
+    if (method === 'DELETE') await db.prepare('DELETE FROM build_feature WHERE build_id = ?').bind(id).run()
+    else await db.prepare('INSERT INTO build_feature (build_id, featured_at) VALUES (?, ?) ON CONFLICT DO NOTHING').bind(id, new Date(now).toISOString()).run()
+    return { ok: true }
+  }
   const buildMatch = path.match(/^\/builds\/(\d{1,12})(\/items|\/copy)?$/)
   if (buildMatch) {
     const id = Number(buildMatch[1])
-    await ownBuild(db, me.id, id)
+    // Anyone may copy a shared build (T-185); everything else is the owner's alone.
+    if (buildMatch[2] === '/copy' && method === 'POST') await sharedBuild(db, id).catch(() => ownBuild(db, me.id, id))
+    else await ownBuild(db, me.id, id)
     if (!buildMatch[2] && method === 'PATCH') {
       const b = await body(req)
       if ('name' in b) await db.prepare('UPDATE build SET name = ? WHERE id = ?').bind(text(b.name, 'A build name', 60), id).run()
@@ -449,7 +490,7 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
       if ('shared' in b) {
         if (typeof b.shared !== 'boolean') throw new Problem(400, 'Shared is true or false')
         if (b.shared) await db.prepare('INSERT INTO build_share (build_id, shared_at) VALUES (?, ?) ON CONFLICT DO NOTHING').bind(id, new Date(now).toISOString()).run()
-        else await db.prepare('DELETE FROM build_share WHERE build_id = ?').bind(id).run()
+        else await db.batch([db.prepare('DELETE FROM build_share WHERE build_id = ?').bind(id), db.prepare('DELETE FROM build_feature WHERE build_id = ?').bind(id)])
       }
       return { ok: true }
     }
@@ -509,6 +550,37 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
     }
   }
   throw new Problem(404, 'Not found')
+}
+
+/**
+ * The template builds (T-186): for each budget, the owner account's build for it gets the builder's parts and name, and
+ * stays shared and featured. A build the owner deleted is made again. Returns the builds' ids by budget.
+ */
+async function saveTemplates(db: D1, env: Env, list: unknown, now: number): Promise<Record<number, number>> {
+  if (!Array.isArray(list) || list.length > MAX_TEMPLATES) throw new Problem(400, `Send up to ${MAX_TEMPLATES} templates`)
+  const templates = list.map(template)
+  const owner = env.OWNER && await db.prepare('SELECT id FROM account WHERE username = ? COLLATE NOCASE AND revoked_at IS NULL').bind(env.OWNER).first<{ id: number }>()
+  if (!owner) throw new Problem(404, 'The owner account does not exist')
+  const at = new Date(now).toISOString()
+  const out: Record<number, number> = {}
+  for (const t of templates) {
+    let id = (await db.prepare('SELECT build_id FROM build_template WHERE budget = ?').bind(t.budget).first<{ build_id: number }>())?.build_id
+    if (id === undefined) {
+      const r = await db.prepare('INSERT INTO build (account_id, name, target, created_at) VALUES (?, ?, ?, ?)').bind(owner.id, t.name, t.budget, at).run()
+      id = r.meta.last_row_id
+      await db.prepare('INSERT INTO build_template (build_id, budget) VALUES (?, ?)').bind(id, t.budget).run()
+    }
+    await db.batch([
+      db.prepare('UPDATE build SET name = ?, target = ? WHERE id = ?').bind(t.name, t.budget, id),
+      db.prepare('INSERT INTO build_share (build_id, shared_at) VALUES (?, ?) ON CONFLICT DO NOTHING').bind(id, at),
+      db.prepare('INSERT INTO build_feature (build_id, featured_at) VALUES (?, ?) ON CONFLICT DO NOTHING').bind(id, at),
+      db.prepare('DELETE FROM build_item WHERE build_id = ?').bind(id),
+      ...t.items.map((i) => db.prepare('INSERT INTO build_item (build_id, category, part_id, label, quantity, shop, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, i.category, i.partId, i.label, i.quantity, i.shop, at)),
+    ])
+    out[t.budget] = id
+  }
+  return out
 }
 
 export async function handle(req: Request, env: Env, deps: Deps = {}): Promise<Response> {

@@ -105,3 +105,11 @@ export function sortCards(cards: Card[], sort: Sort, byStart = false): Card[] {
   }
   return [...cards].sort(by[sort])
 }
+
+/** All Builds (T-186): the featured builds, cheapest first, and the rest in the order chosen. */
+export function splitFeatured(cards: Card[]): { featured: Card[]; rest: Card[] } {
+  return {
+    featured: cards.filter((c) => c.build.featured).sort((a, b) => a.total - b.total || a.build.id - b.build.id),
+    rest: cards.filter((c) => !c.build.featured),
+  }
+}

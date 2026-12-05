@@ -9,7 +9,7 @@ import { Window } from '../components/Track.tsx'
 import { linesOf } from '../builds.ts'
 import { euroToCents, useAccount, type Account, type SharedBuild } from '../data/account.ts'
 import { useAsync } from '../data/useAsync.ts'
-import { cardOf, emptyGalleryQuery, FACETS, filterCards, galleryCounts, PUBLISHED, sortCards, SORTS, type Card, type GalleryBuild, type GalleryQuery, type Published, type Sort } from '../gallery.ts'
+import { cardOf, emptyGalleryQuery, FACETS, filterCards, galleryCounts, PUBLISHED, sortCards, SORTS, splitFeatured, type Card, type GalleryBuild, type GalleryQuery, type Published, type Sort } from '../gallery.ts'
 import { useMedia, useNow } from '../hooks.ts'
 import { usePicture } from '../picture.ts'
 import { buildLink, buildsLink } from '../route.ts'
@@ -93,11 +93,16 @@ function Gallery({ data, reload, mine, account }: Pick<PageProps, 'data' | 'relo
         {cards && cards.length > 0 && !found.length && (
           <Notice title="No builds match these filters"><button type="button" onClick={() => setQuery({ ...emptyGalleryQuery(), sort: query.sort })}>Clear all filters</button></Notice>
         )}
-        {found.length > 0 && (
-          <ul className="cards build-cards">
-            {found.map((c) => <BuildCard key={c.build.id} card={c} mine={mine} account={account} onVote={vote} />)}
-          </ul>
-        )}
+        {found.length > 0 && (() => {
+          // All Builds puts the featured builds first, under their own heading (T-186).
+          const { featured, rest } = mine ? { featured: [], rest: found } : splitFeatured(found)
+          const list = (cs: Card[]) => <ul className="cards build-cards">{cs.map((c) => <BuildCard key={c.build.id} card={c} mine={mine} account={account} onVote={vote} />)}</ul>
+          if (!featured.length) return list(rest)
+          return (<>
+            <section className="stack" aria-labelledby="builds-featured"><h2 id="builds-featured">Featured</h2>{list(featured)}</section>
+            {rest.length > 0 && <section className="stack" aria-labelledby="builds-shared"><h2 id="builds-shared">Shared by people</h2>{list(rest)}</section>}
+          </>)
+        })()}
       </div>
       {creating && <Window title="New build" onClose={() => setCreating(false)}>{() => <NewBuild account={account} />}</Window>}
     </div>
@@ -114,7 +119,7 @@ function BuildCard({ card, mine, account, onVote }: { card: Card; mine: boolean;
     <li className="card build-card">
       <a className="card-image" href={link} tabIndex={-1} aria-hidden="true"><ShopPicture src={src} /></a>
       <div className="card-body">
-        <div className="small owner">{mine ? (b.shared ? <span className="badge">Shared</span> : <span className="muted">Only you</span>) : b.owner}</div>
+        <div className="small owner">{mine ? (b.featured ? <span className="badge">Featured</span> : b.shared ? <span className="badge">Shared</span> : <span className="muted">Only you</span>) : b.owner}</div>
         <a className="name" href={link}><strong>{b.name}</strong></a>
         <div className="small muted parts">
           <span>{card.cpu ?? 'No CPU yet'}</span>

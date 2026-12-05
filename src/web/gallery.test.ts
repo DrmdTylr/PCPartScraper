@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import type { Line } from './builds.ts'
-import { cardOf, emptyGalleryQuery, filterCards, galleryCounts, sortCards, type GalleryBuild } from './gallery.ts'
+import { cardOf, emptyGalleryQuery, filterCards, galleryCounts, sortCards, splitFeatured, type GalleryBuild } from './gallery.ts'
 
 const NOW = Date.parse('2026-12-05T12:00:00Z')
 const daysAgo = (d: number) => new Date(NOW - d * 86_400_000).toISOString()
 const line = (category: string, name: string, price: number | null, filters: Record<string, string[]> = {}): Line =>
   ({ item: { id: 1, category, partId: name, label: name, quantity: 1, shop: null }, row: { product: { name, filters } }, offer: null, each: price, price }) as unknown as Line
 const build = (id: number, o: Partial<GalleryBuild> = {}): GalleryBuild =>
-  ({ id, name: `Build ${id}`, target: null, shared: daysAgo(id), image: null, votes: 0, items: [], owner: 'alice', ...o })
+  ({ id, name: `Build ${id}`, target: null, shared: daysAgo(id), image: null, votes: 0, featured: null, items: [], owner: 'alice', ...o })
 
 const white = cardOf(build(1, { name: 'White build', votes: 1 }), [
   line('cpu', 'AMD Ryzen 7 9800X3D', 45000, { socket: ['AM5'] }),
@@ -58,4 +58,13 @@ test('sorted newest or oldest shared, by votes or by total', () => {
 
 test('my own builds are sorted by when they were started, shared or not', () => {
   assert.deepEqual(sortCards([cheap, empty, white], 'new', true).map((c) => c.build.id), [400, 10, 1])
+})
+
+test('featured builds come first on their own, cheapest first; the rest keep the chosen order (T-186)', () => {
+  const at = daysAgo(1)
+  const big = cardOf(build(20, { featured: at }), [line('cpu', 'Big', 300000)])
+  const small = cardOf(build(21, { featured: at }), [line('cpu', 'Small', 50000)])
+  const { featured, rest } = splitFeatured([white, big, cheap, small])
+  assert.deepEqual(featured.map((c) => c.build.id), [21, 20])
+  assert.deepEqual(rest.map((c) => c.build.id), [1, 10])
 })

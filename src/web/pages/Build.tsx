@@ -212,6 +212,7 @@ function BuildShare({ build, account, onError }: { build: BuildData; account: Ac
           Show in All Builds
         </label>
         <p className="small muted">Everyone with an account can then see this build, its parts, its picture and your username, and vote for it. The target stays yours.</p>
+        {account.owner && shared && <Feature build={build} account={account} onError={onError} />}
         <div className="row">
           <input ref={file} id="build-picture" className="sr" type="file" accept="image/*" onChange={(e) => send(e.target.files?.[0])} />
           <button type="button" disabled={busy} onClick={() => file.current?.click()}>{build.image ? 'Change picture' : 'Add a picture'}</button>
@@ -242,8 +243,29 @@ function SharedHead({ build, account, onError }: { build: SharedBuild; account: 
           : <button type="button" className="vote num" aria-pressed={vote.voted} onClick={toggle}>{vote.voted ? 'Voted' : 'Vote'} · {vote.votes}</button>}
       </div>
       <p className="small muted">By {build.owner}{build.shared && `, shared ${new Date(build.shared).toLocaleDateString('en-IE', { dateStyle: 'medium' })}`}</p>
+      <div className="row">
+        {/* T-185: the parts go into a new build of the reader's own, to change as they like. */}
+        <button type="button" onClick={() => account.act(`/builds/${build.id}/copy`, 'POST', {}).then((r) => { location.hash = buildLink((r as { id: number }).id) }, (e: Error) => onError(e.message))}>Copy to my builds</button>
+        {account.owner && <Feature build={build} account={account} onError={onError} />}
+      </div>
       {build.image && <div className="card-image build-photo large"><ShopPicture src={src} /></div>}
     </div>
+  )
+}
+
+/** The owner account's tick for putting a shared build under Featured in All Builds (T-186). */
+function Feature({ build, account, onError }: { build: BuildData; account: Account; onError: (e: string | null) => void }) {
+  const [on, setOn] = useState(build.featured !== null)
+  useEffect(() => setOn(build.featured !== null), [build.featured])
+  return (
+    <label className="check share">
+      <input type="checkbox" checked={on} onChange={(e) => {
+        const next = e.target.checked
+        setOn(next)
+        account.act(`/builds/${build.id}/feature`, next ? 'PUT' : 'DELETE').then(() => onError(null), (x: Error) => { setOn(!next); onError(x.message) })
+      }} />
+      Featured
+    </label>
   )
 }
 

@@ -8,7 +8,7 @@ const ADMIN = 'admin-secret-admin-secret-admin-secret-123'
 const KEY = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
 
 function setup() {
-  const env: Env = { DB: sqliteD1(), SITE_URL: SITE, DATA_KEY: KEY, ADMIN_TOKEN: ADMIN }
+  const env: Env = { DB: sqliteD1(), SITE_URL: SITE, DATA_KEY: KEY, ADMIN_TOKEN: ADMIN, OWNER: 'owner' }
   let now = Date.parse('2026-12-04T12:00:00Z')
   const deps = { now: () => now, iterations: 1000 }
   const call = async (method: string, path: string, opts: { body?: unknown; raw?: Uint8Array<ArrayBuffer>; token?: string; origin?: string | null; ip?: string } = {}) => {
@@ -197,7 +197,7 @@ test('builds: each person reads and writes only their own (T-139)', async () => 
   const build = (await t.call('POST', '/builds', { token: a, body: { name: 'Gaming PC', target: 150000 } })).json.id
   const item = (await t.call('POST', `/builds/${build}/items`, { token: a, body: { category: 'cpu', partId: 'ryzen-7-9800x3d', label: 'AMD Ryzen 7 9800X3D' } })).json.id
   const mine = (await t.call('GET', '/builds', { token: a })).json.builds
-  assert.deepEqual(mine, [{ id: build, name: 'Gaming PC', target: 150000, shared: null, image: null, votes: 0, items: [{ id: item, category: 'cpu', partId: 'ryzen-7-9800x3d', label: 'AMD Ryzen 7 9800X3D', quantity: 1, shop: null }] }])
+  assert.deepEqual(mine, [{ id: build, name: 'Gaming PC', target: 150000, shared: null, image: null, votes: 0, featured: null, items: [{ id: item, category: 'cpu', partId: 'ryzen-7-9800x3d', label: 'AMD Ryzen 7 9800X3D', quantity: 1, shop: null }] }])
 
   assert.deepEqual((await t.call('GET', '/builds', { token: b })).json.builds, [])
   assert.equal((await t.call('PATCH', `/builds/${build}`, { token: b, body: { name: 'mine' } })).status, 404)
@@ -326,4 +326,75 @@ test('build pictures: only JPEGs, not too big, and they can be taken off; deleti
   assert.equal((await t.call('DELETE', `/builds/${id}`, { token: a })).status, 200)
   assert.deepEqual((await t.call('GET', '/shared-builds', { token: b })).json.builds, [])
   assert.equal((await t.call('GET', `/builds/${id}/image`, { token: a })).status, 404)
+})
+
+test('Copy to my builds: anyone can copy a shared build, not one its owner keeps to themselves (T-185)', async () => {
+  const t = setup()
+  const a = await t.login('alice')
+  const b = await t.login('bob')
+  const id = (await t.call('POST', '/builds', { token: a, body: { name: 'White build', target: 150000 } })).json.id
+  await t.call('POST', `/builds/${id}/items`, { token: a, body: { category: 'cpu', partId: 'ryzen-7-9800x3d', label: 'Ryzen 7 9800X3D', shop: 'scan' } })
+  assert.equal((await t.call('POST', `/builds/${id}/copy`, { token: b })).status, 404)
+  await t.call('PATCH', `/builds/${id}`, { token: a, body: { shared: true } })
+  const copy = await t.call('POST', `/builds/${id}/copy`, { token: b })
+  assert.equal(copy.status, 200)
+  const [mine] = (await t.call('GET', '/builds', { token: b })).json.builds
+  assert.equal(mine.id, copy.json.id)
+  assert.equal(mine.name, 'Copy of White build')
+  assert.equal(mine.shared, null)
+  assert.deepEqual(mine.items.map((i: any) => [i.partId, i.shop]), [['ryzen-7-9800x3d', 'scan']])
+  // The copy is bob's own; alice's build is as it was.
+  assert.equal((await t.call('GET', '/builds', { token: a })).json.builds[0].items.length, 1)
+  await t.admin('remove', { username: 'alice' })
+  assert.equal((await t.call('POST', `/builds/${id}/copy`, { token: b })).status, 404)
+})
+
+test('Featured builds: only the owner account features a shared build; everyone sees which (T-186)', async () => {
+  const t = setup()
+  const o = await t.login('Owner')
+  const a = await t.login('alice')
+  assert.equal((await t.call('GET', '/me', { token: o })).json.owner, true)
+  assert.equal((await t.call('GET', '/me', { token: a })).json.owner, false)
+  const id = (await t.call('POST', '/builds', { token: a, body: { name: 'White build' } })).json.id
+  assert.equal((await t.call('PUT', `/builds/${id}/feature`, { token: o })).status, 404)
+  await t.call('PATCH', `/builds/${id}`, { token: a, body: { shared: true } })
+  assert.equal((await t.call('PUT', `/builds/${id}/feature`, { token: a })).status, 403)
+  assert.equal((await t.call('PUT', `/builds/${id}/feature`, { token: o })).status, 200)
+  assert.equal((await t.call('GET', '/shared-builds', { token: a })).json.builds[0].featured, '2026-12-04T12:00:00.000Z')
+  assert.equal((await t.call('GET', '/builds', { token: a })).json.builds[0].featured, '2026-12-04T12:00:00.000Z')
+  // Unshared, it is no longer featured.
+  await t.call('PATCH', `/builds/${id}`, { token: a, body: { shared: false } })
+  await t.call('PATCH', `/builds/${id}`, { token: a, body: { shared: true } })
+  assert.equal((await t.call('GET', '/shared-builds', { token: a })).json.builds[0].featured, null)
+  await t.call('PUT', `/builds/${id}/feature`, { token: o })
+  assert.equal((await t.call('DELETE', `/builds/${id}/feature`, { token: a })).status, 403)
+  assert.equal((await t.call('DELETE', `/builds/${id}/feature`, { token: o })).status, 200)
+  assert.equal((await t.call('GET', '/shared-builds', { token: a })).json.builds[0].featured, null)
+})
+
+test('template builds: the scheduled run keeps one featured build per budget in the owner account (T-186)', async () => {
+  const t = setup()
+  const template = (budget: number, partId: string) => ({ budget, name: `€${budget / 100} gaming PC`, items: [{ category: 'cpu', partId, label: partId, quantity: 1, shop: null }] })
+  assert.equal((await t.admin('templates', { templates: [template(50000, 'ryzen-5-7600')] })).status, 404)
+  const o = await t.login('owner')
+  const a = await t.login('alice')
+  const first = await t.admin('templates', { templates: [template(50000, 'ryzen-5-7600'), template(100000, 'ryzen-7-7700')] })
+  assert.equal(first.status, 200, JSON.stringify(first.json))
+  const shared = (await t.call('GET', '/shared-builds', { token: a })).json.builds
+  assert.deepEqual(shared.map((b: any) => [b.owner, b.name, !!b.featured, b.items[0].partId]).sort(), [['owner', '€1000 gaming PC', true, 'ryzen-7-7700'], ['owner', '€500 gaming PC', true, 'ryzen-5-7600']])
+  const id = shared.find((b: any) => b.name === '€500 gaming PC').id
+  await t.call('POST', `/builds/${id}/vote`, { token: a })
+  // Prices changed: the same build gets the new parts and keeps its votes.
+  t.tick(60_000)
+  assert.equal((await t.admin('templates', { templates: [template(50000, 'ryzen-5-8400f')] })).status, 200)
+  const again = (await t.call('GET', '/builds', { token: o })).json.builds
+  assert.equal(again.length, 2)
+  const kept = again.find((b: any) => b.id === id)
+  assert.deepEqual(kept.items.map((i: any) => i.partId), ['ryzen-5-8400f'])
+  assert.equal(kept.votes, 1)
+  // A template the owner deleted comes back at the next run.
+  await t.call('DELETE', `/builds/${id}`, { token: o })
+  await t.admin('templates', { templates: [template(50000, 'ryzen-5-8400f')] })
+  assert.equal((await t.call('GET', '/builds', { token: o })).json.builds.length, 2)
+  assert.equal((await t.admin('templates', { templates: [{ budget: 50000, name: 'x', items: [{ category: 'nope', partId: 'ryzen-5-7600', label: 'x' }] }] })).status, 400)
 })

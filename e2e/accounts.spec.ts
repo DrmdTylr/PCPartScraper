@@ -23,9 +23,8 @@ const admin = (path: string, body: unknown) => fetch(`${API_URL}/admin/${path}`,
 })
 const PASSWORD = 'correct horse battery'
 
-/** Signs up a new username on the site. */
-async function login(page: Page): Promise<string> {
-  const username = `person${++n}_${Date.now() % 1e6}`
+/** Signs up a new username on the site, or the given one. */
+async function login(page: Page, username = `person${++n}_${Date.now() % 1e6}`): Promise<string> {
   await page.goto(ACCOUNTS_SITE)
   await page.getByRole('button', { name: 'Sign up', exact: true }).first().click()
   await page.getByLabel('Username').fill(username)
@@ -330,4 +329,37 @@ test('All Builds: a build shared with a picture shows to another account, who ca
   await other.reload()
   await expect(other.getByText('There is no such build, or its owner has stopped sharing it')).toBeVisible()
   await other.context().close()
+})
+
+test('the owner account features a shared build, which then leads All Builds; anyone can copy it to their builds (T-185, T-186)', async ({ page, browser }) => {
+  await login(page)
+  await page.goto(`${ACCOUNTS_SITE}#/builds/mine`)
+  await page.getByRole('button', { name: 'New build' }).click()
+  await page.getByRole('dialog', { name: 'New build' }).getByLabel('Name').fill('Teal build')
+  await page.getByRole('dialog', { name: 'New build' }).getByRole('button', { name: 'Start build' }).click()
+  await page.locator('.build-table').getByRole('button', { name: 'Choose a CPU cooler' }).click()
+  await page.getByRole('button', { name: 'Add to Teal build: Noctua Breeze 1' }).click()
+  await expect(page.locator('.build-table').getByRole('link', { name: 'Noctua Breeze 1' })).toBeVisible()
+  // Only the owner account gets the Featured tick.
+  await page.getByLabel('Show in All Builds').check()
+  await expect(page.getByLabel('Show in All Builds')).toBeChecked()
+  await expect(page.getByLabel('Featured')).toHaveCount(0)
+
+  const owner = await (await browser.newContext()).newPage()
+  await login(owner, 'siteowner')
+  await owner.goto(`${ACCOUNTS_SITE}#/builds`)
+  await expect(owner.getByRole('heading', { name: 'Featured' })).toHaveCount(0)
+  await owner.locator('.build-cards').getByRole('link', { name: 'Teal build' }).click()
+  await owner.getByLabel('Featured').check()
+  await expect(owner.getByLabel('Featured')).toBeChecked()
+  await owner.goto(`${ACCOUNTS_SITE}#/builds`)
+  await expect(owner.getByRole('region', { name: 'Featured' }).getByRole('link', { name: 'Teal build' })).toBeVisible()
+
+  // Copied, it is the reader's own build, with the same parts, kept to themselves.
+  await owner.getByRole('region', { name: 'Featured' }).getByRole('link', { name: 'Teal build' }).click()
+  await owner.getByRole('button', { name: 'Copy to my builds' }).click()
+  await expect(owner.getByRole('heading', { name: 'Copy of Teal build' })).toBeVisible()
+  await expect(owner.locator('.build-table').getByRole('link', { name: 'Noctua Breeze 1' })).toBeVisible()
+  await expect(owner.getByLabel('Show in All Builds')).not.toBeChecked()
+  await owner.context().close()
 })

@@ -29,6 +29,8 @@ export async function call<T>(session: string | null, path: string, method = 'GE
 export type Account = {
   username: string
   webhook: boolean
+  /** The site owner's account: it features builds in All Builds (T-186). */
+  owner: boolean
   lists: List[]
   /** null when the accounts server has no builds yet (an older Worker). */
   builds: Build[] | null

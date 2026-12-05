@@ -35,7 +35,7 @@ export type PageProps = { data: Data; reload: () => void }
 /** Build pictures fetched this visit, by build and version. */
 const pictures = new Map<string, Promise<string>>()
 
-type Me = { username: string; webhook: boolean; lists: List[]; builds: Build[] | null }
+type Me = { username: string; webhook: boolean; owner: boolean; lists: List[]; builds: Build[] | null }
 
 export function App() {
   const [state, setState] = useState<State>({ at: 'loading' })
@@ -65,7 +65,7 @@ export function App() {
     if (!session.current) return null
     try {
       const [who, { lists }, builds] = await Promise.all([
-        call<{ username: string; webhook: boolean; dataKey: string }>(session.current, '/me'),
+        call<{ username: string; webhook: boolean; owner?: boolean; dataKey: string }>(session.current, '/me'),
         call<{ lists: List[] }>(session.current, '/lists'),
         // An accounts server older than builds (T-139) answers 404: the site then works without them.
         call<{ builds: Build[] }>(session.current, '/builds').then((r) => r.builds, (e: Error) => {
@@ -73,7 +73,7 @@ export function App() {
           return null
         }),
       ])
-      setMe({ username: who.username, webhook: who.webhook, lists, builds })
+      setMe({ username: who.username, webhook: who.webhook, owner: who.owner === true, lists, builds })
       return who.dataKey
     } catch (e) {
       if (e instanceof LoggedOut) void toLogin(undefined, 'You have been logged out. Log in again.')

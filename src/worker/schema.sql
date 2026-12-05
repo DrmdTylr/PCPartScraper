@@ -86,3 +86,13 @@ CREATE TABLE IF NOT EXISTS build_vote (
   PRIMARY KEY (build_id, account_id)
 );
 CREATE INDEX IF NOT EXISTS build_vote_account ON build_vote(account_id);
+-- Featured builds (T-186): shared builds the owner account picked, shown first in All Builds. Taken off when unshared.
+CREATE TABLE IF NOT EXISTS build_feature (
+  build_id INTEGER PRIMARY KEY REFERENCES build(id) ON DELETE CASCADE,
+  featured_at TEXT NOT NULL
+);
+-- The owner account's template builds, one per budget in euro cents, whose parts the scheduled run keeps up to date.
+CREATE TABLE IF NOT EXISTS build_template (
+  build_id INTEGER PRIMARY KEY REFERENCES build(id) ON DELETE CASCADE,
+  budget INTEGER NOT NULL UNIQUE
+);

@@ -19,7 +19,7 @@ for (const [name, port] of [['main', 4181], ['young', 4183], ['accounts', 4184]]
 }
 
 // The accounts API, as on Cloudflare but on Node's SQLite.
-const env = { DB: sqliteD1(), SITE_URL: ACCOUNTS_SITE, DATA_KEY: CODE, ADMIN_TOKEN }
+const env = { DB: sqliteD1(), SITE_URL: ACCOUNTS_SITE, DATA_KEY: CODE, ADMIN_TOKEN, OWNER: 'siteowner' }
 createServer((req, res) => {
   const chunks: Buffer[] = []
   req.on('data', (c: Buffer) => chunks.push(c))
