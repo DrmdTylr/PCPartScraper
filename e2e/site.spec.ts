@@ -32,13 +32,13 @@ test('unlock: bad, wrong and right codes, remembered', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('does not open')
   await page.getByLabel('Unlock code').fill(` ${CODE} `)
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('heading', { name: 'Biggest price drops' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Part prices', level: 1 })).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Biggest price drops' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Part prices', level: 1 })).toBeVisible()
 })
 
 test('drops: periods and order', async ({ page }) => {
-  await open(page)
+  await open(page, '#/drops')
   const items = page.locator('.drops tbody tr')
   await expect(items.first()).toContainText('Down 12%')
   await expect(items.first().locator('.drop-image')).toBeVisible()
@@ -50,7 +50,7 @@ test('drops: periods and order', async ({ page }) => {
 })
 
 test('drops: any column sorts the table, and again the other way', async ({ page }) => {
-  await open(page)
+  await open(page, '#/drops')
   await page.getByRole('button', { name: '90 days' }).click()
   const prices = async () => (await page.locator('.drops tbody .now .price').allTextContents()).map((t) => Number(t.replace(/[^\d.]/g, '')))
   // Anywhere in the heading cell sorts, not only on its word.
@@ -83,7 +83,7 @@ test('a part opens as a pop-up over its list, and Back returns to the list as it
 })
 
 test('drops: says so when there is not enough history yet', async ({ page }) => {
-  await open(page, '#/', 'http://127.0.0.1:4183/PCPartScraper/')
+  await open(page, '#/drops', 'http://127.0.0.1:4183/PCPartScraper/')
   await page.getByRole('button', { name: '30 days' }).click()
   await expect(page.getByText('Not enough history for 30 days yet')).toBeVisible()
 })
@@ -215,7 +215,8 @@ test('the menu opens from the left, leads to a category and closes', async ({ pa
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden()
   await page.getByRole('button', { name: 'Menu' }).click()
   const nav = page.getByRole('navigation', { name: 'Main' })
-  await expect(nav.getByRole('link', { name: 'Drops' })).toHaveAttribute('aria-current', 'page')
+  await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
+  await expect(nav.getByRole('heading', { name: 'Parts' })).toBeVisible()
   await expect.poll(async () => (await page.getByRole('dialog', { name: 'Menu' }).boundingBox())?.x).toBe(0)
   await nav.getByRole('link', { name: 'GPUs' }).click()
   await expect(page.getByRole('heading', { name: 'GPUs', level: 1 })).toBeVisible()
@@ -248,7 +249,7 @@ test('the misc page lists misc parts with their shops and reasons', async ({ pag
   await expect(page).toHaveURL(/#\/p\/psu\/psu-misc$/)
 })
 
-for (const hash of ['#/', '#/c/gpu', '#/p/gpu/gpu-steps', '#/p/gpu/gpu-long', '#/status', '#/about', '#/misc']) {
+for (const hash of ['#/', '#/drops', '#/c/gpu', '#/p/gpu/gpu-steps', '#/p/gpu/gpu-long', '#/status', '#/about', '#/misc']) {
   test(`no sideways scroll at 360px: ${hash}`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 })
     await open(page, hash)

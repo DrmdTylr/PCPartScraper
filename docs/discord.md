@@ -20,7 +20,8 @@ channels and webhooks with a bot. The Worker also uses the bot, once a minute, t
   shop has had in 90 days. Each is a card (an embed) with the shop's picture, the price, the next cheapest shop's price
   and a link to the price history, coloured by part type. Prices are compared in euro at today's rate. A price is posted
   once; again when that shop goes lower, or after 72 hours at a different price.
-- A person's channel gets their tracked parts, watches under target and build alerts (pink cards).
+- A person's channel gets their tracked parts, watches under target and build alerts (pink cards), with their own %s;
+  on the site, Settings, Notifications also hides shared channels from them (docs/accounts.md, Alerts).
 - #misc-summary gets the misc parts summary; #run-status gets a card when a run finishes with problems (a shop not
   stored, alerts not sent, a failed run).
 

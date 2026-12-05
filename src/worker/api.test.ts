@@ -398,3 +398,69 @@ test('template builds: the scheduled run keeps one featured build per budget in 
   assert.equal((await t.call('GET', '/builds', { token: o })).json.builds.length, 2)
   assert.equal((await t.admin('templates', { templates: [{ budget: 50000, name: 'x', items: [{ category: 'nope', partId: 'ryzen-5-7600', label: 'x' }] }] })).status, 400)
 })
+
+test('notifications: part and build alerts each on or off with their own %; the admin list carries them (T-198)', async () => {
+  const t = setup()
+  const sam = await t.login('sam')
+  const first = await t.call('GET', '/me/notifications', { token: sam })
+  assert.deepEqual(first.json, { parts: { on: true, pct: 5 }, builds: { on: true, pct: 5 }, channels: null, why: 'Channels cannot be changed from the site yet.' })
+  const r = await t.call('PATCH', '/me/notifications', { token: sam, body: { parts: { on: true, pct: 12 }, builds: { on: false, pct: 8 } } })
+  assert.equal(r.status, 200, JSON.stringify(r.json))
+  assert.deepEqual([r.json.parts, r.json.builds], [{ on: true, pct: 12 }, { on: false, pct: 8 }])
+  // One kind alone leaves the other as it was.
+  await t.call('PATCH', '/me/notifications', { token: sam, body: { parts: { on: false, pct: 12 } } })
+  const [a] = (await t.admin('accounts', undefined, 'GET')).json.accounts
+  assert.deepEqual(a.alerts, { parts: { on: false, pct: 12 }, builds: { on: false, pct: 8 } })
+  for (const bad of [{ parts: { on: true, pct: 0 } }, { parts: { on: true, pct: 91 } }, { builds: { on: true, pct: 2.5 } }, { builds: { pct: 5 } }]) {
+    assert.equal((await t.call('PATCH', '/me/notifications', { token: sam, body: bad })).status, 400, JSON.stringify(bad))
+  }
+  assert.equal((await t.call('PATCH', '/me/notifications', { token: sam, body: { channel: { name: 'cpu-drops', shown: false } } })).status, 503)
+})
+
+test('notifications: a shared channel is hidden and shown for the member whose #alerts channel it is, and only the shared ones (T-198)', async () => {
+  const t = setup()
+  const BOT = '100000000000000002', SAM = '100000000000000003', GUILD = '100000000000000001'
+  const channels = [
+    { id: '11', name: 'big-deals', type: 0, parent_id: null, permission_overwrites: [] as { id: string; type: 0 | 1; allow: string; deny: string }[] },
+    { id: '12', name: 'cpu-drops', type: 0, parent_id: null, permission_overwrites: [] as { id: string; type: 0 | 1; allow: string; deny: string }[] },
+    { id: '13', name: 'general', type: 0, parent_id: null, permission_overwrites: [] },
+    { id: '14', name: 'alerts-sam', type: 0, parent_id: null, permission_overwrites: [{ id: BOT, type: 1 as const, allow: '1024', deny: '0' }, { id: SAM, type: 1 as const, allow: '1024', deny: '0' }] },
+  ]
+  const calls: string[] = []
+  const discord = (async (url: string, init: RequestInit) => {
+    const path = url.replace('https://discord.com/api/v10', '')
+    const method = init.method ?? 'GET'
+    calls.push(`${method} ${path}`)
+    if (path === `/guilds/${GUILD}/channels`) return new Response(JSON.stringify(channels))
+    if (path === '/users/@me') return new Response(JSON.stringify({ id: BOT }))
+    const m = /^\/channels\/(\d+)\/permissions\/(\d+)$/.exec(path)
+    if (m) {
+      const c = channels.find((x) => x.id === m[1])!
+      c.permission_overwrites = c.permission_overwrites.filter((o) => o.id !== m[2])
+      if (method === 'PUT') c.permission_overwrites.push({ id: m[2]!, type: 1, allow: '0', deny: JSON.parse(String(init.body)).deny })
+      return new Response(null, { status: 204 })
+    }
+    return new Response('{}', { status: 404 })
+  }) as typeof fetch
+  Object.assign(t.env, { DISCORD_BOT_TOKEN: 'bot', DISCORD_GUILD_ID: GUILD })
+  const call = (method: string, body?: unknown, token?: string) =>
+    handle(new Request('https://api.example/me/notifications', { method, headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) }), t.env, { iterations: 1000, discord })
+      .then(async (r) => ({ status: r.status, json: await r.json() as Record<string, any> }))
+  const sam = await t.login('sam')
+  const seen = await call('GET', undefined, sam)
+  assert.deepEqual(seen.json.channels, [{ name: 'big-deals', label: 'Big deals', shown: true }, { name: 'cpu-drops', label: 'CPUs', shown: true }])
+  const hid = await call('PATCH', { channel: { name: 'cpu-drops', shown: false } }, sam)
+  assert.deepEqual(hid.json.channels.map((c: { shown: boolean }) => c.shown), [true, false])
+  assert.deepEqual(channels[1]!.permission_overwrites, [{ id: SAM, type: 1, allow: '0', deny: '1024' }])
+  assert.equal((await call('PATCH', { channel: { name: 'cpu-drops', shown: true } }, sam)).json.channels[1].shown, true)
+  assert.deepEqual(channels[1]!.permission_overwrites, [])
+  // Only the shared channels; and the member is kept, so the bot is not asked who it is again.
+  assert.equal((await call('PATCH', { channel: { name: 'general', shown: false } }, sam)).status, 400)
+  assert.equal(calls.filter((c) => c === 'GET /users/@me').length, 1)
+  // Someone with no alerts channel is told how to get one, and cannot change channels.
+  const kim = await t.login('kim')
+  const none = await call('GET', undefined, kim)
+  assert.equal(none.json.channels, null)
+  assert.match(none.json.why, /get-alerts/)
+  assert.equal((await call('PATCH', { channel: { name: 'cpu-drops', shown: false } }, kim)).status, 409)
+})

@@ -14,15 +14,13 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
-##### Names, specs and matching
-
-
-##### Accounts and tracked lists
-
-
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
 - [ ] T-184 Gaming scores still missing. CPUs (about 60 in stock): Ryzen 5 5500/5600/5600X/7500F/7600/9600/8400F/8500G, Ryzen 7 5700X/5700X3D/5800X/7500X3D, Ryzen 3000/4000, i3-12100/14100(F), i5-12400(F)/12500/13500/14500, non-K i7/i9 and Ultra 7 265/Ultra 9 285, Pentium/Athlon. Graphics (12): RTX 3080 Ti/3090/3090 Ti/3060 8 GB, RX 6400/6500 XT/7900 GRE/9060, Arc A310/A380/A580/A770 8 GB. Tom's $100 DDR4 shootout (i3-14100F, i3-12100F, Ryzen 5 5500) still shares no chip with a scored chart; the i5-14400 review's gaming chart was not found. T-180 may fill graphics.
+
+##### Notifications
+
+- [ ] T-199 **(ask)** Put T-197 and T-198 live: apply `src/worker/schema.sql` to D1 (adds `alert_pref`), deploy the Worker, deploy the site, then `npm run discord -- setup` so the #welcome and #how-alerts-work posts mention Settings, Notifications. Then check on the real server that unticking a channel hides it for that member and ticking shows it again.
 
 ## Waiting on a date
 
@@ -43,6 +41,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-198 Settings has General and Notifications tabs. Notifications: part alerts and build alerts each on or off with their own % (default 5), the shared Discord channels each shown or hidden for that person (bot member overwrites; `discord -- setup` keeps them), and the webhook form moved there. Menu parts in the Discord order: CPUs, coolers, motherboards, RAM, GPUs, storage, PSUs, cases. Fixed the Settings dialog squeezing its third section. (05 Dec)
+- [x] T-197 Home page at `#/` (counts, and every page in groups with a line on each); Drops moved to `#/drops`; menu split into Prices, Parts and Builds headings. Not yet deployed. (05 Dec)
 - [x] T-012 Browser extension for the shops that refuse the scraper: groundwork (T-073), Caseking (T-074) and Currys UK and Currys.ie (T-076) all done and on the site. (05 Dec)
 - [x] T-074 Caseking on the site: `held` taken off on the owner's OK, published. (05 Dec)
 - [x] T-076 Currys UK and Currys.ie on the site: paging fixed (T-135), storage SSDs only (T-196), `held` taken off on the owner's OK, published (11,023 products). (05 Dec)

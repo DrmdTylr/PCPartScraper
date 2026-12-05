@@ -28,7 +28,7 @@ const LAYOUT: Group[] = [
       `The site, with every part and its price history: ${SITE}`,
       '',
       '- {#big-deals}: deals 15% or more under the next cheapest shop, any part type. Follow just this if you only want the best ones.',
-      '- **Drops by part**: one channel per part type. Mute the ones you are not shopping for.',
+      '- **Drops by part**: one channel per part type. Mute the ones you are not shopping for, or hide them on the site in Settings, Notifications (once you have your own alerts channel).',
       '- **My alerts**: your own private channel for the parts, watches and builds you track on the site.',
       '',
       '**Get your own alerts channel**',
@@ -46,7 +46,7 @@ const LAYOUT: Group[] = [
       '- Deals **15% or more** under the next shop go to {#big-deals} as well as to their part channel.',
       '- Prices are checked about every 6 hours, so a deal may already be gone. Check the shop before you buy.',
       '',
-      '**Your own alerts** (get a channel in {#get-alerts}, see {#welcome}): you are told when a tracked part is 5% or more under the next cheapest shop (the same rule), goes under your target, or when the total of a build falls more than 5% or goes under its target.',
+      '**Your own alerts** (get a channel in {#get-alerts}, see {#welcome}): you are told when a tracked part is 5% or more under the next cheapest shop (the same rule), goes under your target, or when the total of a build falls more than 5% or goes under its target. Change either 5%, or turn part or build alerts off, on the site in Settings, Notifications.',
     ].join('\n') },
     { name: 'get-alerts', kind: 'chat', topic: 'Send: new user alert for <site username>', post: [
       'Send `new user alert for <site username>` here to get your own alerts channel, for example `new user alert for sam`.',
@@ -127,7 +127,8 @@ async function setup() {
     const { channel: category } = await ensureChannel(api, guild.id, all, { name: group.name, type: 4, overwrites: overwrites(group.kind, guild.id, botId) })
     for (const def of group.channels) {
       const perms = overwrites(def.kind ?? group.kind, guild.id, botId)
-      const { channel, made } = await ensureChannel(api, guild.id, all, { name: def.name, type: 0, parent: category.id, topic: def.topic, overwrites: perms })
+      // Members' own hides on the shared channels (set in the site's settings, T-198) survive a new setup.
+      const { channel, made } = await ensureChannel(api, guild.id, all, { name: def.name, type: 0, parent: category.id, topic: def.topic, overwrites: perms, keepMembers: true, botId })
       if (def.env) env[def.env] = await ensureWebhook(api, channel.id)
       if (def.post) posts.push({ id: channel.id, name: def.name, text: def.post })
       console.log(`  #${def.name}${made ? ' made' : ' already there, permissions updated'}${def.env ? `, webhook saved as ${def.env}` : ''}`)
@@ -165,7 +166,7 @@ async function person(username: string, who: string) {
   const member = await findMember(api, guild.id, who)
   if ('error' in member) throw new Error(`${member.error}: they join with the invite link first (npm run discord -- invite), or give their user id (right-click them, Copy User ID)`)
   const { channel, made, hook } = await personChannel(api, { guildId: guild.id, botId, all, username: account.username, userId: member.id, site: SITE })
-  await adminCall(admin, 'webhook', { username: account.username, webhook: hook })
+  await adminCall(admin, 'webhook', { username: account.username, webhook: hook, discordUser: member.id })
   console.log(`#${channel.name} ${made ? 'made' : 'updated'} for ${account.username}, and set as their webhook on the site.`)
 }
 

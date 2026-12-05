@@ -209,3 +209,39 @@ test('build parts are tracked parts: a deal is posted once, though the part is i
   const none = listAlerts([product('gone', [[48, 10000]], { inStock: false })], builder([{ id: 6, name: 'C', target: 1, shared: null, image: null, votes: 0, featured: null, items: [inBuild(1, 'gone')] }]), prices, SITE, NOW, store)
   assert.deepEqual(none, [])
 })
+
+test("each person's own % for part deals and build falls, and part or build alerts turned off (T-198)", () => {
+  const store = openStore(':memory:')
+  // Every target is above the price, so each posts.
+  const b = { id: 5, name: 'B', target: 1_000_000, shared: null, image: null, votes: 0, featured: null, items: [inBuild(1, 'a')] }
+  const withPrefs = (alerts: AdminAccount['alerts']) => ({ ...builder([b], [part(1, 'a', 1_000_000), watch(2, 'q=Kit', 1_000_000)]), alerts })
+  const texts = (alerts: AdminAccount['alerts']) => listAlerts([onSale('a', 9500)], withPrefs(alerts), prices, SITE, NOW, store).filter((x) => x.text).map((x) => x.text)
+  // 5% under the next shop: posted at the default 5%, not when the person asks for 6%.
+  assert.equal(texts(undefined).filter((t) => t.includes('under the next cheapest shop')).length, 1)
+  assert.equal(texts({ parts: { on: true, pct: 6 }, builds: { on: true, pct: 5 } }).filter((t) => t.includes('under the next cheapest shop')).length, 0)
+  // Parts off: no deals or targets for tracked parts or watches; the build's own alerts and its parts' deals stay.
+  const noParts = texts({ parts: { on: false, pct: 5 }, builds: { on: true, pct: 5 } })
+  const listTargets = (ts: string[]) => ts.filter((t) => t.startsWith('**Kit a**') && t.includes('under your target')).length
+  // The tracked part and the watch, at each of the two shops.
+  assert.equal(listTargets(texts(undefined)), 4)
+  assert.equal(listTargets(noParts), 0)
+  assert.ok(noParts.some((t) => t.startsWith('**B**')))
+  assert.ok(noParts.some((t) => t.includes('under the next cheapest shop')))
+  // Builds off: nothing about the build, and its parts count as tracked only through the lists.
+  const noBuilds = listAlerts([onSale('a', 9500)], { ...builder([b]), alerts: { parts: { on: true, pct: 5 }, builds: { on: false, pct: 5 } } }, prices, SITE, NOW, store)
+  assert.deepEqual(noBuilds, [])
+})
+
+test("a build's fall uses the person's own %", async () => {
+  const store = openStore(':memory:')
+  const { posts, fetchFn } = poster()
+  const b = { id: 9, name: 'B', target: null, shared: null, image: null, votes: 0, featured: null, items: [inBuild(1, 'a')] }
+  const send = (price: number, at: number, pct: number) => sendListAlerts([seenAt(product('a', [[200, price]]), at)],
+    [{ ...builder([b]), alerts: { parts: { on: true, pct: 5 }, builds: { on: true, pct } } }], prices, SITE, { store, now: at, fetch: fetchFn })
+  await send(10000, NOW, 10)
+  await send(9200, NOW + HOUR, 10)
+  assert.equal(posts.length, 0)
+  await send(9200, NOW + 2 * HOUR, 5)
+  assert.equal(posts.length, 1)
+  assert.match(posts[0]!, /\*\*B\*\* is down 8%/)
+})

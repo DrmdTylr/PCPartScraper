@@ -1,6 +1,7 @@
 // The accounts and lists API (T-121, T-148: username and password, anyone may sign up). Runs on Cloudflare Workers with D1; tests and the browser tests run it on Node's SQLite.
 // The site and the API are on different sites (github.io, workers.dev). Browsers such as Safari block cookies between
 // those, so the session is a token the site sends in the Authorization header, kept in that browser's storage.
+import { alertsMember, discordApi, hiddenFor, P, setShown, SHARED_CHANNELS, type Channel } from '../discord/rest.ts'
 import { CATEGORIES } from '../shared/types.ts'
 
 export interface D1Statement {
@@ -23,9 +24,12 @@ export type Env = {
   ADMIN_TOKEN: string
   /** The owner account's username: the one account that features builds and holds the template builds (T-186). */
   OWNER?: string
+  /** The bot that hides and shows shared channels for a person (T-198); without these, the site says it cannot. */
+  DISCORD_BOT_TOKEN?: string
+  DISCORD_GUILD_ID?: string
 }
-/** now: for tests. iterations: fewer in tests, so they stay fast. */
-export type Deps = { now?: () => number; iterations?: number }
+/** now: for tests. iterations: fewer in tests, so they stay fast. discord: Discord's fetch, for tests. */
+export type Deps = { now?: () => number; iterations?: number; discord?: typeof fetch }
 
 export type Item = { id: number; kind: 'part' | 'watch'; category: string; partId: string | null; query: string | null; label: string; target: number | null }
 export type List = { id: number; name: string; items: Item[] }
@@ -41,8 +45,13 @@ export type Build = { id: number; name: string; target: number | null; shared: s
 export type Template = { budget: number; name: string; items: Omit<BuildItem, 'id'>[] }
 /** A build in All Builds: whose it is, and whether the reader voted for it. */
 export type SharedBuild = Build & { owner: string; mine: boolean; voted: boolean }
-/** builds: absent from a Worker older than builds (T-139). */
-export type AdminAccount = { id: number; username: string; webhook: string | null; lists: List[]; builds?: Build[] }
+/** A person's own alert settings (T-198): each kind on or off, and the % that sets it off. */
+export type AlertPrefs = { parts: { on: boolean; pct: number }; builds: { on: boolean; pct: number } }
+export const DEFAULT_PREFS: AlertPrefs = { parts: { on: true, pct: 5 }, builds: { on: true, pct: 5 } }
+/** The shared channels as one person sees them; null when the site cannot change them, with why. */
+export type Notifications = AlertPrefs & { channels: { name: string; label: string; shown: boolean }[] | null; why?: string }
+/** builds: absent from a Worker older than builds (T-139). alerts: absent from one older than T-198. */
+export type AdminAccount = { id: number; username: string; webhook: string | null; lists: List[]; builds?: Build[]; alerts?: AlertPrefs }
 
 /** Cloudflare Workers allow at most 100,000 PBKDF2 iterations. */
 const ITERATIONS = 100_000
@@ -70,6 +79,21 @@ class Problem extends Error {
     super(message)
     this.status = status
   }
+}
+
+type PrefRow = { deal_pct: number; build_pct: number; parts_on: number; builds_on: number; discord_user: string | null }
+async function prefsOf(db: D1, accountId: number): Promise<AlertPrefs & { discordUser: string | null }> {
+  const r = await db.prepare('SELECT deal_pct, build_pct, parts_on, builds_on, discord_user FROM alert_pref WHERE account_id = ?').bind(accountId).first<PrefRow>()
+  if (!r) return { ...DEFAULT_PREFS, discordUser: null }
+  return { parts: { on: r.parts_on === 1, pct: r.deal_pct }, builds: { on: r.builds_on === 1, pct: r.build_pct }, discordUser: r.discord_user }
+}
+/** Saves who a person's #alerts channel is for: the signup check and the owner's "npm run discord -- person" call this. */
+export const saveDiscordUser = (db: D1, accountId: number, userId: string | null) =>
+  db.prepare('INSERT INTO alert_pref (account_id, discord_user) VALUES (?, ?) ON CONFLICT (account_id) DO UPDATE SET discord_user = excluded.discord_user').bind(accountId, userId).run()
+const DISCORD_ID = /^\d{17,20}$/
+const pct = (v: unknown, name: string): number => {
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < 1 || v > 90) throw new Problem(400, `${name} must be a whole number from 1 to 90`)
+  return v
 }
 
 const bytesToHex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('')
@@ -271,7 +295,10 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
     if (!(await sameSecret(token, env.ADMIN_TOKEN))) throw new Problem(401, 'Not allowed')
     if (path === '/admin/accounts' && method === 'GET') {
       const accounts = (await db.prepare('SELECT id, username, webhook FROM account WHERE revoked_at IS NULL ORDER BY id').all<{ id: number; username: string; webhook: string | null }>()).results
-      return { accounts: await Promise.all(accounts.map(async (a): Promise<AdminAccount> => ({ ...a, lists: await listsOf(db, a.id), builds: await buildsOf(db, a.id) }))) }
+      return { accounts: await Promise.all(accounts.map(async (a): Promise<AdminAccount> => {
+        const { discordUser: _, ...alerts } = await prefsOf(db, a.id)
+        return { ...a, lists: await listsOf(db, a.id), builds: await buildsOf(db, a.id), alerts }
+      })) }
     }
     const b = await body(req)
     if (path === '/admin/templates' && method === 'POST') return { builds: await saveTemplates(db, env, b.templates, now) }
@@ -301,6 +328,7 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
       const webhook = b.webhook === null ? null : text(b.webhook, 'The webhook', 200)
       if (webhook !== null && !WEBHOOK.test(webhook)) throw new Problem(400, 'That is not a Discord webhook address')
       await db.prepare('UPDATE account SET webhook = ? WHERE id = ?').bind(webhook, account.id).run()
+      if (typeof b.discordUser === 'string' && DISCORD_ID.test(b.discordUser)) await saveDiscordUser(db, account.id, b.discordUser)
       return { ok: true }
     }
     throw new Problem(404, 'Not found')
@@ -357,6 +385,7 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
     await db.prepare('UPDATE account SET webhook = ? WHERE id = ?').bind(webhook, me.id).run()
     return { webhook: webhook !== null }
   }
+  if (path === '/me/notifications' && (method === 'GET' || method === 'PATCH')) return notifications(req, env, deps, me, method === 'PATCH')
   if (path === '/logout' && method === 'POST') {
     await db.prepare('DELETE FROM session WHERE token_hash = ?').bind(me.tokenHash).run()
     return { ok: true }
@@ -583,6 +612,63 @@ async function saveTemplates(db: D1, env: Env, list: unknown, now: number): Prom
   return out
 }
 
+/**
+ * The Notifications settings (T-198). PATCH may change parts and builds ({ on, pct }) and one shared channel
+ * ({ name, shown }); the answer is the settings as they now are. A channel is hidden for a person with a member
+ * overwrite on it, found through the member their #alerts channel was made for.
+ */
+async function notifications(req: Request, env: Env, deps: Required<Deps>, me: { id: number; username: string }, change: boolean): Promise<Notifications> {
+  const db = env.DB
+  const b = change ? await body(req) : {}
+  const kind = (v: unknown, name: string) => {
+    const o = (v ?? {}) as Record<string, unknown>
+    if (typeof o.on !== 'boolean') throw new Problem(400, `Say whether ${name} alerts are on`)
+    return { on: o.on, pct: pct(o.pct, `The ${name} percentage`) }
+  }
+  if (b.parts !== undefined || b.builds !== undefined) {
+    const was = await prefsOf(db, me.id)
+    const parts = b.parts === undefined ? was.parts : kind(b.parts, 'part')
+    const builds = b.builds === undefined ? was.builds : kind(b.builds, 'build')
+    await db.prepare(`INSERT INTO alert_pref (account_id, deal_pct, build_pct, parts_on, builds_on) VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT (account_id) DO UPDATE SET deal_pct = excluded.deal_pct, build_pct = excluded.build_pct, parts_on = excluded.parts_on, builds_on = excluded.builds_on`)
+      .bind(me.id, parts.pct, builds.pct, parts.on ? 1 : 0, builds.on ? 1 : 0).run()
+  }
+  const prefs = await prefsOf(db, me.id)
+  const { discordUser: known, ...alerts } = prefs
+  if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_GUILD_ID) {
+    if (b.channel !== undefined) throw new Problem(503, 'Channels cannot be changed from the site yet')
+    return { ...alerts, channels: null, why: 'Channels cannot be changed from the site yet.' }
+  }
+  const api = discordApi(env.DISCORD_BOT_TOKEN, deps.discord)
+  const all = await api<Channel[]>('GET', `/guilds/${env.DISCORD_GUILD_ID}/channels`)
+  let user = known
+  if (!user) {
+    // Accounts whose channel was made before T-198: the member is read off their #alerts channel, and kept.
+    const botId = (await api<{ id: string }>('GET', '/users/@me')).id
+    user = alertsMember(all, me.username, botId)
+    if (user) await saveDiscordUser(db, me.id, user)
+  }
+  if (!user) {
+    if (b.channel !== undefined) throw new Problem(409, 'Get your alerts channel in #get-alerts first')
+    return { ...alerts, channels: null, why: 'Get your own alerts channel in #get-alerts on the Discord server first: then the site knows who you are there.' }
+  }
+  if (b.channel !== undefined) {
+    const o = (b.channel ?? {}) as Record<string, unknown>
+    const def = SHARED_CHANNELS.find((c) => c.name === o.name)
+    if (!def || typeof o.shown !== 'boolean') throw new Problem(400, 'Say which channel, and whether it is shown')
+    const c = all.find((x) => x.type === 0 && x.name === def.name)
+    if (!c) throw new Problem(404, `The server has no #${def.name}`)
+    await setShown(api, c.id, user, o.shown)
+    c.permission_overwrites = (c.permission_overwrites ?? []).filter((x) => x.id !== user)
+    if (!o.shown) c.permission_overwrites.push({ id: user, type: 1, allow: '0', deny: String(P.view) })
+  }
+  const channels = SHARED_CHANNELS.flatMap((def) => {
+    const c = all.find((x) => x.type === 0 && x.name === def.name)
+    return c ? [{ ...def, shown: !hiddenFor(c, user) }] : []
+  })
+  return { ...alerts, channels }
+}
+
 export async function handle(req: Request, env: Env, deps: Deps = {}): Promise<Response> {
   const origin = req.headers.get('origin')
   const site = new URL(env.SITE_URL).origin
@@ -597,7 +683,7 @@ export async function handle(req: Request, env: Env, deps: Deps = {}): Promise<R
   if (origin && origin !== site) return reply(403, { error: 'Not allowed from this site' })
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
   try {
-    const out = await route(req, env, { now: deps.now ?? Date.now, iterations: deps.iterations ?? ITERATIONS })
+    const out = await route(req, env, { now: deps.now ?? Date.now, iterations: deps.iterations ?? ITERATIONS, discord: deps.discord ?? fetch })
     if (!(out instanceof Response)) return reply(200, out)
     for (const [k, v] of Object.entries(cors)) out.headers.set(k, v)
     return out

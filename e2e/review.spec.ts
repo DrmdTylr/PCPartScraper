@@ -12,7 +12,7 @@ const filters = (page: Page) => page.getByRole('region', { name: 'Filters' })
 
 test('prices that go stale after publishing lose their drops and badges', async ({ page }) => {
   await page.clock.install({ time: Date.now() + 10 * 86_400_000 })
-  await open(page)
+  await open(page, '#/drops')
   await page.clock.runFor(500)
   await expect(page.locator('.drops li')).toHaveCount(0)
   await expect(page.getByText(/not been published for/)).toBeVisible()
@@ -64,7 +64,7 @@ test('missing files in any order are asked for a few times only', async ({ page 
     await new Promise((f) => setTimeout(f, (asked * 37) % 50))
     await r.fulfill({ status: 404, contentType: 'text/plain', body: 'no' })
   })
-  await page.goto('#/')
+  await page.goto('#/drops')
   await expect(page.getByRole('alert')).toContainText('missing')
   await page.waitForTimeout(1500)
   expect(asked).toBeLessThanOrEqual(18)
@@ -73,7 +73,7 @@ test('missing files in any order are asked for a few times only', async ({ page 
 test('blocked storage still shows the site', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked') } }))
   await open(page)
-  await expect(page.getByRole('heading', { name: 'Biggest price drops' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Part prices', level: 1 })).toBeVisible()
 })
 
 test('phones can sort', async ({ page }) => {
@@ -103,7 +103,7 @@ test('opening a part starts at its heading, with a title', async ({ page }) => {
 
 test('every page has one main heading', async ({ page }) => {
   await open(page)
-  for (const hash of ['#/', '#/c/gpu', '#/p/gpu/gpu-steps', '#/p/gpu/not-there', '#/status', '#/about', '#/nope']) {
+  for (const hash of ['#/', '#/drops', '#/c/gpu', '#/p/gpu/gpu-steps', '#/p/gpu/not-there', '#/status', '#/about', '#/nope']) {
     await page.goto(hash)
     // A part is a modal pop-up: the page behind is inert, so its heading is the one that counts.
     const scope = hash.startsWith('#/p/') ? page.getByRole('dialog') : page

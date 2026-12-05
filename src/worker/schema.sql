@@ -96,3 +96,14 @@ CREATE TABLE IF NOT EXISTS build_template (
   build_id INTEGER PRIMARY KEY REFERENCES build(id) ON DELETE CASCADE,
   budget INTEGER NOT NULL UNIQUE
 );
+-- A person's own alert settings (T-198): the % a tracked part must be under the next cheapest shop, the % a build's
+-- total must fall, and whether part and build alerts are sent at all. discord_user: the Discord member their #alerts
+-- channel is for, so the site can hide shared channels from them. No row means the defaults.
+CREATE TABLE IF NOT EXISTS alert_pref (
+  account_id INTEGER PRIMARY KEY REFERENCES account(id) ON DELETE CASCADE,
+  deal_pct INTEGER NOT NULL DEFAULT 5 CHECK (deal_pct BETWEEN 1 AND 90),
+  build_pct INTEGER NOT NULL DEFAULT 5 CHECK (build_pct BETWEEN 1 AND 90),
+  parts_on INTEGER NOT NULL DEFAULT 1,
+  builds_on INTEGER NOT NULL DEFAULT 1,
+  discord_user TEXT
+);

@@ -13,7 +13,7 @@ export const HOOK_NAME = 'Price alerts'
 export const MY_ALERTS = '👤 My alerts'
 
 export type Kind = 'read-only' | 'chat' | 'private'
-export type Channel = { id: string; name: string; type: number; parent_id: string | null }
+export type Channel = { id: string; name: string; type: number; parent_id: string | null; permission_overwrites?: Overwrite[] }
 export type Overwrite = { id: string; type: 0 | 1; allow: string; deny: string }
 export type Webhook = { id: string; name: string; token?: string }
 export type User = { id: string; username: string; global_name?: string | null; bot?: boolean }
@@ -55,13 +55,18 @@ export function overwrites(kind: Kind, guildId: string, botId: string): Overwrit
   return [bot]
 }
 
-export async function ensureChannel(api: Api, guildId: string, all: Channel[], def: { name: string; type: 0 | 4; parent?: string; topic?: string; overwrites: Overwrite[] }) {
+/**
+ * keepMembers: a member's own overwrites already on the channel stay (a shared channel someone hid for themselves, T-198);
+ * the bot's are always replaced.
+ */
+export async function ensureChannel(api: Api, guildId: string, all: Channel[], def: { name: string; type: 0 | 4; parent?: string; topic?: string; overwrites: Overwrite[]; keepMembers?: boolean; botId?: string }) {
   // A text channel of the same name elsewhere (such as a new server's own #general) is moved in rather than doubled.
   const found = all.find((c) => c.type === def.type && c.name === def.name && (def.type === 4 || c.parent_id === def.parent))
     ?? (def.type === 0 ? all.find((c) => c.type === 0 && c.name === def.name) : undefined)
   const body = { name: def.name, type: def.type, permission_overwrites: def.overwrites, ...(def.parent ? { parent_id: def.parent } : {}), ...(def.topic ? { topic: def.topic } : {}) }
   if (found) {
-    await api('PATCH', `/channels/${found.id}`, { permission_overwrites: def.overwrites, ...(def.topic ? { topic: def.topic } : {}), ...(def.parent ? { parent_id: def.parent } : {}) })
+    const kept = def.keepMembers ? (found.permission_overwrites ?? []).filter((o) => o.type === 1 && o.id !== def.botId && !def.overwrites.some((d) => d.id === o.id)) : []
+    await api('PATCH', `/channels/${found.id}`, { permission_overwrites: [...def.overwrites, ...kept], ...(def.topic ? { topic: def.topic } : {}), ...(def.parent ? { parent_id: def.parent } : {}) })
     found.parent_id = def.parent ?? null
     return { channel: found, made: false }
   }
@@ -106,4 +111,34 @@ export async function personChannel(api: Api, o: { guildId: string; botId: strin
     })
   }
   return { channel, made, hook }
+}
+
+/** The shared channels a person may hide for themselves in the site's settings (T-198), in the server's order. */
+export const SHARED_CHANNELS: readonly { name: string; label: string }[] = [
+  { name: 'big-deals', label: 'Big deals' },
+  { name: 'cpu-drops', label: 'CPUs' },
+  { name: 'cooler-drops', label: 'CPU coolers' },
+  { name: 'motherboard-drops', label: 'Motherboards' },
+  { name: 'ram-drops', label: 'RAM' },
+  { name: 'gpu-drops', label: 'GPUs' },
+  { name: 'storage-drops', label: 'Storage' },
+  { name: 'psu-drops', label: 'PSUs' },
+  { name: 'case-drops', label: 'Cases' },
+]
+
+/** The member a person's #alerts channel was made for: the one member overwrite on it that is not the bot. */
+export function alertsMember(all: Channel[], username: string, botId: string): string | null {
+  const c = all.find((x) => x.type === 0 && x.name === alertsChannelName(username))
+  const members = (c?.permission_overwrites ?? []).filter((o) => o.type === 1 && o.id !== botId)
+  return members.length === 1 ? members[0]!.id : null
+}
+
+/** Whether a member's own overwrite on a channel hides it from them. */
+export const hiddenFor = (c: Channel, userId: string) =>
+  (c.permission_overwrites ?? []).some((o) => o.type === 1 && o.id === userId && (BigInt(o.deny) & P.view) !== 0n)
+
+/** Hides a shared channel from one member, or shows it again by taking their overwrite away. */
+export async function setShown(api: Api, channelId: string, userId: string, shown: boolean): Promise<void> {
+  if (shown) await api('DELETE', `/channels/${channelId}/permissions/${userId}`)
+  else await api('PUT', `/channels/${channelId}/permissions/${userId}`, { type: 1, allow: '0', deny: String(P.view) })
 }

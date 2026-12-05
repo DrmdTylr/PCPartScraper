@@ -95,6 +95,13 @@ person's webhook:
 Each fall and each crossing is posted once. A price that goes back over its target and then under it again is posted
 again. Everyone also sees the shared drop channels; see docs/discord.md for the server and for giving someone their own channel.
 
+Settings, Notifications (T-198) lets each person change both 5%s (1 to 90, whole numbers; kept in the `alert_pref`
+table) and turn part alerts (tracked parts and watches) or build alerts (builds and their parts' deals) off. It also lists
+the shared channels (#big-deals and the eight drop channels) with a tick each: unticking one hides it from that person on
+the Discord server, with a member overwrite the Worker's bot puts on the channel. The Worker knows who the person is on
+Discord from their #alerts channel (saved when #get-alerts or `npm run discord -- person` makes it). `npm run discord --
+setup` keeps these overwrites. After pulling this change, apply `src/worker/schema.sql` to D1 again and redeploy the Worker.
+
 ## Builds
 
 A build (T-138) is a parts list for one PC: a CPU, CPU cooler, motherboard, graphics card, case and power supply, and

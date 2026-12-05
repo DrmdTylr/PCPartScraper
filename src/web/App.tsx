@@ -15,6 +15,7 @@ import { Build as BuildPage } from './pages/Build.tsx'
 import { Builds } from './pages/Builds.tsx'
 import { CategoryPage } from './pages/Category.tsx'
 import { Drops } from './pages/Drops.tsx'
+import { Home } from './pages/Home.tsx'
 import { Lists } from './pages/Lists.tsx'
 import { Misc } from './pages/Misc.tsx'
 import { Part } from './pages/Part.tsx'
@@ -220,6 +221,7 @@ export function App() {
     <AccountContext.Provider value={account}>
     <Shell route={route} theme={shownTheme} onTheme={setTheme} builtAt={state.data.manifest.builtAt}>
       <Boundary key={build + base.page}>
+      {base.page === 'home' && <Home {...props} />}
       {base.page === 'drops' && <Drops key={build} {...props} />}
       {base.page === 'category' && <CategoryPage key={build + base.category} {...props} category={base.category} query={base.query} />}
       {base.page === 'status' && <Status {...props} />}
@@ -230,10 +232,10 @@ export function App() {
       {base.page === 'benchmarks' && <Benchmarks key={build + base.tab} {...props} tab={base.tab} />}
       {base.page === 'builder' && <Builder key={build} {...props} />}
       {base.page === 'build' && <BuildPage key={build + base.id} {...props} id={base.id} />}
-      {base.page === 'missing' && <div className="stack"><Title>Page not found</Title><Notice title="There is no page at this address"><a href="#/">Go to drops</a></Notice></div>}
+      {base.page === 'missing' && <div className="stack"><Title>Page not found</Title><Notice title="There is no page at this address"><a href="#/">Go to the home page</a></Notice></div>}
       </Boundary>
       {route.page === 'part' && (
-        <PartDialog back={() => { location.hash = back }} to={base.page === 'category' ? CATEGORY_NAMES[base.category] : base.page === 'drops' ? 'drops' : base.page === 'build' ? 'the build' : 'the list'}>
+        <PartDialog back={() => { location.hash = back }} to={base.page === 'category' ? CATEGORY_NAMES[base.category] : base.page === 'drops' ? 'drops' : base.page === 'home' ? 'the home page' : base.page === 'build' ? 'the build' : 'the list'}>
           <Boundary key={build + route.id}><Part key={build + route.id} {...props} category={route.category} id={route.id} /></Boundary>
         </PartDialog>
       )}

@@ -45,7 +45,13 @@ button:disabled { opacity: 0.5; cursor: default; }
 .menu-drawer nav a { color: var(--ink); text-decoration: none; padding: var(--sp2) var(--sp3); border-left: 3px solid transparent; border-radius: 0 var(--radius) var(--radius) 0; }
 .menu-drawer nav a:hover { background: var(--raised); }
 .menu-drawer nav a[aria-current] { border-color: var(--action); font-weight: 650; background: var(--raised); }
-.settings[open] { grid-template-rows: none; }
+.menu-drawer nav section { display: grid; margin-top: var(--sp3); }
+.menu-drawer nav h2 { padding: var(--sp2) var(--sp3) var(--sp1); font-size: var(--f13); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.home-links { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp3); }
+.home-links a { display: grid; align-content: start; gap: var(--sp1); height: 100%; box-sizing: border-box; padding: var(--sp3) var(--sp4); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); text-decoration: none; }
+.home-links a:hover { border-color: var(--control); }
+.home-link-name { font-weight: 650; }
+.options.settings[open] { grid-template-rows: none; grid-auto-rows: max-content; }
 .settings .setting { display: flex; align-items: center; justify-content: space-between; gap: var(--sp4); padding: var(--sp2) 0; border-top: 1px solid var(--line); font-weight: 500; }
 .theme-switch { position: relative; display: inline-flex; align-items: center; justify-content: space-between; width: 60px; min-height: 0; height: 30px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--control); background: var(--raised); color: var(--muted); }
 .theme-switch .sun { color: #c98a00; }
@@ -474,3 +480,7 @@ button.vote[aria-pressed='true'] { border-color: var(--drop); color: var(--drop)
   .build-share { grid-template-columns: 1fr; }
   .gallery-head .find { width: 100%; }
 }
+.settings .segmented { justify-self: start; }
+.settings .pct-setting { display: block; padding-left: calc(var(--sp3) + 16px); font-weight: 400; line-height: 2.6; }
+.settings .pct-setting input { display: inline-block; width: 8ch; margin: 0 var(--sp1); text-align: right; }
+.settings .channel-list { display: grid; }

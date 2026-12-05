@@ -3,7 +3,7 @@
 // (04 Dec), so anyone in the server may ask; an account that already has a webhook is not moved, so one member cannot
 // take another's alerts. Each answered message gets the bot's ✅ or ❌, so it is not answered twice.
 import { alertsChannelName, discordApi, personChannel, type Api, type Channel, type Message } from '../discord/rest.ts'
-import type { D1 } from './api.ts'
+import { saveDiscordUser, type D1 } from './api.ts'
 
 export type SignupEnv = { DB: D1; SITE_URL: string; DISCORD_BOT_TOKEN?: string; DISCORD_GUILD_ID?: string }
 export const SIGNUP_CHANNEL = 'get-alerts'
@@ -59,6 +59,7 @@ async function answer(api: Api, env: SignupEnv, o: { guildId: string; botId: str
   }
   const { channel, hook } = await personChannel(api, { ...o, username: account.username, userId: m.author.id, site: env.SITE_URL })
   await env.DB.prepare('UPDATE account SET webhook = ? WHERE id = ?').bind(hook, account.id).run()
+  await saveDiscordUser(env.DB, account.id, m.author.id)
   return { ok: true, text: `Done: <#${channel.id}> is your alerts channel for **${clean(account.username)}**. Only you and the owner can see it, and alerts start after the next price check (about every 6 hours).` }
 }
 

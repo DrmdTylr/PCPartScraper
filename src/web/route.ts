@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { CATEGORIES, type Category } from '../shared/types.ts'
 
 export type Route =
-  | { page: 'drops' | 'status' | 'about' | 'misc' | 'lists' | 'missing' }
+  | { page: 'home' | 'drops' | 'status' | 'about' | 'misc' | 'lists' | 'missing' }
   /** All Builds, or the reader's own (T-165). */
   | { page: 'builds'; mine: boolean }
   | { page: 'build'; id: number }
@@ -17,12 +17,15 @@ export const CATEGORY_NAMES: Record<Category, string> = {
   cpu: 'CPUs', motherboard: 'Motherboards', ram: 'RAM', storage: 'Storage', gpu: 'GPUs', psu: 'PSUs', cooler: 'CPU coolers', case: 'Cases',
 }
 
+/** The parts in the order the Discord server lists their drop channels (owner, 05 Dec): the menu and home page use it. */
+export const MENU_PARTS: readonly Category[] = ['cpu', 'cooler', 'motherboard', 'ram', 'gpu', 'storage', 'psu', 'case']
+
 export function parseRoute(hash: string): Route {
   const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?', 2)
   const [head, a, b] = path.split('/')
   const category = CATEGORIES.find((c) => c === a)
-  if (!head) return { page: 'drops' }
-  if (head === 'status' || head === 'about' || head === 'misc' || head === 'lists') return { page: head }
+  if (!head) return { page: 'home' }
+  if (head === 'drops' || head === 'status' || head === 'about' || head === 'misc' || head === 'lists') return a ? { page: 'missing' } : { page: head }
   if (head === 'builds' && (!a || a === 'mine') && !b) return { page: 'builds', mine: a === 'mine' }
   if (head === 'b' && a && /^\d{1,12}$/.test(a)) return { page: 'build', id: Number(a) }
   if (head === 'benchmarks' && (!a || a === 'gpu') && !b) return { page: 'benchmarks', tab: a === 'gpu' ? 'gpu' : 'cpu' }

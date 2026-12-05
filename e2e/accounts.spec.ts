@@ -40,7 +40,7 @@ test('sign up, stay logged in, log out, and log in again; a wrong password is re
   await expect(page.getByLabel('Unlock code')).toHaveCount(0)
   const username = await login(page)
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Biggest price drops' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Part prices', level: 1 })).toBeVisible()
   await page.getByRole('button', { name: 'Settings' }).click()
   await expect(page.getByText(`Logged in as ${username}`)).toBeVisible()
   await page.getByRole('button', { name: 'Log out' }).click()
@@ -111,7 +111,7 @@ test('track a part with a target; it shows as tracked on its card, in My lists a
   await expect(list.getByText('€1.00')).toBeVisible()
   await expect(list.getByText('Below target')).toHaveCount(0)
 
-  await page.goto(`${ACCOUNTS_SITE}#/`)
+  await page.goto(`${ACCOUNTS_SITE}#/drops`)
   await page.getByLabel('Only my tracked parts').check()
   const rows = page.locator('.drops tbody tr')
   await expect(rows).toHaveCount(1)
@@ -161,23 +161,53 @@ test('a removed account is logged out at its next visit', async ({ page }) => {
   await expect(page.getByLabel('Username')).toBeVisible()
 })
 
-test('a Discord webhook is checked, saved and removed from Settings', async ({ page }) => {
+test('a Discord webhook is checked, saved and removed from Settings, Notifications', async ({ page }) => {
   await login(page)
   await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('button', { name: 'Notifications' }).click()
   await expect(page.getByText('No channel is set')).toBeVisible()
   const field = page.getByLabel('Discord alerts for my lists')
+  const form = page.locator('form', { has: field })
   await field.fill('https://example.com/not-a-webhook')
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await form.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText('not a Discord webhook')
   await field.fill('https://discord.com/api/webhooks/123456789012/abcdefghijklmnopqrstuvwxyz_-0123')
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await form.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByText('A channel is set.')).toBeVisible()
   await page.getByRole('button', { name: 'Remove' }).click()
   await expect(page.getByText('No channel is set')).toBeVisible()
 })
 
+test('Settings, Notifications: part and build alerts on or off with their own %, kept after a reload (T-198)', async ({ page }) => {
+  await login(page)
+  const open = async () => {
+    await page.getByRole('button', { name: 'Settings' }).click()
+    await page.getByRole('button', { name: 'Notifications' }).click()
+  }
+  await open()
+  const dialog = page.getByRole('dialog', { name: 'Settings' })
+  await expect(dialog.getByLabel('Tracked parts and watches')).toBeChecked()
+  const deal = dialog.getByLabel(/A deal when a tracked part is/)
+  await expect(deal).toHaveValue('5')
+  await deal.fill('12')
+  await dialog.getByLabel('Builds').uncheck()
+  await expect(dialog.getByLabel(/build's total falls/)).toBeDisabled()
+  const mine = dialog.getByRole('form', { name: 'My alerts' })
+  await mine.getByRole('button', { name: 'Save' }).click()
+  await expect(mine.getByRole('status')).toContainText('Saved')
+  // No bot in these tests: the channels say why they cannot be changed.
+  await expect(dialog.getByText('Channels cannot be changed from the site yet.')).toBeVisible()
+  await page.reload()
+  await open()
+  await expect(deal).toHaveValue('12')
+  await expect(dialog.getByLabel('Builds')).not.toBeChecked()
+  await dialog.getByRole('button', { name: 'General' }).click()
+  await expect(dialog.getByText(/Logged in as/)).toBeVisible()
+})
+
 test('after a publish with a new data key, a logged-in browser gets the new key without logging in again', async ({ page }) => {
   await login(page)
+  await page.goto(`${ACCOUNTS_SITE}#/drops`)
   const now = Date.now()
   await writeData(join(root, 'accounts'), OTHER_CODE, demoProducts(now), now)
   await fetch(`${API_URL}/test/key?code=${OTHER_CODE}`)
@@ -194,7 +224,7 @@ test('after a publish with a new data key, a logged-in browser gets the new key 
 test('a build: start one, choose parts, pin a shop, two of a part, total and history; copy, rename and delete (T-140, T-141, T-143)', async ({ page }) => {
   await login(page)
   await page.getByRole('button', { name: 'Menu' }).click()
-  await page.getByRole('link', { name: 'Builds' }).click()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Builds' }).click()
   await expect(page.getByRole('heading', { name: 'All Builds' })).toBeVisible()
   await page.getByRole('link', { name: 'My Builds' }).click()
   await expect(page.getByText('You have no builds yet')).toBeVisible()

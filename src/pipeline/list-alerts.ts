@@ -6,6 +6,7 @@
 // Builds (T-142): their parts count as tracked parts for the deal alerts, and a build is posted when its total falls more
 // than 5% below the total of the last post about it (or the total when it was first seen), naming the parts that got
 // cheaper and where, and when its total goes to or below its target. Each fall or crossing is posted once.
+// Each person sets their own 5%s, and may turn part alerts (tracked parts and watches) or build alerts off (T-198).
 import { isStale } from '../derive/prices.ts'
 import type { Product } from '../derive/products.ts'
 import { toIndex, type Manifest } from '../publish/bundle.ts'
@@ -13,12 +14,10 @@ import type { Category } from '../shared/types.ts'
 import { applyFilters, parseQuery } from '../web/facets.ts'
 import { FILTERS } from '../web/filters/defs.ts'
 import { priceOf, toRows } from '../web/rows.ts'
-import type { AdminAccount, Build, BuildItem, Item } from '../worker/api.ts'
-import { dealsOf, MIN_PCT, postEmbeds, safe } from './alerts.ts'
+import { DEFAULT_PREFS, type AdminAccount, type Build, type BuildItem, type Item } from '../worker/api.ts'
+import { dealsOf, postEmbeds, safe } from './alerts.ts'
 import type { Store } from './store.ts'
 
-/** A build's total must fall more than this since the last post about it. */
-const BUILD_PCT = 5
 const REPEAT_HOURS = 72
 /** Personal alerts are one colour, apart from the shared channels' part colours. */
 const COLOUR = 0xf43f5e
@@ -32,7 +31,9 @@ const euro = (cents: number) => new Intl.NumberFormat('en-IE', { style: 'currenc
 export function listAlerts(products: Product[], account: AdminAccount, prices: Prices, site: string, now: number, store: Pick<Store, 'setting'>): ListAlert[] {
   const byId = new Map(products.map((p) => [p.id, p]))
   const names = new Map(prices.shops.map((s) => [s.id, s.name]))
-  const items = account.lists.flatMap((l) => l.items)
+  const prefs = account.alerts ?? DEFAULT_PREFS
+  const items = prefs.parts.on ? account.lists.flatMap((l) => l.items) : []
+  const builds = prefs.builds.on ? account.builds ?? [] : []
   const out: ListAlert[] = []
   const seen = new Set<string>()
   const link = (p: Product) => `${site}#/p/${p.category}/${p.id}`
@@ -64,12 +65,12 @@ export function listAlerts(products: Product[], account: AdminAccount, prices: P
   }
 
   // Parts in builds are tracked parts too; a part both tracked and in a build is posted once.
-  const tracked = new Set([...items.flatMap((i) => (i.kind === 'part' ? [i.partId!] : [])), ...(account.builds ?? []).flatMap((b) => b.items.map((i) => i.partId))])
+  const tracked = new Set([...items.flatMap((i) => (i.kind === 'part' ? [i.partId!] : [])), ...builds.flatMap((b) => b.items.map((i) => i.partId))])
   for (const id of tracked) {
     const p = byId.get(id)
     if (!p) continue
     for (const { o, d } of dealsOf(p, prices.rates, now)) {
-      if (d.pct < MIN_PCT) continue
+      if (d.pct < prefs.parts.pct) continue
       const shop = (id: string) => safe(names.get(id) ?? id)
       add({ key: `list:d:${account.id}:${o.shop}:${o.sku}`, value: String(d.to), text: `${d.fire ? '🔥 ' : ''}**${safe(p.name)}** is ${euro(d.to)} at ${shop(o.shop)}, ${d.pct}% under the next cheapest shop (${euro(d.from)} at ${shop(d.next)})${d.fire ? ', the lowest at any shop in 90 days' : ''}\n<${o.url}> · [history](<${link(p)}>)` }, true)
     }
@@ -78,7 +79,7 @@ export function listAlerts(products: Product[], account: AdminAccount, prices: P
     const p = byId.get(item.partId!)
     if (p) targetAlerts(item, p)
   }
-  for (const build of account.builds ?? []) out.push(...buildAlerts(build, account.id, byId, prices, names, `${site}#/b/${build.id}`, now, last))
+  for (const build of builds) out.push(...buildAlerts(build, account.id, byId, prices, names, `${site}#/b/${build.id}`, now, last, prefs.builds.pct))
 
   const watches = items.filter((i) => i.kind === 'watch' && i.target !== null)
   const rowsBy = new Map<Category, ReturnType<typeof toRows>>()
@@ -115,7 +116,7 @@ function partPrice(p: Product, item: BuildItem, prices: Prices, now: number): { 
  * build with a part that has no price has no total: nothing is posted or changed for it.
  */
 export function buildAlerts(build: Build, accountId: number, byId: Map<string, Product>, prices: Prices, names: Map<string, string>,
-  link: string, now: number, last: (key: string) => { value: string; at: number }): ListAlert[] {
+  link: string, now: number, last: (key: string) => { value: string; at: number }, fallPct = DEFAULT_PREFS.builds.pct): ListAlert[] {
   if (!build.items.length) return []
   const priced = build.items.map((item) => {
     const p = byId.get(item.partId)
@@ -130,7 +131,7 @@ export function buildAlerts(build: Build, accountId: number, byId: Map<string, P
   const [was = '', wasParts = '', wasPrices = ''] = last(key).value.split('~')
   const before = Number(was)
   if (!was || wasParts !== parts) out.push({ key, value, text: '' })
-  else if (total < before * (1 - BUILD_PCT / 100)) {
+  else if (total < before * (1 - fallPct / 100)) {
     const then = new Map(wasPrices.split(',').map((s) => s.split(':')).map(([id, each]) => [Number(id), Number(each)]))
     const cheaper = priced.filter((x) => x.price!.each < (then.get(x.item.id) ?? Infinity))
       .map((x) => `• ${safe(x.p!.name)}: ${euro(then.get(x.item.id)!)} → ${euro(x.price!.each)} at ${safe(names.get(x.price!.shop) ?? x.price!.shop)}`)
