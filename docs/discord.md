@@ -62,8 +62,9 @@ channels and webhooks with a bot. The Worker also uses the bot, once a minute, t
    instead (Discord: Settings, Advanced, Developer Mode; then right-click them, Copy User ID).
 
 6. **The logo.** `npm run discord -- avatar` sets `src/discord/avatar.png` as the bot's picture and every alerts
-   webhook's, so posts show it. Run it again after new `#alerts-` channels are made. The server's own icon is set by
-   hand: Server Settings, Overview, upload the same file.
+   webhook's, so posts show it. Webhooks made later (by setup, `person` or #get-alerts) get it when they are made; run it
+   again only after changing the picture, and rewrite `src/discord/avatar.ts` from it first (its test says so). The
+   server's own icon is set by hand: Server Settings, Overview, upload the same file.
 
 `DISCORD_WEBHOOK_URL`, the old single channel, is now only the fallback: a part type without its own webhook, and
 the misc summary when `DISCORD_WEBHOOK_ADMIN` is not set, go there.

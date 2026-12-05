@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { AVATAR } from '../discord/avatar.ts'
 import { checkSignups, SIGNUP, type SignupEnv } from './discord-signup.ts'
 import { sqliteD1 } from './sqlite-d1.ts'
 import type { Channel, Message } from '../discord/rest.ts'
@@ -118,4 +119,10 @@ test('answered messages, the bot\'s own and empty ones (no Message Content Inten
 
 test('nothing happens without the bot token or the server', async () => {
   assert.equal(await checkSignups({ DB: sqliteD1(), SITE_URL: 'x' }), 0)
+})
+
+test('the webhook made for a new alerts channel carries the logo (T-202)', async () => {
+  const t = await setup([msg('50', 'new user alert for sam')])
+  const made = t.calls.find((c) => c.method === 'POST' && c.path.endsWith('/webhooks'))!.body
+  assert.equal(made.avatar, AVATAR)
 })

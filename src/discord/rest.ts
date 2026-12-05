@@ -1,5 +1,6 @@
 // Discord's REST API as the bot, shared by "npm run discord" (Node) and the Worker's #get-alerts check (T-159).
 // No Node imports here: the Worker bundles this file too.
+import { AVATAR } from './avatar.ts'
 
 export const P = {
   invite: 1n << 0n, manageChannels: 1n << 4n, reactions: 1n << 6n, view: 1n << 10n, send: 1n << 11n, embed: 1n << 14n,
@@ -77,7 +78,7 @@ export async function ensureChannel(api: Api, guildId: string, all: Channel[], d
 
 export async function ensureWebhook(api: Api, channelId: string): Promise<string> {
   const hooks = await api<Webhook[]>('GET', `/channels/${channelId}/webhooks`)
-  const hook = hooks.find((h) => h.name === HOOK_NAME && h.token) ?? await api<Webhook>('POST', `/channels/${channelId}/webhooks`, { name: HOOK_NAME })
+  const hook = hooks.find((h) => h.name === HOOK_NAME && h.token) ?? await api<Webhook>('POST', `/channels/${channelId}/webhooks`, { name: HOOK_NAME, avatar: AVATAR })
   return `https://discord.com/api/webhooks/${hook.id}/${hook.token}`
 }
 

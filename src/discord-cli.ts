@@ -7,6 +7,7 @@ import {
   BOT_PERMS, discordApi, ensureChannel, ensureWebhook, findMember, overwrites, personChannel,
   HOOK_NAME, type Channel, type Kind, type Message, type Webhook,
 } from './discord/rest.ts'
+import { AVATAR } from './discord/avatar.ts'
 import { accounts, adminCall, adminFromEnv } from './worker/admin.ts'
 
 const envFile = fileURLToPath(new URL('../.env', import.meta.url))
@@ -170,9 +171,9 @@ async function person(username: string, who: string) {
   console.log(`#${channel.name} ${made ? 'made' : 'updated'} for ${account.username}, and set as their webhook on the site.`)
 }
 
-/** The logo (src/discord/avatar.png) as the bot's picture and every alerts webhook's, so posts carry it too. */
+/** The logo (src/discord/avatar.png) as the bot's picture and every alerts webhook's; new webhooks are made with it. */
 async function avatar() {
-  const picture = `data:image/png;base64,${readFileSync(new URL('./discord/avatar.png', import.meta.url)).toString('base64')}`
+  const picture = AVATAR
   await api('PATCH', '/users/@me', { avatar: picture })
   console.log('Bot picture set.')
   const guild = await findGuild()
