@@ -93,6 +93,8 @@ main { padding: var(--sp6); max-width: 1500px; }
 .bench .score { display: grid; gap: var(--sp1); min-width: 8em; }
 .bench .score-bar { display: block; height: 6px; border-radius: var(--radius); background: var(--raised); overflow: hidden; }
 .bench .score-bar > span { display: block; height: 100%; background: var(--action); }
+.bench-tabs { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp4); }
+.builder-form label.check { display: inline-flex; gap: var(--sp2); align-items: center; font-weight: 500; }
 .builder-form { max-width: 70ch; }
 .builder-form details { display: grid; gap: var(--sp4); }
 .builder-form summary { cursor: pointer; font-weight: 600; }

@@ -309,7 +309,8 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
           text = `Fits ${p.cpu.row.product.specs.socket} and the case; enough for ${p.cpu.row.product.specs.tdp} W.`
           break
         case 'case':
-          text = `Takes a ${p.fill.parts.motherboard?.row.product.specs.formFactor} board and a ${gpuFact(bench, p.gpu.row.product, 'length')} mm card.`
+          const size = String(p.fill.parts.motherboard?.row.product.specs.formFactor)
+          text = `Takes ${/^[AEIOU]/.test(size) ? 'an' : 'a'} ${size} board and a ${gpuFact(bench, p.gpu.row.product, 'length')} mm card.`
           break
         case 'psu': {
           const draw = num(p.cpu.row.product.specs.tdp)! + gpuFact(bench, p.gpu.row.product, 'tdp')! + 100

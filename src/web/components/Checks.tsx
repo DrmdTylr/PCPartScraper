@@ -12,7 +12,7 @@ export function Checks({ checks, shops }: { checks: Check[]; shops: Map<string, 
           <span className="mark" aria-hidden="true">{MARK[c.status]}</span>
           <div>
             <strong>{c.label}</strong> <span className="sr">{SAID[c.status]}: </span>
-            <span className={c.status === 'pass' ? 'small muted' : 'small'}>{c.status === 'unknown' ? `can't check: ${c.why}` : c.why}</span>
+            <span className={c.status === 'pass' ? 'small muted' : 'small'}>{c.status === 'unknown' ? `can't check: ${c.why[0]!.toLowerCase()}${c.why.slice(1)}` : c.why}</span>
             {c.shops.length > 0 && <div className="small muted">Read from {c.shops.map((s) => shops.get(s)?.name ?? s).join(' and ')}'s listing: check before buying.</div>}
           </div>
         </li>

@@ -369,6 +369,7 @@ test('builder: a budget gives a build within it, with reasons and checks; Keep p
   await expect(table.getByText(/Fastest card that fits the budget/)).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Compatibility' })).toBeVisible()
   await expect(page.locator('.checks li.fail')).toHaveCount(0)
+  await expect(page.locator('.checks')).toContainText("can't check: the card's power plugs are not on record")
   await page.getByLabel('Budget').fill('300')
   await page.getByRole('button', { name: 'Build', exact: true }).click()
   await expect(page.getByText(/No compatible build fits €300; the cheapest found costs €/)).toBeVisible()

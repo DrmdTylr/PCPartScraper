@@ -175,6 +175,7 @@ test('reasons name the next step up and its cost', () => {
   const r = run(1300)
   assert.equal(pick(r, 'gpu')?.row.id, 'g2')
   assert.match(pick(r, 'gpu')!.reason, /^Gaming 100\. Fastest card that fits the budget\. Next up, Zotac RTX 4080 \(\+40%\), would put you €\d+ over\.$/)
+  assert.match(pick(r, 'case')!.reason, /^Takes an ATX board and a \d+ mm card\.$/)
   assert.match(pick(r, 'psu')!.reason, /^Estimated draw \d+ W; \d+ W leaves headroom/)
   assert.match(pick(r, 'motherboard')!.reason, /^Cheapest (AM5|LGA 1700) board with DDR5 that fits a mid tower case.$/)
 })

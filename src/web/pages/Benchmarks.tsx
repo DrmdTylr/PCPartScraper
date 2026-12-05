@@ -46,7 +46,7 @@ export function Benchmarks({ data, reload, tab }: PageProps & { tab: 'cpu' | 'gp
   return (
     <div className="stack">
       <div className="row">
-        <div className="build-tabs">
+        <div className="build-tabs bench-tabs">
           {tab === 'cpu' ? <Title>CPU benchmarks</Title> : <a href={benchmarksLink('cpu')}>CPU benchmarks</a>}
           {tab === 'gpu' ? <Title>Graphics card benchmarks</Title> : <a href={benchmarksLink('gpu')}>Graphics card benchmarks</a>}
         </div>
@@ -60,7 +60,7 @@ export function Benchmarks({ data, reload, tab }: PageProps & { tab: 'cpu' | 'gp
           <label className="sort">{tab === 'cpu' ? 'Socket' : 'Memory'} <select value={group} onChange={(e) => setGroup(e.target.value)}>
             <option value="">Any</option>{groups.map((g) => <option key={g}>{g}</option>)}
           </select></label>
-          <label className="check"><input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} />In stock only</label>
+          <label className="mine-switch"><input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} />In stock only</label>
           <form role="search" className="find" onSubmit={(e) => e.preventDefault()}>
             <label className="sr" htmlFor="q">Search {thing}</label>
             <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M11 11l3.5 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
