@@ -73,6 +73,8 @@ export function cpuTier(name: string): CpuTier {
   return 'other'
 }
 const TOP_CHIPSETS = new Set(['X670', 'X670E', 'X870', 'X870E', 'X570', 'Z690', 'Z790', 'Z890'])
+/** A board the money left buys: an enthusiast chipset, or B850 as the Excellent guides use. */
+const UPGRADE_CHIPSETS = new Set([...TOP_CHIPSETS, 'B850', 'B650E'])
 const ENTRY_CHIPSETS = /^(A\d{3}A?|H610|H810|B840)$/
 function boardFits(tier: CpuTier, s: Row['product']['specs']): boolean {
   if (tier === 'other') return true
@@ -115,7 +117,15 @@ type Item = { row: Row; each: number; shop: string | null; owned: boolean }
  * and with 2+ M.2 slots, level 2 also an ATX board in a mid or full tower case. Level 0 is the cheapest that fits.
  */
 type Level = 0 | 1 | 2
-type Fill = { parts: Partial<Record<Category, Item>>; cost: number; notes: string[]; level: Level }
+/** Steps the money left buys after the levels, in the owner's order (05 Dec, T-192). */
+type Step = 'motherboard' | 'ram' | 'storage' | 'psu' | 'case'
+const STEPS: readonly Step[] = ['motherboard', 'ram', 'storage', 'psu', 'case']
+const STEP_WORDS: Record<Step, string> = {
+  motherboard: 'a board with a better chipset, Wi-Fi and 3+ M.2 slots', ram: 'twice the memory', storage: 'twice the storage',
+  psu: 'a supply of SPL tier A', case: 'a case with a USB-C port at the front',
+}
+/** extra: more drives in the storage slot (a hard drive beside a small SSD at €500 and under). */
+type Fill = { parts: Partial<Record<Category, Item>>; extra: Item[]; cost: number; notes: string[]; level: Level; steps: Step[] }
 /** gpu: null when the CPU's own graphics are used, as no card fits the budget. */
 type Pair = { cpu: Item; gpu: Item | null; fill: Fill; total: number; score: number }
 
@@ -130,6 +140,8 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
   const modern = budget >= 100_000
   const ddr5Only = budget > 100_000
   const high = budget >= 200_000
+  // €500 and under (owner's €500 build, 05 Dec, T-192): one memory stick, any speed; a hard drive with a small SSD.
+  const basic = budget <= 50_000
 
   /** The cheapest current in-stock price at the chosen countries. */
   const priced = (row: Row): { each: number; shop: string } | null => {
@@ -198,23 +210,33 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
   // 32 GB from €2,000.
   const ramGb = input.memoryGb ?? (high ? 32 : 16)
   const ramFor = new Map<string, Item | null>()
+  const kitOk = (i: Item, type: string, socket: string, gb: number) => {
+    const s = i.row.product.specs
+    const floor = basic ? 0 : type === 'DDR4' ? 3200 : socket === 'AM5' ? 6000 : 5600
+    return s.type === type && num(s.capacity) === gb && (basic ? /^[12] x /.test(String(s.modules)) : /^2 x /.test(String(s.modules))) && (num(s.speed) ?? 0) >= floor
+  }
   const ram = (type: string, socket: string) => {
     const key = `${type}|${socket}`
     if (!ramFor.has(key)) {
-      const floor = type === 'DDR4' ? 3200 : socket === 'AM5' ? 6000 : 5600
-      ramFor.set(key, pools.ram.find((i) => {
-        const s = i.row.product.specs
-        return s.type === type && num(s.capacity) === ramGb && /^2 x /.test(String(s.modules)) && (num(s.speed) ?? 0) >= floor
-      }) ?? null)
+      ramFor.set(key, pools.ram.find((i) => kitOk(i, type, socket, ramGb)) ?? null)
     }
     return ramFor.get(key)!
   }
   const storageTb = input.storageTb ?? (budget < 250_000 ? 1 : 2)
-  const storage = pools.storage.find((i) => {
+  const driveOk = (i: Item, tb: number) => {
     const s = i.row.product.specs
-    return s.type === 'SSD' && (num(s.capacity) ?? 0) >= storageTb * 1000 * 0.95 && (budget < 50_000 || s.nvme === true)
+    return s.type === 'SSD' && (num(s.capacity) ?? 0) >= tb * 1000 * 0.95 && (basic || s.nvme === true)
       && (!modern || /PCIe [45]\.0/.test(String(s.interface)))
-  }) ?? null
+  }
+  const ssd = pools.storage.find((i) => driveOk(i, storageTb)) ?? null
+  // At €500 and under, a 1 TB hard drive beside a 240 GB+ SSD for the system, when that costs less.
+  const pair = (() => {
+    if (!basic || input.storageTb) return null
+    const small = pools.storage.find((i) => i.row.product.specs.type === 'SSD' && (num(i.row.product.specs.capacity) ?? 0) >= 240)
+    const disk = pools.storage.find((i) => i.row.product.specs.type === 'HDD' && (num(i.row.product.specs.capacity) ?? 0) >= 1000)
+    return small && disk ? [small, disk] : null
+  })()
+  const drives: Item[] | null = pair && (!ssd || pair[0]!.each + pair[1]!.each < ssd.each) ? pair : ssd ? [ssd] : null
   // Only ATX supplies: they fit every tower case, while TFX and SFX need a case made for them (T-174 ruling).
   // Supplies (T-189): only well-reviewed ones (SPL tier B or better; no tier, left out), Bronze under €1,000 and Gold
   // from it, and at least 550 W, 650 W from €1,000 and 850 W from €2,000, as the guides size them.
@@ -289,7 +311,7 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
     const psu = skip.has('psu') ? null : pools.psu.find((i) => psuOk(i) && (num(i.row.product.specs.wattage) ?? 0) >= Math.max(need, psuFloor)
       && checkBuild({ gpu: gpu ? [gpu.row.product] : [], psu: [i.row.product] }, bench).every((c) => c.status !== 'fail'))
     if (!skip.has('psu') && !psu) return remember(null)
-    if (!skip.has('storage') && !storage) return remember(null)
+    if (!skip.has('storage') && !drives) return remember(null)
     let best: Fill | null = null
     for (const board of boards.values()) {
       const s = board.row.product.specs
@@ -299,12 +321,13 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
       if (!cc) continue
       const parts: Fill['parts'] = { motherboard: board }
       if (kit) parts.ram = kit
-      if (storage && !skip.has('storage')) parts.storage = storage
+      const extra = drives && !skip.has('storage') ? drives.slice(1) : []
+      if (drives && !skip.has('storage')) parts.storage = drives[0]!
       if (cc.cooler) parts.cooler = cc.cooler
       if (cc.box) parts.case = cc.box
       if (psu) parts.psu = psu
-      const cost = Object.values(parts).reduce((sum, i) => sum + i!.each, 0)
-      if (!best || cost < best.cost) best = { parts, cost, notes: cc.note ? [cc.note] : [], level }
+      const cost = [...Object.values(parts), ...extra].reduce((sum, i) => sum + i!.each, 0)
+      if (!best || cost < best.cost) best = { parts, extra, cost, notes: cc.note ? [cc.note] : [], level, steps: [] }
     }
     return remember(best)
     function remember(f: Fill | null) {
@@ -347,9 +370,62 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
   function better(p: Pair): Pair {
     for (const level of [2, 1] as const) {
       const f = fill(p.cpu, p.gpu, level)
-      if (f && p.total - p.fill.cost + f.cost <= budget) return { ...p, fill: f, total: p.total - p.fill.cost + f.cost }
+      if (f && p.total - p.fill.cost + f.cost <= budget) return steps({ ...p, fill: f, total: p.total - p.fill.cost + f.cost })
     }
-    return p
+    return steps(p)
+  }
+
+  /** Then, while money is left, one step each: board, memory, storage, supply, case (owner, 05 Dec, T-192). */
+  function steps(p: Pair): Pair {
+    const parts = { ...p.fill.parts }
+    const done: Step[] = []
+    let total = p.total
+    const gpuLength = p.gpu ? gpuFact(bench, p.gpu.row.product, 'length')! : 0
+    const need = psuNeeded(num(p.cpu.row.product.specs.tdp)!, p.gpu ? gpuFact(bench, p.gpu.row.product, 'tdp')! : 0)
+    const socket = str(p.cpu.row.product.specs.socket)!
+    const pick = (step: Step, ok: (i: Item) => boolean) => {
+      const now = parts[step]
+      if (!now || now.owned || p.fill.extra.length && step === 'storage') return
+      const next = pools[step].find((i) => i.row.id !== now.row.id && ok(i))
+      if (next && total - now.each + next.each <= budget) {
+        total += next.each - now.each
+        parts[step] = next
+        done.push(step)
+      }
+    }
+    for (const step of STEPS) {
+      const board = parts.motherboard?.row.product.specs
+      const box = parts.case?.row.product.specs
+      if (step === 'motherboard' && board) {
+        if (UPGRADE_CHIPSETS.has(String(board.chipset)) && board.wifi === true && (num(board.m2) ?? 0) >= 3) continue
+        pick(step, (i) => {
+          const s = i.row.product.specs
+          return s.socket === socket && s.memoryType === board.memoryType && UPGRADE_CHIPSETS.has(String(s.chipset)) && s.wifi === true && (num(s.m2) ?? 0) >= 3
+            && (!box || !!str(box.boards)?.split(' / ').includes(String(s.formFactor)))
+        })
+      } else if (step === 'ram' && parts.ram && !input.memoryGb) {
+        const s = parts.ram.row.product.specs
+        pick(step, (i) => kitOk(i, String(s.type), socket, (num(s.capacity) ?? 0) * 2) && /^2 x /.test(String(i.row.product.specs.modules)))
+      } else if (step === 'storage' && parts.storage && !input.storageTb) {
+        const tb = (num(parts.storage.row.product.specs.capacity) ?? 0) / 1000
+        pick(step, (i) => driveOk(i, Math.round(tb) * 2))
+      } else if (step === 'psu' && parts.psu && !/^A/.test(String(parts.psu.row.product.specs.splTier))) {
+        pick(step, (i) => psuOk(i) && /^A[+-]?$/.test(String(i.row.product.specs.splTier)) && (num(i.row.product.specs.wattage) ?? 0) >= Math.max(need, psuFloor)
+          && checkBuild({ gpu: p.gpu ? [p.gpu.row.product] : [], psu: [i.row.product] }, bench).every((c) => c.status !== 'fail'))
+      } else if (step === 'case' && box && box.frontUsbC !== true) {
+        const size = String(board?.formFactor)
+        const h = parts.cooler?.row.product.specs.type === 'Air' ? num(parts.cooler.row.product.specs.height) : null
+        pick(step, (i) => {
+          const c = i.row.product.specs
+          const limit = num(c.coolerHeight)
+          return c.frontUsbC === true && sizeOk(i, p.fill.level) && !!str(c.boards)?.split(' / ').includes(size) && (num(c.gpuLength) ?? 0) >= gpuLength
+            && (h === null || (limit !== null && h <= limit))
+        })
+      }
+    }
+    if (!done.length) return p
+    const cost = [...Object.values(parts), ...p.fill.extra].reduce((sum, i) => sum + i!.each, 0)
+    return { ...p, total, fill: { ...p.fill, parts, cost, steps: done } }
   }
 
   function fail(problem: string): BuilderOutput {
@@ -357,7 +433,8 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
   }
 
   function result(p: Pair): BuildResult {
-    const items: [Category, Item][] = [['cpu', p.cpu], ...(p.gpu ? [['gpu', p.gpu] as [Category, Item]] : []), ...(Object.entries(p.fill.parts) as [Category, Item][])]
+    const items: [Category, Item][] = [['cpu', p.cpu], ...(p.gpu ? [['gpu', p.gpu] as [Category, Item]] : []), ...(Object.entries(p.fill.parts) as [Category, Item][]),
+      ...p.fill.extra.map((i): [Category, Item] => ['storage', i])]
     const parts: Parts = Object.fromEntries(items.map(([c, i]) => [c, [i.row.product]]))
     const notes = [...p.fill.notes]
     const useScore = (s: ChipScore | null) => (input.use === 'work' ? s?.work : s?.gaming) ?? null
@@ -368,6 +445,7 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
     if (!p.fill.parts.cooler && !skip.has('cooler')) notes.push('CPU cooler: the CPU comes with one.')
     const left = budget - p.total
     if (p.fill.level) notes.push(`The money left after the CPU and graphics bought ${p.fill.level === 2 ? 'an ATX board in a mid or full tower case' : 'a better board'} rather than the cheapest that fits.`)
+    if (p.fill.steps.length) notes.push(`Then it bought ${p.fill.steps.map((st) => STEP_WORDS[st]).join(', ')}.`)
     if (left >= 100) notes.push(`${euro(left)} left; nothing improves the score for that.`)
     const reason = (c: Category, i: Item): string => {
       if (i.owned) return 'You have this: counted at €0.'
@@ -405,7 +483,9 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
           text = `${s.capacity} GB in two sticks, ${s.type} at ${s.speed} MT/s.`
           break
         case 'storage':
-          text = `${Math.round(num(s.capacity)! / 100) / 10} TB ${s.nvme === true ? 'NVMe' : 'SATA SSD'}.`
+          text = s.type === 'HDD' ? `${Math.round(num(s.capacity)! / 100) / 10} TB hard drive for files and games: costs less than a 1 TB SSD with the small SSD beside it.`
+            : p.fill.extra.length ? `${num(s.capacity)} GB SSD for Windows and programs.`
+            : `${Math.round(num(s.capacity)! / 100) / 10} TB ${s.nvme === true ? 'NVMe' : 'SATA SSD'}.`
           break
         case 'cooler':
           text = `Fits ${p.cpu.row.product.specs.socket} and the case; rated about ${coolerCapacity(s)} W for a ${cpuPeakPower(p.cpu.row.product)} W CPU, with the 1.2x headroom.`

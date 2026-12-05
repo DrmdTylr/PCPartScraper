@@ -81,8 +81,8 @@ const input = (budget: number, o: Partial<BuilderInput> = {}): BuilderInput => (
 const run = (budget: number, o: Partial<BuilderInput> = {}, rows = rowsBy()) => runBuilder(input(budget, o), rows, bench, manifest, NOW)
 const pick = (r: ReturnType<typeof run>, c: Category) => r.best?.picks.find((x) => x.category === c)
 /** The smallest budget, in euro steps of 5, that gives a build at all. */
-const leastFor = (o: Partial<BuilderInput>) => {
-  for (let b = 500; b <= 5000; b += 5) if (run(b, o).best) return b
+const leastFor = (o: Partial<BuilderInput>, from = 500) => {
+  for (let b = from; b <= 5000; b += 5) if (run(b, o).best) return b
   throw new Error('no budget gives a build')
 }
 
@@ -121,17 +121,21 @@ test('storage and PSU floors follow the budget (T-189: as the build guides)', ()
   const low = run(450)
   assert.equal(pick(low, 'storage')?.row.id, 's1', 'under €500 a SATA SSD will do')
   assert.equal(pick(low, 'psu')?.row.id, 'p1', 'under €1,000 80+ Bronze is allowed')
-  const mid = run(1000)
+  const mid = run(leastFor({ keep: { cpu: 'c1', gpu: 'g2' } }, 1000), { keep: { cpu: 'c1', gpu: 'g2' } })
   assert.equal(pick(mid, 'storage')?.row.id, 's2')
   assert.equal(pick(mid, 'psu')?.row.id, 'p2', 'from €1,000: Gold and 650 W or more')
   assert.equal(pick(run(2000), 'psu')?.row.id, 'p3', 'from €2,000: 850 W or more')
-  assert.equal(pick(run(2400), 'storage')?.row.id, 's2', '1 TB up to €2,500')
-  assert.equal(pick(run(2600), 'storage')?.row.id, 's3', '2 TB from €2,500')
+  // With nothing left over: the floor itself.
+  const top = { keep: { cpu: 'c2', gpu: 'g3' } }
+  const tight = leastFor(top, 2000)
+  assert.ok(tight < 2500)
+  assert.equal(pick(run(tight, top), 'storage')?.row.id, 's2', '1 TB up to €2,500')
+  assert.ok(Number(pick(run(2600), 'storage')?.row.product.specs.capacity) >= 2000, '2 TB from €2,500')
   for (let b = 450; b <= 3000; b += 250) assert.ok(!['pj', 'pn'].includes(pick(run(b), 'psu')?.row.id ?? ''), 'tier B or better only, not an unrated one')
 })
 
 test('memory floors: speed by platform, size by budget, two sticks', () => {
-  const am5 = run(1200, { keep: { cpu: 'c1' } })
+  const am5 = run(leastFor({ keep: { cpu: 'c1', gpu: 'g2' } }, 1005), { keep: { cpu: 'c1', gpu: 'g2' } })
   assert.equal(pick(am5, 'ram')?.row.product.specs.type, 'DDR5')
   assert.ok(Number(pick(am5, 'ram')?.row.product.specs.speed) >= 6000)
   assert.equal(pick(am5, 'ram')?.row.id, 'r2', '16 GB under €2,000')
@@ -268,9 +272,59 @@ test('from €1,000: a tower cooler always, no small cards, PCIe 4.0 drives; fro
     assert.match(String(pick(r, 'storage')?.row.product.specs.interface), /PCIe [45]\.0/, `€${b}: PCIe 4.0 or newer`)
   }
   // Under €1,000 the cheap card is fine, the CPU's own cooler does, and a PCIe 3.0 drive will do.
-  const low = run(800, { keep: { cpu: 'c4' } }, rows)
+  const low = run(leastFor({ keep: { cpu: 'c4' } }, 505), { keep: { cpu: 'c4' } }, rows)
   assert.equal(pick(low, 'cooler'), undefined)
   assert.equal(pick(low, 'storage')?.row.id, 's5')
   const high = run(2500)
   assert.equal(pick(high, 'psu')?.row.product.specs.modular, 'Full', 'not the cheaper non-modular 850 W')
+})
+
+test('money left buys, in order, a better board, twice the memory, twice the storage, a tier A supply, a case with USB-C (T-192)', () => {
+  const extra: IndexProduct[] = []
+  const add = (category: Category, id: string, name: string, euro: number, specs: IndexProduct['specs']) => {
+    const base = all.find((x) => x.category === category)!
+    extra.push({ ...base, id, name, specs, offers: base.offers.map((o) => ({ ...o, sku: id, price: euro * 100 })) })
+  }
+  add('psu', 'pa', 'Seasonic Focus 650', 85, { wattage: 650, efficiency: '80+ Gold', pcie8: 2, pcie16: 0, formFactor: 'ATX', splTier: 'A' })
+  add('case', 'xc', 'Lian Li Lancool USB-C', 90, { boards: 'ATX / Micro ATX / Mini-ITX', gpuLength: 400, coolerHeight: 170, size: 'Mid Tower', frontUsbC: true })
+  const rows = rowsBy([...all, ...extra])
+  const o = { keep: { cpu: 'c1', gpu: 'g1' } }
+  const r = run(1900, o, rows)
+  assert.equal(pick(r, 'motherboard')?.row.id, 'b5', 'X870E with Wi-Fi and 4 M.2')
+  assert.equal(pick(r, 'ram')?.row.product.specs.capacity, 32)
+  assert.equal(pick(r, 'storage')?.row.product.specs.capacity, 2000)
+  assert.equal(pick(r, 'psu')?.row.id, 'pa')
+  assert.equal(pick(r, 'case')?.row.id, 'xc')
+  assert.ok(r.best!.notes.some((n) => /^Then it bought a board with a better chipset.*, twice the memory, twice the storage, a supply of SPL tier A, a case with a USB-C port at the front\.$/.test(n)))
+  // Whatever the money left, the steps bought keep that order and the build stays within budget.
+  const words = ['a board', 'twice the memory', 'twice the storage', 'a supply', 'a case']
+  for (let b = leastFor(o); b <= 1900; b += 20) {
+    const x = run(b, o, rows)
+    assert.ok(x.best!.total <= b * 100)
+    const note = x.best!.notes.find((n) => n.startsWith('Then it bought')) ?? ''
+    const at = words.map((w) => note.indexOf(w)).filter((i) => i >= 0)
+    assert.deepEqual(at, [...at].sort((m, n) => m - n), `€${b}: ${note}`)
+  }
+})
+
+test('€500 and under: one memory stick of any speed, a hard drive beside a small SSD when cheaper (owner, T-192)', () => {
+  const extra: IndexProduct[] = []
+  const add = (category: Category, id: string, name: string, euro: number, specs: IndexProduct['specs']) => {
+    const base = all.find((x) => x.category === category)!
+    extra.push({ ...base, id, name, specs, offers: base.offers.map((o) => ({ ...o, sku: id, price: euro * 100 })) })
+  }
+  add('ram', 'r7', 'Netac DDR4 16 single', 30, { type: 'DDR4', speed: 2666, capacity: 16, modules: '1 x 16 GB' })
+  add('storage', 's6', 'Intenso 256GB', 8, { type: 'SSD', capacity: 256, nvme: false, formFactor: '2.5"', interface: 'SATA 6.0 Gb/s' })
+  const rows = rowsBy([...all, ...extra])
+  const o = { keep: { cpu: 'c4' } }
+  const r = run(leastFor(o, 400), o, rows)
+  assert.ok(r.best!.total <= 50000)
+  assert.equal(pick(r, 'ram')?.row.id, 'r7')
+  const drives = r.best!.picks.filter((x) => x.category === 'storage').map((x) => x.row.id)
+  assert.deepEqual(drives, ['s6', 's4'])
+  assert.match(r.best!.picks.find((x) => x.row.id === 's4')!.reason, /hard drive/)
+  // Above €500: two sticks at the speed floor, one SSD.
+  const mid = run(800, o, rows)
+  assert.notEqual(pick(mid, 'ram')?.row.id, 'r7')
+  assert.equal(mid.best!.picks.filter((x) => x.category === 'storage').length, 1)
 })
