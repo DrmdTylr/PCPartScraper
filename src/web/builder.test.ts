@@ -1,0 +1,180 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { runBuilder, weights, type BuilderInput } from './builder.ts'
+import { toRows, type Row } from './rows.ts'
+import type { Bench, ChipScore } from '../bench/bench.ts'
+import type { IndexProduct, Manifest } from '../publish/bundle.ts'
+import { CATEGORIES, type Category } from '../shared/types.ts'
+
+const NOW = Date.parse('2026-12-05T12:00:00Z')
+const none = { '24h': null, '7d': null, '30d': null, '90d': null }
+const manifest: Manifest = {
+  buildId: 'b', builtAt: '', counts: {} as Manifest['counts'], rates: { '2026-12-05': 1.2 }, runs: [], priceRows: 0,
+  shops: [{ id: 'a', name: 'Shop A', country: 'DE', host: 'a.test', currency: 'EUR' }, { id: 'b', name: 'Shop B', country: 'DE', host: 'b.test', currency: 'EUR' }],
+}
+const all: IndexProduct[] = []
+const p = (category: Category, id: string, name: string, euro: number, specs: IndexProduct['specs'], shop = 'a') => {
+  all.push({
+    id, category, name, brand: name.split(' ')[0]!, specs, filters: {},
+    offers: [{ shop, sku: id, url: `https://${shop}.test/${id}`, price: euro * 100, currency: 'EUR', inStock: true, lastSeen: '2026-12-05T11:00:00Z', drops: none, low: null, since: '2026-12-01T00:00:00Z', trend: [] }],
+  })
+}
+p('cpu', 'c1', 'AMD Ryzen 5 7600', 180, { socket: 'AM5', tdp: 65, cooler: true })
+p('cpu', 'c2', 'AMD Ryzen 7 9800X3D', 450, { socket: 'AM5', tdp: 120, cooler: false })
+p('cpu', 'c3', 'Intel Core i5 14600K', 230, { socket: 'LGA 1700', tdp: 125, cooler: false })
+p('cpu', 'c4', 'AMD Ryzen 5 5600', 90, { socket: 'AM4', tdp: 65, cooler: true })
+const card = (power: string, length: number, tdp: number, chipset: string, vram = 8) => ({ chipset, vram, length, tdp, power })
+p('gpu', 'g0', 'Intel Arc A380', 110, card('1 x 8-pin', 200, 75, 'Arc A380', 6))
+p('gpu', 'g1', 'MSI RTX 4060', 300, card('1 x 8-pin', 240, 115, 'GeForce RTX 4060'))
+p('gpu', 'g1b', 'ASUS RTX 4060', 320, card('1 x 8-pin', 240, 115, 'GeForce RTX 4060'), 'b')
+p('gpu', 'g2', 'Sapphire RX 7800 XT', 480, card('2 x 8-pin', 280, 263, 'Radeon RX 7800 XT', 16))
+p('gpu', 'g3', 'Zotac RTX 4080', 1000, card('1 x 12VHPWR', 330, 320, 'GeForce RTX 4080', 16))
+p('gpu', 'g9', 'Mystery GT 9999', 20, card('1 x 8-pin', 200, 50, 'GeForce GT 9999', 4))
+p('motherboard', 'b1', 'ASUS B650 ATX', 150, { socket: 'AM5', formFactor: 'ATX', memoryType: 'DDR5' })
+p('motherboard', 'b2', 'MSI B650M', 110, { socket: 'AM5', formFactor: 'Micro ATX', memoryType: 'DDR5' })
+p('motherboard', 'b3', 'MSI B760 ATX', 130, { socket: 'LGA 1700', formFactor: 'ATX', memoryType: 'DDR5' })
+p('motherboard', 'b4', 'ASRock B550M', 70, { socket: 'AM4', formFactor: 'Micro ATX', memoryType: 'DDR4' })
+const kit = (type: string, sticks: number, gb: number, speed: number) => ({ type, speed, capacity: sticks * gb, modules: `${sticks} x ${gb} GB` })
+p('ram', 'r1', 'Kingston DDR5 32', 100, kit('DDR5', 2, 16, 6000))
+p('ram', 'r2', 'Kingston DDR5 16', 60, kit('DDR5', 2, 8, 6000))
+p('ram', 'r3', 'Corsair DDR4 16', 40, kit('DDR4', 2, 8, 3200))
+p('ram', 'r4', 'Corsair DDR4 32', 60, kit('DDR4', 2, 16, 3200))
+p('ram', 'r5', 'Cheap DDR5 16', 40, kit('DDR5', 2, 8, 4800))
+p('ram', 'r6', 'Single DDR5 16', 30, kit('DDR5', 1, 16, 6000))
+p('storage', 's1', 'Crucial MX500 1TB', 40, { type: 'SSD', capacity: 1000, nvme: false, formFactor: '2.5"' })
+p('storage', 's2', 'WD SN770 1TB', 60, { type: 'SSD', capacity: 1000, nvme: true, formFactor: 'M.2-2280' })
+p('storage', 's3', 'WD SN770 2TB', 110, { type: 'SSD', capacity: 2000, nvme: true, formFactor: 'M.2-2280' })
+p('storage', 's4', 'Seagate 2TB HDD', 30, { type: 'HDD', capacity: 2000, nvme: false, formFactor: '3.5"' })
+p('cooler', 'k1', 'Arctic Freezer 36', 30, { type: 'Air', height: 155, sockets: 'AM4 / AM5 / LGA 1700', fans: 1 })
+p('cooler', 'k2', 'Thermalright PA120', 50, { type: 'Air', height: 157, sockets: 'AM4 / AM5 / LGA 1700', fans: 2 })
+p('cooler', 'k3', 'Arctic Liquid 240', 90, { type: 'Liquid', radiator: 240, sockets: 'AM4 / AM5 / LGA 1700' })
+p('case', 'x1', 'Fractal Pop Air', 70, { boards: 'ATX / Micro ATX / Mini-ITX', gpuLength: 340, coolerHeight: 165, size: 'Mid Tower' })
+p('case', 'x2', 'Cooler Master Q300L', 50, { boards: 'Micro ATX / Mini-ITX', gpuLength: 300, coolerHeight: 158, size: 'Mini Tower' })
+p('psu', 'p0', 'Tiny TFX 500', 30, { wattage: 500, efficiency: '80+ Gold', pcie8: 2, pcie16: 0, formFactor: 'TFX' })
+p('psu', 'p1', 'Corsair CV550', 45, { wattage: 550, efficiency: '80+ Bronze', pcie8: 2, pcie16: 0, formFactor: 'ATX' })
+p('psu', 'p2', 'Corsair RM650e', 70, { wattage: 650, efficiency: '80+ Gold', pcie8: 2, pcie16: 0, formFactor: 'ATX' })
+p('psu', 'p3', 'Corsair RM850e', 110, { wattage: 850, efficiency: '80+ Gold', pcie8: 4, pcie16: 1, formFactor: 'ATX' })
+p('psu', 'p4', 'Corsair RM1000e', 150, { wattage: 1000, efficiency: '80+ Gold', pcie8: 4, pcie16: 1, formFactor: 'ATX' })
+
+const chip = (key: string, gaming: number, work: number): ChipScore =>
+  ({ key, name: key, gaming, work, gamingFrom: { name: 'R', url: 'https://r.test' }, workFrom: { name: 'B', url: 'https://b.test' } })
+const bench: Bench = {
+  builtAt: '',
+  cpu: [chip('ryzen 5 7600', 80, 50), chip('ryzen 7 9800x3d', 100, 70), chip('core i5 14600k', 85, 75), chip('ryzen 5 5600', 60, 35)],
+  gpu: [chip('arc a380', 20, 10), chip('rtx 4060', 60, 30), chip('rx 7800 xt', 100, 35), chip('rtx 4080', 140, 80)],
+  gpuFacts: {},
+}
+const rowsBy = (products = all) => Object.fromEntries(CATEGORIES.map((c) => [c, toRows(products.filter((x) => x.category === c), manifest, NOW)])) as Record<Category, Row[]>
+const input = (budget: number, o: Partial<BuilderInput> = {}): BuilderInput => ({
+  budget: budget * 100, use: 'gaming', resolution: '1440p', cpuBrand: 'any', gpuBrand: 'any', memoryGb: null, storageTb: null,
+  caseSize: 'any', cooling: 'any', countries: [], owned: {}, skip: [], keep: {}, ...o,
+})
+const run = (budget: number, o: Partial<BuilderInput> = {}, rows = rowsBy()) => runBuilder(input(budget, o), rows, bench, manifest, NOW)
+const pick = (r: ReturnType<typeof run>, c: Category) => r.best?.picks.find((x) => x.category === c)
+
+test('weights follow use and resolution', () => {
+  assert.deepEqual(weights('gaming', '4k'), { cpuGaming: 0.15, gpuGaming: 0.85, cpuWork: 0, gpuWork: 0 })
+  assert.deepEqual(weights('gaming', '1080p'), { cpuGaming: 0.35, gpuGaming: 0.65, cpuWork: 0, gpuWork: 0 })
+  assert.deepEqual(weights('work', '1440p'), { cpuGaming: 0, gpuGaming: 0, cpuWork: 0.7, gpuWork: 0.3 })
+  assert.deepEqual(weights('both', '1440p'), { cpuGaming: 0.125, gpuGaming: 0.375, cpuWork: 0.35, gpuWork: 0.15 })
+})
+
+test('picks the highest score within budget, cheaper on a tie', () => {
+  const big = run(5000)
+  assert.equal(pick(big, 'gpu')?.row.id, 'g3')
+  assert.equal(pick(big, 'cpu')?.row.id, 'c2')
+  const mid = run(1000)
+  assert.notEqual(pick(mid, 'gpu')?.row.id, 'g1b', 'the same chip for more is never chosen')
+})
+
+test('never returns a build over budget', () => {
+  for (let b = 400; b <= 3000; b += 50) {
+    const r = run(b)
+    if (r.best) assert.ok(r.best.total <= b * 100, `€${b}: ${r.best.total}`)
+    for (const alt of r.alternatives) assert.ok(alt.total <= b * 100)
+  }
+})
+
+test('parts in the build pass every check', () => {
+  for (const b of [500, 800, 1200, 2000, 3000]) {
+    const r = run(b)
+    assert.ok(r.best, `€${b} has a build`)
+    for (const c of r.best!.checks) assert.equal(c.status, 'pass', `€${b} ${c.id}: ${c.why}`)
+  }
+})
+
+test('storage and PSU floors follow the budget', () => {
+  const low = run(450)
+  assert.equal(pick(low, 'storage')?.row.id, 's1', 'under €500 a SATA SSD will do')
+  assert.equal(pick(low, 'psu')?.row.id, 'p1', 'under €500 80+ Bronze is allowed')
+  const mid = run(1000)
+  assert.equal(pick(mid, 'storage')?.row.id, 's2')
+  assert.match(String(pick(mid, 'psu')?.row.product.specs.efficiency), /Gold|Platinum|Titanium/)
+  assert.equal(pick(run(1600), 'storage')?.row.id, 's3')
+})
+
+test('memory floors: speed by platform, size by budget, two sticks', () => {
+  const am5 = run(1200, { keep: { cpu: 'c1' } })
+  assert.equal(pick(am5, 'ram')?.row.product.specs.type, 'DDR5')
+  assert.ok(Number(pick(am5, 'ram')?.row.product.specs.speed) >= 6000)
+  assert.equal(pick(am5, 'ram')?.row.id, 'r1', '32 GB from €900')
+  assert.equal(pick(run(850, { keep: { cpu: 'c1' }, gpuBrand: 'Intel' }), 'ram')?.row.id, 'r2', '16 GB under €900')
+  const am4 = run(800, { keep: { cpu: 'c4' } })
+  assert.equal(pick(am4, 'ram')?.row.product.specs.type, 'DDR4')
+  for (let b = 450; b <= 3000; b += 250) assert.notEqual(pick(run(b), 'ram')?.row.id, 'r6', 'one stick is never chosen')
+})
+
+test('only ATX supplies are chosen: TFX and SFX do not fit a tower case', () => {
+  for (let b = 450; b <= 3000; b += 250) assert.equal(pick(run(b), 'psu')?.row.product.specs.formFactor, 'ATX', `€${b}`)
+})
+
+test('a card with no length of its own is left out', () => {
+  const rows = rowsBy(all.map((x) => (x.id === 'g2' ? { ...x, specs: { ...x.specs, length: null } } : x)))
+  for (let b = 800; b <= 3000; b += 200) assert.notEqual(pick(run(b, {}, rows), 'gpu')?.row.id, 'g2')
+})
+
+test('a budget too small says the cheapest found', () => {
+  const r = run(200)
+  assert.equal(r.best, null)
+  assert.match(r.problem ?? '', /^No compatible build fits €200; the cheapest found costs €\d/)
+})
+
+test('a chip with no score is not used', () => {
+  for (let b = 400; b <= 3000; b += 100) assert.notEqual(pick(run(b), 'gpu')?.row.id, 'g9')
+})
+
+test('an owned GPU with no score costs nothing and is noted', () => {
+  const r = run(600, { owned: { gpu: 'g9' } })
+  const g = pick(r, 'gpu')
+  assert.equal(g?.row.id, 'g9')
+  assert.equal(g?.owned, true)
+  assert.equal(g?.each, 0)
+  assert.ok(r.best!.notes.some((n) => /no score on record/.test(n)))
+})
+
+test('a slot with nothing in stock at the chosen shops is named', () => {
+  const r = run(1000, { countries: ['GB'] })
+  assert.equal(r.best, null)
+  assert.match(r.problem ?? '', /^No CPU in stock at the chosen shops/)
+})
+
+test('keep pins a part and the rest is chosen around it', () => {
+  const r = run(1200, { keep: { cpu: 'c3' } })
+  assert.equal(pick(r, 'cpu')?.row.id, 'c3')
+  assert.equal(pick(r, 'motherboard')?.row.product.specs.socket, 'LGA 1700')
+})
+
+test('skip leaves a slot out of the total and the checks', () => {
+  const r = run(1000, { skip: ['case', 'storage'] })
+  assert.equal(pick(r, 'case'), undefined)
+  assert.equal(pick(r, 'storage'), undefined)
+  assert.ok(!r.best!.checks.some((c) => c.id === 'boardSize' || c.id === 'gpuLength'))
+})
+
+test('reasons name the next step up and its cost', () => {
+  const r = run(1300)
+  assert.equal(pick(r, 'gpu')?.row.id, 'g2')
+  assert.match(pick(r, 'gpu')!.reason, /^Gaming 100\. Fastest card that fits the budget\. Next up, Zotac RTX 4080 \(\+40%\), would put you €\d+ over\.$/)
+  assert.match(pick(r, 'psu')!.reason, /^Estimated draw \d+ W; \d+ W leaves headroom/)
+  assert.match(pick(r, 'motherboard')!.reason, /^Cheapest (AM5|LGA 1700) board with DDR5 that fits a mid tower case.$/)
+})

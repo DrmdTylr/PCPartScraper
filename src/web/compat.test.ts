@@ -42,10 +42,12 @@ test('a 340 mm card in a 330 mm case fails, 320 passes', () => {
   assert.equal(one(checkBuild({ gpu: [gpu(320)], case: [pc()] }, noBench), 'gpuLength')?.status, 'pass')
 })
 
-test("a card's missing length comes from TechPowerUp's facts", () => {
+test("TechPowerUp's facts give a card's missing power, never its length (partner cards are longer)", () => {
   const bench: Bench = { builtAt: '', cpu: [], gpu: [], gpuFacts: { 'rtx 4070': { length: 240, tdp: 200, plugs: '1x 16-pin' } } }
-  assert.equal(one(checkBuild({ gpu: [gpu(null)], case: [pc()] }, bench), 'gpuLength')?.status, 'pass')
-  assert.equal(one(checkBuild({ gpu: [gpu(null)], case: [pc()] }, noBench), 'gpuLength')?.status, 'unknown')
+  assert.equal(one(checkBuild({ gpu: [gpu(null)], case: [pc()] }, bench), 'gpuLength')?.status, 'unknown')
+  const noTdp = gpu(300, { tdp: null })
+  assert.equal(one(checkBuild({ cpu: [cpu], gpu: [noTdp], psu: [psu(550, 2)] }, bench), 'psuWattage')?.status, 'pass')
+  assert.equal(one(checkBuild({ cpu: [cpu], gpu: [noTdp], psu: [psu(550, 2)] }, noBench), 'psuWattage')?.status, 'unknown')
 })
 
 test('the cooler must fit the socket and the case height', () => {

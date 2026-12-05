@@ -30,10 +30,13 @@ const str = (v: unknown) => (typeof v === 'string' && v ? v : null)
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 const fromShops = (...facts: [IndexProduct, string][]) => [...new Set(facts.flatMap(([p, k]) => p.specFrom?.[k] ?? []))]
 
-/** A card's length or TDP, from its own specs, else TechPowerUp's facts for its chip. */
+/**
+ * A card's length or TDP from its own specs. A missing TDP comes from TechPowerUp's facts for its chip (partner cards
+ * draw about the same); a missing length does not, as partner cards are often much longer than the reference card.
+ */
 export function gpuFact(bench: Bench | null, g: IndexProduct, key: 'length' | 'tdp'): number | null {
   const own = num(g.specs[key])
-  if (own !== null || !bench || typeof g.specs.chipset !== 'string') return own
+  if (own !== null || key === 'length' || !bench || typeof g.specs.chipset !== 'string') return own
   const k = gpuKey(g.specs.chipset, num(g.specs.vram))
   return (bench.gpuFacts[k] ?? bench.gpuFacts[k.split('|')[0]!])?.[key] ?? null
 }
