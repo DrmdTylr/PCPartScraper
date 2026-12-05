@@ -1,3 +1,4 @@
+import type { Bench } from '../../bench/bench.ts'
 import type { IndexProduct, Manifest, OfferHistory } from '../../publish/bundle.ts'
 import { decrypt } from '../../shared/crypto.ts'
 import { shardOf } from '../../shared/shard.ts'
@@ -44,6 +45,14 @@ export class Data {
 
   async category(category: Category): Promise<IndexProduct[]> {
     return (await this.#get<{ products: IndexProduct[] }>(`index-${category}`)).products
+  }
+
+  /** The chips' scores (T-172); null for a bundle published before them. */
+  async bench(): Promise<Bench | null> {
+    return this.#get<Bench>('bench').catch((e: unknown) => {
+      if (e instanceof NotFound) return null
+      throw e
+    })
   }
 
   async history(category: Category, id: string): Promise<OfferHistory[]> {

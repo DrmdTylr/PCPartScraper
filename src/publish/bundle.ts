@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { drops, lowest, type Offer, type Point } from '../derive/prices.ts'
+import type { Bench } from '../bench/bench.ts'
 import type { Product } from '../derive/products.ts'
 import type { RunRow } from '../pipeline/store.ts'
 import { encrypt } from '../shared/crypto.ts'
@@ -48,6 +49,8 @@ export async function makeBundle(
   extra: Omit<Manifest, 'buildId' | 'builtAt' | 'counts'>,
   key: CryptoKey,
   now: number,
+  /** The chips' scores (catalog/bench.json, T-172), or null before the first bench:sync. */
+  bench: Bench | null = null,
 ): Promise<Map<string, Uint8Array>> {
   const files = new Map<string, Uint8Array>()
   const buildId = randomBytes(8).toString('hex')
@@ -68,6 +71,7 @@ export async function makeBundle(
     }
     for (const [shard, group] of shards) await add(`data/${buildId}/hist-${category}-${shard}.bin`, group)
   }
+  if (bench) await add(`data/${buildId}/bench.bin`, bench)
   const manifest: Manifest = { buildId, builtAt: new Date(now).toISOString(), counts, ...extra }
   await add('data/manifest.bin', manifest)
   return files

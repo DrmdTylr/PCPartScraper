@@ -96,3 +96,13 @@ test('a backup restores to the same data and never overwrites a database', async
   await assert.rejects(restore(join(dir, 'b.bin'), join(dir, 'c.db'), await importKey(code)), /exists/)
   assert.deepEqual(readFileSync(join(dir, 'c.db')), before)
 })
+
+test('the bundle carries bench.bin when scores are given (T-172)', async () => {
+  const bench = { builtAt: '2026-12-05', cpu: [], gpu: [{ key: 'rtx 4070', name: 'GeForce RTX 4070', gaming: 102.6, work: 28, gamingFrom: { name: 'TechPowerUp', url: 'https://t.test' }, workFrom: null }], gpuFacts: {} }
+  const files = await makeBundle([product('aaaa-1')], extra, await importKey(code, true), NOW, bench)
+  const { buildId } = await open<Manifest>(files, 'data/manifest.bin')
+  assert.deepEqual(await open(files, `data/${buildId}/bench.bin`), bench)
+  const without = await make()
+  const id = (await open<Manifest>(without, 'data/manifest.bin')).buildId
+  assert.equal(without.has(`data/${id}/bench.bin`), false)
+})

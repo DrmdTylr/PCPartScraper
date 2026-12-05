@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 import { onSite as shops } from '../adapters/index.ts'
+import type { Bench } from '../bench/bench.ts'
 import { loadCatalog } from '../catalog/catalog.ts'
 import { isTooOld } from '../derive/prices.ts'
 import { buildProducts, type Product } from '../derive/products.ts'
@@ -60,7 +61,7 @@ export async function deploy({ dryRun, replace }: { dryRun: boolean; replace: bo
     const files = await makeBundle(products, {
       shops: shops.map(({ id, name, country, host, currency }) => ({ id, name, country, host, currency })),
       rates: store.rates(), runs, priceRows: store.priceRows(),
-    }, key, now.getTime())
+    }, key, now.getTime(), existsSync(join(root, 'catalog/bench.json')) ? JSON.parse(readFileSync(join(root, 'catalog/bench.json'), 'utf8')) as Bench : null)
     files.set('backup.bin', await backup(database, key))
     const previous = published(root, 'backup.bin')
     if (previous) files.set('backup-previous.bin', previous)
