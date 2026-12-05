@@ -48,6 +48,8 @@ const euro = (cents: number) => `€${Math.round(cents / 100).toLocaleString('en
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 const str = (v: unknown) => (typeof v === 'string' && v ? v : null)
 const GOLD = /80\+ (Gold|Platinum|Titanium)/
+/** An air cooler at least this tall is a tower, not a low-profile or top-down one. */
+const TOWER_HEIGHT = 140
 const GOOD_TIER = /^(A[+-]?|B\+?)$/
 const BRONZE = /80\+ (Bronze|Silver|Gold|Platinum|Titanium)/
 const SIZES: Record<Exclude<BuilderInput['caseSize'], 'any'>, string[]> = {
@@ -123,6 +125,11 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
   const country = new Map(manifest.shops.map((s) => [s.id, s.country]))
   const shopName = new Map(manifest.shops.map((s) => [s.id, s.name]))
   const skip = new Set<Category>(input.skip)
+  // Tiers from PCPartPicker's build guides (owner, 05 Dec, T-189, T-190, T-191; docs/builder-guides.md): from €1,000
+  // the mid tier (no entry chipsets, Gold supplies, tower coolers, 2+ fan cards, PCIe 4.0 drives); DDR4 up to €1,000.
+  const modern = budget >= 100_000
+  const ddr5Only = budget > 100_000
+  const high = budget >= 200_000
 
   /** The cheapest current in-stock price at the chosen countries. */
   const priced = (row: Row): { each: number; shop: string } | null => {
@@ -165,7 +172,11 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
     return input.gpuBrand === 'any' || pinned(c, i) || maker === input.gpuBrand
   }
   const cpus0 = pools.cpu.filter((i) => scored('cpu', i) && brandOk('cpu', i) && str(i.row.product.specs.socket) && num(i.row.product.specs.tdp) !== null)
-  const gpus0 = pools.gpu.filter((i) => scored('gpu', i) && brandOk('gpu', i) && gpuFact(bench, i.row.product, 'length') !== null && gpuFact(bench, i.row.product, 'tdp') !== null)
+  // From the mid tier no blower, single-fan or small cards (known by their cooling, or "mini", "ITX", "low profile" or
+  // "SFF" in the name): they run louder or hotter. A card whose cooling is not on record is kept.
+  const smallCard = (i: Item) => /^1 Fan$/i.test(String(i.row.product.specs.cooling)) || /\b(mini|itx|low[ -]profile|lp|blower|single[ -]fan)\b/i.test(i.row.product.name)
+  const gpus0 = pools.gpu.filter((i) => scored('gpu', i) && brandOk('gpu', i) && gpuFact(bench, i.row.product, 'length') !== null && gpuFact(bench, i.row.product, 'tdp') !== null
+    && (!modern || pinned('gpu', i) || !smallCard(i)))
   if (!cpus0.length) return fail(`No CPU with a score in stock at the chosen shops${input.cpuBrand !== 'any' ? ` from ${input.cpuBrand}` : ''}`)
   if (!gpus0.length) return fail(`No graphics card with a score in stock at the chosen shops${input.gpuBrand !== 'any' ? ` from ${input.gpuBrand}` : ''}`)
 
@@ -184,10 +195,8 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
   const gpus = frontier(gpus0, gpuPart)
 
   // Floors (owner, 05 Dec; spec "Filling the rest").
-  // Floors by tier, from PCPartPicker's build guides (owner, 05 Dec, T-189; docs/builder-guides.md): entry under
-  // €1,000 may use DDR4 platforms; from €1,000 DDR5 boards without an entry chipset; 32 GB from €2,000.
-  const modern = budget >= 100_000
-  const ramGb = input.memoryGb ?? (budget < 200_000 ? 16 : 32)
+  // 32 GB from €2,000.
+  const ramGb = input.memoryGb ?? (high ? 32 : 16)
   const ramFor = new Map<string, Item | null>()
   const ram = (type: string, socket: string) => {
     const key = `${type}|${socket}`
@@ -204,13 +213,16 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
   const storage = pools.storage.find((i) => {
     const s = i.row.product.specs
     return s.type === 'SSD' && (num(s.capacity) ?? 0) >= storageTb * 1000 * 0.95 && (budget < 50_000 || s.nvme === true)
+      && (!modern || /PCIe [45]\.0/.test(String(s.interface)))
   }) ?? null
   // Only ATX supplies: they fit every tower case, while TFX and SFX need a case made for them (T-174 ruling).
   // Supplies (T-189): only well-reviewed ones (SPL tier B or better; no tier, left out), Bronze under €1,000 and Gold
   // from it, and at least 550 W, 650 W from €1,000 and 850 W from €2,000, as the guides size them.
   const psuOk = (i: Item) => i.row.product.specs.formFactor === 'ATX' && GOOD_TIER.test(String(i.row.product.specs.splTier))
     && (modern ? GOLD : BRONZE).test(String(i.row.product.specs.efficiency))
-  const psuFloor = budget >= 200_000 ? 850 : modern ? 650 : 550
+    // From €2,000 fully modular with three PCIe 8-pin plugs, as the Excellent guides.
+    && (!high || (i.row.product.specs.modular === 'Full' && (num(i.row.product.specs.pcie8) ?? 0) >= 3))
+  const psuFloor = high ? 850 : modern ? 650 : 550
   const sizeOk = (i: Item, level: Level) => input.caseSize === 'any' ? level < 2 || ['Mid Tower', 'Full Tower'].includes(String(i.row.product.specs.size))
     : SIZES[input.caseSize].includes(String(i.row.product.specs.size))
 
@@ -219,11 +231,13 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
     const socket = str(s.socket)!
     const need = coolingNeeded(cpuPeakPower(cpu.row.product))
     if (skip.has('cooler')) return [null]
-    if (input.cooling !== 'Liquid' && s.cooler === true && INCLUDED_COOLER >= need) return [null]
+    // Under €1,000 the CPU's own cooler does when it is big enough; from €1,000 a tower cooler (or liquid) always.
+    if (!modern && input.cooling !== 'Liquid' && s.cooler === true && INCLUDED_COOLER >= need) return [null]
     return pools.cooler.filter((i) => {
       const c = i.row.product.specs
       if (!str(c.sockets)?.split(' / ').includes(socket)) return false
       if (c.type === 'Liquid' ? input.cooling === 'Air' : c.type !== 'Air' || input.cooling === 'Liquid' || num(c.height) === null) return false
+      if (modern && c.type === 'Air' && (num(c.height) ?? 0) < TOWER_HEIGHT) return false
       return (coolerCapacity(c) ?? 0) >= need
     }).slice(0, 20)
   }
@@ -267,7 +281,7 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
     for (const b of pools.motherboard) {
       const s = b.row.product.specs
       if (s.socket !== socket || !str(s.memoryType) || !str(s.formFactor)) continue
-      if (!b.owned && modern && (s.memoryType !== 'DDR5' || !str(s.chipset) || ENTRY_CHIPSETS.test(String(s.chipset)))) continue
+      if (!b.owned && ((ddr5Only && s.memoryType !== 'DDR5') || (modern && (!str(s.chipset) || ENTRY_CHIPSETS.test(String(s.chipset)))))) continue
       if (!b.owned && (!boardFits(cpuTier(cpu.row.product.name), s) || (level >= 1 && !boardFits('upper', s)) || (level >= 2 && s.formFactor !== 'ATX'))) continue
       const k = `${s.memoryType}|${s.formFactor}`
       if (!boards.has(k)) boards.set(k, b)

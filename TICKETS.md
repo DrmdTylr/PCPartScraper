@@ -29,8 +29,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
-- [ ] T-190 **(ask)** At exactly €1,000 the builder counts as the DDR5 tier: DDR5 (€291 for 16 GB) leaves an RTX 3050 6 GB, where DDR4 gave an RTX 5050. Owner to say whether €1,000 itself should still allow DDR4.
-- [ ] T-191 **(ask)** Guide habits not yet in the builder: cards with 2+ fans only (fans known for about 40% of cards), a tower cooler from the mid tier even when the CPU has its own, PCIe 4.0 storage from the mid tier, fully modular supplies with three PCIe plugs from €2,000. Owner to pick any.
 - [ ] T-184 Gaming scores still missing. CPUs (about 60 in stock): Ryzen 5 5500/5600/5600X/7500F/7600/9600/8400F/8500G, Ryzen 7 5700X/5700X3D/5800X/7500X3D, Ryzen 3000/4000, i3-12100/14100(F), i5-12400(F)/12500/13500/14500, non-K i7/i9 and Ultra 7 265/Ultra 9 285, Pentium/Athlon. Graphics (12): RTX 3080 Ti/3090/3090 Ti/3060 8 GB, RX 6400/6500 XT/7900 GRE/9060, Arc A310/A380/A580/A770 8 GB. Tom's $100 DDR4 shootout (i3-14100F, i3-12100F, Ryzen 5 5500) still shares no chip with a scored chart; the i5-14400 review's gaming chart was not found. T-180 may fill graphics.
 - [ ] T-187 The €500 template build (T-186) appears once a cheap CPU with its own graphics has a gaming score: today the scored ones start at the €165 i5-14400 (€547 build); an i3-12100 (€118) would make about €483. Comes with T-184 (i3-12100/14100); check All Builds after.
 
@@ -53,6 +51,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-190 €1,000 itself allows DDR4 (owner); DDR5 only above €1,000. The €1,000 template now matches the entry guides: i3-13100F, Arc B570 10 GB, B760 DDR4, 16 GB DDR4. (05 Dec)
+- [x] T-191 All four guide habits from €1,000 (owner): no single-fan, blower, mini, ITX or low-profile cards (SFF-Ready cards kept); a tower cooler always; PCIe 4.0+ drives; from €2,000 fully modular supplies with 3+ PCIe 8-pin plugs. €3,000 now leaves €406 unspent: a 5070 Ti is only 3.6% faster than the 9070 XT and €40 over with the 9850X3D. 695 unit and 59 browser tests. (05 Dec)
 - [x] T-189 Builder floors from PCPartPicker's guides (eight pasted: Entry, Modest, Great and Excellent, AMD and Intel; Budget Home Office not pasted; notes and rules in `docs/builder-guides.md`). Owner chose: DDR4 only under €1,000, DDR5 boards without entry chipsets from it; 16 GB under €2,000, 32 GB from it; supplies SPL tier B or better, Bronze under €1,000, Gold from it, 550/650/850 W; 1 TB under €2,500. Templates on 05 Dec prices: €1,500 Ryzen 7 9700X + RTX 5060 Ti 8 GB, €2,000 i5-14400F + RX 9070 XT on DDR5, €2,500 9800X3D + 9070 XT, €3,000 9850X3D + RTX 5070 Ti. 694 unit and 59 browser tests. (05 Dec)
 - [x] T-135 Currys paging: Currys serves `?start=N` pages (a saved `?start=60` page of motherboards showed other parts than page 1) but sets the address bar back to the bare list, so every page looked like page 1, the page's own link was taken as "next" and the visit stopped as a repeated page. The adapter now places a page by its canonical link. Test added; checked on the saved samples. (05 Dec)
 - [x] T-185 Copy to my builds on anyone's shared build (Worker `POST /builds/<id>/copy` now takes shared builds too). Checked with an API test, a browser test and on the live Worker. (05 Dec)

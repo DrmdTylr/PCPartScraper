@@ -45,9 +45,10 @@ p('ram', 'r3', 'Corsair DDR4 16', 40, kit('DDR4', 2, 8, 3200))
 p('ram', 'r4', 'Corsair DDR4 32', 60, kit('DDR4', 2, 16, 3200))
 p('ram', 'r5', 'Cheap DDR5 16', 40, kit('DDR5', 2, 8, 4800))
 p('ram', 'r6', 'Single DDR5 16', 30, kit('DDR5', 1, 16, 6000))
-p('storage', 's1', 'Crucial MX500 1TB', 40, { type: 'SSD', capacity: 1000, nvme: false, formFactor: '2.5"' })
-p('storage', 's2', 'WD SN770 1TB', 60, { type: 'SSD', capacity: 1000, nvme: true, formFactor: 'M.2-2280' })
-p('storage', 's3', 'WD SN770 2TB', 110, { type: 'SSD', capacity: 2000, nvme: true, formFactor: 'M.2-2280' })
+p('storage', 's1', 'Crucial MX500 1TB', 40, { type: 'SSD', capacity: 1000, nvme: false, formFactor: '2.5"', interface: 'SATA 6.0 Gb/s' })
+p('storage', 's2', 'WD SN770 1TB', 60, { type: 'SSD', capacity: 1000, nvme: true, formFactor: 'M.2-2280', interface: 'M.2 PCIe 4.0 x4' })
+p('storage', 's5', 'Old NVMe 1TB', 50, { type: 'SSD', capacity: 1000, nvme: true, formFactor: 'M.2-2280', interface: 'M.2 PCIe 3.0 x4' })
+p('storage', 's3', 'WD SN770 2TB', 110, { type: 'SSD', capacity: 2000, nvme: true, formFactor: 'M.2-2280', interface: 'M.2 PCIe 4.0 x4' })
 p('storage', 's4', 'Seagate 2TB HDD', 30, { type: 'HDD', capacity: 2000, nvme: false, formFactor: '3.5"' })
 p('cooler', 'k0', 'Arctic Alpine 23 LP', 10, { type: 'Air', height: 54, sockets: 'AM4 / AM5 / LGA 1700', fans: 1 })
 p('cooler', 'k1', 'Arctic Freezer 36', 30, { type: 'Air', height: 155, sockets: 'AM4 / AM5 / LGA 1700', fans: 1 })
@@ -58,10 +59,11 @@ p('case', 'x2', 'Cooler Master Q300L', 50, { boards: 'Micro ATX / Mini-ITX', gpu
 p('psu', 'p0', 'Tiny TFX 500', 30, { wattage: 500, efficiency: '80+ Gold', pcie8: 2, pcie16: 0, formFactor: 'TFX', splTier: 'B' })
 p('psu', 'p1', 'Corsair CV550', 45, { wattage: 550, efficiency: '80+ Bronze', pcie8: 2, pcie16: 0, formFactor: 'ATX', splTier: 'B' })
 p('psu', 'p2', 'Corsair RM650e', 70, { wattage: 650, efficiency: '80+ Gold', pcie8: 2, pcie16: 0, formFactor: 'ATX', splTier: 'B' })
-p('psu', 'p3', 'Corsair RM850e', 110, { wattage: 850, efficiency: '80+ Gold', pcie8: 4, pcie16: 1, formFactor: 'ATX', splTier: 'B' })
+p('psu', 'p3', 'Corsair RM850e', 110, { wattage: 850, efficiency: '80+ Gold', pcie8: 4, pcie16: 1, formFactor: 'ATX', splTier: 'B', modular: 'Full' })
+p('psu', 'p8', 'Fixed 850 Gold', 90, { wattage: 850, efficiency: '80+ Gold', pcie8: 4, pcie16: 1, formFactor: 'ATX', splTier: 'B', modular: 'Non-Modular' })
 p('psu', 'pj', 'Junk 1000 Gold', 20, { wattage: 1000, efficiency: '80+ Gold', pcie8: 4, pcie16: 1, formFactor: 'ATX', splTier: 'E' })
 p('psu', 'pn', 'Unrated 1000 Gold', 21, { wattage: 1000, efficiency: '80+ Gold', pcie8: 4, pcie16: 1, formFactor: 'ATX' })
-p('psu', 'p4', 'Corsair RM1000e', 150, { wattage: 1000, efficiency: '80+ Gold', pcie8: 4, pcie16: 1, formFactor: 'ATX', splTier: 'B' })
+p('psu', 'p4', 'Corsair RM1000e', 150, { wattage: 1000, efficiency: '80+ Gold', pcie8: 4, pcie16: 1, formFactor: 'ATX', splTier: 'B', modular: 'Full' })
 
 const chip = (key: string, gaming: number, work: number): ChipScore =>
   ({ key, name: key, gaming, work, gamingFrom: { name: 'R', url: 'https://r.test' }, workFrom: { name: 'B', url: 'https://b.test' } })
@@ -136,12 +138,10 @@ test('memory floors: speed by platform, size by budget, two sticks', () => {
   assert.equal(pick(run(2000, { keep: { cpu: 'c1' } }), 'ram')?.row.id, 'r1', '32 GB from €2,000')
   const am4 = run(800, { keep: { cpu: 'c4' } })
   assert.equal(pick(am4, 'ram')?.row.product.specs.type, 'DDR4', 'DDR4 under €1,000')
-  assert.equal(run(1200, { keep: { cpu: 'c4' } }).best, null, 'from €1,000 only DDR5 platforms')
-  for (const b of [1000, 1500, 2500]) {
-    const board = pick(run(b), 'motherboard')?.row.product.specs
-    assert.equal(board?.memoryType, 'DDR5', `€${b}`)
-    assert.ok(!/^(A\d{3}|H610)$/.test(String(board?.chipset)), `€${b}: no entry chipset`)
-  }
+  assert.ok(run(1000, { keep: { cpu: 'c4' } }).best, 'DDR4 up to €1,000 (T-190)')
+  assert.equal(run(1200, { keep: { cpu: 'c4' } }).best, null, 'above €1,000 only DDR5 platforms')
+  for (const b of [1001, 1500, 2500]) assert.equal(pick(run(b), 'motherboard')?.row.product.specs.memoryType, 'DDR5', `€${b}`)
+  for (const b of [1000, 1500, 2500]) assert.ok(!/^(A\d{3}|H610)$/.test(String(pick(run(b), 'motherboard')?.row.product.specs.chipset)), `€${b}: no entry chipset`)
   for (let b = 450; b <= 3000; b += 250) assert.notEqual(pick(run(b), 'ram')?.row.id, 'r6', 'one stick is never chosen')
 })
 
@@ -253,4 +253,24 @@ test('no card fits: a CPU with its own graphics, said in the notes; not when a c
   assert.equal(runBuilder(input(350, { gpuBrand: 'NVIDIA' }), rows, scores, manifest, NOW).best, null)
   // With money for a card, a card.
   assert.ok(pick(runBuilder(input(1000), rows, scores, manifest, NOW), 'gpu'))
+})
+
+test('from €1,000: a tower cooler always, no small cards, PCIe 4.0 drives; from €2,000 fully modular supplies (T-191)', () => {
+  const lp: IndexProduct = { ...all.find((x) => x.id === 'g2')!, id: 'g2lp', name: 'Sapphire RX 7800 XT Low Profile' }
+  lp.offers = lp.offers.map((o) => ({ ...o, sku: 'g2lp', price: 30000 }))
+  const fan1: IndexProduct = { ...lp, id: 'g2f1', name: 'Sapphire RX 7800 XT Pulse', specs: { ...lp.specs, cooling: '1 Fan' } }
+  fan1.offers = lp.offers.map((o) => ({ ...o, sku: 'g2f1' }))
+  const rows = rowsBy([...all, lp, fan1])
+  for (const b of [1200, 1600]) {
+    const r = run(b, {}, rows)
+    assert.ok(!['g2lp', 'g2f1'].includes(pick(r, 'gpu')?.row.id ?? ''), `€${b}: no low-profile or single-fan card`)
+    assert.ok(Number(pick(r, 'cooler')?.row.product.specs.height) >= 140 || pick(r, 'cooler')?.row.product.specs.type === 'Liquid', `€${b}: a tower cooler`)
+    assert.match(String(pick(r, 'storage')?.row.product.specs.interface), /PCIe [45]\.0/, `€${b}: PCIe 4.0 or newer`)
+  }
+  // Under €1,000 the cheap card is fine, the CPU's own cooler does, and a PCIe 3.0 drive will do.
+  const low = run(800, { keep: { cpu: 'c4' } }, rows)
+  assert.equal(pick(low, 'cooler'), undefined)
+  assert.equal(pick(low, 'storage')?.row.id, 's5')
+  const high = run(2500)
+  assert.equal(pick(high, 'psu')?.row.product.specs.modular, 'Full', 'not the cheaper non-modular 850 W')
 })

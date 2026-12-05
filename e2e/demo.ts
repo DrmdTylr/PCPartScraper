@@ -61,7 +61,7 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
   })
   // Supplies with each SPL tier, and boards with 2 and 4 memory slots, for the tier tiles and the slot bars.
   const psus: Unplaced[] = ['A+', 'B-', 'C', 'D', 'E', 'F'].map((tier, i) => ({
-    id: `psu-${tier[0]!.toLowerCase()}`, category: 'psu', brand: 'Corsair', name: `Corsair RM${850 + i * 50}x`, specs: { wattage: 850 + i * 50, splTier: tier, efficiency: '80+ Gold', formFactor: 'ATX', pcie8: 4, pcie16: 1 },
+    id: `psu-${tier[0]!.toLowerCase()}`, category: 'psu', brand: 'Corsair', name: `Corsair RM${850 + i * 50}x`, specs: { wattage: 850 + i * 50, splTier: tier, efficiency: '80+ Gold', formFactor: 'ATX', pcie8: 4, pcie16: 1, modular: 'Full' },
     offers: [offer('elm', `p${tier[0]}`, now, [[age(60), 9000 + i * 1000]])],
   }))
   const boards: Unplaced[] = [2, 4, 4].map((slots, i) => ({
@@ -107,7 +107,7 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
     offers: [offer('elm', `u${i}`, now, [[age(30), price as number]])],
   }))
   const drives: Unplaced[] = [1000, 2000].map((capacity, i) => ({
-    id: `ssd-${i}`, category: 'storage' as Category, brand: 'WD', name: `WD Black SN770 ${capacity / 1000}TB`, specs: { type: 'SSD', capacity, nvme: true },
+    id: `ssd-${i}`, category: 'storage' as Category, brand: 'WD', name: `WD Black SN770 ${capacity / 1000}TB`, specs: { type: 'SSD', capacity, nvme: true, interface: 'M.2 PCIe 4.0 x4' },
     offers: [offer('elm', `d${i}`, now, [[age(30), 7000 + i * 5000]])],
   }))
   // Placed in the filters' options the way publishing does it.

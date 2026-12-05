@@ -111,8 +111,8 @@ the best CPU for the class.
 
 ## Rules taken into the builder (owner's choices, 05 Dec)
 
-- Platforms by tier: under €1,000 DDR4 platforms are allowed; from €1,000 only DDR5 boards, and never an entry chipset
-  (A520, A620, H610, H810, B840).
+- Platforms by tier: up to €1,000 DDR4 platforms are allowed (T-190); above €1,000 only DDR5 boards; from €1,000
+  never an entry chipset (A520, A620, H610, H810, B840).
 - Memory: 16 GB (two sticks) under €2,000, 32 GB from €2,000. One stick is never chosen, though the Modest guides do.
 - Supplies: only units with an SPL tier of B or better (units with no tier are left out); 80+ Bronze under €1,000,
   Gold from €1,000; at least 550 W, 650 W from €1,000, 850 W from €2,000.
@@ -120,5 +120,7 @@ the best CPU for the class.
 - The card stays the one with the best score for the money: at about €1,530 the builder's RX 9070 GRE beats the
   guides' RX 9060 XT for about the same price.
 
-Not taken (yet): cards with 2+ fans only, a tower cooler from the mid tier even when the CPU has its own, PCIe 4.0
-storage from the mid tier, fully modular supplies with three PCIe plugs from €2,000 (T-191).
+From €1,000 also (T-191): no single-fan, blower, mini, ITX or low-profile cards (by their cooling, or the name; a card
+whose cooling is not on record is kept; NVIDIA "SFF-Ready" cards are full-size and kept); a tower cooler (air at least
+140 mm tall, or liquid) even when the CPU has its own; PCIe 4.0 or 5.0 drives. From €2,000: fully modular supplies with
+three or more PCIe 8-pin plugs.
