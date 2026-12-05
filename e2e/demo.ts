@@ -61,11 +61,11 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
   })
   // Supplies with each SPL tier, and boards with 2 and 4 memory slots, for the tier tiles and the slot bars.
   const psus: Unplaced[] = ['A+', 'B-', 'C', 'D', 'E', 'F'].map((tier, i) => ({
-    id: `psu-${tier[0]}`, category: 'psu', brand: 'Corsair', name: `Corsair RM${750 + i * 50}x`, specs: { wattage: 750 + i * 50, splTier: tier },
+    id: `psu-${tier[0]}`, category: 'psu', brand: 'Corsair', name: `Corsair RM${750 + i * 50}x`, specs: { wattage: 750 + i * 50, splTier: tier, efficiency: '80+ Gold', formFactor: 'ATX', pcie8: 4, pcie16: 1 },
     offers: [offer('elm', `p${tier[0]}`, now, [[age(60), 9000 + i * 1000]])],
   }))
   const boards: Unplaced[] = [2, 4, 4].map((slots, i) => ({
-    id: `board-${i}`, category: 'motherboard', brand: 'ASUS', name: `ASUS PRIME B650-${i}`, specs: { socket: 'AM5', chipset: 'B650', memorySlots: slots },
+    id: `board-${i}`, category: 'motherboard', brand: 'ASUS', name: `ASUS PRIME B650-${i}`, specs: { socket: 'AM5', chipset: 'B650', memorySlots: slots, formFactor: 'ATX', memoryType: 'DDR5' },
     offers: [offer('elm', `b${i}`, now, [[age(60), 15000 + i * 1000]])],
   }))
   const special: Unplaced[] = [
@@ -88,7 +88,7 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
   ]
   const ram: Unplaced[] = Array.from({ length: 6 }, (_, i) => ({
     id: `ram-00${i}`, category: 'ram' as Category, brand: 'Corsair', name: `Corsair ${[16, 32, 48, 64, 96, 128][i]!}GB DDR5`,
-    specs: { type: 'DDR5', capacity: [16, 32, 48, 64, 96, 128][i]!, speed: 6000 }, offers: [offer('elm', `r${i}`, now, [[age(95), 9000 * (i + 1) - 1000 * i]])],
+    specs: { type: 'DDR5', capacity: [16, 32, 48, 64, 96, 128][i]!, speed: 6000, modules: `2 x ${[16, 32, 48, 64, 96, 128][i]! / 2} GB` }, offers: [offer('elm', `r${i}`, now, [[age(95), 9000 * (i + 1) - 1000 * i]])],
   }))
   // CPU coolers and cases (T-144), air and liquid, and three case sizes.
   const coolers: Unplaced[] = [['Air', null, 158], ['Liquid', 240, null], ['Liquid', 360, null]].map(([type, radiator, height], i) => ({
@@ -98,11 +98,20 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
   }))
   const cases: Unplaced[] = [['Mid Tower', 'ATX'], ['Full Tower', 'EATX'], ['Small Form Factor', 'Mini-ITX']].map(([size, board], i) => ({
     id: `case-${i}`, category: 'case' as Category, brand: 'Fractal Design', name: `Fractal Design Shelter ${i}`, model: `Shelter ${i}`,
-    specs: { size: size!, board: board!, sidePanel: 'Tempered Glass', gpuLength: 380 + i * 20 },
+    specs: { size: size!, board: board!, boards: i === 2 ? 'Mini-ITX' : 'ATX / Micro ATX / Mini-ITX', sidePanel: 'Tempered Glass', gpuLength: 380 + i * 20, coolerHeight: 170 },
     offers: [offer('ash', `c${i}`, now, [[age(40), 9000 + i * 2000]])],
   }))
+  // CPUs and drives for the builder (T-176).
+  const cpus: Unplaced[] = [['AMD Ryzen 5 7600', 65, true, 18000], ['AMD Ryzen 7 9800X3D', 120, false, 45000]].map(([name, tdp, cooler, price], i) => ({
+    id: `cpu-${i}`, category: 'cpu' as Category, brand: 'AMD', name: name as string, specs: { socket: 'AM5', tdp: tdp as number, cooler: cooler as boolean },
+    offers: [offer('elm', `u${i}`, now, [[age(30), price as number]])],
+  }))
+  const drives: Unplaced[] = [1000, 2000].map((capacity, i) => ({
+    id: `ssd-${i}`, category: 'storage' as Category, brand: 'WD', name: `WD Black SN770 ${capacity / 1000}TB`, specs: { type: 'SSD', capacity, nvme: true },
+    offers: [offer('elm', `d${i}`, now, [[age(30), 7000 + i * 5000]])],
+  }))
   // Placed in the filters' options the way publishing does it.
-  return [...gpu, ...special.filter((p) => p.id !== 'gpu-steps' || youngDays > 90), ...ram, ...psus, ...boards, ...coolers, ...cases]
+  return [...gpu, ...special.filter((p) => p.id !== 'gpu-steps' || youngDays > 90), ...ram, ...psus, ...boards, ...coolers, ...cases, ...cpus, ...drives]
     .map((p) => {
       const { choices, why } = classify(p.category, { specs: p.specs, texts: [p.name, ...p.offers.map((o) => o.title)].map(plainText) })
       // Publishing adds the tier after the other filters (derive/products.ts).
@@ -115,7 +124,10 @@ export function demoProducts(now: number, youngDays = 100): Product[] {
 export function demoBench(products: Product[]): Bench {
   const chips = [...new Set(products.filter((p) => p.category === 'gpu' && typeof p.specs.chipset === 'string').map((p) => String(p.specs.chipset)))].sort()
   return {
-    builtAt: '2026-12-05T00:00:00Z', cpu: [], gpuFacts: {},
+    builtAt: '2026-12-05T00:00:00Z',
+    cpu: [{ key: 'ryzen 5 7600', name: 'AMD Ryzen 5 7600', gaming: 80, work: 50, gamingFrom: { name: 'TechSpot', url: 'https://www.techspot.com/' }, workFrom: null },
+      { key: 'ryzen 7 9800x3d', name: 'AMD Ryzen 7 9800X3D', gaming: 100, work: 70, gamingFrom: { name: 'TechSpot', url: 'https://www.techspot.com/' }, workFrom: null }],
+    gpuFacts: Object.fromEntries(chips.map((name, i) => [gpuKey(name, null), { length: null, tdp: 150 + i * 20, plugs: null }])),
     gpu: chips.map((name, i) => ({
       key: gpuKey(name, null), name, gaming: 40 + i * 10, work: i % 3 ? 20 + i * 5 : null,
       gamingFrom: { name: 'TechPowerUp', url: 'https://www.techpowerup.com/gpu-specs/' }, workFrom: i % 3 ? { name: 'Blender Open Data', url: 'https://opendata.blender.org/' } : null,

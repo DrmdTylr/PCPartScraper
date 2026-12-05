@@ -93,6 +93,19 @@ main { padding: var(--sp6); max-width: 1500px; }
 .bench .score { display: grid; gap: var(--sp1); min-width: 8em; }
 .bench .score-bar { display: block; height: 6px; border-radius: var(--radius); background: var(--raised); overflow: hidden; }
 .bench .score-bar > span { display: block; height: 100%; background: var(--action); }
+.builder-form { max-width: 70ch; }
+.builder-form details { display: grid; gap: var(--sp4); }
+.builder-form summary { cursor: pointer; font-weight: 600; }
+.builder-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--sp2); }
+.builder-form legend { font-weight: 600; padding: 0; margin-bottom: var(--sp2); }
+.builder-fields { display: grid; grid-template-columns: max-content minmax(0, 24em); gap: var(--sp2) var(--sp4); align-items: center; }
+.builder-notes { margin: 0; padding-left: var(--sp4); }
+.builder-total { display: flex; gap: var(--sp2); align-items: baseline; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp2); max-width: 70ch; }
+.checks li { display: grid; grid-template-columns: 1.5em minmax(0, 1fr); gap: var(--sp2); }
+.checks .mark { font-weight: 700; color: var(--drop); }
+.checks .fail .mark { color: var(--rise); }
+.checks .unknown .mark { color: var(--muted); }
 .drops .was { color: var(--muted); }
 .drop-part { display: flex; align-items: center; gap: var(--sp3); min-width: 280px; }
 .drop-part .name { display: block; margin-bottom: var(--sp1); }
