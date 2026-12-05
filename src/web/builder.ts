@@ -78,6 +78,34 @@ function boardFits(tier: CpuTier, s: Row['product']['specs']): boolean {
   return !!str(s.chipset) && !ENTRY_CHIPSETS.test(String(s.chipset)) && m2 >= 2
 }
 
+/**
+ * Cooling (owner, 05 Dec, T-183): a cooler rated at 1.2x the CPU's peak power (Intel PL2, AMD PPT) and at least
+ * 25 W above it. Coolers list no rating, so it is estimated from their size (my estimates, rough guides only).
+ */
+export function cpuPeakPower(p: { name: string; specs: Row['product']['specs'] }): number {
+  const ppt = num(p.specs.ppt)
+  if (ppt) return ppt
+  const tdp = num(p.specs.tdp) ?? 65
+  // AMD's standard PPT is 1.35x TDP; Intel's PL2 is 253 W on 125 W chips and about 2.3x on 65 W ones.
+  return /intel|core|pentium|celeron/i.test(p.name) ? (tdp >= 125 ? 253 : Math.round(tdp * 2.3)) : Math.round(tdp * 1.35)
+}
+export const coolingNeeded = (peak: number) => Math.ceil(Math.max(peak * 1.2, peak + 25))
+/** What a CPU's own cooler is taken to handle. */
+export const INCLUDED_COOLER = 95
+const RADIATOR: [number, number][] = [[420, 380], [360, 340], [280, 290], [240, 260], [140, 200], [120, 180]]
+export function coolerCapacity(s: Row['product']['specs']): number | null {
+  if (s.type === 'Liquid') {
+    const r = num(s.radiator)
+    return r === null ? null : RADIATOR.find(([size]) => r >= size)?.[1] ?? null
+  }
+  const h = num(s.height)
+  if (s.type !== 'Air' || h === null) return null
+  if (h < 70) return 65
+  if (h < 120) return 120
+  if (h < 150) return 160
+  return (num(s.fans) ?? 1) >= 2 ? 240 : 200
+}
+
 type Item = { row: Row; each: number; shop: string | null; owned: boolean }
 type Fill = { parts: Partial<Record<Category, Item>>; cost: number; notes: string[] }
 type Pair = { cpu: Item; gpu: Item; fill: Fill; total: number; score: number }
@@ -173,16 +201,15 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
 
   const coolersFor = (cpu: Item): (Item | null)[] => {
     const s = cpu.row.product.specs
-    const tdp = num(s.tdp)!
     const socket = str(s.socket)!
+    const need = coolingNeeded(cpuPeakPower(cpu.row.product))
     if (skip.has('cooler')) return [null]
-    if (input.cooling !== 'Liquid' && s.cooler === true && tdp <= 105) return [null]
+    if (input.cooling !== 'Liquid' && s.cooler === true && INCLUDED_COOLER >= need) return [null]
     return pools.cooler.filter((i) => {
       const c = i.row.product.specs
       if (!str(c.sockets)?.split(' / ').includes(socket)) return false
-      if (c.type === 'Liquid') return input.cooling !== 'Air' && (num(c.radiator) ?? 0) >= 240 && (tdp > 125 || input.cooling === 'Liquid')
-      if (c.type !== 'Air' || input.cooling === 'Liquid' || num(c.height) === null) return false
-      return tdp <= 125 || (num(c.fans) ?? 0) >= 2
+      if (c.type === 'Liquid' ? input.cooling === 'Air' : c.type !== 'Air' || input.cooling === 'Liquid' || num(c.height) === null) return false
+      return (coolerCapacity(c) ?? 0) >= need
     }).slice(0, 20)
   }
   /** The cheapest case and cooler that fit each other, the board and the card. */
@@ -328,7 +355,7 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
           text = `${Math.round(num(s.capacity)! / 100) / 10} TB ${s.nvme === true ? 'NVMe' : 'SATA SSD'}.`
           break
         case 'cooler':
-          text = `Fits ${p.cpu.row.product.specs.socket} and the case; enough for ${p.cpu.row.product.specs.tdp} W.`
+          text = `Fits ${p.cpu.row.product.specs.socket} and the case; rated about ${coolerCapacity(s)} W for a ${cpuPeakPower(p.cpu.row.product)} W CPU, with the 1.2x headroom.`
           break
         case 'case':
           const size = String(p.fill.parts.motherboard?.row.product.specs.formFactor)

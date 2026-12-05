@@ -213,3 +213,12 @@ test('cooler and case specs from the catalogue', () => {
   })
   assert.deepEqual([c.size, c.board, c.boards, c.gpuLength, c.frontUsbC, c.psu, c.color], ['Mid Tower', 'ATX', 'ATX / Micro ATX / Mini-ITX', 413, true, false, 'Black'])
 })
+
+test("a CPU's peak power (PPT, or PL2 for Intel) is kept; 0 is unknown (T-183)", () => {
+  const cpu = (ppt: number) => flattenSpecs({
+    id: 'c', category: 'cpu', name: 'Intel Core i9 13900K', brand: 'Intel', mpns: [], eans: [], shopIds: {},
+    specs: { socket: 'LGA 1700', cores: { total: 24, threads: 32 }, specifications: { tdp: 125, ppt } },
+  })
+  assert.equal(cpu(253).ppt, 253)
+  assert.equal(cpu(0).ppt, null)
+})

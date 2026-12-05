@@ -354,7 +354,7 @@ export function flattenSpecs(part: Part): Specs {
       return {
         line: fromName.line ?? null, socket: str(s.socket), microarchitecture: str(s.microarchitecture), family: str(s.coreFamily),
         cores: num(cores.total), threads: num(cores.threads), baseClock: num(clocks.base), boostClock: num(clocks.boost),
-        l2: num(raw(s.cache).l2), l3: num(raw(s.cache).l3), tdp: num(spec.tdp), igpu: str(igpu.model) ?? 'None',
+        l2: num(raw(s.cache).l2), l3: num(raw(s.cache).l3), tdp: num(spec.tdp), ppt: num(spec.ppt) || null, igpu: str(igpu.model) ?? 'None',
         smt: bool(spec.simultaneousMultithreading), ecc: bool(spec.eccSupport), cooler: bool(spec.includesCooler),
         packaging: spec.packaging === 'Boxed' ? 'Boxed' : spec.packaging ? 'Tray' : null,
       }
