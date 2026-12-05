@@ -1,0 +1,229 @@
+{
+  "status": "success",
+  "matches": 10,
+  "totalQueried": 3470,
+  "queryTimeMs": 8.4,
+  "results": [
+    {
+      "id": 3924,
+      "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4070.c3924",
+      "manufacturer": "NVIDIA",
+      "name": "GeForce RTX 4070",
+      "released": "Apr 13th, 2023",
+      "mobile": false,
+      "workstation": false,
+      "igp": false,
+      "chip": {
+        "id": 1013,
+        "name": "AD104",
+        "manufacturer": "NVIDIA",
+        "architecture": "Ada Lovelace",
+        "process": 5,
+        "foundry": "TSMC",
+        "transistors": 35800,
+        "dieSize": 294,
+        "directX": "12 Ultimate",
+        "openGL": "4.6",
+        "openCL": "3.0",
+        "vulkan": "1.4",
+        "cuda": "8.9",
+        "shaderModel": "6.9"
+      },
+      "shaders": 5888,
+      "tmus": 184,
+      "rops": 64,
+      "tensorCores": 184,
+      "rtCores": 46,
+      "baseClock": 1920,
+      "boostClock": 2475,
+      "memSize": 12288,
+      "memType": "GDDR6X",
+      "memBusWidth": 192,
+      "memBandwidth": 504.2,
+      "tdp": 200,
+      "interface": "PCIe 4.0 x16",
+      "slots": "Dual",
+      "length": 240,
+      "powerPlugs": "1x 16-pin",
+      "outputs": "1x HDMI 2.1, 3x DisplayPort 1.4a",
+      "relativePerformance": {
+        "score": 102.6,
+        "isEstimated": false
+      },
+      "deviceIds": [
+        {
+          "vendorId": "10de",
+          "deviceId": "2786"
+        }
+      ]
+    },
+    {
+      "id": 3950,
+      "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4070-ti.c3950",
+      "manufacturer": "NVIDIA",
+      "name": "GeForce RTX 4070 Ti",
+      "released": "Jan 5th, 2023",
+      "mobile": false,
+      "workstation": false,
+      "igp": false,
+      "chip": {
+        "id": 1013,
+        "name": "AD104",
+        "manufacturer": "NVIDIA",
+        "architecture": "Ada Lovelace",
+        "process": 5,
+        "foundry": "TSMC",
+        "transistors": 35800,
+        "dieSize": 294,
+        "directX": "12 Ultimate",
+        "openGL": "4.6",
+        "openCL": "3.0",
+        "vulkan": "1.4",
+        "cuda": "8.9",
+        "shaderModel": "6.9"
+      },
+      "shaders": 7680,
+      "tmus": 240,
+      "rops": 80,
+      "tensorCores": 240,
+      "rtCores": 60,
+      "baseClock": 2310,
+      "boostClock": 2610,
+      "memSize": 12288,
+      "memType": "GDDR6X",
+      "memBusWidth": 192,
+      "memBandwidth": 504.2,
+      "tdp": 285,
+      "interface": "PCIe 4.0 x16",
+      "slots": "Dual",
+      "length": 285,
+      "powerPlugs": "1x 16-pin",
+      "outputs": "1x HDMI 2.1, 3x DisplayPort 1.4a",
+      "relativePerformance": {
+        "score": 115.3,
+        "isEstimated": false
+      },
+      "deviceIds": [
+        {
+          "vendorId": "10de",
+          "deviceId": "2782"
+        }
+      ]
+    },
+    {
+      "id": 4186,
+      "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4070-super.c4186",
+      "manufacturer": "NVIDIA",
+      "name": "GeForce RTX 4070 SUPER",
+      "released": "Jan 17th, 2024",
+      "mobile": false,
+      "workstation": false,
+      "igp": false,
+      "chip": {
+        "id": 1013,
+        "name": "AD104",
+        "manufacturer": "NVIDIA",
+        "architecture": "Ada Lovelace",
+        "process": 5,
+        "foundry": "TSMC",
+        "transistors": 35800,
+        "dieSize": 294,
+        "directX": "12 Ultimate",
+        "openGL": "4.6",
+        "openCL": "3.0",
+        "vulkan": "1.4",
+        "cuda": "8.9",
+        "shaderModel": "6.9"
+      },
+      "shaders": 7168,
+      "tmus": 224,
+      "rops": 80,
+      "tensorCores": 224,
+      "rtCores": 56,
+      "baseClock": 1980,
+      "boostClock": 2475,
+      "memSize": 12288,
+      "memType": "GDDR6X",
+      "memBusWidth": 192,
+      "memBandwidth": 504.2,
+      "tdp": 220,
+      "interface": "PCIe 4.0 x16",
+      "slots": "Dual",
+      "length": 244,
+      "powerPlugs": "1x 16-pin",
+      "outputs": "1x HDMI 2.1, 3x DisplayPort 1.4a",
+      "relativePerformance": {
+        "score": 107.5,
+        "isEstimated": false
+      },
+      "deviceIds": [
+        {
+          "vendorId": "10de",
+          "deviceId": "2783"
+        },
+        {
+          "vendorId": "10de",
+          "deviceId": "2783",
+          "subSysId": "18fe"
+        }
+      ]
+    },
+    {
+      "id": 4187,
+      "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4070-ti-super.c4187",
+      "manufacturer": "NVIDIA",
+      "name": "GeForce RTX 4070 Ti SUPER",
+      "released": "Jan 24th, 2024",
+      "mobile": false,
+      "workstation": false,
+      "igp": false,
+      "chip": {
+        "id": 1012,
+        "name": "AD103",
+        "manufacturer": "NVIDIA",
+        "architecture": "Ada Lovelace",
+        "process": 5,
+        "foundry": "TSMC",
+        "transistors": 45900,
+        "dieSize": 379,
+        "directX": "12 Ultimate",
+        "openGL": "4.6",
+        "openCL": "3.0",
+        "vulkan": "1.4",
+        "cuda": "8.9",
+        "shaderModel": "6.9"
+      },
+      "shaders": 8448,
+      "tmus": 264,
+      "rops": 96,
+      "tensorCores": 264,
+      "rtCores": 66,
+      "baseClock": 2340,
+      "boostClock": 2610,
+      "memSize": 16384,
+      "memType": "GDDR6X",
+      "memBusWidth": 256,
+      "memBandwidth": 672.3,
+      "tdp": 285,
+      "interface": "PCIe 4.0 x16",
+      "slots": "Triple",
+      "length": 310,
+      "powerPlugs": "1x 16-pin",
+      "outputs": "1x HDMI 2.1, 3x DisplayPort 1.4a",
+      "relativePerformance": {
+        "score": 126,
+        "isEstimated": false
+      },
+      "deviceIds": [
+        {
+          "vendorId": "10de",
+          "deviceId": "2705"
+        }
+      ]
+    },
+    {
+      "_type": "withheld",
+      "message": "6 remaining records not shown. Contact w1zzard@techpowerup.com for a commercial license to access the full dataset."
+    }
+  ]
+}

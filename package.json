@@ -7,6 +7,7 @@
     "check": "tsc --noEmit && tsc --noEmit -p src/web",
     "scrape": "node src/cli.ts",
     "catalog:sync": "node src/catalog/sync.ts",
+    "bench:sync": "node src/bench/sync.ts",
     "lookup": "node src/lookup-cli.ts",
     "report": "node src/report.ts",
     "build": "vite build",

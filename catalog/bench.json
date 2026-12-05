@@ -1,0 +1,2195 @@
+{
+ "builtAt": "2026-12-05T15:02:34.369Z",
+ "cpu": [
+  {
+   "key": "athlon 200ge",
+   "name": "AMD Athlon 200GE",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 4.3,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "athlon 220ge",
+   "name": "AMD Athlon 220GE",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "athlon 240ge",
+   "name": "AMD Athlon 240GE",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "athlon 3000g",
+   "name": "AMD Athlon 3000G",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "celeron g6900",
+   "name": "Intel Celeron G6900",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "core i3 12100",
+   "name": "Intel Core i3 12100",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 13,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i3 12100f",
+   "name": "Intel Core i3 12100F",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 14.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i3 12100t",
+   "name": "Intel Core i3 12100T",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "core i3 13100",
+   "name": "Intel Core i3 13100",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 11.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i3 13100f",
+   "name": "Intel Core i3 13100F",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 14.9,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i3 13100t",
+   "name": "Intel Core i3 13100T",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "core i3 14100",
+   "name": "Intel Core i3 14100",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "core i3 14100f",
+   "name": "Intel Core i3 14100F",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "core i5 12400",
+   "name": "Intel Core i5 12400",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 21.3,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i5 12400f",
+   "name": "Intel Core i5 12400F",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 21.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i5 12500",
+   "name": "Intel Core i5 12500",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 20.7,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i5 12600",
+   "name": "Intel Core i5-12600",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 24.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i5 12600k",
+   "name": "Intel Core i5 12600K",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 33.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i5 12600kf",
+   "name": "Intel Core i5 12600KF",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 31.7,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i5 13400",
+   "name": "Intel Core i5 13400",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 25.9,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i5 13400f",
+   "name": "Intel Core i5 13400F",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 26.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i5 13500",
+   "name": "Intel Core i5 13500",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 33.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i5 13500t",
+   "name": "Intel Core i5 13500T",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "core i5 13600",
+   "name": "Intel Core i5 13600",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 40.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i5 13600k",
+   "name": "Intel Core i5 13600K",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 42.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i5 13600kf",
+   "name": "Intel Core i5 13600KF",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 41.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i5 14400",
+   "name": "Intel Core i5 14400",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 28.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i5 14400f",
+   "name": "Intel Core i5 14400F",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 28.7,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i5 14500",
+   "name": "Intel Core i5 14500",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 29.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i5 14500t",
+   "name": "Intel Core i5 14500T",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "core i5 14600k",
+   "name": "Intel Core i5 14600K",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 48,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i5 14600kf",
+   "name": "Intel Core i5 14600KF",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 44.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i7 12700",
+   "name": "Intel Core i7 12700",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 35.3,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i7 12700f",
+   "name": "Intel Core i7 12700F",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 33.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i7 12700k",
+   "name": "Intel Core i7 12700K",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 40.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i7 12700kf",
+   "name": "Intel Core i7 12700KF",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 40.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i7 13700",
+   "name": "Intel Core i7 13700",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 48.9,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i7 13700f",
+   "name": "Intel Core i7 13700F",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 37.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i7 13700k",
+   "name": "Intel Core i7 13700K",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 52.1,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i7 13700kf",
+   "name": "Intel Core i7 13700KF",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 51,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i7 13700t",
+   "name": "Intel Core i7-13700T",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "core i7 14700",
+   "name": "Intel Core i7 14700",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 42.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i7 14700f",
+   "name": "Intel Core i7 14700F",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 42.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i7 14700k",
+   "name": "Intel Core i7 14700K",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 60.7,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i7 14700kf",
+   "name": "Intel Core i7 14700KF",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 59,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i9 12900",
+   "name": "Intel Core i9 12900",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 40.3,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i9 12900f",
+   "name": "Intel Core i9 12900F",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 41.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i9 12900k",
+   "name": "Intel Core i9 12900K",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 48.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i9 12900kf",
+   "name": "Intel Core i9 12900KF",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 46.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i9 12900ks",
+   "name": "Intel Core i9 12900KS",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 53.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i9 13900",
+   "name": "Intel Core i9 13900",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 52.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i9 13900f",
+   "name": "Intel Core i9-13900F",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 54.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i9 13900k",
+   "name": "Intel Core i9 13900K",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 69.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i9 13900kf",
+   "name": "Intel Core i9 13900KF",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 68.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i9 13900ks",
+   "name": "Intel Core i9 13900KS",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 70.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i9 13900t",
+   "name": "Intel Core i9 13900T",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "core i9 14900",
+   "name": "Intel Core i9 14900",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 42.9,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i9 14900f",
+   "name": "Intel Core i9 14900F",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 43.3,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i9 14900k",
+   "name": "Intel Core i9-14900K",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 72,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i9 14900kf",
+   "name": "Intel Core i9-14900KF",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 80.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core i9 14900ks",
+   "name": "Intel Core i9-14900KS",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 75.1,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core ultra 5 225",
+   "name": "Intel Core Ultra 5 225",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "core ultra 5 225f",
+   "name": "Intel Core Ultra 5 225F",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 29.7,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core ultra 5 235",
+   "name": "Intel Core Ultra 5 235",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 41.9,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core ultra 5 245k",
+   "name": "Intel Core Ultra 5 245K",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 36.7,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core ultra 5 245kf",
+   "name": "Intel Core Ultra 5 245KF",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 46,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core ultra 5 250k",
+   "name": "Intel Core Ultra 5 250K Plus",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 66.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core ultra 5 250kf",
+   "name": "Intel Core Ultra 5 250KF Plus",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 62.1,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core ultra 7 265",
+   "name": "Intel Core Ultra 7 265",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 50.7,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core ultra 7 265f",
+   "name": "Intel Core Ultra 7 265F",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 48.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core ultra 7 265k",
+   "name": "Intel Core Ultra 7 265K",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 65.1,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core ultra 7 265kf",
+   "name": "Intel Core Ultra 7 265KF",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 72.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core ultra 7 270k",
+   "name": "Intel Core Ultra 7 270K Plus",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 85.3,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core ultra 9 285",
+   "name": "Intel Core Ultra 9 285",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 65.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "core ultra 9 285k",
+   "name": "Intel Core Ultra 9 285K",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 75.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "pentium gold g7400",
+   "name": "Intel Pentium Gold G7400",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "ryzen 3 3100",
+   "name": "AMD Ryzen 3 3100",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 12.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 3 3200g",
+   "name": "AMD Ryzen 3 3200G",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 6.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 3 3300x",
+   "name": "AMD Ryzen 3 3300X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 10.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 3 4100",
+   "name": "AMD Ryzen 3 4100",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "ryzen 5 3400g",
+   "name": "AMD Ryzen 5 3400G",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 9.3,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 3500",
+   "name": "AMD Ryzen 5 3500",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 11.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 3500x",
+   "name": "AMD Ryzen 5 3500X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 11.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 3600",
+   "name": "AMD Ryzen 5 3600",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 20.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 3600x",
+   "name": "AMD Ryzen 5 3600X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 18.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 3600xt",
+   "name": "AMD Ryzen 5 3600XT 3.8 GHz 6-Core AM4",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 18.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 4500",
+   "name": "AMD Ryzen 5 4500",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 14.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 4600g",
+   "name": "AMD Ryzen 5 4600G",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 15.3,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 5500",
+   "name": "AMD Ryzen 5 5500",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 16.9,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 5500gt",
+   "name": "AMD Ryzen 5 5500GT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 19,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 5600",
+   "name": "AMD Ryzen 5 5600",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 20.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 5600g",
+   "name": "AMD Ryzen 5 5600G",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 18.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 5600gt",
+   "name": "AMD Ryzen 5 5600GT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 19.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 5600t",
+   "name": "AMD Ryzen 5 5600T",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "ryzen 5 5600x",
+   "name": "AMD Ryzen 5 5600X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 22.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 5600x3d",
+   "name": "AMD Ryzen 5 5600X3D",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 25.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 5600xt",
+   "name": "AMD Ryzen 5 5600XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 20.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 7500f",
+   "name": "AMD Ryzen 5 7500F",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 26.3,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 7500x3d",
+   "name": "AMD Ryzen 5 7500X3D",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 28.9,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 7600",
+   "name": "AMD Ryzen 5 7600",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 28.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 7600x",
+   "name": "AMD Ryzen 5 7600X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 29.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 7600x3d",
+   "name": "AMD Ryzen 5 7600X3D",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 28.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 8400f",
+   "name": "AMD Ryzen 5 8400F",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 26.1,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 8500g",
+   "name": "AMD Ryzen 5 8500G",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 20.7,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 8600g",
+   "name": "AMD Ryzen 5 8600G",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 25.3,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 9600",
+   "name": "AMD Ryzen 5 9600",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "ryzen 5 9600x",
+   "name": "AMD Ryzen 5 9600X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 33.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 5 pro 7645",
+   "name": "AMD Ryzen 5 PRO 7645",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "ryzen 7 3700x",
+   "name": "AMD Ryzen 7 3700X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 25.7,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 3800x",
+   "name": "AMD Ryzen 7 3800X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 26,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 3800xt",
+   "name": "AMD Ryzen 7 3800XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 25.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 5700",
+   "name": "AMD Ryzen 7 5700",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 27,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 5700g",
+   "name": "AMD Ryzen 7 5700G",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 27.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 5700x",
+   "name": "AMD Ryzen 7 5700X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 29.1,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 5700x3d",
+   "name": "AMD Ryzen 7 5700X3D",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 28.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 5800x",
+   "name": "AMD Ryzen 7 5800X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 30.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 5800x3d",
+   "name": "AMD Ryzen 7 5800X3D 3.4 GHz 8-Core AM4",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 30.1,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 5800xt",
+   "name": "AMD Ryzen 7 5800XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 31.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 7700",
+   "name": "AMD Ryzen 7 7700",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 38.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 7700x",
+   "name": "AMD Ryzen 7 7700X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 39.3,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 7700x3d",
+   "name": "AMD Ryzen 7 7700X3D",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "ryzen 7 7800x3d",
+   "name": "AMD Ryzen 7 7800X3D",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 43.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 8700f",
+   "name": "AMD Ryzen 7 8700F",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 34.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 8700g",
+   "name": "AMD Ryzen 7 8700G",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 35.9,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 9700x",
+   "name": "AMD Ryzen 7 9700X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 43.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 9800x3d",
+   "name": "AMD Ryzen 7 9800X3D",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 49.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 9850x3d",
+   "name": "AMD Ryzen 7 9850X3D",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 52.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 pro 4750g",
+   "name": "AMD Ryzen 7 PRO 4750G",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 24.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 7 pro 7745",
+   "name": "AMD Ryzen 7 PRO 7745",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "ryzen 9 3900x",
+   "name": "AMD Ryzen 9 3900X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 37.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 9 3900xt",
+   "name": "AMD Ryzen 9 3900XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 37.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 9 3950x",
+   "name": "AMD Ryzen 9 3950X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 49.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 9 5900x",
+   "name": "AMD Ryzen 9 5900X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 40.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 9 5900xt",
+   "name": "AMD Ryzen 9 5900XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 52.9,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 9 5950x",
+   "name": "AMD Ryzen 9 5950X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 55.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 9 7900",
+   "name": "AMD Ryzen 9 7900",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 56.9,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 9 7900x",
+   "name": "AMD Ryzen 9 7900X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 56.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 9 7900x3d",
+   "name": "AMD Ryzen 9 7900X3D",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 57.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 9 7950x",
+   "name": "AMD Ryzen 9 7950X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 76.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 9 7950x3d",
+   "name": "AMD Ryzen 9 7950X3D",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 83.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 9 9900x",
+   "name": "AMD Ryzen 9 9900X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 65.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 9 9900x3d",
+   "name": "AMD Ryzen 9 9900X3D",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 71.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 9 9950x",
+   "name": "AMD Ryzen 9 9950X",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 90.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 9 9950x3d",
+   "name": "AMD Ryzen 9 9950X3D",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 94,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 9 9950x3d2",
+   "name": "AMD Ryzen 9 9950X3D2",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 100,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "ryzen 9 pro 7945",
+   "name": "AMD Ryzen 9 PRO 7945",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  }
+ ],
+ "gpu": [
+  {
+   "key": "arc a310",
+   "name": "Arc A310",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "arc a380",
+   "name": "Arc A380",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "arc a580",
+   "name": "Arc A580",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "arc a750",
+   "name": "Arc A750",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "arc a770|16",
+   "name": "Arc A770 16 GB",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "arc a770|8",
+   "name": "Arc A770 8 GB",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "arc b570",
+   "name": "Arc B570",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "arc b580",
+   "name": "Arc B580",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "rtx 3050",
+   "name": "GeForce RTX 3050",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 5.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 3060 ti",
+   "name": "GeForce RTX 3060 Ti",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 13.7,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 3060|12",
+   "name": "GeForce RTX 3060 12 GB",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 11.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 3060|8",
+   "name": "GeForce RTX 3060 8 GB",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 11.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 3070",
+   "name": "GeForce RTX 3070",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 16.1,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 3070 ti",
+   "name": "GeForce RTX 3070 Ti",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 14.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 3080",
+   "name": "GeForce RTX 3080",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 24.9,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 3080 ti",
+   "name": "GeForce RTX 3080 Ti",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 27.3,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 3090",
+   "name": "GeForce RTX 3090",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 30.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 3090 ti",
+   "name": "GeForce RTX 3090 Ti",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 27.9,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 4060",
+   "name": "GeForce RTX 4060",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 16.9,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 4060 ti|16",
+   "name": "GeForce RTX 4060 Ti 16 GB",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 22.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 4060 ti|8",
+   "name": "GeForce RTX 4060 Ti 8 GB",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 22.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 4070",
+   "name": "GeForce RTX 4070",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 28,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 4070 super",
+   "name": "GeForce RTX 4070 SUPER",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 34.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 4070 ti",
+   "name": "GeForce RTX 4070 Ti",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 38.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 4070 ti super",
+   "name": "GeForce RTX 4070 Ti SUPER",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 44.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 4080",
+   "name": "GeForce RTX 4080",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 46.7,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 4080 super",
+   "name": "GeForce RTX 4080 SUPER",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 52.1,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 4090",
+   "name": "GeForce RTX 4090",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 73.3,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 5050",
+   "name": "GeForce RTX 5050",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 15,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 5060",
+   "name": "GeForce RTX 5060",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 19.9,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 5060 ti|16",
+   "name": "GeForce RTX 5060 Ti 16 GB",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 24.1,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 5060 ti|8",
+   "name": "GeForce RTX 5060 Ti 8 GB",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 24.1,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 5070",
+   "name": "GeForce RTX 5070",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 26.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 5070 ti",
+   "name": "GeForce RTX 5070 Ti",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 44.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 5080",
+   "name": "GeForce RTX 5080",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 51.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rtx 5090",
+   "name": "GeForce RTX 5090",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 100,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 6400",
+   "name": "Radeon RX 6400",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 1.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 6500 xt",
+   "name": "Radeon RX 6500 XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 2.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 6600",
+   "name": "Radeon RX 6600",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 4.3,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 6600 xt",
+   "name": "Radeon RX 6600 XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 4.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 6650 xt",
+   "name": "Radeon RX 6650 XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 5.7,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 6700",
+   "name": "Radeon RX 6700",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 6.9,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 6700 xt",
+   "name": "Radeon RX 6700 XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 8.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 6750 xt",
+   "name": "Radeon RX 6750 XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 6.7,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 6800",
+   "name": "Radeon RX 6800",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 11.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 6800 xt",
+   "name": "Radeon RX 6800 XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 13.9,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 6900 xt",
+   "name": "Radeon RX 6900 XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 14.7,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 6950 xt",
+   "name": "Radeon RX 6950 XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 15.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 7600",
+   "name": "Radeon RX 7600",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 6.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 7600 xt",
+   "name": "Radeon RX 7600 XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 6.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 7700 xt",
+   "name": "Radeon RX 7700 XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 12.4,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 7800 xt",
+   "name": "Radeon RX 7800 XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 14.9,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 7900 gre",
+   "name": "Radeon RX 7900 GRE",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 18,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 7900 xt",
+   "name": "Radeon RX 7900 XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 21.8,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 7900 xtx",
+   "name": "Radeon RX 7900 XTX",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 24.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 9060",
+   "name": "Radeon RX 9060",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": null,
+   "workFrom": null
+  },
+  {
+   "key": "rx 9060 xt|16",
+   "name": "Radeon RX 9060 XT 16 GB",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 8.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 9060 xt|8",
+   "name": "Radeon RX 9060 XT 8 GB",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 8.5,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 9070",
+   "name": "Radeon RX 9070",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 14.6,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 9070 gre",
+   "name": "Radeon RX 9070 GRE",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 12.2,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  },
+  {
+   "key": "rx 9070 xt",
+   "name": "Radeon RX 9070 XT",
+   "gaming": null,
+   "gamingFrom": null,
+   "work": 17,
+   "workFrom": {
+    "name": "Blender Open Data",
+    "url": "https://opendata.blender.org/"
+   }
+  }
+ ],
+ "gpuFacts": {}
+}
