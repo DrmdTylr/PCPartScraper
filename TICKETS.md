@@ -18,8 +18,8 @@ Read at the start of every prompt and checked again before the reply ends.
 ##### Extension shops
 
 - [ ] T-074 Caseking through the extension: samples, adapter, tests, one visit pass; owner's OK before its first publish. Samples, adapter (`src/adapters/caseking.ts`) and tests done 04 Dec; the shop is held off the site. Visit of 04 Dec checked (T-132): 1,646 listings, all six categories complete, none invalid. Left: the owner's OK to take `held` off.
-- [ ] T-076 Currys.ie and Currys UK through the extension (as T-074). Waits on T-189. Adapter and tests done 04 Dec (`src/adapters/currys.ts`); category pages give the barcode. Currys.ie has no internal-SSD page, so its storage reads the SSD page (external SSDs are out of scope). Left: T-189, then the owner's OK to take `held` off.
-- [ ] T-189 Currys storage reads no hard drives: on the 05 Dec visit `components-and-upgrades/internal-hard-drives` (linked from both shops' menus) ended on the internal-SSD page on currys.co.uk ("repeated page") and on the home page on currys.ie ("no listings"); no Currys hard drive has ever been stored. Owner opens that page on currys.co.uk: if it lists drives, save it as a sample and fix the visit; if it goes elsewhere, drop it from both shops' storage start so storage counts as complete.
+- [ ] T-076 Currys.ie and Currys UK through the extension (as T-074). Waits on T-196. Adapter and tests done 04 Dec (`src/adapters/currys.ts`); category pages give the barcode. Currys.ie has no internal-SSD page, so its storage reads the SSD page (external SSDs are out of scope). Left: T-196, then the owner's OK to take `held` off.
+- [ ] T-196 Currys storage reads no hard drives: on the 05 Dec visit `components-and-upgrades/internal-hard-drives` (linked from both shops' menus) ended on the internal-SSD page on currys.co.uk ("repeated page") and on the home page on currys.ie ("no listings"); no Currys hard drive has ever been stored. Owner opens that page on currys.co.uk: if it lists drives, save it as a sample and fix the visit; if it goes elsewhere, drop it from both shops' storage start so storage counts as complete.
 
 ##### Names, specs and matching
 
@@ -50,7 +50,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
-- [x] T-188 Visit of 05 Dec after the paging fix: Currys UK 636 and Currys.ie 684 listings (588 together on 04 Dec), every category past its first page, Currys UK motherboards 140 of 140, none invalid. Storage still incomplete on both (T-189). (05 Dec)
+- [x] T-188 Visit of 05 Dec after the paging fix: Currys UK 636 and Currys.ie 684 listings (588 together on 04 Dec), every category past its first page, Currys UK motherboards 140 of 140, none invalid. Storage still incomplete on both (T-196). (05 Dec)
 - [x] T-195 `npm run discord -- setup` run: #welcome and #how-alerts-work messages edited, and the #big-deals and part channels' topics now say the T-194 deal rule; webhooks unchanged (.env the same). (05 Dec)
 - [x] T-194 Deal alerts: the part channels, #big-deals and personal alerts post a shop's in-stock price when it is 5% or more under the cheapest current in-stock price at any other shop (in euro at today's rate), not a 10% fall at one shop; #big-deals at 15% or more; 🔥 on the title when no shop has had a lower in-stock price in 90 days. Each price is posted once; again when that shop goes lower (shared channels also after 72 hours at a different price). Alert table keeps the posted price. Docs and the Discord setup text say so. 705 unit tests, typecheck. (05 Dec)
 - [x] T-193 The lowest template is €700 with the Ryzen 5 9600X (owner), and the one-stick, hard-drive-plus-SSD rules now reach €700. On 05 Dec prices: €699, 9600X, B650M, 1 x 16 GB DDR5, 256 GB SSD + 1 TB hard drive, 650 W Gold, CPU graphics. 697 unit and 59 browser tests. (05 Dec)
