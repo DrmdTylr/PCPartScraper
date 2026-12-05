@@ -15,7 +15,7 @@
   --action: #0f7a9b;
   --on-action: #ffffff;
   --link: #0c6582;
-  --mark: url(./brand/mark-light.svg);
+  --mark: url(./brand/mark-light.png);
   --drop: #0b6e45;
   --drop-wash: #dff2e8;
   --rise: #b3261e;
@@ -34,7 +34,7 @@
   --action: #0f7a9b;
   --on-action: #ffffff;
   --link: #5cb8d6;
-  --mark: url(./brand/mark-dark.svg);
+  --mark: url(./brand/mark-dark.png);
   --drop: #6fd39f;
   --drop-wash: #1f3a2c;
   --rise: #ff8f86;

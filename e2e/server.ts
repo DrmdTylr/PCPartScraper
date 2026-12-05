@@ -6,7 +6,7 @@ import { handle } from '../src/worker/api.ts'
 import { sqliteD1 } from '../src/worker/sqlite-d1.ts'
 import { ACCOUNTS_SITE, ADMIN_TOKEN, API_URL, CODE, root } from './demo.ts'
 
-const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.bin': 'application/octet-stream' }
+const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.bin': 'application/octet-stream' }
 for (const [name, port] of [['main', 4181], ['young', 4183], ['accounts', 4184]] as const) {
   createServer((req, res) => {
     const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname)
