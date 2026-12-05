@@ -366,5 +366,69 @@
   "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-9600x-cpu-review/2",
   "date": "2026-12-05",
   "note": "The Intel Core i5-14400 without built-in graphics: same cores and clocks, so its score. Tom's Hardware Ryzen 5 9600X review, 1080p FPS geomean chart (RTX 4090): 127 FPS; brought onto the 250K Plus review's chart by the median ratio of 6 non-X3D CPUs in both (×0.940), then the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i5-13400",
+  "score": 59.5,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 5 8600G review, 1080p FPS geomean with an RTX 4090 (stock, not PBO): 116 FPS; brought onto the 9800X3D = 100 scale by the median ratio of the Core i5-14600K, Ryzen 7 7700X and Ryzen 5 7600X in that chart (×0.513). Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 5 8600G",
+  "score": 58.4,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 5 8600G review, 1080p FPS geomean with an RTX 4090 (stock, not PBO): 114 FPS; brought onto the 9800X3D = 100 scale by the median ratio of the Core i5-14600K, Ryzen 7 7700X and Ryzen 5 7600X in that chart (×0.513). Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 7 8700G",
+  "score": 61,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 5 8600G review, 1080p FPS geomean with an RTX 4090 (stock, not PBO): 119 FPS; brought onto the 9800X3D = 100 scale by the median ratio of the Core i5-14600K, Ryzen 7 7700X and Ryzen 5 7600X in that chart (×0.513). Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 7 5700G",
+  "score": 50.2,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 5 8600G review, 1080p FPS geomean with an RTX 4090 (stock, not PBO): 98 FPS; brought onto the 9800X3D = 100 scale by the median ratio of the Core i5-14600K, Ryzen 7 7700X and Ryzen 5 7600X in that chart (×0.513). Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 5 5600G",
+  "score": 48.7,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 5 8600G review, 1080p FPS geomean with an RTX 4090 (stock, not PBO): 95 FPS; brought onto the 9800X3D = 100 scale by the median ratio of the Core i5-14600K, Ryzen 7 7700X and Ryzen 5 7600X in that chart (×0.513). Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i3-13100",
+  "score": 47.7,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 5 8600G review, 1080p FPS geomean with an RTX 4090 (stock, not PBO): 93 FPS; brought onto the 9800X3D = 100 scale by the median ratio of the Core i5-14600K, Ryzen 7 7700X and Ryzen 5 7600X in that chart (×0.513). Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i5-13400F",
+  "score": 59.5,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
+  "date": "2026-12-05",
+  "note": "The Intel Core i5-13400 without built-in graphics: same cores and clocks, so its score. Tom's Hardware Ryzen 5 8600G review, 1080p FPS geomean with an RTX 4090 (stock, not PBO): 116 FPS; brought onto the 9800X3D = 100 scale by the median ratio of the Core i5-14600K, Ryzen 7 7700X and Ryzen 5 7600X in that chart (×0.513). Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i3-13100F",
+  "score": 47.7,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
+  "date": "2026-12-05",
+  "note": "The Intel Core i3-13100 without built-in graphics: same cores and clocks, so its score. Tom's Hardware Ryzen 5 8600G review, 1080p FPS geomean with an RTX 4090 (stock, not PBO): 93 FPS; brought onto the 9800X3D = 100 scale by the median ratio of the Core i5-14600K, Ryzen 7 7700X and Ryzen 5 7600X in that chart (×0.513). Read 05 Dec 2026."
  }
 ]

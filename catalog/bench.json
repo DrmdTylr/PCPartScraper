@@ -77,8 +77,12 @@
   {
    "key": "core i3 13100",
    "name": "Intel Core i3 13100",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 47.7,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
+    "date": "2026-12-05"
+   },
    "work": 11.8,
    "workFrom": {
     "name": "Blender Open Data",
@@ -88,8 +92,12 @@
   {
    "key": "core i3 13100f",
    "name": "Intel Core i3 13100F",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 47.7,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
+    "date": "2026-12-05"
+   },
    "work": 14.9,
    "workFrom": {
     "name": "Blender Open Data",
@@ -197,8 +205,12 @@
   {
    "key": "core i5 13400",
    "name": "Intel Core i5 13400",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 59.5,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
+    "date": "2026-12-05"
+   },
    "work": 25.9,
    "workFrom": {
     "name": "Blender Open Data",
@@ -208,8 +220,12 @@
   {
    "key": "core i5 13400f",
    "name": "Intel Core i5 13400F",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 59.5,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
+    "date": "2026-12-05"
+   },
    "work": 26.5,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1072,8 +1088,12 @@
   {
    "key": "ryzen 5 5600g",
    "name": "AMD Ryzen 5 5600G",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 48.7,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
+    "date": "2026-12-05"
+   },
    "work": 18.5,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1220,8 +1240,12 @@
   {
    "key": "ryzen 5 8600g",
    "name": "AMD Ryzen 5 8600G",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 58.4,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
+    "date": "2026-12-05"
+   },
    "work": 25.3,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1306,8 +1330,12 @@
   {
    "key": "ryzen 7 5700g",
    "name": "AMD Ryzen 7 5700G",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 50.2,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
+    "date": "2026-12-05"
+   },
    "work": 27.5,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1440,8 +1468,12 @@
   {
    "key": "ryzen 7 8700g",
    "name": "AMD Ryzen 7 8700G",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 61,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
+    "date": "2026-12-05"
+   },
    "work": 35.9,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1757,16 +1789,24 @@
   {
    "key": "arc a750",
    "name": "Arc A750",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 48.3,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/pc-components/gpus/intel-arc-b580-review-the-new-usd249-gpu-champion-has-arrived/4",
+    "date": "2026-12-05"
+   },
    "work": null,
    "workFrom": null
   },
   {
    "key": "arc a770|16",
    "name": "Arc A770 16 GB",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 55.6,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/pc-components/gpus/intel-arc-b580-review-the-new-usd249-gpu-champion-has-arrived/4",
+    "date": "2026-12-05"
+   },
    "work": null,
    "workFrom": null
   },
@@ -1861,8 +1901,12 @@
   {
    "key": "rtx 3070",
    "name": "GeForce RTX 3070",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 78.7,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
+    "date": "2026-12-05"
+   },
    "work": 16.1,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1872,8 +1916,12 @@
   {
    "key": "rtx 3070 ti",
    "name": "GeForce RTX 3070 Ti",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 83.3,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
+    "date": "2026-12-05"
+   },
    "work": 14.5,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2036,8 +2084,12 @@
   {
    "key": "rtx 4080",
    "name": "GeForce RTX 4080",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 149.7,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-9070-gre-review/3",
+    "date": "2026-12-05"
+   },
    "work": 46.7,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2062,8 +2114,12 @@
   {
    "key": "rtx 4090",
    "name": "GeForce RTX 4090",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 200.8,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5090-review/4",
+    "date": "2026-12-05"
+   },
    "work": 73.3,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2163,8 +2219,12 @@
   {
    "key": "rtx 5080",
    "name": "GeForce RTX 5080",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 166.8,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5080-review/4",
+    "date": "2026-12-05"
+   },
    "work": 51.4,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2174,8 +2234,12 @@
   {
    "key": "rtx 5090",
    "name": "GeForce RTX 5090",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 251.2,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5090-review/4",
+    "date": "2026-12-05"
+   },
    "work": 100,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2207,8 +2271,12 @@
   {
    "key": "rx 6600",
    "name": "Radeon RX 6600",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 42.3,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
+    "date": "2026-12-05"
+   },
    "work": 4.3,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2218,8 +2286,12 @@
   {
    "key": "rx 6600 xt",
    "name": "Radeon RX 6600 XT",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 50.3,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
+    "date": "2026-12-05"
+   },
    "work": 4.2,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2229,8 +2301,12 @@
   {
    "key": "rx 6650 xt",
    "name": "Radeon RX 6650 XT",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 52.2,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
+    "date": "2026-12-05"
+   },
    "work": 5.7,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2240,8 +2316,12 @@
   {
    "key": "rx 6700",
    "name": "Radeon RX 6700",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 57.6,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
+    "date": "2026-12-05"
+   },
    "work": 6.9,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2251,8 +2331,12 @@
   {
    "key": "rx 6700 xt",
    "name": "Radeon RX 6700 XT",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 63.3,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
+    "date": "2026-12-05"
+   },
    "work": 8.4,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2262,8 +2346,12 @@
   {
    "key": "rx 6750 xt",
    "name": "Radeon RX 6750 XT",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 67.5,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
+    "date": "2026-12-05"
+   },
    "work": 6.7,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2273,8 +2361,12 @@
   {
    "key": "rx 6800",
    "name": "Radeon RX 6800",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 81.3,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
+    "date": "2026-12-05"
+   },
    "work": 11.2,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2284,8 +2376,12 @@
   {
    "key": "rx 6800 xt",
    "name": "Radeon RX 6800 XT",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 94.6,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
+    "date": "2026-12-05"
+   },
    "work": 13.9,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2295,8 +2391,12 @@
   {
    "key": "rx 6900 xt",
    "name": "Radeon RX 6900 XT",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 101.5,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
+    "date": "2026-12-05"
+   },
    "work": 14.7,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2306,8 +2406,12 @@
   {
    "key": "rx 6950 xt",
    "name": "Radeon RX 6950 XT",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 107.5,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
+    "date": "2026-12-05"
+   },
    "work": 15.8,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2347,8 +2451,12 @@
   {
    "key": "rx 7700 xt",
    "name": "Radeon RX 7700 XT",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 90.9,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-9070-gre-review/3",
+    "date": "2026-12-05"
+   },
    "work": 12.4,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2467,8 +2575,12 @@
   {
    "key": "rx 9070 gre",
    "name": "Radeon RX 9070 GRE",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 102.3,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-9070-gre-review/3",
+    "date": "2026-12-05"
+   },
    "work": 12.2,
    "workFrom": {
     "name": "Blender Open Data",

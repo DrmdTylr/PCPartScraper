@@ -237,5 +237,166 @@
   "url": "https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-9070-xt-review/3",
   "date": "2026-12-05",
   "note": "Tom's Hardware RX 9070 XT review, 16-game 4K raster geomean: 46.7 FPS; onto TechPowerUp's scale by the median ratio of the 6 cards in both (×2.379). Read 05 Dec 2026."
+ },
+ {
+  "name": "GeForce RTX 5090",
+  "score": 251.2,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5090-review/4",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RTX 5090 review, 16-game 4K raster geomean: 105.6 FPS; same suite as the RX 9070 XT review's chart (RTX 4080 Super 64.2, RX 7900 XTX 63.2 in both), so ×2.379. Read 05 Dec 2026."
+ },
+ {
+  "name": "GeForce RTX 4090",
+  "score": 200.8,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5090-review/4",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RTX 5090 review, 16-game 4K raster geomean: 84.4 FPS; same suite as the RX 9070 XT review's chart, so ×2.379. Read 05 Dec 2026."
+ },
+ {
+  "name": "GeForce RTX 5080",
+  "score": 166.8,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5080-review/4",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RTX 5080 review, 16-game 4K raster geomean: 70.1 FPS; same suite as the RX 9070 XT review's chart, so ×2.379. Read 05 Dec 2026."
+ },
+ {
+  "name": "GeForce RTX 4080",
+  "score": 149.7,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-9070-gre-review/3",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RX 9070 GRE review, 11-game 1080p raster geomean: 160.7 FPS; onto TechPowerUp's scale by the median ratio of the 5 scored cards nearest it in that chart (×0.931). Read 05 Dec 2026."
+ },
+ {
+  "name": "Radeon RX 9070 GRE",
+  "score": 102.3,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-9070-gre-review/3",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RX 9070 GRE review, 11-game 1080p raster geomean: 120.6 FPS; onto TechPowerUp's scale by the median ratio of the 5 scored cards nearest it in that chart (×0.848). Read 05 Dec 2026."
+ },
+ {
+  "name": "Radeon RX 7700 XT",
+  "score": 90.9,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-9070-gre-review/3",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RX 9070 GRE review, 11-game 1080p raster geomean: 102.9 FPS; onto TechPowerUp's scale by the median ratio of the 5 scored cards nearest it in that chart (×0.883). Read 05 Dec 2026."
+ },
+ {
+  "name": "Arc A770",
+  "score": 55.6,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/gpus/intel-arc-b580-review-the-new-usd249-gpu-champion-has-arrived/4",
+  "date": "2026-12-05",
+  "vram": 16,
+  "note": "Tom's Hardware Arc B580 review, 17-game 1080p raster geomean: 48.3 FPS; onto TechPowerUp's scale by the median ratio of the 4 scored cards nearest it in that chart (×1.152). Read 05 Dec 2026."
+ },
+ {
+  "name": "Arc A750",
+  "score": 48.3,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/gpus/intel-arc-b580-review-the-new-usd249-gpu-champion-has-arrived/4",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Arc B580 review, 17-game 1080p raster geomean: 41.9 FPS; onto TechPowerUp's scale by the median ratio of the 4 scored cards nearest it in that chart (×1.152). Read 05 Dec 2026."
+ },
+ {
+  "name": "Radeon RX 6950 XT",
+  "score": 107.5,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RX 7800 XT review, 15-game 1440p overall (raster and ray tracing) geomean: 77.5 FPS; onto TechPowerUp's scale by the median ratio of the 5 scored cards nearest it in that chart (×1.387). Read 05 Dec 2026."
+ },
+ {
+  "name": "Radeon RX 6900 XT",
+  "score": 101.5,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RX 7800 XT review, 15-game 1440p overall (raster and ray tracing) geomean: 73.2 FPS; onto TechPowerUp's scale by the median ratio of the 5 scored cards nearest it in that chart (×1.387). Read 05 Dec 2026."
+ },
+ {
+  "name": "Radeon RX 6800 XT",
+  "score": 94.6,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RX 7800 XT review, 15-game 1440p overall (raster and ray tracing) geomean: 68.2 FPS; onto TechPowerUp's scale by the median ratio of the 5 scored cards nearest it in that chart (×1.387). Read 05 Dec 2026."
+ },
+ {
+  "name": "Radeon RX 6800",
+  "score": 81.3,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RX 7800 XT review, 15-game 1440p overall (raster and ray tracing) geomean: 58.6 FPS; onto TechPowerUp's scale by the median ratio of the 5 scored cards nearest it in that chart (×1.387). Read 05 Dec 2026."
+ },
+ {
+  "name": "Radeon RX 6750 XT",
+  "score": 67.5,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RX 7800 XT review, 15-game 1440p overall (raster and ray tracing) geomean: 49 FPS; onto TechPowerUp's scale by the median ratio of the 5 scored cards nearest it in that chart (×1.379). Read 05 Dec 2026."
+ },
+ {
+  "name": "Radeon RX 6700 XT",
+  "score": 63.3,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RX 7800 XT review, 15-game 1440p overall (raster and ray tracing) geomean: 45.9 FPS; onto TechPowerUp's scale by the median ratio of the 5 scored cards nearest it in that chart (×1.379). Read 05 Dec 2026."
+ },
+ {
+  "name": "GeForce RTX 3070 Ti",
+  "score": 83.3,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RX 7600 review, 15-game 1080p overall (raster and ray tracing) geomean: 87 FPS; onto TechPowerUp's scale by the median ratio of the 5 scored cards nearest it in that chart (×0.958). Read 05 Dec 2026."
+ },
+ {
+  "name": "GeForce RTX 3070",
+  "score": 78.7,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RX 7600 review, 15-game 1080p overall (raster and ray tracing) geomean: 82.2 FPS; onto TechPowerUp's scale by the median ratio of the 5 scored cards nearest it in that chart (×0.958). Read 05 Dec 2026."
+ },
+ {
+  "name": "Radeon RX 6700",
+  "score": 57.6,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RX 7600 review, 15-game 1080p overall (raster and ray tracing) geomean: 58.2 FPS; onto TechPowerUp's scale by the median ratio of the 5 scored cards nearest it in that chart (×0.989). Read 05 Dec 2026."
+ },
+ {
+  "name": "Radeon RX 6650 XT",
+  "score": 52.2,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RX 7600 review, 15-game 1080p overall (raster and ray tracing) geomean: 52.8 FPS; onto TechPowerUp's scale by the median ratio of the 5 scored cards nearest it in that chart (×0.989). Read 05 Dec 2026."
+ },
+ {
+  "name": "Radeon RX 6600 XT",
+  "score": 50.3,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RX 7600 review, 15-game 1080p overall (raster and ray tracing) geomean: 50.8 FPS; onto TechPowerUp's scale by the median ratio of the 5 scored cards nearest it in that chart (×0.989). Read 05 Dec 2026."
+ },
+ {
+  "name": "Radeon RX 6600",
+  "score": 42.3,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware RX 7600 review, 15-game 1080p overall (raster and ray tracing) geomean: 42.8 FPS; onto TechPowerUp's scale by the median ratio of the 5 scored cards nearest it in that chart (×0.989). Read 05 Dec 2026."
  }
 ]
