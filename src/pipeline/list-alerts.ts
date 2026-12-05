@@ -1,11 +1,12 @@
 // Alerts for each person's tracked parts and watches (T-126), posted to their own Discord webhook.
-// A tracked part is posted when a current, in-stock shop price falls 10% or more in 24 hours (owner, 05 Dec: the shared
-// drop channels' rule), or when a shop's price goes to or below the item's target. A watch is posted only when a match goes under its target:
+// A tracked part is posted when a current, in-stock shop price is 5% or more under the cheapest current in-stock price at
+// any other shop, with 🔥 when no shop has been lower in 90 days (owner, 05 Dec, T-194: the shared channels' rule), or
+// when a shop's price goes to or below the item's target. A watch is posted only when a match goes under its target:
 // a broad filter would otherwise post most of a category.
-// Builds (T-142): their parts count as tracked parts for the drop alerts, and a build is posted when its total falls more
+// Builds (T-142): their parts count as tracked parts for the deal alerts, and a build is posted when its total falls more
 // than 5% below the total of the last post about it (or the total when it was first seen), naming the parts that got
 // cheaper and where, and when its total goes to or below its target. Each fall or crossing is posted once.
-import { drops, isStale } from '../derive/prices.ts'
+import { isStale } from '../derive/prices.ts'
 import type { Product } from '../derive/products.ts'
 import { toIndex, type Manifest } from '../publish/bundle.ts'
 import type { Category } from '../shared/types.ts'
@@ -13,11 +14,9 @@ import { applyFilters, parseQuery } from '../web/facets.ts'
 import { FILTERS } from '../web/filters/defs.ts'
 import { priceOf, toRows } from '../web/rows.ts'
 import type { AdminAccount, Build, BuildItem, Item } from '../worker/api.ts'
-import { postEmbeds, safe } from './alerts.ts'
+import { dealsOf, MIN_PCT, postEmbeds, safe } from './alerts.ts'
 import type { Store } from './store.ts'
 
-/** A tracked part's fall in 24 hours that is posted: this much or more. */
-const PART_PCT = 10
 /** A build's total must fall more than this since the last post about it. */
 const BUILD_PCT = 5
 const REPEAT_HOURS = 72
@@ -41,11 +40,12 @@ export function listAlerts(products: Product[], account: AdminAccount, prices: P
     const [value = '', at = ''] = (store.setting(key) ?? '').split('|')
     return { value, at: Date.parse(at) || 0 }
   }
-  const add = (a: ListAlert) => {
+  /** once: the same value is never posted again, however long it lasts. */
+  const add = (a: ListAlert, once = false) => {
     if (seen.has(a.key)) return
     seen.add(a.key)
     const was = last(a.key)
-    if (was.value !== a.value || now - was.at > REPEAT_HOURS * HOUR) out.push(a)
+    if (was.value !== a.value || (!once && now - was.at > REPEAT_HOURS * HOUR)) out.push(a)
   }
   const clearBelow = (key: string) => {
     if (last(key).value === 'below') out.push({ key, value: '', text: '' })
@@ -68,11 +68,10 @@ export function listAlerts(products: Product[], account: AdminAccount, prices: P
   for (const id of tracked) {
     const p = byId.get(id)
     if (!p) continue
-    for (const o of p.offers) {
-      const d = isStale(o, now) || o.inStock === false ? null : drops(o, now)['24h']
-      if (d && d.pct >= PART_PCT) {
-        add({ key: `list:d:${account.id}:${o.shop}:${o.sku}`, value: String(d.to), text: `**${safe(p.name)}** is down ${d.pct}% at ${safe(names.get(o.shop) ?? o.shop)}: ${new Intl.NumberFormat('en-IE', { style: 'currency', currency: o.currency }).format(d.from / 100)} → ${new Intl.NumberFormat('en-IE', { style: 'currency', currency: o.currency }).format(d.to / 100)}\n<${o.url}> · [history](<${link(p)}>)` })
-      }
+    for (const { o, d } of dealsOf(p, prices.rates, now)) {
+      if (d.pct < MIN_PCT) continue
+      const shop = (id: string) => safe(names.get(id) ?? id)
+      add({ key: `list:d:${account.id}:${o.shop}:${o.sku}`, value: String(d.to), text: `${d.fire ? '🔥 ' : ''}**${safe(p.name)}** is ${euro(d.to)} at ${shop(o.shop)}, ${d.pct}% under the next cheapest shop (${euro(d.from)} at ${shop(d.next)})${d.fire ? ', the lowest at any shop in 90 days' : ''}\n<${o.url}> · [history](<${link(p)}>)` }, true)
     }
   }
   for (const item of items.filter((i) => i.kind === 'part')) {

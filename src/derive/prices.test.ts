@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { best, drops, isStale, isTooOld, lowest, type Offer, type Point } from './prices.ts'
+import { best, deal, drops, isStale, isTooOld, lowest, type Offer, type Point } from './prices.ts'
 
 const DAY = 86_400_000
 const NOW = Date.parse('2026-06-15T12:00:00Z')
@@ -84,4 +84,39 @@ test('history out of time order is tolerated', () => {
 test('a price from a shop read through the extension is greyed after a day and left off after 7 days', () => {
   assert.deepEqual([0.5, 2, 6.9, 7.1].map((d) => [isStale({ lastSeen: at(d) }, NOW), isTooOld({ lastSeen: at(d) }, NOW)]),
     [[false, false], [true, false], [true, false], [true, true]])
+})
+
+// Deals (T-194): a shop's price against the cheapest other shop's, in euro.
+const eur = (price: number) => price
+const at2 = (shop: string, points: [number, number | null, boolean?][], o: Partial<Offer> = {}) => offer(points, { shop, sku: shop, ...o })
+test('a deal is measured against the cheapest current in-stock price at another shop', () => {
+  const cheap = at2('a', [[40, 9000]])
+  const d = deal([cheap, at2('b', [[40, 10000]]), at2('c', [[40, 12000]])], cheap, eur, NOW)
+  assert.deepEqual(d, { from: 10000, to: 9000, pct: 10, next: 'b', fire: true })
+})
+test('no deal without another shop, or when another shop is as cheap', () => {
+  const only = at2('a', [[40, 9000]])
+  assert.equal(deal([only], only, eur, NOW), null)
+  assert.equal(deal([only, at2('b', [[40, 9000]])], only, eur, NOW), null)
+  assert.equal(deal([only, at2('a', [[40, 12000]], { sku: 'other' })], only, eur, NOW), null)
+})
+test('stale and out of stock offers at other shops do not count, and the deal itself must be current', () => {
+  const cheap = at2('a', [[40, 9000]])
+  const d = deal([cheap, at2('b', [[40, 8000, false]]), at2('c', [[40, 7000]], { lastSeen: at(2) }), at2('d', [[40, 10000]])], cheap, eur, NOW)
+  assert.equal(d?.next, 'd')
+  assert.equal(deal([at2('a', [[40, 9000]], { lastSeen: at(2) }), at2('b', [[40, 10000]])], at2('a', [[40, 9000]], { lastSeen: at(2) }), eur, NOW), null)
+})
+test('a deal is on fire when no shop has had a lower in-stock price in 90 days', () => {
+  const cheap = at2('a', [[200, 7000], [95, 9500], [40, 9000]])
+  assert.equal(deal([cheap, at2('b', [[40, 10000]])], cheap, eur, NOW)?.fire, true)
+  assert.equal(deal([cheap, at2('b', [[60, 8500], [40, 10000]])], cheap, eur, NOW)?.fire, false)
+  assert.equal(deal([cheap, at2('b', [[60, 8500, false], [40, 10000]])], cheap, eur, NOW)?.fire, true)
+  // A price in force when the 90 days began counts.
+  assert.equal(deal([at2('a', [[100, 8000], [40, 9000]]), at2('b', [[40, 10000]])], at2('a', [[100, 8000], [40, 9000]]), eur, NOW)?.fire, false)
+})
+test('deals compare prices in euro', () => {
+  const gbp = at2('a', [[40, 9000]], { currency: 'GBP' })
+  const toEur = (price: number, currency: string) => (currency === 'GBP' ? Math.round(price * 1.2) : price)
+  const d = deal([gbp, at2('b', [[40, 12000]], { currency: 'EUR' })], gbp, toEur, NOW)
+  assert.deepEqual(d, { from: 12000, to: 10800, pct: 10, next: 'b', fire: true })
 })

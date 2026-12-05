@@ -85,6 +85,27 @@ export function lowest(o: Offer, now: number): { price: number; since: string; m
   return { price: o.price, since: new Date(first.t).toISOString(), matches: firstAt < lastOther }
 }
 
+/** A shop's price under the cheapest other shop's, in euro (T-194). `next` is that other shop. */
+export type Deal = { from: number; to: number; pct: number; next: string; fire: boolean }
+const FIRE_DAYS = 90
+
+/**
+ * How far this current, in-stock offer is under the cheapest current in-stock price at any other shop, in euro, or null
+ * when it is not cheaper. `fire` is set when no shop has had a lower in-stock price over the last 90 days (owner, 05 Dec).
+ * `eur` converts a price at an offer's latest rate, so old prices are compared at today's rate.
+ */
+export function deal(offers: Offer[], o: Offer, eur: (price: number, currency: Currency) => number | null, now: number): Deal | null {
+  if (o.price === null || o.inStock !== true || isStale(o, now)) return null
+  const to = eur(o.price, o.currency)
+  const rival = best(offers.filter((x) => x.shop !== o.shop), (price, currency) => eur(price, currency), now)
+  const from = rival ? eur(rival.price!, rival.currency) : null
+  if (to === null || from === null || to >= from) return null
+  const start = now - FIRE_DAYS * DAY
+  const fire = offers.every((x) => steps(x).every((s, i, all) =>
+    s.price === null || s.inStock !== true || (all[i + 1]?.t ?? now) <= start || (eur(s.price, x.currency) ?? Infinity) >= to))
+  return { from, to, pct: Math.round((1000 * (from - to)) / from) / 10, next: rival!.shop, fire }
+}
+
 /** Cheapest current in-stock offer, after converting each price. */
 export function best(offers: Offer[], convert: (price: number, currency: Currency, o: Offer) => number | null, now: number): Offer | null {
   let winner: Offer | null = null

@@ -66,7 +66,7 @@ try {
 
   const alerts = openStore(join(data, 'prices.db'))
   try {
-    const sent = await sendAlerts(alertItems(products, shops, SITE, Date.now()), { store: alerts, webhooks: webhooksFromEnv(), now: Date.now(), log })
+    const sent = await sendAlerts(alertItems(products, shops, SITE, Date.now(), alerts.rates()), { store: alerts, webhooks: webhooksFromEnv(), now: Date.now(), log })
     log(`alerts sent: ${sent}`)
     const misc = products.filter((p) => p.miscWhy?.length).length
     // A failed summary is logged but does not fail the run: the prices are already published.

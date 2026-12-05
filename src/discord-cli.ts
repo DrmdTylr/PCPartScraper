@@ -24,10 +24,10 @@ type Group = { name: string; kind: Kind; channels: ChannelDef[] }
 const LAYOUT: Group[] = [
   { name: '📌 Start here', kind: 'read-only', channels: [
     { name: 'welcome', topic: `PC part prices from 19 shops, checked every 6 hours. ${SITE}`, post: [
-      '**Welcome!** This server posts price drops from the PC part price tracker.',
+      '**Welcome!** This server posts deals from the PC part price tracker: a shop selling a part for less than every other shop.',
       `The site, with every part and its price history: ${SITE}`,
       '',
-      '- {#big-deals}: drops of 25% or more, any part type. Follow just this if you only want the best ones.',
+      '- {#big-deals}: deals 15% or more under the next cheapest shop, any part type. Follow just this if you only want the best ones.',
       '- **Drops by part**: one channel per part type. Mute the ones you are not shopping for.',
       '- **My alerts**: your own private channel for the parts, watches and builds you track on the site.',
       '',
@@ -40,12 +40,13 @@ const LAYOUT: Group[] = [
     ].join('\n') },
     { name: 'how-alerts-work', topic: 'What gets posted and when', post: [
       '**How alerts work**',
-      '- A drop is posted when an in-stock price at one shop falls **10% or more in 24 hours**.',
-      '- The same part at the same shop is not posted again for 72 hours, unless it falls another 5%.',
-      '- Drops of **25% or more** go to {#big-deals} as well as to their part channel.',
+      '- A deal is posted when an in-stock price at one shop is **5% or more under the cheapest price at any other shop**.',
+      '- 🔥 marks a deal that is also the lowest price any shop has had for that part in 90 days.',
+      '- The same price at the same shop is posted once; again if that shop goes lower, or after 72 hours at a new price.',
+      '- Deals **15% or more** under the next shop go to {#big-deals} as well as to their part channel.',
       '- Prices are checked about every 6 hours, so a deal may already be gone. Check the shop before you buy.',
       '',
-      '**Your own alerts** (get a channel in {#get-alerts}, see {#welcome}): you are told when a tracked part falls 10% or more in a day, goes under your target, or when the total of a build falls more than 5% or goes under its target.',
+      '**Your own alerts** (get a channel in {#get-alerts}, see {#welcome}): you are told when a tracked part is 5% or more under the next cheapest shop (the same rule), goes under your target, or when the total of a build falls more than 5% or goes under its target.',
     ].join('\n') },
     { name: 'get-alerts', kind: 'chat', topic: 'Send: new user alert for <site username>', post: [
       'Send `new user alert for <site username>` here to get your own alerts channel, for example `new user alert for sam`.',
@@ -53,17 +54,17 @@ const LAYOUT: Group[] = [
     ].join('\n') },
   ] },
   { name: '🔥 Deals', kind: 'read-only', channels: [
-    { name: 'big-deals', topic: 'Drops of 25% or more, any part type', env: 'DISCORD_WEBHOOK_BIG' },
+    { name: 'big-deals', topic: 'Deals 15% or more under the next cheapest shop, any part type', env: 'DISCORD_WEBHOOK_BIG' },
   ] },
   { name: '📉 Drops by part', kind: 'read-only', channels: [
-    { name: 'cpu-drops', topic: 'CPUs down 10% or more', env: 'DISCORD_WEBHOOK_CPU' },
-    { name: 'gpu-drops', topic: 'Graphics cards down 10% or more', env: 'DISCORD_WEBHOOK_GPU' },
-    { name: 'ram-drops', topic: 'Memory down 10% or more', env: 'DISCORD_WEBHOOK_RAM' },
-    { name: 'motherboard-drops', topic: 'Motherboards down 10% or more', env: 'DISCORD_WEBHOOK_MOTHERBOARD' },
-    { name: 'storage-drops', topic: 'SSDs and hard drives down 10% or more', env: 'DISCORD_WEBHOOK_STORAGE' },
-    { name: 'psu-drops', topic: 'Power supplies down 10% or more', env: 'DISCORD_WEBHOOK_PSU' },
-    { name: 'cooler-drops', topic: 'CPU coolers down 10% or more', env: 'DISCORD_WEBHOOK_COOLER' },
-    { name: 'case-drops', topic: 'Cases down 10% or more', env: 'DISCORD_WEBHOOK_CASE' },
+    { name: 'cpu-drops', topic: 'CPUs 5% or more under the next cheapest shop', env: 'DISCORD_WEBHOOK_CPU' },
+    { name: 'gpu-drops', topic: 'Graphics cards 5% or more under the next cheapest shop', env: 'DISCORD_WEBHOOK_GPU' },
+    { name: 'ram-drops', topic: 'Memory 5% or more under the next cheapest shop', env: 'DISCORD_WEBHOOK_RAM' },
+    { name: 'motherboard-drops', topic: 'Motherboards 5% or more under the next cheapest shop', env: 'DISCORD_WEBHOOK_MOTHERBOARD' },
+    { name: 'storage-drops', topic: 'SSDs and hard drives 5% or more under the next cheapest shop', env: 'DISCORD_WEBHOOK_STORAGE' },
+    { name: 'psu-drops', topic: 'Power supplies 5% or more under the next cheapest shop', env: 'DISCORD_WEBHOOK_PSU' },
+    { name: 'cooler-drops', topic: 'CPU coolers 5% or more under the next cheapest shop', env: 'DISCORD_WEBHOOK_COOLER' },
+    { name: 'case-drops', topic: 'Cases 5% or more under the next cheapest shop', env: 'DISCORD_WEBHOOK_CASE' },
   ] },
   { name: '👤 My alerts', kind: 'private', channels: [] },
   { name: '💬 Chat', kind: 'chat', channels: [

@@ -1,13 +1,13 @@
 # Discord
 
-The scheduled run posts price drops to a Discord server through webhooks. A one-off script builds the server's
+The scheduled run posts deals to a Discord server through webhooks. A one-off script builds the server's
 channels and webhooks with a bot. The Worker also uses the bot, once a minute, to answer #get-alerts.
 
 ## The layout
 
 ```
 📌 Start here       (read-only)   #welcome, #how-alerts-work, #get-alerts (members may post here)
-🔥 Deals            (read-only)   #big-deals          drops of 25% or more, any part type
+🔥 Deals            (read-only)   #big-deals          deals 15% or more under the next shop
 📉 Drops by part    (read-only)   #cpu-drops #gpu-drops #ram-drops #motherboard-drops
                                   #storage-drops #psu-drops #cooler-drops #case-drops
 👤 My alerts        (private)     #alerts-<username>  one per person: only they and the owner see it
@@ -15,9 +15,11 @@ channels and webhooks with a bot. The Worker also uses the bot, once a minute, t
 🔧 Admin            (owner only)  #misc-summary, #run-status
 ```
 
-- A drop of 10% or more in 24 hours goes to its part type's channel; one of 25% or more goes to #big-deals too.
-  Each is a card (an embed) with the shop's picture, the old and new price and a link to the price history, coloured
-  by part type.
+- A deal, an in-stock price at one shop 5% or more under the cheapest current in-stock price at any other shop (T-194),
+  goes to its part type's channel; one of 15% or more goes to #big-deals too. 🔥 marks one that is also the lowest any
+  shop has had in 90 days. Each is a card (an embed) with the shop's picture, the price, the next cheapest shop's price
+  and a link to the price history, coloured by part type. Prices are compared in euro at today's rate. A price is posted
+  once; again when that shop goes lower, or after 72 hours at a different price.
 - A person's channel gets their tracked parts, watches under target and build alerts (pink cards).
 - #misc-summary gets the misc parts summary; #run-status gets a card when a run finishes with problems (a shop not
   stored, alerts not sent, a failed run).

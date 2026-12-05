@@ -8,7 +8,8 @@ import { openStore } from './store.ts'
 const HOUR = 3_600_000
 const NOW = Date.parse('2026-12-04T12:00:00Z')
 const SITE = 'https://me.github.io/x/'
-const prices = { shops: [{ id: 'ash', name: 'Ash Parts', country: 'IE' as const, host: 'ash.example', currency: 'EUR' as const }], rates: {} }
+const prices = { shops: [{ id: 'ash', name: 'Ash Parts', country: 'IE' as const, host: 'ash.example', currency: 'EUR' as const },
+  { id: 'birch', name: 'Birch PC', country: 'IE' as const, host: 'birch.example', currency: 'EUR' as const }], rates: {} }
 const HOOK = 'https://discord.com/api/webhooks/1/abc'
 
 /** A part at one shop: [hours ago, euro cents] steps. */
@@ -19,6 +20,12 @@ const product = (id: string, steps: [number, number][], o: { capacity?: number; 
     offers: [{ shop: 'ash', sku: id, title: id, url: `https://ash.example/${id}`, price: history.at(-1)!.price, currency: 'EUR',
       inStock: o.inStock ?? true, lastSeen: new Date(NOW - HOUR).toISOString(), history }],
   }
+}
+/** A part at Ash Parts for `price`, and at Birch PC for `next`; both prices held for 48 hours. */
+const onSale = (id: string, price = 9000, next = 10000, history: [number, number][] = []): Product => {
+  const p = product(id, [...history, [48, price]])
+  const birch = product(id, [[48, next]]).offers[0]!
+  return { ...p, offers: [...p.offers, { ...birch, shop: 'birch', url: `https://birch.example/${id}` }] }
 }
 const part = (id: number, partId: string, target: number | null = null): Item => ({ id, kind: 'part', category: 'ram', partId, query: null, label: partId, target })
 const watch = (id: number, query: string, target: number): Item => ({ id, kind: 'watch', category: 'ram', partId: null, query, label: 'Cheap RAM', target })
@@ -35,17 +42,38 @@ function poster() {
   return { posts, fetchFn }
 }
 
-test('a tracked part falling 10% or more in a day is posted once, and again only when it falls further', async () => {
+test('a tracked part 5% or more under the next cheapest shop is posted once per price', async () => {
   const store = openStore(':memory:')
   const { posts, fetchFn } = poster()
   const send = (p: Product, at = NOW) => sendListAlerts([p], [account([part(1, 'a')])], prices, SITE, { store, now: at, fetch: fetchFn })
-  await send(product('a', [[48, 10000], [10, 9000]]))
+  await send(onSale('a'))
   assert.equal(posts.length, 1)
-  assert.match(posts[0]!, /Kit a\*\* is down 10% at Ash Parts/)
-  await send(product('a', [[48, 10000], [10, 9000]]), NOW + 6 * HOUR)
+  assert.match(posts[0]!, /Kit a\*\* is €90\.00 at Ash Parts, 10% under the next cheapest shop \(€100\.00 at Birch PC\)/)
+  // The same price is not posted again, however long it lasts.
+  await send(onSale('a'), NOW + 6 * HOUR)
+  await send(onSale('a'), NOW + 20 * HOUR)
   assert.equal(posts.length, 1)
-  await send(product('a', [[48, 10000], [10, 9000], [2, 8000]]), NOW + 6 * HOUR)
+  await send(onSale('a', 8000), NOW + 21 * HOUR)
   assert.equal(posts.length, 2)
+})
+
+test('under 5%, a shop as cheap, a single shop, out of stock, or old prices are not posted', () => {
+  const store = openStore(':memory:')
+  const gone = onSale('gone')
+  const alerts = listAlerts([
+    onSale('small', 9600), onSale('tie', 10000), product('alone', [[48, 9000]]),
+    { ...gone, offers: gone.offers.map((o) => (o.shop === 'ash' ? { ...o, inStock: false } : o)) },
+  ], account(['small', 'tie', 'alone', 'gone'].map((id, i) => part(i + 1, id))), prices, SITE, NOW, store)
+  assert.deepEqual(alerts, [])
+  assert.deepEqual(listAlerts([onSale('old')], account([part(1, 'old')]), prices, SITE, NOW + 48 * HOUR, store), [])
+})
+
+test('a deal at the lowest price any shop has had in 90 days is marked with fire', () => {
+  const store = openStore(':memory:')
+  const [hot] = listAlerts([onSale('a')], account([part(1, 'a')]), prices, SITE, NOW, store)
+  assert.match(hot!.text, /^🔥 .*the lowest at any shop in 90 days/)
+  const [plain] = listAlerts([onSale('b', 9000, 10000, [[24 * 30, 8000]])], account([part(1, 'b')]), prices, SITE, NOW, store)
+  assert.doesNotMatch(plain!.text, /🔥|lowest/)
 })
 
 test('under 10%, out of stock, or old prices are not posted', () => {
@@ -84,7 +112,7 @@ test('a watch posts the matches under its target, and not their drops', () => {
 test('without a webhook nothing is posted, and setting one later does not post the backlog', async () => {
   const store = openStore(':memory:')
   const { posts, fetchFn } = poster()
-  const p = product('a', [[48, 10000], [10, 9000]])
+  const p = onSale('a')
   assert.equal(await sendListAlerts([p], [account([part(1, 'a')], null)], prices, SITE, { store, now: NOW, fetch: fetchFn }), 0)
   await sendListAlerts([p], [account([part(1, 'a')])], prices, SITE, { store, now: NOW + HOUR, fetch: fetchFn })
   assert.equal(posts.length, 0)
@@ -94,7 +122,7 @@ test('a part tracked in two lists is posted once per run', async () => {
   const store = openStore(':memory:')
   const { posts, fetchFn } = poster()
   const two: AdminAccount = { ...account([]), lists: [{ id: 1, name: 'A', items: [part(1, 'a')] }, { id: 2, name: 'B', items: [part(2, 'a')] }] }
-  await sendListAlerts([product('a', [[48, 10000], [10, 9000]])], [two], prices, SITE, { store, now: NOW, fetch: fetchFn })
+  await sendListAlerts([onSale('a')], [two], prices, SITE, { store, now: NOW, fetch: fetchFn })
   assert.equal(posts.length, 1)
 })
 
@@ -105,7 +133,7 @@ test('a broken webhook is logged and the next person is still told', async () =>
     seen.push(url)
     return new Response('{}', { status: url.includes('bad') ? 404 : 200 })
   }) as unknown as typeof fetch
-  const p = product('a', [[48, 10000], [10, 9000]])
+  const p = onSale('a')
   const log: string[] = []
   const told = await sendListAlerts([p], [{ ...account([part(1, 'a')], 'https://discord.com/api/webhooks/1/bad'), id: 1 }, { ...account([part(1, 'a')]), id: 2 }],
     prices, SITE, { store, now: NOW, fetch: fetchFn, log: (l) => log.push(l) })
@@ -172,11 +200,11 @@ test('a build is posted when it crosses below its target, once; changing its par
   assert.equal(posts.length, 3)
 })
 
-test('build parts are tracked parts: a fall is posted once, though the part is in a list and a build', () => {
+test('build parts are tracked parts: a deal is posted once, though the part is in a list and a build', () => {
   const store = openStore(':memory:')
-  const fall = product('a', [[48, 10000], [10, 9000]])
+  const fall = onSale('a')
   const alerts = listAlerts([fall], builder([{ id: 5, name: 'B', target: null, shared: null, image: null, votes: 0, featured: null, items: [inBuild(1, 'a')] }], [part(1, 'a')]), prices, SITE, NOW, store)
-  assert.equal(alerts.filter((a) => a.text.includes('is down 10% at Ash Parts')).length, 1)
+  assert.equal(alerts.filter((a) => a.text.includes('10% under the next cheapest shop')).length, 1)
   // A build with a part that has no price has no total: nothing about it.
   const none = listAlerts([product('gone', [[48, 10000]], { inStock: false })], builder([{ id: 6, name: 'C', target: 1, shared: null, image: null, votes: 0, featured: null, items: [inBuild(1, 'gone')] }]), prices, SITE, NOW, store)
   assert.deepEqual(none, [])

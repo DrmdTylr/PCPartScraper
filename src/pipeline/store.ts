@@ -78,6 +78,9 @@ export function openStore(path: string) {
   // The product page's specification rows as JSON; null for pages read before specs were kept (T-099), which are read again.
   const detailColumns = db.prepare('PRAGMA table_info(detail)').all() as { name: string }[]
   if (!detailColumns.some((c) => c.name === 'specs')) db.exec('ALTER TABLE detail ADD COLUMN specs TEXT')
+  // The euro price a deal alert was posted at (T-194); null for alerts posted before.
+  const alertColumns = db.prepare('PRAGMA table_info(alert)').all() as { name: string }[]
+  if (!alertColumns.some((c) => c.name === 'price')) db.exec('ALTER TABLE alert ADD COLUMN price INTEGER')
 
   const upsert = db.prepare(`
     INSERT INTO listing (shop, sku, category, title, url, currency, mpn, ean, first_seen, last_seen, image)
@@ -209,12 +212,12 @@ export function openStore(path: string) {
     firstRunAt(): string | null {
       return (db.prepare('SELECT min(at) AS at FROM run').get() as { at: string | null }).at
     },
-    lastAlert(shop: string, sku: string): { pct: number; at: string } | undefined {
-      return db.prepare('SELECT pct, at FROM alert WHERE shop = ? AND sku = ?').get(shop, sku) as { pct: number; at: string } | undefined
+    lastAlert(shop: string, sku: string): { pct: number; at: string; price: number | null } | undefined {
+      return db.prepare('SELECT pct, at, price FROM alert WHERE shop = ? AND sku = ?').get(shop, sku) as { pct: number; at: string; price: number | null } | undefined
     },
-    saveAlert(shop: string, sku: string, pct: number, at: string): void {
-      db.prepare(`INSERT INTO alert (shop, sku, pct, at) VALUES (?, ?, ?, ?)
-        ON CONFLICT (shop, sku) DO UPDATE SET pct = excluded.pct, at = excluded.at`).run(shop, sku, pct, at)
+    saveAlert(shop: string, sku: string, pct: number, at: string, price: number | null = null): void {
+      db.prepare(`INSERT INTO alert (shop, sku, pct, at, price) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (shop, sku) DO UPDATE SET pct = excluded.pct, at = excluded.at, price = excluded.price`).run(shop, sku, pct, at, price)
     },
     /** A small value kept between runs, such as what the last misc summary covered. */
     setting(key: string): string | undefined {

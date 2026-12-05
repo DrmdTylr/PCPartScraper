@@ -26,6 +26,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Accounts and tracked lists
 
+- [ ] T-195 **(ask)** Run `npm run discord` so the live #welcome, #how-alerts-work and channel topics say the deal rule of T-194 (5% under the next shop, 15% to #big-deals, 🔥) instead of the old 10%/25% drop rule.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
@@ -50,6 +51,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-194 Deal alerts: the part channels, #big-deals and personal alerts post a shop's in-stock price when it is 5% or more under the cheapest current in-stock price at any other shop (in euro at today's rate), not a 10% fall at one shop; #big-deals at 15% or more; 🔥 on the title when no shop has had a lower in-stock price in 90 days. Each price is posted once; again when that shop goes lower (shared channels also after 72 hours at a different price). Alert table keeps the posted price. Docs and the Discord setup text say so. 705 unit tests, typecheck. (05 Dec)
 - [x] T-193 The lowest template is €700 with the Ryzen 5 9600X (owner), and the one-stick, hard-drive-plus-SSD rules now reach €700. On 05 Dec prices: €699, 9600X, B650M, 1 x 16 GB DDR5, 256 GB SSD + 1 TB hard drive, 650 W Gold, CPU graphics. 697 unit and 59 browser tests. (05 Dec)
 - [x] T-192 Owner's €500 build and leftover money. The pasted €500 list could not be built (Ryzen 5 9600X is AM5, the A520 board AM4 with DDR4, no cooler); owner chose the Ryzen 5 8600G and prices to be followed. €500 and under: one stick any speed, a hard drive beside a small SSD when cheaper. Money left: board (B850/enthusiast, Wi-Fi, 3+ M.2), twice the memory, twice the storage, SPL tier A supply, front USB-C case, in that order. 697 unit and 59 browser tests. Replaces T-187. (05 Dec)
 - [x] T-190 €1,000 itself allows DDR4 (owner); DDR5 only above €1,000. The €1,000 template now matches the entry guides: i3-13100F, Arc B570 10 GB, B760 DDR4, 16 GB DDR4. (05 Dec)
