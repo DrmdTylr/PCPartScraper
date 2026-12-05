@@ -11,7 +11,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
-- [ ] T-167 Make T-165 live: run `src/worker/schema.sql` on the live D1 (adds `build_share`, `build_image`, `build_vote`), deploy the Worker, then publish the site; check All Builds and a picture upload on the live site with a test account, then remove it. Owner OK 05 Dec.
 - [ ] T-012 Browser extension for the shops that refuse the scraper. Plan agreed 03 Dec: pages the owner opens plus a "Visit my list" button, Chrome/Edge MV3, a local ingest server that runs the adapters; first shops Caseking, Mindfactory, Currys.ie, Currys UK, Box, Newegg UK. Done when T-073, T-074 and T-076 are done (Newegg UK, Mindfactory and Box dropped: T-078, T-134).
 
 ## Open
@@ -27,12 +26,11 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Accounts and tracked lists
 
-- [ ] T-185 "Copy to my builds" on someone else's shared build: copies its parts into a new build of one's own (owner chose it, T-168, 05 Dec).
+- [ ] T-185 "Copy to my builds" on someone else's shared build: copies its parts into a new build of one's own. The Worker's `POST /builds/<id>/copy` already copies one's own build; widen it to shared ones (owner chose it, T-168, 05 Dec).
 - [ ] T-186 Featured builds (owner, T-168, 05 Dec): template builds at €500, €1,000, €1,500, €2,000, €2,500 and €3,000, shown as Featured on All Builds. Settle with the owner how they are made (from the builder, kept up to date as prices change, or picked once by hand) and who may mark a build featured.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
-- [ ] T-179 **(ask)** First publish with benchmarks, the Benchmarks page and the builder, after T-169 to T-178.
 - [ ] T-184 Gaming scores still missing. CPUs (about 60 in stock): Ryzen 5 5500/5600/5600X/7500F/7600/9600/8400F/8500G, Ryzen 7 5700X/5700X3D/5800X/7500X3D, Ryzen 3000/4000, i3-12100/14100(F), i5-12400(F)/12500/13500/14500, non-K i7/i9 and Ultra 7 265/Ultra 9 285, Pentium/Athlon. Graphics (12): RTX 3080 Ti/3090/3090 Ti/3060 8 GB, RX 6400/6500 XT/7900 GRE/9060, Arc A310/A380/A580/A770 8 GB. Tom's $100 DDR4 shootout (i3-14100F, i3-12100F, Ryzen 5 5500) still shares no chip with a scored chart; the i5-14400 review's gaming chart was not found. T-180 may fill graphics.
 
 ## Waiting on a date
@@ -54,6 +52,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-167 Builds gallery live: schema run on the live D1 (10 tables), Worker deployed, site published. Checked on the live Worker with a throwaway account: share, picture upload and read-back, All Builds listing; the account and its build then deleted from D1. (05 Dec)
+- [x] T-179 Owner OK'd publishing the Builder and Benchmarks pages with the gallery; published 05 Dec with T-167. (05 Dec)
 - [x] T-168 Owner chose from the gallery parts left out: Copy to my builds (T-185) and Featured template builds at €500 to €3,000 (T-186); not comments, not CPU overclocked. (05 Dec)
 - [x] T-182 More gaming scores from Tom's Hardware charts, each scaled through scored chips in the same chart: graphics 29 to 49 of 61 chips (RTX 5090/4090/5080/4080, RX 9070 GRE, 7700 XT, Arc A770/A750, RX 6600 to 6950 XT, RTX 3070/3070 Ti); CPUs 46 to 62 (i5-13400(F), i3-13100(F), Ryzen 8600G/8700G/5700G/5600G). RX 6000 cards come from overall (raster and ray tracing) charts and read about 10% low against NVIDIA; noted on each. Real €1,600 builds now take an RX 9070 GRE. (05 Dec)
 - [x] T-183 Coolers sized to the CPU (owner's rule): rated at 1.2x the peak power (PL2/PPT, now kept in CPU specs) and at least 25 W above it; capacity estimated from radiator size or air cooler height and fans, an included cooler counted as 95 W. Real builds now take a €17 Hyper 212 tower (about 200 W) instead of a €10 low-profile cooler for a 162 W Ryzen 7. 686 tests pass. (05 Dec)
