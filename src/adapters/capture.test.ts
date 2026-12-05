@@ -63,6 +63,18 @@ test('currys: name and barcode from the tile data, home delivery as stock, main 
   assert.equal(currysIe.parse('', 'https://www.currys.ie/computing/components-and-upgrades/processors', 'cpu').next, null)
 })
 
+test('currys: a later page is placed by its canonical address, since Currys sets the address bar back to the bare list (T-135)', () => {
+  const tile = currysTile({ pid: '10000021', name: 'MSI B850 Motherboard', price: '199.99', delivery: 'delivery-available' })
+  const links = `
+    <a class="page-link page-1" href="${CURRYS}">1</a>
+    <a class="page-link page-2" href="${CURRYS}?start=20&amp;sz=20">2</a>
+    <a class="page-link page-3" href="${CURRYS}?start=40&amp;sz=20">3</a>`
+  const page2 = currysUk.parse(`<link rel="canonical" href="${CURRYS}?start=20&amp;sz=20">${tile}${links}`, CURRYS, 'cpu')
+  assert.equal(page2.next, `${CURRYS}?start=40&sz=20`)
+  const page1 = currysUk.parse(`<link rel="canonical" href="${CURRYS}">${tile}${links}`, CURRYS, 'cpu')
+  assert.equal(page1.next, `${CURRYS}?start=20&sz=20`)
+})
+
 test('currys: the page after ?start=20 is the smallest start past it, on the same list only', () => {
   const links = [`${CURRYS}?start=0&sz=20`, `${CURRYS}?start=60&sz=20`, `${CURRYS}?start=40&sz=20`, 'https://www.currys.co.uk/other?start=30']
   assert.equal(nextStart(links, `${CURRYS}?start=20&sz=20`), `${CURRYS}?start=40&sz=20`)

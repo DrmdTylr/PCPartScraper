@@ -63,7 +63,11 @@ function currys(o: Pick<Shop, 'id' | 'name' | 'country' | 'host' | 'currency' | 
           inStock: delivery === undefined ? null : delivery === 'delivery-available',
         }
       })
-      const next = nextStart($('a.page-link').toArray().map((e) => $(e).attr('href')), url)
+      // Currys sets the address bar back to the bare list after loading ?start=N, so the address the
+      // extension reports says page 1 on every page; the canonical link keeps the real start (T-135).
+      const canonical = $('link[rel="canonical"]').attr('href')
+      const here = canonical && URL.canParse(canonical, url) ? new URL(canonical, url).href : url
+      const next = nextStart($('a.page-link').toArray().map((e) => $(e).attr('href')), here)
       return toPage(this, category, url, cards, { next })
     },
     parseProduct(html) {

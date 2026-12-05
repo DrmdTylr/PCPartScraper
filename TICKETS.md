@@ -18,8 +18,8 @@ Read at the start of every prompt and checked again before the reply ends.
 ##### Extension shops
 
 - [ ] T-074 Caseking through the extension: samples, adapter, tests, one visit pass; owner's OK before its first publish. Samples, adapter (`src/adapters/caseking.ts`) and tests done 04 Dec; the shop is held off the site. Visit of 04 Dec checked (T-132): 1,646 listings, all six categories complete, none invalid. Left: the owner's OK to take `held` off.
-- [ ] T-076 Currys.ie and Currys UK through the extension (as T-074). Blocked by T-135. Adapter and tests done 04 Dec (`src/adapters/currys.ts`); category pages give the barcode. Currys.ie has no internal-SSD page, so its storage reads the SSD page (external SSDs are out of scope). Left as T-074.
-- [ ] T-135 Currys visits stop after the first page of each category ("repeated page"): at most 60 parts per category were stored, and the address the page reported was the category's bare address. Find out whether Currys sends a paged address (`?start=60&sz=60`) back to the first page, from two pages the owner opens with "Save pages as samples" on: …/motherboards?start=60&sz=60 and …/motherboards?sz=200 on currys.co.uk. Then read every page of a category, or show Currys as first-page-only.
+- [ ] T-076 Currys.ie and Currys UK through the extension (as T-074). Waits on T-188. Adapter and tests done 04 Dec (`src/adapters/currys.ts`); category pages give the barcode. Currys.ie has no internal-SSD page, so its storage reads the SSD page (external SSDs are out of scope). Left as T-074.
+- [ ] T-188 Next "Visit my list" with the ingest server restarted: check that Currys UK and Currys.ie read every page of each category (motherboards on currys.co.uk has 140 over 7 pages of 20), then go on with T-076. If Currys still stops, save page 2 of a category as a sample.
 
 ##### Names, specs and matching
 
@@ -51,6 +51,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-135 Currys paging: Currys serves `?start=N` pages (a saved `?start=60` page of motherboards showed other parts than page 1) but sets the address bar back to the bare list, so every page looked like page 1, the page's own link was taken as "next" and the visit stopped as a repeated page. The adapter now places a page by its canonical link. Test added; checked on the saved samples. (05 Dec)
 - [x] T-185 Copy to my builds on anyone's shared build (Worker `POST /builds/<id>/copy` now takes shared builds too). Checked with an API test, a browser test and on the live Worker. (05 Dec)
 - [x] T-186 Featured builds (owner: templates follow prices, only the owner account features). `OWNER = "drmdtylr"` in the Worker; Featured tick on build pages for that account; Featured first in All Builds; the scheduled run sends a gaming build per budget (€1,000 to €3,000 today, 1080p up to €1,000, 1440p up to €2,000, 4K above) after each publish. The builder now spends money left after the CPU and card on a non-entry board, then an ATX board in a mid tower; uses the CPU's own graphics when no card fits; Bronze allowed at exactly €500. €2,000 and €3,000 keep an i5-14400F with DDR4 because 32 GB of DDR5 costs €498 against €171. 693 unit and 59 browser tests; live: 5 templates shared and featured, checked with a throwaway account, then removed. (05 Dec)
 - [x] T-167 Builds gallery live: schema run on the live D1 (10 tables), Worker deployed, site published. Checked on the live Worker with a throwaway account: share, picture upload and read-back, All Builds listing; the account and its build then deleted from D1. (05 Dec)
