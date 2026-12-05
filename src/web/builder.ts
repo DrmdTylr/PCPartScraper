@@ -107,8 +107,14 @@ export function coolerCapacity(s: Row['product']['specs']): number | null {
 }
 
 type Item = { row: Row; each: number; shop: string | null; owned: boolean }
-type Fill = { parts: Partial<Record<Category, Item>>; cost: number; notes: string[] }
-type Pair = { cpu: Item; gpu: Item; fill: Fill; total: number; score: number }
+/**
+ * Money left after the CPU and card buys comfort, not speed (owner, 05 Dec): level 1 a board without an entry chipset
+ * and with 2+ M.2 slots, level 2 also an ATX board in a mid or full tower case. Level 0 is the cheapest that fits.
+ */
+type Level = 0 | 1 | 2
+type Fill = { parts: Partial<Record<Category, Item>>; cost: number; notes: string[]; level: Level }
+/** gpu: null when the CPU's own graphics are used, as no card fits the budget. */
+type Pair = { cpu: Item; gpu: Item | null; fill: Fill; total: number; score: number }
 
 export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>, bench: Bench, manifest: Manifest, now: number): BuilderOutput {
   const w = weights(input.use, input.resolution)
@@ -196,8 +202,10 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
     return s.type === 'SSD' && (num(s.capacity) ?? 0) >= storageTb * 1000 * 0.95 && (budget < 50_000 || s.nvme === true)
   }) ?? null
   // Only ATX supplies: they fit every tower case, while TFX and SFX need a case made for them (T-174 ruling).
-  const psuOk = (i: Item) => i.row.product.specs.formFactor === 'ATX' && (budget < 50_000 ? BRONZE : GOLD).test(String(i.row.product.specs.efficiency))
-  const sizeOk = (i: Item) => input.caseSize === 'any' || SIZES[input.caseSize].includes(String(i.row.product.specs.size))
+  // 80+ Gold above €500; at €500 and under, Bronze will do (owner, 05 Dec).
+  const psuOk = (i: Item) => i.row.product.specs.formFactor === 'ATX' && (budget <= 50_000 ? BRONZE : GOLD).test(String(i.row.product.specs.efficiency))
+  const sizeOk = (i: Item, level: Level) => input.caseSize === 'any' ? level < 2 || ['Mid Tower', 'Full Tower'].includes(String(i.row.product.specs.size))
+    : SIZES[input.caseSize].includes(String(i.row.product.specs.size))
 
   const coolersFor = (cpu: Item): (Item | null)[] => {
     const s = cpu.row.product.specs
@@ -213,13 +221,13 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
     }).slice(0, 20)
   }
   /** The cheapest case and cooler that fit each other, the board and the card. */
-  const caseAndCooler = (cpu: Item, boardSize: string, gpuLength: number): { box: Item | null; cooler: Item | null; note: string | null } | null => {
+  const caseAndCooler = (cpu: Item, boardSize: string, gpuLength: number, level: Level): { box: Item | null; cooler: Item | null; note: string | null } | null => {
     const coolers = coolersFor(cpu)
     if (!coolers.length) return null
     if (skip.has('case')) return { box: null, cooler: coolers[0]!, note: null }
     const cases = pools.case.filter((i) => {
       const c = i.row.product.specs
-      return sizeOk(i) && !!str(c.boards)?.split(' / ').includes(boardSize) && (num(c.gpuLength) ?? 0) >= gpuLength
+      return sizeOk(i, level) && !!str(c.boards)?.split(' / ').includes(boardSize) && (num(c.gpuLength) ?? 0) >= gpuLength
     }).slice(0, 20)
     let best: { box: Item; cooler: Item | null; note: string | null; cost: number } | null = null
     for (const box of cases) {
@@ -241,22 +249,23 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
   }
 
   const fills = new Map<string, Fill | null>()
-  const fill = (cpu: Item, gpu: Item): Fill | null => {
-    const gpuLength = gpuFact(bench, gpu.row.product, 'length')!
-    const need = psuNeeded(num(cpu.row.product.specs.tdp)!, gpuFact(bench, gpu.row.product, 'tdp')!)
-    const key = `${cpu.row.id}|${gpu.row.id}`
+  const fill = (cpu: Item, gpu: Item | null, level: Level = 0): Fill | null => {
+    const gpuLength = gpu ? gpuFact(bench, gpu.row.product, 'length')! : 0
+    const need = psuNeeded(num(cpu.row.product.specs.tdp)!, gpu ? gpuFact(bench, gpu.row.product, 'tdp')! : 0)
+    const key = `${cpu.row.id}|${gpu?.row.id}|${level}`
     if (fills.has(key)) return fills.get(key)!
     const socket = str(cpu.row.product.specs.socket)!
     // The cheapest board of each memory type and size is enough: the rest only depends on those.
     const boards = new Map<string, Item>()
     for (const b of pools.motherboard) {
       const s = b.row.product.specs
-      if (s.socket !== socket || !str(s.memoryType) || !str(s.formFactor) || (!b.owned && !boardFits(cpuTier(cpu.row.product.name), s))) continue
+      if (s.socket !== socket || !str(s.memoryType) || !str(s.formFactor)) continue
+      if (!b.owned && (!boardFits(cpuTier(cpu.row.product.name), s) || (level >= 1 && !boardFits('upper', s)) || (level >= 2 && s.formFactor !== 'ATX'))) continue
       const k = `${s.memoryType}|${s.formFactor}`
       if (!boards.has(k)) boards.set(k, b)
     }
     const psu = skip.has('psu') ? null : pools.psu.find((i) => psuOk(i) && (num(i.row.product.specs.wattage) ?? 0) >= need
-      && checkBuild({ gpu: [gpu.row.product], psu: [i.row.product] }, bench).every((c) => c.status !== 'fail'))
+      && checkBuild({ gpu: gpu ? [gpu.row.product] : [], psu: [i.row.product] }, bench).every((c) => c.status !== 'fail'))
     if (!skip.has('psu') && !psu) return remember(null)
     if (!skip.has('storage') && !storage) return remember(null)
     let best: Fill | null = null
@@ -264,7 +273,7 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
       const s = board.row.product.specs
       const kit = skip.has('ram') ? null : ram(String(s.memoryType), socket)
       if (!skip.has('ram') && !kit) continue
-      const cc = caseAndCooler(cpu, String(s.formFactor), gpuLength)
+      const cc = caseAndCooler(cpu, String(s.formFactor), gpuLength, level)
       if (!cc) continue
       const parts: Fill['parts'] = { motherboard: board }
       if (kit) parts.ram = kit
@@ -273,7 +282,7 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
       if (cc.box) parts.case = cc.box
       if (psu) parts.psu = psu
       const cost = Object.values(parts).reduce((sum, i) => sum + i!.each, 0)
-      if (!best || cost < best.cost) best = { parts, cost, notes: cc.note ? [cc.note] : [] }
+      if (!best || cost < best.cost) best = { parts, cost, notes: cc.note ? [cc.note] : [], level }
     }
     return remember(best)
     function remember(f: Fill | null) {
@@ -293,28 +302,50 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
       if (total <= budget) pairs.push({ cpu, gpu, fill: f, total, score: cpuPart(cpu) + gpuPart(gpu) })
     }
   }
+  // No card fits: a CPU with its own graphics, ranked by the CPU alone (owner, 05 Dec), unless a card was asked for.
+  if (!pairs.length && !input.owned.gpu && !input.keep.gpu && input.gpuBrand === 'any') {
+    // Specs say "None" for a CPU without graphics (derive/specs.ts).
+    for (const cpu of frontier(cpus0.filter((i) => (str(i.row.product.specs.igpu) ?? 'None') !== 'None'), cpuPart)) {
+      const f = fill(cpu, null)
+      if (!f) continue
+      const total = cpu.each + f.cost
+      if (cheapest === null || total < cheapest) cheapest = total
+      if (total <= budget) pairs.push({ cpu, gpu: null, fill: f, total, score: cpuPart(cpu) })
+    }
+  }
   if (!pairs.length) {
     return fail(cheapest === null ? 'No compatible build could be put together from the parts in stock'
       : `No compatible build fits ${euro(budget)}; the cheapest found costs ${euro(cheapest)}`)
   }
   pairs.sort((a, b) => b.score - a.score || a.total - b.total)
-  const [best, ...rest] = pairs.map((p) => result(p))
+  const [best, ...rest] = pairs.slice(0, 3).map((p) => result(better(p)))
   return { best: best!, alternatives: rest.slice(0, 2), problem: null }
+
+  /** The same CPU and card with the best board and case the money left buys. */
+  function better(p: Pair): Pair {
+    for (const level of [2, 1] as const) {
+      const f = fill(p.cpu, p.gpu, level)
+      if (f && p.total - p.fill.cost + f.cost <= budget) return { ...p, fill: f, total: p.total - p.fill.cost + f.cost }
+    }
+    return p
+  }
 
   function fail(problem: string): BuilderOutput {
     return { best: null, alternatives: [], problem }
   }
 
   function result(p: Pair): BuildResult {
-    const items: [Category, Item][] = [['cpu', p.cpu], ['gpu', p.gpu], ...(Object.entries(p.fill.parts) as [Category, Item][])]
+    const items: [Category, Item][] = [['cpu', p.cpu], ...(p.gpu ? [['gpu', p.gpu] as [Category, Item]] : []), ...(Object.entries(p.fill.parts) as [Category, Item][])]
     const parts: Parts = Object.fromEntries(items.map(([c, i]) => [c, [i.row.product]]))
     const notes = [...p.fill.notes]
     const useScore = (s: ChipScore | null) => (input.use === 'work' ? s?.work : s?.gaming) ?? null
+    if (!p.gpu) notes.push(`No graphics card fits ${euro(budget)}, so the CPU's own graphics (${p.cpu.row.product.specs.igpu}) are used: fine for older and lighter games, not for new ones at high settings.`)
     for (const [c, i] of [['cpu', p.cpu], ['gpu', p.gpu]] as const) {
-      if (!chip(i)) notes.push(`Your ${SLOT_WORDS[c]} has no score on record, so the build is ranked by the ${c === 'gpu' ? 'CPU' : 'graphics card'} alone.`)
+      if (i && !chip(i)) notes.push(`Your ${SLOT_WORDS[c]} has no score on record, so the build is ranked by the ${c === 'gpu' ? 'CPU' : 'graphics card'} alone.`)
     }
     if (!p.fill.parts.cooler && !skip.has('cooler')) notes.push('CPU cooler: the CPU comes with one.')
     const left = budget - p.total
+    if (p.fill.level) notes.push(`The money left after the CPU and graphics bought ${p.fill.level === 2 ? 'an ATX board in a mid or full tower case' : 'a better board'} rather than the cheapest that fits.`)
     if (left >= 100) notes.push(`${euro(left)} left; nothing improves the score for that.`)
     const reason = (c: Category, i: Item): string => {
       if (i.owned) return 'You have this: counted at €0.'
@@ -327,7 +358,7 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
           text = `Gaming ${sc?.gaming ?? 'no score'}, work ${sc?.work ?? 'no score'}.`
           const mine = useScore(sc)
           const faster = mine === null ? undefined : cpus0.filter((x) => (useScore(chip(x)) ?? 0) > mine && x.each > i.each).sort((a, b) => a.each - b.each)[0]
-          if (faster && mine) {
+          if (faster && mine && p.gpu) {
             const pct = Math.round(((useScore(chip(faster))! / mine) - 1) * 100)
             text += ` The ${faster.row.product.name} is ${pct}% faster${input.use === 'work' ? '' : ' in games'} but costs ${euro(faster.each - i.each)} more; that money buys more as graphics card.`
           }
@@ -344,7 +375,7 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
         }
         case 'motherboard': {
           const tier = cpuTier(p.cpu.row.product.name)
-          const extra = tier === 'top' ? `, a ${s.chipset} chipset, Wi-Fi and ${s.m2} M.2 slots, as a top CPU needs,` : tier === 'upper' ? `, a ${s.chipset} chipset and ${s.m2} M.2 slots` : ''
+          const extra = tier === 'top' ? `, a ${s.chipset} chipset, Wi-Fi and ${s.m2} M.2 slots, as a top CPU needs,` : tier === 'upper' || p.fill.level ? `, a ${s.chipset} chipset and ${s.m2} M.2 slots` : ''
           text = `Cheapest ${s.socket} board with ${s.memoryType}${extra}${box ? ` that fits a ${String(box.size ?? 'the').toLowerCase()} case` : ''}.`
           break
         }
@@ -359,11 +390,11 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
           break
         case 'case':
           const size = String(p.fill.parts.motherboard?.row.product.specs.formFactor)
-          text = `Takes ${/^[AEIOU]/.test(size) ? 'an' : 'a'} ${size} board and a ${gpuFact(bench, p.gpu.row.product, 'length')} mm card.`
+          text = `Takes ${/^[AEIOU]/.test(size) ? 'an' : 'a'} ${size} board${p.gpu ? ` and a ${gpuFact(bench, p.gpu.row.product, 'length')} mm card` : ''}.`
           break
         case 'psu': {
-          const draw = num(p.cpu.row.product.specs.tdp)! + gpuFact(bench, p.gpu.row.product, 'tdp')! + 100
-          text = `Estimated draw ${draw} W; ${s.wattage} W leaves headroom and has the card's plugs.`
+          const draw = num(p.cpu.row.product.specs.tdp)! + (p.gpu ? gpuFact(bench, p.gpu.row.product, 'tdp')! : 0) + 100
+          text = `Estimated draw ${draw} W; ${s.wattage} W leaves headroom${p.gpu ? " and has the card's plugs" : ''}.`
           break
         }
       }

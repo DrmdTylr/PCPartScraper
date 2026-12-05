@@ -7,6 +7,8 @@ workers_dev = true
 
 [vars]
 SITE_URL = "https://drmdtylr.github.io/PCPartScraper/"
+# The owner account: it features builds and holds the template builds (T-186).
+OWNER = "drmdtylr"
 # The Discord server whose #get-alerts the cron answers (T-159); the bot token is the secret DISCORD_BOT_TOKEN.
 DISCORD_GUILD_ID = "1577615920514211921"
 

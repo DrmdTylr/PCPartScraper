@@ -76,6 +76,11 @@ const input = (budget: number, o: Partial<BuilderInput> = {}): BuilderInput => (
 })
 const run = (budget: number, o: Partial<BuilderInput> = {}, rows = rowsBy()) => runBuilder(input(budget, o), rows, bench, manifest, NOW)
 const pick = (r: ReturnType<typeof run>, c: Category) => r.best?.picks.find((x) => x.category === c)
+/** The smallest budget, in euro steps of 5, that gives a build at all. */
+const leastFor = (o: Partial<BuilderInput>) => {
+  for (let b = 500; b <= 5000; b += 5) if (run(b, o).best) return b
+  throw new Error('no budget gives a build')
+}
 
 test('weights follow use and resolution', () => {
   assert.deepEqual(weights('gaming', '4k'), { cpuGaming: 0.15, gpuGaming: 0.85, cpuWork: 0, gpuWork: 0 })
@@ -182,15 +187,15 @@ test('reasons name the next step up and its cost', () => {
   assert.match(pick(r, 'gpu')!.reason, /^Gaming 100\. Fastest card that fits the budget\. Next up, Zotac RTX 4080 \(\+40%\), would put you €\d+ over\.$/)
   assert.match(pick(r, 'case')!.reason, /^Takes an ATX board and a \d+ mm card\.$/)
   assert.match(pick(r, 'psu')!.reason, /^Estimated draw \d+ W; \d+ W leaves headroom/)
-  assert.match(pick(r, 'motherboard')!.reason, /^Cheapest (AM5|LGA 1700) board with DDR5 that fits a mid tower case.$/)
+  assert.match(pick(r, 'motherboard')!.reason, /^Cheapest (AM5|LGA 1700) board with DDR5(, a \w+ chipset and \d M\.2 slots)? that fits a mid tower case\.$/)
 })
 
 test('top CPUs get an enthusiast chipset with Wi-Fi and 3+ M.2; others the cheapest board that fits (T-181)', () => {
   const top = run(2000, { keep: { cpu: 'c2' } })
   assert.equal(pick(top, 'motherboard')?.row.id, 'b5', 'not the cheaper X870 without Wi-Fi, nor a B650')
   assert.match(pick(top, 'motherboard')!.reason, /X870E chipset, Wi-Fi and 4 M.2 slots, as a top CPU needs/)
-  assert.equal(pick(run(2000, { keep: { cpu: 'c1' } }), 'motherboard')?.row.id, 'b6', 'a Ryzen 5 takes the cheapest board')
-  const upper = run(2000, { keep: { cpu: 'c5' } })
+  assert.equal(pick(run(leastFor({ keep: { cpu: 'c1' } }), { keep: { cpu: 'c1' } }), 'motherboard')?.row.id, 'b6', 'a Ryzen 5 takes the cheapest board')
+  const upper = run(leastFor({ keep: { cpu: 'c5' } }), { keep: { cpu: 'c5' } })
   assert.equal(pick(upper, 'motherboard')?.row.id, 'b2', 'a Ryzen 7 skips the A620 board')
   assert.match(pick(upper, 'motherboard')!.reason, /B650 chipset and 2 M.2 slots/)
 })
@@ -205,4 +210,36 @@ test('coolers have 1.2x the CPU peak power and 25 W to spare; an included one on
   const r5600 = run(800, { keep: { cpu: 'c4' } })
   assert.equal(pick(r5600, 'cooler'), undefined, 'a 65 W peak keeps the included cooler')
   assert.ok(r5600.best!.notes.some((n) => /comes with one/.test(n)))
+})
+
+test('money left after the CPU and card buys a better board, then an ATX board in a mid tower (owner, 05 Dec)', () => {
+  const least = leastFor({ keep: { cpu: 'c1', gpu: 'g1' } })
+  const r = run(least + 200, { keep: { cpu: 'c1', gpu: 'g1' } })
+  assert.equal(pick(r, 'motherboard')?.row.id, 'b1', 'the ATX B650, not the A620')
+  assert.equal(pick(r, 'case')?.row.product.specs.size, 'Mid Tower')
+  assert.ok(r.best!.notes.some((n) => /money left .* bought an ATX board in a mid or full tower case/.test(n)))
+  assert.ok(r.best!.total <= (least + 200) * 100)
+  // Just enough for the CPU and card: the cheapest that fits, as before.
+  const tight = run(least, { keep: { cpu: 'c1', gpu: 'g1' } })
+  assert.equal(pick(tight, 'motherboard')?.row.id, 'b6')
+  assert.ok(!tight.best!.notes.some((n) => /money left/.test(n)))
+})
+
+test('no card fits: a CPU with its own graphics, said in the notes; not when a card maker was asked for (owner, 05 Dec)', () => {
+  const apu: IndexProduct = { ...all.find((x) => x.id === 'c4')!, id: 'c9', name: 'AMD Ryzen 5 5600G', specs: { socket: 'AM4', tdp: 65, ppt: 88, cooler: true, igpu: 'AMD Radeon Vega 7' } }
+  apu.offers = apu.offers.map((o) => ({ ...o, sku: 'c9', price: 6000 }))
+  const scores: Bench = { ...bench, cpu: [...bench.cpu, chip('ryzen 5 5600g', 55, 30), chip('core i3 13100f', 58, 30)] }
+  // A cheaper CPU without graphics is passed over.
+  const none: IndexProduct = { ...apu, id: 'c8', name: 'Intel Core i3-13100F', specs: { socket: 'LGA 1700', tdp: 58, ppt: 89, cooler: true, igpu: 'None' } }
+  none.offers = apu.offers.map((o) => ({ ...o, sku: 'c8', price: 4000 }))
+  const rows = rowsBy([...all, apu, none])
+  const r = runBuilder(input(350), rows, scores, manifest, NOW)
+  assert.equal(pick(r, 'cpu')?.row.id, 'c9')
+  assert.equal(pick(r, 'gpu'), undefined)
+  assert.ok(r.best!.notes.some((n) => /CPU's own graphics \(AMD Radeon Vega 7\)/.test(n)))
+  assert.ok(r.best!.total <= 35000)
+  for (const c of r.best!.checks) assert.notEqual(c.status, 'fail', c.why)
+  assert.equal(runBuilder(input(350, { gpuBrand: 'NVIDIA' }), rows, scores, manifest, NOW).best, null)
+  // With money for a card, a card.
+  assert.ok(pick(runBuilder(input(1000), rows, scores, manifest, NOW), 'gpu'))
 })
