@@ -6,11 +6,14 @@ import { specRows, toPage, withSpecs } from './page.ts'
 type Setup = {
   id: string; name: string; country: Shop['country']; host: string; currency: Currency; vat: number
   nodes: Partial<Record<Category, string[]>>; headers?: Record<string, string>
+  // A search held to one node, for a category whose browse page does not show its parts (docs/terms-review.md).
+  searches?: Partial<Record<Category, string>>
 }
 const SYMBOL: Record<Currency, RegExp> = { GBP: /£/, EUR: /€/ }
 
 function amazon(s: Setup): Shop {
-  const start = Object.fromEntries(Object.entries(s.nodes).map(([c, ids]) => [c, ids.map((n) => `https://${s.host}/b?node=${n}`)]))
+  const start: Partial<Record<Category, string[]>> = Object.fromEntries(Object.entries(s.nodes).map(([c, ids]) => [c, ids.map((n) => `https://${s.host}/b?node=${n}`)]))
+  for (const [c, path] of Object.entries(s.searches ?? {})) start[c as Category] = [`https://${s.host}${path}`]
   return {
     maxPages: 8,
     id: s.id, name: s.name, country: s.country, host: s.host, imageHosts: ['m.media-amazon.com'], currency: s.currency, vat: s.vat, start,
@@ -59,8 +62,9 @@ function amazon(s: Setup): Shop {
 export const amazonUk = amazon({
   id: 'amazon-uk', name: 'Amazon.co.uk', country: 'GB', host: 'www.amazon.co.uk', currency: 'GBP', vat: 0.2,
   nodes: { cpu: ['430515031'], motherboard: ['430512031'], ram: ['430511031'], storage: ['430505031', '430502031'], gpu: ['430500031'], psu: ['430514031'],
-    // Its Fans & Cooling node (430499031) shows household fans, and its CPU cooler node is not known yet (T-150).
     case: ['430498031'] },
+  // CPU coolers sit straight in Fans & Cooling (430499031), with no node of their own, and its browse page leads with room fans (T-163).
+  searches: { cooler: '/s?k=cpu+cooler&rh=n%3A430499031' },
 })
 
 export const amazonDe = amazon({

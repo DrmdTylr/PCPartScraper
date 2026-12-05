@@ -80,3 +80,8 @@ test('a product page gives its barcode and part number', () => {
   assert.deepEqual(amazonDe.parseProduct!(html), { ean: '04711377084284', mpn: '306-7ZP8B11-CE0' })
   assert.deepEqual(amazonUk.parseProduct!('<table><tr><th>Brand</th><td>MSI</td></tr></table>'), {})
 })
+
+test('Amazon.co.uk reads CPU coolers from a search held to Fans & Cooling, whose browse page leads with room fans', () => {
+  assert.deepEqual(amazonUk.start.cooler, ['https://www.amazon.co.uk/s?k=cpu+cooler&rh=n%3A430499031'])
+  assert.deepEqual(amazonDe.start.cooler, ['https://www.amazon.de/b?node=430204031', 'https://www.amazon.de/b?node=430205031'])
+})
