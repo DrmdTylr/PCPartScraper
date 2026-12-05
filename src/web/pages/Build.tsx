@@ -8,6 +8,8 @@ import { setChoosing } from '../components/BuildButton.tsx'
 import { Title } from '../components/Title.tsx'
 import { buildHistory, linesOf, partHistory, SLOTS, slotPhrase, totalOf, type Line } from '../builds.ts'
 import { euroToCents, useAccount, type Account, type Build as BuildData } from '../data/account.ts'
+import { Checks } from '../components/Checks.tsx'
+import { checkBuild, type Parts } from '../compat.ts'
 import { useAsync } from '../data/useAsync.ts'
 import { useNow } from '../hooks.ts'
 import { buildLink, categoryLink, partLink } from '../route.ts'
@@ -44,6 +46,13 @@ function BuildView({ data, reload, build, account }: Pick<PageProps, 'data' | 'r
   }, [value, lines.map((l) => `${l.item.partId}|${l.item.shop}|${l.item.quantity}|${!!l.row}`).join()], reload, manifest.buildId)
   const days = useMemo(() => (histories.value ? buildHistory(histories.value, now) : []), [histories.value, now])
 
+  // Whether the parts fit together (T-177): warnings only, the build is never blocked.
+  const bench = useAsync(() => data.bench(), [data], reload, manifest.buildId)
+  const checks = useMemo(() => {
+    const parts: Parts = {}
+    for (const l of lines) if (l.row) (parts[l.item.category as Category] ??= []).push(l.row.product)
+    return checkBuild(parts, bench.value ?? null)
+  }, [lines, bench.value])
   const below = build.target !== null && build.items.length > 0 && missing === 0 && total <= build.target
   return (
     <div className="stack build-page">
@@ -86,6 +95,12 @@ function BuildView({ data, reload, build, account }: Pick<PageProps, 'data' | 'r
             </tfoot>
           </table>
         </div>
+      )}
+      {value && build.items.length > 0 && (
+        <section className="stack" aria-labelledby="build-checks">
+          <h2 id="build-checks">Compatibility</h2>
+          {checks.length ? <Checks checks={checks} shops={names} /> : <p className="muted">Add a CPU and a motherboard to check they fit.</p>}
+        </section>
       )}
       {value && build.items.length > 0 && (
         <section className="stack" aria-labelledby="build-history">
