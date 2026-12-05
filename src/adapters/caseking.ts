@@ -14,7 +14,6 @@ export const caseking: Shop = {
   currency: 'EUR',
   vat: 0.19,
   capture: true,
-  held: true,
   start: {
     cpu: at('cpus-processors'),
     motherboard: at('mainboards'),

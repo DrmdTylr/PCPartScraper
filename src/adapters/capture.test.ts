@@ -107,4 +107,5 @@ test('extension shops are not scraped, and stay off the site while held for the 
   assert.deepEqual(capture, ['caseking', 'currys-ie', 'currys-uk'])
   assert.ok(capture.every((id) => !scraped.some((s) => s.id === id)))
   assert.ok(shops.filter((s) => s.held).every((s) => !onSite.includes(s)))
+  assert.deepEqual(onSite.filter((s) => s.capture).map((s) => s.id).sort(), capture)
 })

@@ -26,7 +26,6 @@ function currys(o: Pick<Shop, 'id' | 'name' | 'country' | 'host' | 'currency' | 
     ...o,
     imageHosts: ['media.currys.biz'],
     capture: true,
-    held: true,
     start: {
       cpu: at('processors'),
       motherboard: at('motherboards'),
