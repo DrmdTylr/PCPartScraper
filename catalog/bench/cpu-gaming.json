@@ -1,1 +1,370 @@
-[]
+[
+ {
+  "name": "AMD Ryzen 7 9850X3D",
+  "score": 102.3,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 217.3 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 7 9800X3D",
+  "score": 100,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 212.5 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 9 9950X3D2",
+  "score": 99.4,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 211.3 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 9 9950X3D",
+  "score": 98.6,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 209.6 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 9 9900X3D",
+  "score": 90.4,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 192 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 7 7800X3D",
+  "score": 87.8,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 186.6 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 9 7950X3D",
+  "score": 86.8,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 184.5 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i9-14900K",
+  "score": 80.8,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 171.6 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core Ultra 7 270K Plus",
+  "score": 80.4,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 170.8 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 9 9950X",
+  "score": 79.7,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 169.3 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i9-13900K",
+  "score": 79.4,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 168.8 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i7-14700K",
+  "score": 79,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 167.9 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i7-13700K",
+  "score": 78.4,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 166.6 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core Ultra 9 285K",
+  "score": 74.3,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 157.9 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 5 7600X3D",
+  "score": 83.1,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Core Ultra 5 250K Plus review, 17-game 1080p FPS geomean chart: 168.8 FPS; scaled so the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 7 9700X",
+  "score": 77.9,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Core Ultra 5 250K Plus review, 17-game 1080p FPS geomean chart: 158.3 FPS; scaled so the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 9 9900X",
+  "score": 76.2,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Core Ultra 5 250K Plus review, 17-game 1080p FPS geomean chart: 154.8 FPS; scaled so the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core Ultra 5 250K Plus",
+  "score": 75.6,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Core Ultra 5 250K Plus review, 17-game 1080p FPS geomean chart: 153.5 FPS; scaled so the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i5-14600K",
+  "score": 75,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Core Ultra 5 250K Plus review, 17-game 1080p FPS geomean chart: 152.4 FPS; scaled so the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 5 9600X",
+  "score": 74.9,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Core Ultra 5 250K Plus review, 17-game 1080p FPS geomean chart: 152.1 FPS; scaled so the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i5-13600K",
+  "score": 73.1,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Core Ultra 5 250K Plus review, 17-game 1080p FPS geomean chart: 148.4 FPS; scaled so the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 7 7700X",
+  "score": 72.8,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Core Ultra 5 250K Plus review, 17-game 1080p FPS geomean chart: 147.8 FPS; scaled so the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core Ultra 7 265K",
+  "score": 72.5,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Core Ultra 5 250K Plus review, 17-game 1080p FPS geomean chart: 147.2 FPS; scaled so the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 5 7600X",
+  "score": 69.4,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Core Ultra 5 250K Plus review, 17-game 1080p FPS geomean chart: 141 FPS; scaled so the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core Ultra 5 245K",
+  "score": 69.2,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Core Ultra 5 250K Plus review, 17-game 1080p FPS geomean chart: 140.6 FPS; scaled so the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 7 5800X3D",
+  "score": 78.6,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-9600x-cpu-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 5 9600X review, 1080p FPS geomean chart (RTX 4090): 181 FPS; brought onto the 250K Plus review's chart by the Ryzen 7 7800X3D, in both (×0.882), then the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 7 7700",
+  "score": 68,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-9600x-cpu-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 5 9600X review, 1080p FPS geomean chart (RTX 4090): 147 FPS; brought onto the 250K Plus review's chart by the median ratio of 6 non-X3D CPUs in both (×0.940), then the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 9 7900X",
+  "score": 71.3,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-9600x-cpu-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 5 9600X review, 1080p FPS geomean chart (RTX 4090): 154 FPS; brought onto the 250K Plus review's chart by the median ratio of 6 non-X3D CPUs in both (×0.940), then the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i5-14400",
+  "score": 58.8,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-9600x-cpu-review/2",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware Ryzen 5 9600X review, 1080p FPS geomean chart (RTX 4090): 127 FPS; brought onto the 250K Plus review's chart by the median ratio of 6 non-X3D CPUs in both (×0.940), then the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 9 7950X",
+  "score": 73.2,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware CPU hierarchy, 1080p gaming score table (Ryzen 7 9850X3D = 100%): 71%; scaled so the Ryzen 7 9800X3D (97%) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i7-12700K",
+  "score": 67.8,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware CPU hierarchy, 1080p gaming score table (Ryzen 7 9850X3D = 100%): 65.8%; scaled so the Ryzen 7 9800X3D (97%) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core Ultra 5 225",
+  "score": 64.4,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware CPU hierarchy, 1080p gaming score table (Ryzen 7 9850X3D = 100%): 62.5%; scaled so the Ryzen 7 9800X3D (97%) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i5-12600K",
+  "score": 62.7,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html",
+  "date": "2026-12-05",
+  "note": "Tom's Hardware CPU hierarchy, 1080p gaming score table (Ryzen 7 9850X3D = 100%): 60.8%; scaled so the Ryzen 7 9800X3D (97%) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i9-14900KF",
+  "score": 80.8,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "The Intel Core i9-14900K without built-in graphics: same cores and clocks, so its score. Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 171.6 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i9-13900KF",
+  "score": 79.4,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "The Intel Core i9-13900K without built-in graphics: same cores and clocks, so its score. Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 168.8 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i7-14700KF",
+  "score": 79,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "The Intel Core i7-14700K without built-in graphics: same cores and clocks, so its score. Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 167.9 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i7-13700KF",
+  "score": 78.4,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
+  "date": "2026-12-05",
+  "note": "The Intel Core i7-13700K without built-in graphics: same cores and clocks, so its score. Tom's Hardware Ryzen 9 9950X3D2 review, 17-game 1080p FPS geomean chart: 166.6 FPS; scaled so the Ryzen 7 9800X3D (212.5 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i7-12700KF",
+  "score": 67.8,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html",
+  "date": "2026-12-05",
+  "note": "The Intel Core i7-12700K without built-in graphics: same cores and clocks, so its score. Tom's Hardware CPU hierarchy, 1080p gaming score table (Ryzen 7 9850X3D = 100%): 65.8%; scaled so the Ryzen 7 9800X3D (97%) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i5-14600KF",
+  "score": 75,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
+  "date": "2026-12-05",
+  "note": "The Intel Core i5-14600K without built-in graphics: same cores and clocks, so its score. Tom's Hardware Core Ultra 5 250K Plus review, 17-game 1080p FPS geomean chart: 152.4 FPS; scaled so the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i5-13600KF",
+  "score": 73.1,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
+  "date": "2026-12-05",
+  "note": "The Intel Core i5-13600K without built-in graphics: same cores and clocks, so its score. Tom's Hardware Core Ultra 5 250K Plus review, 17-game 1080p FPS geomean chart: 148.4 FPS; scaled so the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i5-12600KF",
+  "score": 62.7,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html",
+  "date": "2026-12-05",
+  "note": "The Intel Core i5-12600K without built-in graphics: same cores and clocks, so its score. Tom's Hardware CPU hierarchy, 1080p gaming score table (Ryzen 7 9850X3D = 100%): 60.8%; scaled so the Ryzen 7 9800X3D (97%) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core Ultra 7 265KF",
+  "score": 72.5,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
+  "date": "2026-12-05",
+  "note": "The Intel Core Ultra 7 265K without built-in graphics: same cores and clocks, so its score. Tom's Hardware Core Ultra 5 250K Plus review, 17-game 1080p FPS geomean chart: 147.2 FPS; scaled so the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core Ultra 5 250KF Plus",
+  "score": 75.6,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
+  "date": "2026-12-05",
+  "note": "The Intel Core Ultra 5 250K Plus without built-in graphics: same cores and clocks, so its score. Tom's Hardware Core Ultra 5 250K Plus review, 17-game 1080p FPS geomean chart: 153.5 FPS; scaled so the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core Ultra 5 245KF",
+  "score": 69.2,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
+  "date": "2026-12-05",
+  "note": "The Intel Core Ultra 5 245K without built-in graphics: same cores and clocks, so its score. Tom's Hardware Core Ultra 5 250K Plus review, 17-game 1080p FPS geomean chart: 140.6 FPS; scaled so the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core Ultra 5 225F",
+  "score": 64.4,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html",
+  "date": "2026-12-05",
+  "note": "The Intel Core Ultra 5 225 without built-in graphics: same cores and clocks, so its score. Tom's Hardware CPU hierarchy, 1080p gaming score table (Ryzen 7 9850X3D = 100%): 62.5%; scaled so the Ryzen 7 9800X3D (97%) = 100. Read 05 Dec 2026."
+ },
+ {
+  "name": "Intel Core i5-14400F",
+  "score": 58.8,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-9600x-cpu-review/2",
+  "date": "2026-12-05",
+  "note": "The Intel Core i5-14400 without built-in graphics: same cores and clocks, so its score. Tom's Hardware Ryzen 5 9600X review, 1080p FPS geomean chart (RTX 4090): 127 FPS; brought onto the 250K Plus review's chart by the median ratio of 6 non-X3D CPUs in both (×0.940), then the Ryzen 7 9800X3D (203.1 FPS) = 100. Read 05 Dec 2026."
+ }
+]
