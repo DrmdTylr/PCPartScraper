@@ -23,6 +23,7 @@ p('cpu', 'c1', 'AMD Ryzen 5 7600', 180, { socket: 'AM5', tdp: 65, cooler: true }
 p('cpu', 'c2', 'AMD Ryzen 7 9800X3D', 450, { socket: 'AM5', tdp: 120, cooler: false })
 p('cpu', 'c3', 'Intel Core i5 14600K', 230, { socket: 'LGA 1700', tdp: 125, cooler: false })
 p('cpu', 'c4', 'AMD Ryzen 5 5600', 90, { socket: 'AM4', tdp: 65, cooler: true })
+p('cpu', 'c5', 'AMD Ryzen 7 7700', 300, { socket: 'AM5', tdp: 65, cooler: true })
 const card = (power: string, length: number, tdp: number, chipset: string, vram = 8) => ({ chipset, vram, length, tdp, power })
 p('gpu', 'g0', 'Intel Arc A380', 110, card('1 x 8-pin', 200, 75, 'Arc A380', 6))
 p('gpu', 'g1', 'MSI RTX 4060', 300, card('1 x 8-pin', 240, 115, 'GeForce RTX 4060'))
@@ -30,10 +31,13 @@ p('gpu', 'g1b', 'ASUS RTX 4060', 320, card('1 x 8-pin', 240, 115, 'GeForce RTX 4
 p('gpu', 'g2', 'Sapphire RX 7800 XT', 480, card('2 x 8-pin', 280, 263, 'Radeon RX 7800 XT', 16))
 p('gpu', 'g3', 'Zotac RTX 4080', 1000, card('1 x 12VHPWR', 330, 320, 'GeForce RTX 4080', 16))
 p('gpu', 'g9', 'Mystery GT 9999', 20, card('1 x 8-pin', 200, 50, 'GeForce GT 9999', 4))
-p('motherboard', 'b1', 'ASUS B650 ATX', 150, { socket: 'AM5', formFactor: 'ATX', memoryType: 'DDR5' })
-p('motherboard', 'b2', 'MSI B650M', 110, { socket: 'AM5', formFactor: 'Micro ATX', memoryType: 'DDR5' })
-p('motherboard', 'b3', 'MSI B760 ATX', 130, { socket: 'LGA 1700', formFactor: 'ATX', memoryType: 'DDR5' })
-p('motherboard', 'b4', 'ASRock B550M', 70, { socket: 'AM4', formFactor: 'Micro ATX', memoryType: 'DDR4' })
+p('motherboard', 'b1', 'ASUS B650 ATX', 150, { socket: 'AM5', formFactor: 'ATX', memoryType: 'DDR5', chipset: 'B650', m2: 3, wifi: true })
+p('motherboard', 'b2', 'MSI B650M', 110, { socket: 'AM5', formFactor: 'Micro ATX', memoryType: 'DDR5', chipset: 'B650', m2: 2 })
+p('motherboard', 'b3', 'MSI B760 ATX', 130, { socket: 'LGA 1700', formFactor: 'ATX', memoryType: 'DDR5', chipset: 'B760', m2: 2 })
+p('motherboard', 'b4', 'ASRock B550M', 70, { socket: 'AM4', formFactor: 'Micro ATX', memoryType: 'DDR4', chipset: 'B550', m2: 2 })
+p('motherboard', 'b5', 'ASUS ROG X870E Hero', 300, { socket: 'AM5', formFactor: 'ATX', memoryType: 'DDR5', chipset: 'X870E', m2: 4, wifi: true })
+p('motherboard', 'b6', 'ASRock A620M', 80, { socket: 'AM5', formFactor: 'Micro ATX', memoryType: 'DDR5', chipset: 'A620', m2: 1 })
+p('motherboard', 'b7', 'MSI X870 no WiFi', 200, { socket: 'AM5', formFactor: 'ATX', memoryType: 'DDR5', chipset: 'X870', m2: 4, wifi: null })
 const kit = (type: string, sticks: number, gb: number, speed: number) => ({ type, speed, capacity: sticks * gb, modules: `${sticks} x ${gb} GB` })
 p('ram', 'r1', 'Kingston DDR5 32', 100, kit('DDR5', 2, 16, 6000))
 p('ram', 'r2', 'Kingston DDR5 16', 60, kit('DDR5', 2, 8, 6000))
@@ -60,7 +64,7 @@ const chip = (key: string, gaming: number, work: number): ChipScore =>
   ({ key, name: key, gaming, work, gamingFrom: { name: 'R', url: 'https://r.test' }, workFrom: { name: 'B', url: 'https://b.test' } })
 const bench: Bench = {
   builtAt: '',
-  cpu: [chip('ryzen 5 7600', 80, 50), chip('ryzen 7 9800x3d', 100, 70), chip('core i5 14600k', 85, 75), chip('ryzen 5 5600', 60, 35)],
+  cpu: [chip('ryzen 5 7600', 80, 50), chip('ryzen 7 9800x3d', 100, 70), chip('core i5 14600k', 85, 75), chip('ryzen 5 5600', 60, 35), chip('ryzen 7 7700', 82, 62)],
   gpu: [chip('arc a380', 20, 10), chip('rtx 4060', 60, 30), chip('rx 7800 xt', 100, 35), chip('rtx 4080', 140, 80)],
   gpuFacts: {},
 }
@@ -178,4 +182,14 @@ test('reasons name the next step up and its cost', () => {
   assert.match(pick(r, 'case')!.reason, /^Takes an ATX board and a \d+ mm card\.$/)
   assert.match(pick(r, 'psu')!.reason, /^Estimated draw \d+ W; \d+ W leaves headroom/)
   assert.match(pick(r, 'motherboard')!.reason, /^Cheapest (AM5|LGA 1700) board with DDR5 that fits a mid tower case.$/)
+})
+
+test('top CPUs get an enthusiast chipset with Wi-Fi and 3+ M.2; others the cheapest board that fits (T-181)', () => {
+  const top = run(2000, { keep: { cpu: 'c2' } })
+  assert.equal(pick(top, 'motherboard')?.row.id, 'b5', 'not the cheaper X870 without Wi-Fi, nor a B650')
+  assert.match(pick(top, 'motherboard')!.reason, /X870E chipset, Wi-Fi and 4 M.2 slots, as a top CPU needs/)
+  assert.equal(pick(run(2000, { keep: { cpu: 'c1' } }), 'motherboard')?.row.id, 'b6', 'a Ryzen 5 takes the cheapest board')
+  const upper = run(2000, { keep: { cpu: 'c5' } })
+  assert.equal(pick(upper, 'motherboard')?.row.id, 'b2', 'a Ryzen 7 skips the A620 board')
+  assert.match(pick(upper, 'motherboard')!.reason, /B650 chipset and 2 M.2 slots/)
 })

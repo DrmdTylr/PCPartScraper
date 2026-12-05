@@ -59,6 +59,25 @@ const USED: Record<Category, string[]> = {
   case: ['boards', 'gpuLength', 'coolerHeight'], psu: ['wattage', 'efficiency', 'pcie8', 'pcie16'],
 }
 
+/**
+ * Boards by CPU tier (owner, 05 Dec, T-181): top CPUs get an enthusiast chipset with Wi-Fi and 3+ M.2 slots; upper
+ * CPUs no entry chipset and 2+ M.2 slots; the rest the cheapest board that fits.
+ */
+export type CpuTier = 'top' | 'upper' | 'other'
+export function cpuTier(name: string): CpuTier {
+  if (/\b(ryzen 9|core i9|ultra 9)\b|x3d\b/i.test(name)) return 'top'
+  if (/\b(ryzen 7|core i7|ultra 7)\b/i.test(name)) return 'upper'
+  return 'other'
+}
+const TOP_CHIPSETS = new Set(['X670', 'X670E', 'X870', 'X870E', 'X570', 'Z690', 'Z790', 'Z890'])
+const ENTRY_CHIPSETS = /^(A\d{3}A?|H610|H810|B840)$/
+function boardFits(tier: CpuTier, s: Row['product']['specs']): boolean {
+  if (tier === 'other') return true
+  const m2 = num(s.m2) ?? 0
+  if (tier === 'top') return TOP_CHIPSETS.has(String(s.chipset)) && s.wifi === true && m2 >= 3
+  return !!str(s.chipset) && !ENTRY_CHIPSETS.test(String(s.chipset)) && m2 >= 2
+}
+
 type Item = { row: Row; each: number; shop: string | null; owned: boolean }
 type Fill = { parts: Partial<Record<Category, Item>>; cost: number; notes: string[] }
 type Pair = { cpu: Item; gpu: Item; fill: Fill; total: number; score: number }
@@ -205,7 +224,7 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
     const boards = new Map<string, Item>()
     for (const b of pools.motherboard) {
       const s = b.row.product.specs
-      if (s.socket !== socket || !str(s.memoryType) || !str(s.formFactor)) continue
+      if (s.socket !== socket || !str(s.memoryType) || !str(s.formFactor) || (!b.owned && !boardFits(cpuTier(cpu.row.product.name), s))) continue
       const k = `${s.memoryType}|${s.formFactor}`
       if (!boards.has(k)) boards.set(k, b)
     }
@@ -296,9 +315,12 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
           if (next && mine && over > 0) text += ` Next up, ${next.row.product.name} (+${Math.round(((useScore(chip(next))! / mine) - 1) * 100)}%), would put you ${euro(over)} over.`
           break
         }
-        case 'motherboard':
-          text = `Cheapest ${s.socket} board with ${s.memoryType}${box ? ` that fits a ${String(box.size ?? 'the').toLowerCase()} case` : ''}.`
+        case 'motherboard': {
+          const tier = cpuTier(p.cpu.row.product.name)
+          const extra = tier === 'top' ? `, a ${s.chipset} chipset, Wi-Fi and ${s.m2} M.2 slots, as a top CPU needs,` : tier === 'upper' ? `, a ${s.chipset} chipset and ${s.m2} M.2 slots` : ''
+          text = `Cheapest ${s.socket} board with ${s.memoryType}${extra}${box ? ` that fits a ${String(box.size ?? 'the').toLowerCase()} case` : ''}.`
           break
+        }
         case 'ram':
           text = `${s.capacity} GB in two sticks, ${s.type} at ${s.speed} MT/s.`
           break
