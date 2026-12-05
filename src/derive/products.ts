@@ -8,6 +8,7 @@ import { isExcluded } from '../shared/money.ts'
 import type { Category, Listing } from '../shared/types.ts'
 import type { Offer, Point } from './prices.ts'
 import { assignFamilies, HEATSINK } from './families.ts'
+import { tellApart } from './tell-apart.ts'
 import { nameParts } from './naming.ts'
 import { readShopSpecs, splitBarcodes, titleExtras } from './shop-specs.ts'
 import { brandOf, flattenSpecs, inScope, titleSpecs, type Specs } from './specs.ts'
@@ -150,8 +151,20 @@ export function buildProducts(
   // Versions of a family with the same label are one part sold by several shops, when nothing they say disagrees.
   const sameVersion = new Map<string, Product[]>()
   for (const p of merged) if (p.family) sameVersion.set(`${p.family}|${p.version}`, [...(sameVersion.get(`${p.family}|${p.version}`) ?? []), p])
-  const joined = joinGroups(merged, sameVersion.values(), Infinity, true)
-  for (const p of joined) if (p.family && sameVersion.get(`${p.family}|${p.version}`)!.length > 1) name(p)
+  const firstJoin = joinGroups(merged, sameVersion.values(), Infinity, true)
+  // Versions still alike after that join differ in a fact the label left out, or are one part listed twice (T-090):
+  // the fact goes into their labels, and those nothing tells apart are joined though a shop lists both.
+  // Only families with two labels or more: one whose versions all read alike is no family (below), and its parts stay apart.
+  const labels = new Map<string, Set<string>>()
+  for (const p of firstJoin) if (p.family) labels.set(p.family, (labels.get(p.family) ?? new Set()).add(p.version!))
+  const versioned = (p: Product) => p.family && p.category !== 'psu' && labels.get(p.family)!.size > 1
+  const alike = new Map<string, Product[]>()
+  for (const p of firstJoin) if (versioned(p)) alike.set(`${p.family}|${p.version}`, [...(alike.get(`${p.family}|${p.version}`) ?? []), p])
+  for (const group of alike.values()) tellApart(group)
+  const still = new Map<string, Product[]>()
+  for (const p of firstJoin) if (versioned(p)) still.set(`${p.family}|${p.version}`, [...(still.get(`${p.family}|${p.version}`) ?? []), p])
+  const joined = joinGroups(firstJoin, still.values(), Infinity, true, true)
+  for (const p of joined) if (p.family && (sameVersion.get(`${p.family}|${p.version}`)?.length ?? 0) + (still.get(`${p.family}|${p.version}`)?.length ?? 0) > 1) name(p)
   // A family left with one version is no family. Outside supplies, nor is one whose versions all read alike: one drive
   // listed twice, both "Standard", is not two versions (the owner kept supply families as they were, T-072).
   const sizes = new Map<string, Set<string>>()
@@ -306,10 +319,11 @@ function otherLines(a: Product[], b: Product[]): boolean {
 }
 
 /**
- * Joins the products in each group that are the same part, under the rules above; groups larger than max are skipped.
+ * Joins the products in each group that are the same part, under the rules above (or all of them, when forced); groups
+ * larger than max are skipped.
  * Returns the products left, the kept one of each join having taken the others' offers and filled its gaps from them.
  */
-export function joinGroups(products: Product[], groups: Iterable<Product[]>, max = Infinity, sameVersion = false): Product[] {
+export function joinGroups(products: Product[], groups: Iterable<Product[]>, max = Infinity, sameVersion = false, force = false): Product[] {
   const parent = new Map<Product, Product>()
   const root = (p: Product): Product => {
     let r = p
@@ -331,6 +345,8 @@ export function joinGroups(products: Product[], groups: Iterable<Product[]>, max
     ]))].sort().join()
   const p0 = (ps: Product[]) => ps[0]!
   const agree = (a: Product[], b: Product[]) => {
+    // Forced: versions of one family that nothing tells apart are one part, though a shop lists both (T-090).
+    if (force) return true
     if (marks(a) !== marks(b)) return false
     if (p0(a).category === 'gpu' && otherLines(a, b)) return false
     if (a.filter((p) => !p.id.startsWith('x-')).length + b.filter((p) => !p.id.startsWith('x-')).length > 1) return false

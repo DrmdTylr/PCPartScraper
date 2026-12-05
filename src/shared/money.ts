@@ -10,6 +10,6 @@ export function parsePrice(text: string): number | null {
 }
 
 const EXCLUDED =
-  /\bbundle|\bb[ -](ware|grade)\b|refurb|delidded|generalüberholt|pre-?owned|ex-?display|rückläufer|\bwie neu\b|\bgrade [a-c]\b|\bsecond[ -]hand\b|recondition|renewed|\bused\b|gebraucht|\bopen[ -]box\b|aufr(ü|ue)st|so-?dimm|\blaptop\b|\bnotebook\b/i
+  /\bbundle|\bb[ -](ware|grade)\b|refurb|delidded|generalüberholt|pre-?owned|ex-?display|rückläufer|\bwie neu\b|\bgrade [a-c]\b|\bsecond[ -]hand\b|recondition|renewed|\bused\b|gebraucht|\bopen[ -]box\b|aufr(ü|ue)st|so-?dimm|\blaptop\b|\bnotebook\b|\b(?:graphics card|processor)\b.*\bwith\b.*\bmotherboard\b/i
 
 export const isExcluded = (title: string): boolean => EXCLUDED.test(title)
