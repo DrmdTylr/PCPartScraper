@@ -11,14 +11,11 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
-- [ ] T-012 Browser extension for the shops that refuse the scraper. Plan agreed 03 Dec: pages the owner opens plus a "Visit my list" button, Chrome/Edge MV3, a local ingest server that runs the adapters; first shops Caseking, Mindfactory, Currys.ie, Currys UK, Box, Newegg UK. Done when T-073, T-074 and T-076 are done (Newegg UK, Mindfactory and Box dropped: T-078, T-134).
 
 ## Open
 
 ##### Extension shops
 
-- [ ] T-074 Caseking through the extension: samples, adapter, tests, one visit pass; owner's OK before its first publish. Samples, adapter (`src/adapters/caseking.ts`) and tests done 04 Dec; the shop is held off the site. Visit of 04 Dec checked (T-132): 1,646 listings, all six categories complete, none invalid. Left: the owner's OK to take `held` off.
-- [ ] T-076 Currys.ie and Currys UK through the extension (as T-074). Adapter and tests done 04 Dec (`src/adapters/currys.ts`); category pages give the barcode. Currys.ie has no internal-SSD page, so its storage reads the SSD page (external SSDs are out of scope). Left: the owner's OK to take `held` off.
 
 ##### Names, specs and matching
 
@@ -49,6 +46,9 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-012 Browser extension for the shops that refuse the scraper: groundwork (T-073), Caseking (T-074) and Currys UK and Currys.ie (T-076) all done and on the site. (05 Dec)
+- [x] T-074 Caseking on the site: `held` taken off on the owner's OK, published. (05 Dec)
+- [x] T-076 Currys UK and Currys.ie on the site: paging fixed (T-135), storage SSDs only (T-196), `held` taken off on the owner's OK, published (11,023 products). (05 Dec)
 - [x] T-196 Currys storage is SSDs only: the internal-hard-drives page sends you to the internal-SSD page on currys.co.uk and to the home page on currys.ie, so it is dropped from both shops' storage start (owner's call: SSDs are enough). (05 Dec)
 - [x] T-188 Visit of 05 Dec after the paging fix: Currys UK 636 and Currys.ie 684 listings (588 together on 04 Dec), every category past its first page, Currys UK motherboards 140 of 140, none invalid. Storage still incomplete on both (T-196). (05 Dec)
 - [x] T-195 `npm run discord -- setup` run: #welcome and #how-alerts-work messages edited, and the #big-deals and part channels' topics now say the T-194 deal rule; webhooks unchanged (.env the same). (05 Dec)
