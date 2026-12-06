@@ -1,5 +1,7 @@
 // Rebuilds catalog/bench.json (T-171): TechPowerUp's free GPU API, the Blender Open Data snapshot (CC0) and the
 // hand-kept tables in catalog/bench/. Run on demand (about monthly, or when new chips launch): `npm run bench:sync`.
+// `npm run bench:sync -- --passmark` writes catalog/bench-passmark.json from PassMark's tables instead (T-209); nothing
+// publishes that file until PassMark gives permission (docs/terms-review.md, T-213).
 import { execFileSync } from 'node:child_process'
 import { createReadStream, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -8,6 +10,7 @@ import { createInterface } from 'node:readline'
 import { loadCatalog } from '../catalog/catalog.ts'
 import { flattenSpecs, inScope } from '../derive/specs.ts'
 import { cpuKey, gpuKey, readHandTable, type Bench } from './bench.ts'
+import { parsePassmark, passmarkBench, x3dFactor, type PassmarkRow } from './passmark.ts'
 import { fromBlender, fromTpu, mergeBench } from './sources.ts'
 
 const out = new URL('../../catalog/', import.meta.url)
@@ -50,8 +53,9 @@ const previous = (() => {
 let tpu: ReturnType<typeof fromTpu> = []
 // `npm run bench:sync -- --no-tpu`: after editing only the hand-kept tables, reuse the last good run's cards
 // rather than asking TechPowerUp again (T-184).
-const askTpu = !process.argv.includes('--no-tpu')
-if (!askTpu) {
+const usePassmark = process.argv.includes('--passmark')
+const askTpu = !process.argv.includes('--no-tpu') && !usePassmark
+if (!askTpu && !usePassmark) {
   console.log(`TechPowerUp not asked (--no-tpu); keeping the ${previous.length} cards from the last good run`)
   tpu = previous
 }
@@ -99,8 +103,31 @@ try {
   rmSync(dir, { recursive: true, force: true })
 }
 
-const bench = mergeBench({ tpu, blender, cpuGaming, gpuExtra, cpuChips, gpuChips, builtAt: new Date().toISOString() })
-writeFileSync(new URL('bench.json', out), `${JSON.stringify(bench, null, 1)}\n`)
+let bench: Bench
+if (usePassmark) {
+  // Seven pages, five seconds apart. Their prices are not read.
+  const read = async (url: string): Promise<PassmarkRow[]> => {
+    await new Promise((r) => setTimeout(r, 5_000))
+    const res = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (part price tracker)' } })
+    if (!res.ok) throw new Error(`PassMark refused ${url}: HTTP ${res.status}; nothing written`)
+    return parsePassmark(await res.text(), url)
+  }
+  const single = await read('https://www.cpubenchmark.net/singleThread.html')
+  const multi: PassmarkRow[] = []
+  for (const tier of ['high_end_cpus', 'mid_range_cpus', 'low_end_cpus']) multi.push(...await read(`https://www.cpubenchmark.net/${tier}.html`))
+  const g3d: PassmarkRow[] = []
+  for (const tier of ['high_end_gpus', 'mid_range_gpus', 'low_end_gpus']) g3d.push(...await read(`https://www.videocardbenchmark.net/${tier}.html`))
+  const st = new Map(single.flatMap((r) => { const k = cpuKey(r.name); return k ? [[k, r.score] as const] : [] }))
+  const { factor, pairs } = x3dFactor(st)
+  console.log(`X3D factor ${factor} (median of ${pairs.map((p) => `${p.x3d} ${p.ratio.toFixed(3)}`).join(', ')})`)
+  // TechPowerUp's card length, power draw and plugs from the last good run stay; the compatibility checks use them.
+  const old = JSON.parse(readFileSync(new URL('bench.json', out), 'utf8')) as Bench
+  bench = passmarkBench({ single, multi, g3d, x3d: factor, gpuWork: blender.gpu, gpuFacts: old.gpuFacts, cpuChips, gpuChips, builtAt: new Date().toISOString() }).bench
+  writeFileSync(new URL('bench-passmark.json', out), `${JSON.stringify({ ...bench, x3dFactor: factor }, null, 1)}\n`)
+} else {
+  bench = mergeBench({ tpu, blender, cpuGaming, gpuExtra, cpuChips, gpuChips, builtAt: new Date().toISOString() })
+  writeFileSync(new URL('bench.json', out), `${JSON.stringify(bench, null, 1)}\n`)
+}
 for (const [kind, list] of [['CPUs', bench.cpu], ['Graphics chips', bench.gpu]] as const) {
   const gaming = list.filter((c) => c.gaming !== null).length
   const work = list.filter((c) => c.work !== null).length

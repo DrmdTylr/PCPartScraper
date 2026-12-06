@@ -16,7 +16,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
-- [ ] T-209 `npm run bench:sync -- --passmark` writes `catalog/bench-passmark.json`, which nothing publishes: CPU gaming from PassMark's single-thread rating, X3D chips raised by one factor (median over same-generation X3D/non-X3D pairs of the review gaming gap over the single-thread gap); CPU work from CPU Mark; graphics gaming from G3D Mark; graphics work stays Blender Open Data. Their prices ignored. Prints chips with no match.
 - [ ] T-210 Waits on T-213. On PassMark's yes: `bench.json` built from PassMark; Tom's and TechPowerUp scores and the hand-kept gaming tables removed. TechPowerUp's card length, power draw and plugs stay (compatibility checks).
 - [ ] T-211 Waits on T-213. Benchmarks page, builder reasons and credits (Benchmarks, About) name PassMark; value per €100 uses our shop prices. Builder picks checked on real data at a few budgets.
 - [ ] T-213 **(ask)** Owner emails PassMark (passmark.com, Contact Us) asking to show CPU Mark, single-thread rating and G3D Mark on the public site, credited and linked; draft given 06 Dec. Note the answer here.
@@ -30,6 +29,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-209 `npm run bench:sync -- --passmark` writes `catalog/bench-passmark.json` (git-ignored, never published) from seven PassMark pages 5 s apart: single-thread page and high/mid/low-end CPU and GPU pages, value lists skipped, prices not read. All 146 CPUs have gaming and work scores, all 61 graphics chips a gaming score. X3D factor 1.339 (median of nine pairs, 1.14 to 1.55). Unsized PassMark listings go to the sizes it does not list (RTX 4060 Ti 8 GB, both Arc A770s). (06 Dec)
 - [x] T-212 Owner: build the PassMark import now, publish it only after PassMark gives permission (T-213). (06 Dec)
 - [x] T-208 Owner: CPU gaming from PassMark's single-thread rating with the X3D cache advantage accounted for; CPU work from CPU Mark, graphics gaming from G3D Mark (graphics work keeps Blender Open Data by default). (06 Dec)
 - [x] T-207 PassMark terms read (`docs/terms-review.md`): scores may not be reproduced for general publication without PassMark's permission; the chart pages say not to copy the data. robots.txt allows reading. Nothing built. (06 Dec)

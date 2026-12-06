@@ -1,0 +1,51 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { parsePassmark, passmarkBench, x3dFactor } from './passmark.ts'
+
+const fixture = (name: string) => readFileSync(new URL(`../../fixtures/bench/${name}`, import.meta.url), 'utf8')
+const cpuRows = parsePassmark(fixture('passmark-cpu.html'), 'https://www.cpubenchmark.net/singleThread.html')
+const gpuRows = parsePassmark(fixture('passmark-gpu.html'), 'https://www.videocardbenchmark.net/high_end_gpus.html')
+
+test('PassMark chart lists give name, score and the chip page; every score list is read, value lists are not', () => {
+  assert.deepEqual(cpuRows[0], { name: 'AMD Ryzen 7 9800X3D', score: 4000, url: 'https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+9800X3D&id=6344' })
+  assert.equal(cpuRows.filter((r) => r.name === 'AMD Ryzen 7 9800X3D').length, 1, 'the value list and the second score list do not add it again')
+  assert.ok(cpuRows.some((r) => r.name === 'Intel Pentium 4 2.80GHz'), 'a later score list is read')
+  assert.equal(cpuRows.length, 4)
+  assert.deepEqual(gpuRows[0], { name: 'GeForce RTX 4070', score: 26850, url: 'https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+4070&id=4795' })
+})
+
+test('X3D factor: median of review gaming gap over single-thread gap, pairs PassMark lacks skipped', () => {
+  const single = new Map([['ryzen 7 9800x3d', 4000], ['ryzen 7 9700x', 4400], ['ryzen 7 7800x3d', 3500], ['ryzen 7 7700x', 4000]])
+  const { factor, pairs } = x3dFactor(single)
+  assert.equal(pairs.length, 2)
+  // 9800X3D: (100 / 77.9) / (4000 / 4400) = 1.412; 7800X3D: (87.8 / 72.8) / (3500 / 4000) = 1.378
+  assert.equal(factor, 1.395)
+})
+
+test('bench from PassMark: gaming and work scaled to 100, X3D raised, sizes kept apart, unknowns listed', () => {
+  const { bench, unmatched } = passmarkBench({
+    single: cpuRows, multi: [{ name: 'AMD Ryzen 7 9800X3D', score: 40000, url: 'https://www.cpubenchmark.net/cpu.php?id=6344' }, { name: 'AMD Ryzen 7 9700X', score: 36000, url: 'https://www.cpubenchmark.net/cpu.php?id=6200' }],
+    g3d: gpuRows, x3d: 1.2, gpuWork: new Map([['rtx 4070', 4000]]), gpuFacts: { 'rtx 4070': { length: 240, tdp: 200, plugs: '1x 16-pin' } },
+    cpuChips: [{ key: 'ryzen 7 9800x3d', name: 'AMD Ryzen 7 9800X3D' }, { key: 'ryzen 7 9700x', name: 'AMD Ryzen 7 9700X' }, { key: 'core i5 12400f', name: 'Intel Core i5 12400F' }, { key: 'core i3 12100', name: 'Intel Core i3 12100' }],
+    gpuChips: [{ key: 'rtx 4070', name: 'GeForce RTX 4070' }, { key: 'rtx 3060|8', name: 'GeForce RTX 3060 8 GB' }, { key: 'rtx 3060|12', name: 'GeForce RTX 3060 12 GB' }, { key: 'arc a770|16', name: 'Arc A770 16 GB' }, { key: 'arc a770|8', name: 'Arc A770 8 GB' }, { key: 'rx 9060', name: 'Radeon RX 9060' }],
+    builtAt: '2026-12-06',
+  })
+  const cpu = (k: string) => bench.cpu.find((c) => c.key === k)!
+  const gpu = (k: string) => bench.gpu.find((c) => c.key === k)!
+  assert.equal(cpu('ryzen 7 9800x3d').gaming, 100, '4000 × 1.2 = 4800 is the best')
+  assert.equal(cpu('ryzen 7 9700x').gaming, 91.7, '4400 / 4800')
+  assert.equal(cpu('core i5 12400f').gaming, 72.9)
+  assert.equal(cpu('ryzen 7 9700x').work, 90)
+  assert.equal(cpu('core i5 12400f').work, null)
+  assert.match(cpu('ryzen 7 9800x3d').gamingFrom!.name, /PassMark single-thread × 1\.2 for the X3D cache/)
+  assert.equal(cpu('ryzen 7 9700x').gamingFrom!.url, 'https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+9700X&id=6200')
+  assert.equal(gpu('rtx 4070').gaming, 100)
+  assert.equal(gpu('rtx 3060|8').gaming, 55.9, 'the 8 GB card, not the 12 GB one')
+  assert.equal(gpu('rtx 3060|12').gaming, 63.3, 'PassMark lists the 12 GB card without its size')
+  assert.equal(gpu('arc a770|16').gaming, 52.1, '"Graphics" after the name is ignored')
+  assert.equal(gpu('arc a770|8').gaming, 52.1, 'PassMark lists the A770 once, without a size, so both sizes take it')
+  assert.equal(gpu('rtx 4070').work, 100)
+  assert.deepEqual(bench.gpuFacts, { 'rtx 4070': { length: 240, tdp: 200, plugs: '1x 16-pin' } })
+  assert.deepEqual(unmatched, { cpu: ['Intel Core i3 12100'], gpu: ['Radeon RX 9060'] })
+})

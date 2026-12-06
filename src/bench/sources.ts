@@ -94,7 +94,8 @@ export function fromBlender(rows: Iterable<unknown>, min = 5): { cpu: Map<string
 
 const BLENDER: Source = { name: 'Blender Open Data', url: 'https://opendata.blender.org/' }
 const handSource = (e: HandEntry): Source => ({ name: e.source, url: e.url, date: e.date })
-const scaled = (raw: Map<string, number>, keys: string[]) => {
+/** Each chip as a share of the best in-scope chip, best = 100, to one decimal. */
+export const scaled = (raw: Map<string, number>, keys: string[]) => {
   const plain = (k: string) => k.split('|')[0]!
   const top = Math.max(0, ...keys.map((k) => raw.get(plain(k)) ?? 0))
   return (k: string) => {
