@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { parsePassmark, passmarkBench, rdna4Factor, x3dFactor } from './passmark.ts'
+import { blend, fitBlend, parsePassmark, passmarkBench, rdna4Factor, x3dFactor } from './passmark.ts'
 
 const fixture = (name: string) => readFileSync(new URL(`../../fixtures/bench/${name}`, import.meta.url), 'utf8')
 const cpuRows = parsePassmark(fixture('passmark-cpu.html'), 'https://www.cpubenchmark.net/singleThread.html')
@@ -25,8 +25,8 @@ test('X3D factor: median of review gaming gap over single-thread gap, pairs Pass
 
 test('bench from PassMark: gaming and work scaled to 100, X3D raised, sizes kept apart, unknowns listed', () => {
   const { bench, unmatched } = passmarkBench({
-    single: cpuRows, multi: [{ name: 'AMD Ryzen 7 9800X3D', score: 40000, url: 'https://www.cpubenchmark.net/cpu.php?id=6344' }, { name: 'AMD Ryzen 7 9700X', score: 36000, url: 'https://www.cpubenchmark.net/cpu.php?id=6200' }],
-    g3d: gpuRows, x3d: 1.2, rdna4: 1.5, gpuWork: new Map([['rtx 4070', 4000]]), gpuFacts: { 'rtx 4070': { length: 240, tdp: 200, plugs: '1x 16-pin' } },
+    single: cpuRows, multi: [{ name: 'AMD Ryzen 7 9800X3D', score: 40000, url: 'https://www.cpubenchmark.net/cpu.php?id=6344' }, { name: 'AMD Ryzen 7 9700X', score: 36000, url: 'https://www.cpubenchmark.net/cpu.php?id=6200' }, { name: 'Intel Core i5-12400F', score: 20000, url: 'https://www.cpubenchmark.net/cpu.php?id=5000' }],
+    g3d: gpuRows, x3d: 1.2, w: 0, rdna4: 1.5, gpuWork: new Map([['rtx 4070', 4000]]), gpuFacts: { 'rtx 4070': { length: 240, tdp: 200, plugs: '1x 16-pin' } },
     cpuChips: [{ key: 'ryzen 7 9800x3d', name: 'AMD Ryzen 7 9800X3D' }, { key: 'ryzen 7 9700x', name: 'AMD Ryzen 7 9700X' }, { key: 'core i5 12400f', name: 'Intel Core i5 12400F' }, { key: 'core i3 12100', name: 'Intel Core i3 12100' }],
     gpuChips: [{ key: 'rtx 4070', name: 'GeForce RTX 4070' }, { key: 'rtx 3060|8', name: 'GeForce RTX 3060 8 GB' }, { key: 'rtx 3060|12', name: 'GeForce RTX 3060 12 GB' }, { key: 'arc a770|16', name: 'Arc A770 16 GB' }, { key: 'arc a770|8', name: 'Arc A770 8 GB' }, { key: 'rx 9060', name: 'Radeon RX 9060' }, { key: 'rx 9070 xt', name: 'Radeon RX 9070 XT' }],
     builtAt: '2026-12-06',
@@ -37,8 +37,9 @@ test('bench from PassMark: gaming and work scaled to 100, X3D raised, sizes kept
   assert.equal(cpu('ryzen 7 9700x').gaming, 91.7, '4400 / 4800')
   assert.equal(cpu('core i5 12400f').gaming, 72.9)
   assert.equal(cpu('ryzen 7 9700x').work, 90)
-  assert.equal(cpu('core i5 12400f').work, null)
-  assert.match(cpu('ryzen 7 9800x3d').gamingFrom!.name, /PassMark single-thread × 1\.2 for the X3D cache/)
+  assert.equal(cpu('core i5 12400f').work, 50)
+  assert.equal(cpu('ryzen 7 9800x3d').gamingFrom!.name, 'PassMark single-thread and CPU Mark (100:0) × 1.2 for the X3D cache')
+  assert.equal(cpu('ryzen 7 9700x').gamingFrom!.name, 'PassMark single-thread and CPU Mark (100:0)')
   assert.equal(cpu('ryzen 7 9700x').gamingFrom!.url, 'https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+9700X&id=6200')
   assert.equal(gpu('rtx 4070').gaming, 100)
   assert.equal(gpu('rtx 3060|8').gaming, 55.9, 'the 8 GB card, not the 12 GB one')
@@ -61,4 +62,14 @@ test('RX 9000 factor: each card against its 5 nearest other cards by TechPowerUp
   const { factor, cards } = rdna4Factor((k) => g3d.get(k))
   assert.deepEqual(cards.map((c) => [c.key, Math.round(c.ratio * 100) / 100]), [['rx 9070', 1.3], ['rx 9070 xt', 1.2]])
   assert.equal(factor, 1.25)
+})
+
+test('CPU blend: the weight on CPU Mark that best matches the review scores, whatever their scale', () => {
+  // Reviews made as 2 × single^0.7 × multi^0.3: the fit finds w = 0.3 and no spread.
+  const chips = Array.from({ length: 12 }, (_, i) => [`chip ${i}`, 3000 + 150 * i, 10000 + 4000 * ((i * 7) % 12)] as const)
+  const single = new Map(chips.map(([k, s]) => [k, s]))
+  const multi = new Map(chips.map(([k, , m]) => [k, m]))
+  const reviews = chips.map(([k, s, m]) => [k, 2 * blend(s, m, 0.3)] as [string, number])
+  assert.deepEqual(fitBlend(single, multi, reviews), { w: 0.3, chips: 12, spread: 0 })
+  assert.throws(() => fitBlend(single, multi, reviews.slice(0, 3)), /only 3/)
 })

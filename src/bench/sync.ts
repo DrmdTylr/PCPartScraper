@@ -10,7 +10,7 @@ import { createInterface } from 'node:readline'
 import { loadCatalog } from '../catalog/catalog.ts'
 import { flattenSpecs, inScope } from '../derive/specs.ts'
 import { cpuKey, gpuKey, type Bench } from './bench.ts'
-import { g3dLookup, parsePassmark, passmarkBench, rdna4Factor, x3dFactor, type PassmarkRow } from './passmark.ts'
+import { blend, fitBlend, g3dLookup, parsePassmark, passmarkBench, rdna4Factor, x3dFactor, type PassmarkRow } from './passmark.ts'
 import { fromBlender, fromTpu } from './sources.ts'
 
 const out = new URL('../../catalog/', import.meta.url)
@@ -99,14 +99,22 @@ for (const tier of ['high_end_cpus', 'mid_range_cpus', 'low_end_cpus']) multi.pu
 const g3d: PassmarkRow[] = []
 for (const tier of ['high_end_gpus', 'mid_range_gpus', 'low_end_gpus']) g3d.push(...await read(`https://www.videocardbenchmark.net/${tier}.html`))
 
-const x3d = x3dFactor(new Map(single.flatMap((r) => { const k = cpuKey(r.name); return k ? [[k, r.score] as const] : [] })))
+const keyed = (rows: PassmarkRow[]) => {
+  const m = new Map<string, number>()
+  for (const r of rows) { const k = cpuKey(r.name); if (k && !m.has(k)) m.set(k, r.score) }
+  return m
+}
+const st = keyed(single), mt = keyed(multi)
+const fit = fitBlend(st, mt)
+console.log(`CPU gaming blend: single-thread ${Math.round(100 * (1 - fit.w))}%, CPU Mark ${Math.round(100 * fit.w)}% (fitted to ${fit.chips} review scores, typical miss ${fit.spread}%)`)
+const x3d = x3dFactor(new Map([...st].flatMap(([k, s]) => { const m = mt.get(k); return m ? [[k, blend(s, m, fit.w)] as const] : [] })))
 console.log(`X3D factor ${x3d.factor} (median of ${x3d.pairs.map((p) => `${p.x3d} ${p.ratio.toFixed(3)}`).join(', ')})`)
 const look = g3dLookup(g3d)
 const rdna4 = rdna4Factor((k) => look(k)?.score)
 console.log(`RX 9000 factor ${rdna4.factor} (median of ${rdna4.cards.map((c) => `${c.key} ${c.ratio.toFixed(3)}`).join(', ')})`)
 
 const bench = passmarkBench({
-  single, multi, g3d, x3d: x3d.factor, rdna4: rdna4.factor, gpuWork: blender.gpu, gpuFacts, cpuChips, gpuChips, builtAt: new Date().toISOString(),
+  single, multi, g3d, x3d: x3d.factor, w: fit.w, rdna4: rdna4.factor, gpuWork: blender.gpu, gpuFacts, cpuChips, gpuChips, builtAt: new Date().toISOString(),
 }).bench
 writeFileSync(benchFile, `${JSON.stringify(bench, null, 1)}
 `)

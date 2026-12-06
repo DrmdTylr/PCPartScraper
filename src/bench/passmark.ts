@@ -43,12 +43,50 @@ const X3D_PAIRS: [x3d: string, plain: string, x3dGaming: number, plainGaming: nu
 ]
 
 /**
- * How much more an X3D chip games than its single-thread rating says: per pair, the review gaming gap over the
- * single-thread gap; the median of those, to 3 decimals.
+ * Review 1080p gaming scores of CPUs without the X3D cache (Tom's Hardware, as kept in catalog/bench/cpu-gaming.json
+ * on 06 Dec 2026; F/KF twins left out). The blend of single-thread and CPU Mark is fitted to these (T-216).
  */
-export function x3dFactor(single: Map<string, number>): { factor: number; pairs: { x3d: string; plain: string; ratio: number }[] } {
+const REVIEW_GAMING: [key: string, score: number][] = [
+  ['core i9 14900k', 80.8], ['core ultra 7 270k', 80.4], ['ryzen 9 9950x', 79.7], ['core i9 13900k', 79.4], ['core i7 14700k', 79],
+  ['core i7 13700k', 78.4], ['core ultra 9 285k', 74.3], ['ryzen 7 9700x', 77.9], ['ryzen 9 9900x', 76.2], ['core ultra 5 250k', 75.6],
+  ['core i5 14600k', 75], ['ryzen 5 9600x', 74.9], ['core i5 13600k', 73.1], ['ryzen 7 7700x', 72.8], ['core ultra 7 265k', 72.5],
+  ['ryzen 5 7600x', 69.4], ['core ultra 5 245k', 69.2], ['ryzen 7 7700', 68], ['ryzen 9 7900x', 71.3], ['core i5 14400', 58.8],
+  ['ryzen 9 7950x', 73.2], ['core i7 12700k', 67.8], ['core ultra 5 225', 64.4], ['core i5 12600k', 62.7], ['core i5 13400', 59.5],
+  ['ryzen 5 8600g', 58.4], ['ryzen 7 8700g', 61], ['ryzen 7 5700g', 50.2], ['ryzen 5 5600g', 48.7], ['core i3 13100', 47.7],
+  ['ryzen 9 7900', 69.1], ['ryzen 5 7600', 65.1], ['ryzen 9 5950x', 58.8], ['ryzen 9 5900x', 58.5], ['ryzen 7 5800x', 57.8],
+  ['ryzen 7 5700x', 56.7], ['ryzen 5 5600x', 55.1], ['core i5 12400', 54.4], ['ryzen 9 3950x', 47.5], ['ryzen 7 3800xt', 46.9],
+  ['ryzen 9 3900xt', 46.8], ['ryzen 7 3700x', 46.7], ['ryzen 7 3800x', 46.6], ['ryzen 5 3600xt', 46.2], ['ryzen 5 3600', 44.8],
+  ['ryzen 5 3600x', 44.7], ['ryzen 3 3300x', 44.1], ['ryzen 7 pro 4750g', 38.2], ['ryzen 3 3100', 37.7], ['ryzen 5 3400g', 31.9],
+  ['ryzen 3 3200g', 30], ['core i9 12900k', 69.5],
+]
+
+/**
+ * The CPU gaming blend: single-thread^(1 − w) × CPU Mark^w. w is tried from 0 to 1 in steps of 0.05; the one whose
+ * logs differ least (in variance) from the review scores' logs wins, so the overall scale does not matter.
+ * spread: how far a typical chip sits from its review score after the fit, in percent.
+ */
+export function fitBlend(single: Map<string, number>, multi: Map<string, number>, reviews = REVIEW_GAMING): { w: number; chips: number; spread: number } {
+  const have = reviews.filter(([k]) => single.has(k) && multi.has(k))
+  if (have.length < 10) throw new Error(`CPU blend: PassMark has only ${have.length} of the calibration chips`)
+  let best = { w: 0, chips: have.length, spread: Infinity }
+  for (let i = 0; i <= 20; i++) {
+    const w = i / 20
+    const r = have.map(([k, g]) => Math.log(g) - ((1 - w) * Math.log(single.get(k)!) + w * Math.log(multi.get(k)!)))
+    const mean = r.reduce((a, b) => a + b, 0) / r.length
+    const sd = Math.sqrt(r.reduce((a, b) => a + (b - mean) ** 2, 0) / r.length)
+    if (sd < best.spread - 1e-12) best = { w, chips: have.length, spread: sd }
+  }
+  return { ...best, spread: Math.round((Math.exp(best.spread) - 1) * 1000) / 10 }
+}
+export const blend = (single: number, multi: number, w: number) => single ** (1 - w) * multi ** w
+
+/**
+ * How much more an X3D chip games than its blended score says: per pair, the review gaming gap over the blended
+ * gap; the median of those, to 3 decimals. scores: the blended score per chip key.
+ */
+export function x3dFactor(scores: Map<string, number>): { factor: number; pairs: { x3d: string; plain: string; ratio: number }[] } {
   const pairs = X3D_PAIRS.flatMap(([x3d, plain, gx, gp]) => {
-    const sx = single.get(x3d), sp = single.get(plain)
+    const sx = scores.get(x3d), sp = scores.get(plain)
     return sx && sp ? [{ x3d, plain, ratio: gx / gp / (sx / sp) }] : []
   })
   if (!pairs.length) throw new Error('X3D factor: PassMark has none of the calibration pairs')
@@ -113,6 +151,8 @@ export function g3dLookup(rows: PassmarkRow[]): (key: string) => PassmarkRow | u
 
 export function passmarkBench(o: {
   single: PassmarkRow[]; multi: PassmarkRow[]; g3d: PassmarkRow[]; x3d: number
+  /** CPU gaming blend weight on CPU Mark (fitBlend). */
+  w: number
   /** RX 9000 cards' G3D Mark is multiplied by this (rdna4Factor). */
   rdna4: number
   /** Graphics work keeps Blender Open Data (fromBlender's gpu map). */
@@ -123,15 +163,18 @@ export function passmarkBench(o: {
 }): { bench: Bench; unmatched: { cpu: string[]; gpu: string[] } } {
   const single = byKey(o.single, cpuKey), multi = byKey(o.multi, cpuKey), g3dOf = g3dLookup(o.g3d)
   const isX3d = (k: string) => /x3d/.test(k)
-  const gamingRaw = new Map([...single].map(([k, r]) => [k, isX3d(k) ? r.score * o.x3d : r.score]))
+  const gamingRaw = new Map([...single].flatMap(([k, r]) => {
+    const m = multi.get(k)
+    return m ? [[k, blend(r.score, m.score, o.w) * (isX3d(k) ? o.x3d : 1)] as const] : []
+  }))
   const cpuGaming = scaled(gamingRaw, o.cpuChips.map((c) => c.key))
   const cpuWork = scaled(new Map([...multi].map(([k, r]) => [k, r.score])), o.cpuChips.map((c) => c.key))
   const cpu: ChipScore[] = o.cpuChips.map(({ key, name }) => {
     const s = single.get(key), m = multi.get(key)
     return {
       key, name,
-      gaming: s ? cpuGaming(key) : null,
-      gamingFrom: s ? source(isX3d(key) ? `PassMark single-thread × ${o.x3d} for the X3D cache` : 'PassMark single-thread', s.url) : null,
+      gaming: s && m ? cpuGaming(key) : null,
+      gamingFrom: s && m ? source(`PassMark single-thread and CPU Mark (${Math.round(100 * (1 - o.w))}:${Math.round(100 * o.w)})${isX3d(key) ? ` × ${o.x3d} for the X3D cache` : ''}`, s.url) : null,
       work: m ? cpuWork(key) : null,
       workFrom: m ? source('PassMark CPU Mark', m.url) : null,
     }
