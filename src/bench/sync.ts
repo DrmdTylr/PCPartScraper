@@ -106,15 +106,15 @@ const keyed = (rows: PassmarkRow[]) => {
 }
 const st = keyed(single), mt = keyed(multi)
 const fit = fitBlend(st, mt)
-console.log(`CPU gaming blend: single-thread ${Math.round(100 * (1 - fit.w))}%, CPU Mark ${Math.round(100 * fit.w)}% (fitted to ${fit.chips} review scores, typical miss ${fit.spread}%)`)
-const x3d = x3dFactor(new Map([...st].flatMap(([k, s]) => { const m = mt.get(k); return m ? [[k, blend(s, m, fit.w)] as const] : [] })))
+console.log(`CPU gaming: single-thread × (CPU Mark ÷ single-thread, at most ${fit.cap})^${fit.w} (fitted to ${fit.chips} review scores, typical miss ${fit.spread}%)`)
+const x3d = x3dFactor(new Map([...st].flatMap(([k, s]) => { const m = mt.get(k); return m ? [[k, blend(s, m, fit.w, fit.cap)] as const] : [] })))
 console.log(`X3D factor ${x3d.factor} (median of ${x3d.pairs.map((p) => `${p.x3d} ${p.ratio.toFixed(3)}`).join(', ')})`)
 const look = g3dLookup(g3d)
 const rdna4 = rdna4Factor((k) => look(k)?.score)
 console.log(`RX 9000 factor ${rdna4.factor} (median of ${rdna4.cards.map((c) => `${c.key} ${c.ratio.toFixed(3)}`).join(', ')})`)
 
 const bench = passmarkBench({
-  single, multi, g3d, x3d: x3d.factor, w: fit.w, rdna4: rdna4.factor, gpuWork: blender.gpu, gpuFacts, cpuChips, gpuChips, builtAt: new Date().toISOString(),
+  single, multi, g3d, x3d: x3d.factor, w: fit.w, cap: fit.cap, rdna4: rdna4.factor, gpuWork: blender.gpu, gpuFacts, cpuChips, gpuChips, builtAt: new Date().toISOString(),
 }).bench
 writeFileSync(benchFile, `${JSON.stringify(bench, null, 1)}
 `)

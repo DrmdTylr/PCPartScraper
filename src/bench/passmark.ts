@@ -61,24 +61,28 @@ const REVIEW_GAMING: [key: string, score: number][] = [
 ]
 
 /**
- * The CPU gaming blend: single-thread^(1 − w) × CPU Mark^w. w is tried from 0 to 1 in steps of 0.05; the one whose
- * logs differ least (in variance) from the review scores' logs wins, so the overall scale does not matter.
+ * The CPU gaming blend (T-216, T-217): single-thread × min(CPU Mark ÷ single-thread, cap)^w. CPU Mark ÷ single-thread
+ * is roughly how many cores' worth a chip has; games stop gaining past some count, so it counts only up to the cap.
+ * w is tried from 0 to 1 in steps of 0.05 and the cap from 2 to 20 in steps of 0.5; the pair whose logs differ least
+ * (in variance) from the review scores' logs wins, so the overall scale does not matter.
  * spread: how far a typical chip sits from its review score after the fit, in percent.
  */
-export function fitBlend(single: Map<string, number>, multi: Map<string, number>, reviews = REVIEW_GAMING): { w: number; chips: number; spread: number } {
+export function fitBlend(single: Map<string, number>, multi: Map<string, number>, reviews = REVIEW_GAMING): { w: number; cap: number; chips: number; spread: number } {
   const have = reviews.filter(([k]) => single.has(k) && multi.has(k))
   if (have.length < 10) throw new Error(`CPU blend: PassMark has only ${have.length} of the calibration chips`)
-  let best = { w: 0, chips: have.length, spread: Infinity }
+  let best = { w: 0, cap: 2, chips: have.length, spread: Infinity }
   for (let i = 0; i <= 20; i++) {
-    const w = i / 20
-    const r = have.map(([k, g]) => Math.log(g) - ((1 - w) * Math.log(single.get(k)!) + w * Math.log(multi.get(k)!)))
-    const mean = r.reduce((a, b) => a + b, 0) / r.length
-    const sd = Math.sqrt(r.reduce((a, b) => a + (b - mean) ** 2, 0) / r.length)
-    if (sd < best.spread - 1e-12) best = { w, chips: have.length, spread: sd }
+    for (let j = 4; j <= 40; j++) {
+      const w = i / 20, cap = j / 2
+      const r = have.map(([k, g]) => Math.log(g) - Math.log(blend(single.get(k)!, multi.get(k)!, w, cap)))
+      const mean = r.reduce((a, b) => a + b, 0) / r.length
+      const sd = Math.sqrt(r.reduce((a, b) => a + (b - mean) ** 2, 0) / r.length)
+      if (sd < best.spread - 1e-12) best = { w, cap, chips: have.length, spread: sd }
+    }
   }
   return { ...best, spread: Math.round((Math.exp(best.spread) - 1) * 1000) / 10 }
 }
-export const blend = (single: number, multi: number, w: number) => single ** (1 - w) * multi ** w
+export const blend = (single: number, multi: number, w: number, cap: number) => single * Math.min(multi / single, cap) ** w
 
 /**
  * How much more an X3D chip games than its blended score says: per pair, the review gaming gap over the blended
@@ -151,8 +155,8 @@ export function g3dLookup(rows: PassmarkRow[]): (key: string) => PassmarkRow | u
 
 export function passmarkBench(o: {
   single: PassmarkRow[]; multi: PassmarkRow[]; g3d: PassmarkRow[]; x3d: number
-  /** CPU gaming blend weight on CPU Mark (fitBlend). */
-  w: number
+  /** CPU gaming blend: weight and cap (fitBlend). */
+  w: number; cap: number
   /** RX 9000 cards' G3D Mark is multiplied by this (rdna4Factor). */
   rdna4: number
   /** Graphics work keeps Blender Open Data (fromBlender's gpu map). */
@@ -165,7 +169,7 @@ export function passmarkBench(o: {
   const isX3d = (k: string) => /x3d/.test(k)
   const gamingRaw = new Map([...single].flatMap(([k, r]) => {
     const m = multi.get(k)
-    return m ? [[k, blend(r.score, m.score, o.w) * (isX3d(k) ? o.x3d : 1)] as const] : []
+    return m ? [[k, blend(r.score, m.score, o.w, o.cap) * (isX3d(k) ? o.x3d : 1)] as const] : []
   }))
   const cpuGaming = scaled(gamingRaw, o.cpuChips.map((c) => c.key))
   const cpuWork = scaled(new Map([...multi].map(([k, r]) => [k, r.score])), o.cpuChips.map((c) => c.key))
@@ -174,7 +178,7 @@ export function passmarkBench(o: {
     return {
       key, name,
       gaming: s && m ? cpuGaming(key) : null,
-      gamingFrom: s && m ? source(`PassMark single-thread and CPU Mark (${Math.round(100 * (1 - o.w))}:${Math.round(100 * o.w)})${isX3d(key) ? ` × ${o.x3d} for the X3D cache` : ''}`, s.url) : null,
+      gamingFrom: s && m ? source(`PassMark single-thread × (CPU Mark ÷ single-thread, at most ${o.cap})^${o.w}${isX3d(key) ? ` × ${o.x3d} for the X3D cache` : ''}`, s.url) : null,
       work: m ? cpuWork(key) : null,
       workFrom: m ? source('PassMark CPU Mark', m.url) : null,
     }

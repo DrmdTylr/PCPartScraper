@@ -14,10 +14,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
-##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
-
-- [ ] T-217 **(ask)** The fitted blend (90:10) still puts the i5-14400F only 3% above the 4-core i3-14100F (reviews: about 20%), so the €1,500 template pairs an i3-14100F with an RX 9070 GRE. More CPU Mark fixes that gap (30%: right gap) but overrates 12- and 16-core chips (typical miss 6.3% to 9.6%). Owner decides: cap the CPU Mark part where games stop gaining (cap fitted to reviews too), set the weight by hand, or keep 90:10.
-
 ## Waiting on a date
 
 ### 13 Dec
@@ -26,6 +22,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-217 Owner: cap the CPU Mark part. CPU gaming = single-thread × min(CPU Mark ÷ single-thread, 8.5)^0.2, cap and weight fitted to the 52 review scores (typical miss 5.8%, was 6.3%); i5-14400F now 9% above the i3-14100F (was 3%), i5-14400 17% above the i3-13100 (reviews 23%). X3D factor 1.33. Credits on Benchmarks and About say so. The €1,500 template still takes the i3 (T-218). (06 Dec)
 - [x] T-216 Owner: CPU gaming blends PassMark single-thread and CPU Mark: single-thread^0.9 × CPU Mark^0.1, the weight fitted to 52 review scores of non-X3D CPUs kept in code (typical miss 6.3%, against 7.4% for single-thread alone); X3D factor now 1.329 on the blend. The €2,000 template now takes an i5-14400F with the RX 9070 XT, not an i3-14100F; €1,500 still takes the i3 (T-217). Each row's source shows the blend. (06 Dec)
 - [x] T-211 Benchmarks and About credit PassMark (with its permission) for the scores, say which PassMark figure each score is and that X3D and RX 9000 are raised by factors from reviews (the factor shows in each row's source); Blender for graphics work; TechPowerUp only for card length and power. Builder reasons name no source, so unchanged. Value per €100 already uses our prices. Browser tests updated; 4 related pass. Checked by a separate agent: all pass. Builder picks checked at €700 to €3,000: see T-216. (06 Dec)
 - [x] T-210 `bench.json` built from PassMark (owner: PassMark said yes): `npm run bench:sync` reads PassMark's seven pages; Tom's Hardware and TechPowerUp scores, the hand-kept gaming tables, `--passmark`, `bench-passmark.json` and `bench:compare` removed. TechPowerUp is still asked for card length, power draw and plugs (`--no-tpu` keeps the last run's). All 146 CPUs and 61 graphics chips scored. 718 tests pass. (06 Dec)
