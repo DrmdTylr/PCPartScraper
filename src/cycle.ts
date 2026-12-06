@@ -22,8 +22,11 @@ import { accounts, adminFromEnv } from './worker/admin.ts'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const data = join(root, 'data')
 const SITE = 'https://drmdtylr.github.io/PCPartScraper/'
-/** Product pages read per shop per run: Amazon's are capped at 25 (docs/terms-review.md), the other shops' at 50 (T-105). */
-const lookupsPerShop = (shop: { id: string }) => (shop.id.startsWith('amazon') ? 25 : 50)
+/**
+ * Product pages read per shop per run: Amazon's are capped at 25 (docs/terms-review.md), the other shops' at 50 (T-105).
+ * Alternate is back at 25: it answered HTTP 429 at about 36 pages in every run from 05 Dec 18:17 (T-162).
+ */
+const lookupsPerShop = (shop: { id: string }) => (shop.id.startsWith('amazon') || shop.id === 'alternate' ? 25 : 50)
 
 /** Log lines that also go to #run-status (docs/discord.md). */
 const PROBLEM = /NOT STORED|not sent|failed/

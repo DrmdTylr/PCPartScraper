@@ -11,18 +11,15 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
+- [ ] T-184 Gaming scores still missing. CPUs (about 60 in stock): Ryzen 5 5500/5600/5600X/7500F/7600/9600/8400F/8500G, Ryzen 7 5700X/5700X3D/5800X/7500X3D, Ryzen 3000/4000, i3-12100/14100(F), i5-12400(F)/12500/13500/14500, non-K i7/i9 and Ultra 7 265/Ultra 9 285, Pentium/Athlon. Graphics (10, after the T-180 rerun): RTX 3080 Ti/3090 Ti/3060 8 GB, RX 6400/6500 XT/9060, Arc A310/A380/A580/A770 8 GB. Tom's $100 DDR4 shootout (i3-14100F, i3-12100F, Ryzen 5 5500) still shares no chip with a scored chart; the i5-14400 review's gaming chart was not found.
+
 
 ## Open
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
-- [ ] T-184 Gaming scores still missing. CPUs (about 60 in stock): Ryzen 5 5500/5600/5600X/7500F/7600/9600/8400F/8500G, Ryzen 7 5700X/5700X3D/5800X/7500X3D, Ryzen 3000/4000, i3-12100/14100(F), i5-12400(F)/12500/13500/14500, non-K i7/i9 and Ultra 7 265/Ultra 9 285, Pentium/Athlon. Graphics (10, after the T-180 rerun): RTX 3080 Ti/3090 Ti/3060 8 GB, RX 6400/6500 XT/9060, Arc A310/A380/A580/A770 8 GB. Tom's $100 DDR4 shootout (i3-14100F, i3-12100F, Ryzen 5 5500) still shares no chip with a scored chart; the i5-14400 review's gaming chart was not found.
 
 ## Waiting on a date
-
-### 07 Dec
-
-- [ ] T-162 After the first runs at 50 product pages a shop (T-105), check the logs for a shop that stopped on a refusal or HTTP 429 (Alternate refused 100 in one go on 03 Dec); drop that shop back to 25 if so. Already seen: Alternate stopped on HTTP 429 in all four lookups from 05 Dec 18:17 to 06 Dec 12:16 (36 of 50 read on 06 Dec 12:16).
 
 ### 13 Dec
 
@@ -30,6 +27,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-162 Alternate dropped back to 25 product pages a run: it answered HTTP 429 at about 36 of 50 in every lookup from 05 Dec 18:17 to 06 Dec 12:16. Scan, Overclockers and AWD-IT read 50 without a refusal and stay at 50. (06 Dec)
 - [x] T-053 Amazon product-page lookups checked: no refusals (12 runs of 25 each since 03 Dec). Amazon.de: 181 of 290 pages gave a barcode; 214 of 277 current listings share a barcode or part number with another shop or match the catalogue (104 match it). Amazon.co.uk pages do give barcodes (151 of 300); 199 of 293 joined or matched (95 catalogue), so UK pages stay. (06 Dec)
 - [x] T-164 Amazon.co.uk coolers came in (204 current, about 190 a run); every title read by hand, no room fans or thermal paste. (06 Dec)
 - [x] T-180 `npm run bench:sync` rerun on 06 Dec: TechPowerUp answered every request at 10 s apart. Graphics chips with a gaming score went from 49 to 51 of 61 (RTX 3090 and RX 7900 GRE filled); CPUs unchanged at 54 of 146. (06 Dec)
