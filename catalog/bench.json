@@ -1,1887 +1,2070 @@
 {
- "builtAt": "2026-12-06T14:52:52.268Z",
+ "builtAt": "2026-12-06T15:25:18.444Z",
  "cpu": [
   {
    "key": "athlon 200ge",
    "name": "AMD Athlon 200GE",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 4.3,
+   "gaming": 28.2,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Athlon+200GE&id=3325"
+   },
+   "work": 5.7,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Athlon+200GE&id=3325"
    }
   },
   {
    "key": "athlon 220ge",
    "name": "AMD Athlon 220GE",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 30.9,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Athlon+220GE&id=3416"
+   },
+   "work": 6.2,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Athlon+220GE&id=3416"
+   }
   },
   {
    "key": "athlon 240ge",
    "name": "AMD Athlon 240GE",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 31,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Athlon+240GE&id=3394"
+   },
+   "work": 6.3,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Athlon+240GE&id=3394"
+   }
   },
   {
    "key": "athlon 3000g",
    "name": "AMD Athlon 3000G",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 30.6,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Athlon+3000G&id=3614"
+   },
+   "work": 6.1,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Athlon+3000G&id=3614"
+   }
   },
   {
    "key": "celeron g6900",
    "name": "Intel Celeron G6900",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 42.1,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Celeron+G6900&id=4709"
+   },
+   "work": 6.2,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Celeron+G6900&id=4709"
+   }
   },
   {
    "key": "core i3 12100",
    "name": "Intel Core i3 12100",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 13,
+   "gaming": 51.2,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-12100&id=4687"
+   },
+   "work": 17.4,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-12100&id=4687"
    }
   },
   {
    "key": "core i3 12100f",
    "name": "Intel Core i3 12100F",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 14.8,
+   "gaming": 54.1,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-12100F&id=4670"
+   },
+   "work": 19.3,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-12100F&id=4670"
    }
   },
   {
    "key": "core i3 12100t",
    "name": "Intel Core i3 12100T",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 50.8,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-12100T&id=4802"
+   },
+   "work": 17.2,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-12100T&id=4802"
+   }
   },
   {
    "key": "core i3 13100",
    "name": "Intel Core i3 13100",
-   "gaming": 47.7,
+   "gaming": 55.9,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-13100&id=5170"
    },
-   "work": 11.8,
+   "work": 19.6,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-13100&id=5170"
    }
   },
   {
    "key": "core i3 13100f",
    "name": "Intel Core i3 13100F",
-   "gaming": 47.7,
+   "gaming": 56.7,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-13100F&id=5156"
    },
-   "work": 14.9,
+   "work": 20.3,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-13100F&id=5156"
    }
   },
   {
    "key": "core i3 13100t",
    "name": "Intel Core i3 13100T",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 53,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-13100T&id=5295"
+   },
+   "work": 17.7,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-13100T&id=5295"
+   }
   },
   {
    "key": "core i3 14100",
    "name": "Intel Core i3 14100",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 59.3,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-14100&id=5831"
+   },
+   "work": 20.9,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-14100&id=5831"
+   }
   },
   {
    "key": "core i3 14100f",
    "name": "Intel Core i3 14100F",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 59.5,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-14100F&id=5853"
+   },
+   "work": 21.3,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-14100F&id=5853"
+   }
   },
   {
    "key": "core i5 12400",
    "name": "Intel Core i5 12400",
-   "gaming": 54.4,
+   "gaming": 54.7,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12400&id=4677"
    },
-   "work": 21.3,
+   "work": 26.1,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12400&id=4677"
    }
   },
   {
    "key": "core i5 12400f",
    "name": "Intel Core i5 12400F",
-   "gaming": 54.4,
+   "gaming": 54.9,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12400F&id=4681"
    },
-   "work": 21.2,
+   "work": 27,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12400F&id=4681"
    }
   },
   {
    "key": "core i5 12500",
    "name": "Intel Core i5 12500",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 20.7,
+   "gaming": 57.5,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12500&id=4675"
+   },
+   "work": 27.3,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12500&id=4675"
    }
   },
   {
    "key": "core i5 12600",
    "name": "Intel Core i5-12600",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 24.2,
+   "gaming": 60.1,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12600&id=4688"
+   },
+   "work": 29.5,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12600&id=4688"
    }
   },
   {
    "key": "core i5 12600k",
    "name": "Intel Core i5 12600K",
-   "gaming": 62.7,
+   "gaming": 61.8,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12600K&id=4603"
    },
-   "work": 33.8,
+   "work": 38.1,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12600K&id=4603"
    }
   },
   {
    "key": "core i5 12600kf",
    "name": "Intel Core i5 12600KF",
-   "gaming": 62.7,
+   "gaming": 61.8,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12600KF&id=4625"
    },
-   "work": 31.7,
+   "work": 38.1,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12600KF&id=4625"
    }
   },
   {
    "key": "core i5 13400",
    "name": "Intel Core i5 13400",
-   "gaming": 59.5,
+   "gaming": 56.6,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13400&id=4994"
    },
-   "work": 25.9,
+   "work": 33.1,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13400&id=4994"
    }
   },
   {
    "key": "core i5 13400f",
    "name": "Intel Core i5 13400F",
-   "gaming": 59.5,
+   "gaming": 57.2,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13400F&id=5166"
    },
-   "work": 26.5,
+   "work": 34.5,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13400F&id=5166"
    }
   },
   {
    "key": "core i5 13500",
    "name": "Intel Core i5 13500",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 33.6,
+   "gaming": 60.6,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13500&id=4993"
+   },
+   "work": 42.4,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13500&id=4993"
    }
   },
   {
    "key": "core i5 13500t",
    "name": "Intel Core i5 13500T",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 56.5,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13500T&id=5239"
+   },
+   "work": 31.1,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13500T&id=5239"
+   }
   },
   {
    "key": "core i5 13600",
    "name": "Intel Core i5 13600",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 40.6,
+   "gaming": 63.4,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13600&id=5159"
+   },
+   "work": 42.9,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13600&id=5159"
    }
   },
   {
    "key": "core i5 13600k",
    "name": "Intel Core i5 13600K",
-   "gaming": 73.1,
+   "gaming": 64.8,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13600K&id=5008"
    },
-   "work": 42.5,
+   "work": 51.9,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13600K&id=5008"
    }
   },
   {
    "key": "core i5 13600kf",
    "name": "Intel Core i5 13600KF",
-   "gaming": 73.1,
+   "gaming": 64.8,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13600KF&id=5059"
    },
-   "work": 41.6,
+   "work": 51.7,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13600KF&id=5059"
    }
   },
   {
    "key": "core i5 14400",
    "name": "Intel Core i5 14400",
-   "gaming": 58.8,
+   "gaming": 58.9,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-9600x-cpu-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14400&id=5868"
    },
-   "work": 28.8,
+   "work": 34.5,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14400&id=5868"
    }
   },
   {
    "key": "core i5 14400f",
    "name": "Intel Core i5 14400F",
-   "gaming": 58.8,
+   "gaming": 58.3,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-9600x-cpu-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14400F&id=5837"
    },
-   "work": 28.7,
+   "work": 35.2,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14400F&id=5837"
    }
   },
   {
    "key": "core i5 14500",
    "name": "Intel Core i5 14500",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 29.5,
+   "gaming": 61.9,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14500&id=5835"
+   },
+   "work": 42.2,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14500&id=5835"
    }
   },
   {
    "key": "core i5 14500t",
    "name": "Intel Core i5 14500T",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 58.9,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14500T&id=5889"
+   },
+   "work": 31.6,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14500T&id=5889"
+   }
   },
   {
    "key": "core i5 14600k",
    "name": "Intel Core i5 14600K",
-   "gaming": 75,
+   "gaming": 67.2,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14600K&id=5720"
    },
-   "work": 48,
+   "work": 53.1,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14600K&id=5720"
    }
   },
   {
    "key": "core i5 14600kf",
    "name": "Intel Core i5 14600KF",
-   "gaming": 75,
+   "gaming": 67,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14600KF&id=5722"
    },
-   "work": 44.8,
+   "work": 52.9,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14600KF&id=5722"
    }
   },
   {
    "key": "core i7 12700",
    "name": "Intel Core i7 12700",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 35.3,
+   "gaming": 60.5,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-12700&id=4669"
+   },
+   "work": 41.2,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-12700&id=4669"
    }
   },
   {
    "key": "core i7 12700f",
    "name": "Intel Core i7 12700F",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 33.6,
+   "gaming": 60.6,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-12700F&id=4692"
+   },
+   "work": 41.7,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-12700F&id=4692"
    }
   },
   {
    "key": "core i7 12700k",
    "name": "Intel Core i7 12700K",
-   "gaming": 67.8,
+   "gaming": 63.1,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-12700K&id=4609"
    },
-   "work": 40.6,
+   "work": 47.4,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-12700K&id=4609"
    }
   },
   {
    "key": "core i7 12700kf",
    "name": "Intel Core i7 12700KF",
-   "gaming": 67.8,
+   "gaming": 62.7,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-12700KF&id=4608"
    },
-   "work": 40.5,
+   "work": 46.9,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-12700KF&id=4608"
    }
   },
   {
    "key": "core i7 13700",
    "name": "Intel Core i7 13700",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 48.9,
+   "gaming": 64.5,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-13700&id=4992"
+   },
+   "work": 49.6,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-13700&id=4992"
    }
   },
   {
    "key": "core i7 13700f",
    "name": "Intel Core i7 13700F",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 37.2,
+   "gaming": 64.9,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-13700F&id=5163"
+   },
+   "work": 52.2,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-13700F&id=5163"
    }
   },
   {
    "key": "core i7 13700k",
    "name": "Intel Core i7 13700K",
-   "gaming": 78.4,
+   "gaming": 68.2,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-13700K&id=5060"
    },
-   "work": 52.1,
+   "work": 63.1,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-13700K&id=5060"
    }
   },
   {
    "key": "core i7 13700kf",
    "name": "Intel Core i7 13700KF",
-   "gaming": 78.4,
+   "gaming": 68.3,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-13700KF&id=5061"
    },
-   "work": 51,
+   "work": 63,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-13700KF&id=5061"
    }
   },
   {
    "key": "core i7 13700t",
    "name": "Intel Core i7-13700T",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 59.9,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-13700T&id=5223"
+   },
+   "work": 37.6,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-13700T&id=5223"
+   }
   },
   {
    "key": "core i7 14700",
    "name": "Intel Core i7 14700",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 42.4,
+   "gaming": 66.7,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-14700&id=5852"
+   },
+   "work": 55.6,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-14700&id=5852"
    }
   },
   {
    "key": "core i7 14700f",
    "name": "Intel Core i7 14700F",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 42.6,
+   "gaming": 67.1,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-14700F&id=5834"
+   },
+   "work": 57.1,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-14700F&id=5834"
    }
   },
   {
    "key": "core i7 14700k",
    "name": "Intel Core i7 14700K",
-   "gaming": 79,
+   "gaming": 70.2,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-14700K&id=5719"
    },
-   "work": 60.7,
+   "work": 71.9,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-14700K&id=5719"
    }
   },
   {
    "key": "core i7 14700kf",
    "name": "Intel Core i7 14700KF",
-   "gaming": 79,
+   "gaming": 70.4,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-14700KF&id=5723"
    },
-   "work": 61.4,
+   "work": 71.9,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-14700KF&id=5723"
    }
   },
   {
    "key": "core i9 12900",
    "name": "Intel Core i9 12900",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 40.3,
+   "gaming": 63.1,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-12900&id=4729"
+   },
+   "work": 46.5,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-12900&id=4729"
    }
   },
   {
    "key": "core i9 12900f",
    "name": "Intel Core i9 12900F",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 41.6,
+   "gaming": 63.2,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-12900F&id=4694"
+   },
+   "work": 49.5,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-12900F&id=4694"
    }
   },
   {
    "key": "core i9 12900k",
    "name": "Intel Core i9 12900K",
-   "gaming": 69.5,
+   "gaming": 65.1,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-12900K&id=4597"
    },
-   "work": 48.8,
+   "work": 56.9,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-12900K&id=4597"
    }
   },
   {
    "key": "core i9 12900kf",
    "name": "Intel Core i9 12900KF",
-   "gaming": 69.5,
+   "gaming": 64.9,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-12900KF&id=4611"
    },
-   "work": 46.8,
+   "work": 56,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-12900KF&id=4611"
    }
   },
   {
    "key": "core i9 12900ks",
    "name": "Intel Core i9 12900KS",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 53.5,
+   "gaming": 68.1,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-12900KS&id=4813"
+   },
+   "work": 60,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-12900KS&id=4813"
    }
   },
   {
    "key": "core i9 13900",
    "name": "Intel Core i9 13900",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 52.4,
+   "gaming": 67.3,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900&id=5176"
+   },
+   "work": 61.6,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900&id=5176"
    }
   },
   {
    "key": "core i9 13900f",
    "name": "Intel Core i9-13900F",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 54.4,
+   "gaming": 69.1,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900F&id=5143"
+   },
+   "work": 66.4,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900F&id=5143"
    }
   },
   {
    "key": "core i9 13900k",
    "name": "Intel Core i9 13900K",
-   "gaming": 79.4,
+   "gaming": 72.4,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900K&id=5022"
    },
-   "work": 69.2,
+   "work": 80.4,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900K&id=5022"
    }
   },
   {
    "key": "core i9 13900kf",
    "name": "Intel Core i9 13900KF",
-   "gaming": 79.4,
+   "gaming": 72.2,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900KF&id=5055"
    },
-   "work": 68.8,
+   "work": 79.5,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900KF&id=5055"
    }
   },
   {
    "key": "core i9 13900ks",
    "name": "Intel Core i9 13900KS",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 70.5,
+   "gaming": 74.4,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900KS&id=5160"
+   },
+   "work": 83.6,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900KS&id=5160"
    }
   },
   {
    "key": "core i9 13900t",
    "name": "Intel Core i9 13900T",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 65.7,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900T&id=5154"
+   },
+   "work": 59.4,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900T&id=5154"
+   }
   },
   {
    "key": "core i9 14900",
    "name": "Intel Core i9 14900",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 42.9,
+   "gaming": 68,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-14900&id=5886"
+   },
+   "work": 61.5,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-14900&id=5886"
    }
   },
   {
    "key": "core i9 14900f",
    "name": "Intel Core i9 14900F",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 43.3,
+   "gaming": 71.1,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-14900F&id=5833"
+   },
+   "work": 64.3,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-14900F&id=5833"
    }
   },
   {
    "key": "core i9 14900k",
    "name": "Intel Core i9-14900K",
-   "gaming": 80.8,
+   "gaming": 73.9,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-14900K&id=5717"
    },
-   "work": 72,
+   "work": 80.6,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-14900K&id=5717"
    }
   },
   {
    "key": "core i9 14900kf",
    "name": "Intel Core i9-14900KF",
-   "gaming": 80.8,
+   "gaming": 73.9,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-14900KF&id=5684"
    },
-   "work": 80.8,
+   "work": 80.4,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-14900KF&id=5684"
    }
   },
   {
    "key": "core i9 14900ks",
    "name": "Intel Core i9-14900KS",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 75.1,
+   "gaming": 75.8,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-14900KS&id=5957"
+   },
+   "work": 82.8,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-14900KS&id=5957"
    }
   },
   {
    "key": "core ultra 5 225",
    "name": "Intel Core Ultra 5 225",
-   "gaming": 64.4,
+   "gaming": 69.7,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+225&id=6469"
    },
-   "work": null,
-   "workFrom": null
+   "work": 42.1,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+225&id=6469"
+   }
   },
   {
    "key": "core ultra 5 225f",
    "name": "Intel Core Ultra 5 225F",
-   "gaming": 64.4,
+   "gaming": 69.4,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+225F&id=6457"
    },
-   "work": 29.7,
+   "work": 42.8,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+225F&id=6457"
    }
   },
   {
    "key": "core ultra 5 235",
    "name": "Intel Core Ultra 5 235",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 41.9,
+   "gaming": 69.2,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+235&id=6526"
+   },
+   "work": 50.6,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+235&id=6526"
    }
   },
   {
    "key": "core ultra 5 245k",
    "name": "Intel Core Ultra 5 245K",
-   "gaming": 69.2,
+   "gaming": 74.3,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+245K&id=6324"
    },
-   "work": 36.7,
+   "work": 59.5,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+245K&id=6324"
    }
   },
   {
    "key": "core ultra 5 245kf",
    "name": "Intel Core Ultra 5 245KF",
-   "gaming": 69.2,
+   "gaming": 74.4,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+245KF&id=6336"
    },
-   "work": 46,
+   "work": 59.6,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+245KF&id=6336"
    }
   },
   {
    "key": "core ultra 5 250k",
    "name": "Intel Core Ultra 5 250K Plus",
-   "gaming": 75.6,
+   "gaming": 75,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+250K+Plus&id=7221"
    },
-   "work": 66.2,
+   "work": 71.4,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+250K+Plus&id=7221"
    }
   },
   {
    "key": "core ultra 5 250kf",
    "name": "Intel Core Ultra 5 250KF Plus",
-   "gaming": 75.6,
+   "gaming": 75.4,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+250KF+Plus&id=7246"
    },
-   "work": 62.1,
+   "work": 70.7,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+250KF+Plus&id=7246"
    }
   },
   {
    "key": "core ultra 7 265",
    "name": "Intel Core Ultra 7 265",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 50.7,
+   "gaming": 72.6,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+7+265&id=6423"
+   },
+   "work": 66.9,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+7+265&id=6423"
    }
   },
   {
    "key": "core ultra 7 265f",
    "name": "Intel Core Ultra 7 265F",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 48.5,
+   "gaming": 75,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+7+265F&id=6558"
+   },
+   "work": 68.7,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+7+265F&id=6558"
    }
   },
   {
    "key": "core ultra 7 265k",
    "name": "Intel Core Ultra 7 265K",
-   "gaming": 72.5,
+   "gaming": 77.7,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+7+265K&id=6326"
    },
-   "work": 65.1,
+   "work": 81.1,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+7+265K&id=6326"
    }
   },
   {
    "key": "core ultra 7 265kf",
    "name": "Intel Core Ultra 7 265KF",
-   "gaming": 72.5,
+   "gaming": 77.6,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+7+265KF&id=6338"
    },
-   "work": 72.6,
+   "work": 80.9,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+7+265KF&id=6338"
    }
   },
   {
    "key": "core ultra 7 270k",
    "name": "Intel Core Ultra 7 270K Plus",
-   "gaming": 80.4,
+   "gaming": 80,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+7+270K+Plus&id=7114"
    },
-   "work": 85.5,
+   "work": 94.9,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+7+270K+Plus&id=7114"
    }
   },
   {
    "key": "core ultra 9 285",
    "name": "Intel Core Ultra 9 285",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 65.2,
+   "gaming": 77.3,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+9+285&id=6443"
+   },
+   "work": 80.2,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+9+285&id=6443"
    }
   },
   {
    "key": "core ultra 9 285k",
    "name": "Intel Core Ultra 9 285K",
-   "gaming": 74.3,
+   "gaming": 80.2,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+9+285K&id=6296"
    },
-   "work": 75.6,
+   "work": 93.1,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+9+285K&id=6296"
    }
   },
   {
    "key": "pentium gold g7400",
    "name": "Intel Pentium Gold G7400",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 47.1,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Pentium+Gold+G7400&id=4732"
+   },
+   "work": 9.3,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Pentium+Gold+G7400&id=4732"
+   }
   },
   {
    "key": "ryzen 3 3100",
    "name": "AMD Ryzen 3 3100",
-   "gaming": 37.7,
+   "gaming": 38,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+3+3100&id=3715"
    },
-   "work": 12.4,
+   "work": 15.9,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+3+3100&id=3715"
    }
   },
   {
    "key": "ryzen 3 3200g",
    "name": "AMD Ryzen 3 3200G",
-   "gaming": 30,
+   "gaming": 34.4,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+3+3200G&id=3497"
    },
-   "work": 6.4,
+   "work": 9.7,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+3+3200G&id=3497"
    }
   },
   {
    "key": "ryzen 3 3300x",
    "name": "AMD Ryzen 3 3300X",
-   "gaming": 44.1,
+   "gaming": 42.1,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+3+3300X&id=3716"
    },
-   "work": 10.6,
+   "work": 17.4,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+3+3300X&id=3716"
    }
   },
   {
    "key": "ryzen 3 4100",
    "name": "AMD Ryzen 3 4100",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 39.9,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+3+4100&id=4832"
+   },
+   "work": 15.3,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+3+4100&id=4832"
+   }
   },
   {
    "key": "ryzen 5 3400g",
    "name": "AMD Ryzen 5 3400G",
-   "gaming": 31.9,
+   "gaming": 36.3,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3400G&id=3498"
    },
-   "work": 9.3,
+   "work": 12.7,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3400G&id=3498"
    }
   },
   {
    "key": "ryzen 5 3500",
    "name": "AMD Ryzen 5 3500",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 11.2,
+   "gaming": 39.3,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3500&id=3588"
+   },
+   "work": 17.7,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3500&id=3588"
    }
   },
   {
    "key": "ryzen 5 3500x",
    "name": "AMD Ryzen 5 3500X",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 11.5,
+   "gaming": 39.4,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3500X&id=3592"
+   },
+   "work": 18.2,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3500X&id=3592"
    }
   },
   {
    "key": "ryzen 5 3600",
    "name": "AMD Ryzen 5 3600",
-   "gaming": 44.8,
+   "gaming": 40.3,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3600&id=3481"
    },
-   "work": 20.5,
+   "work": 24.4,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3600&id=3481"
    }
   },
   {
    "key": "ryzen 5 3600x",
    "name": "AMD Ryzen 5 3600X",
-   "gaming": 44.7,
+   "gaming": 41.7,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3600X&id=3494"
    },
-   "work": 18.4,
+   "work": 25.1,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3600X&id=3494"
    }
   },
   {
    "key": "ryzen 5 3600xt",
    "name": "AMD Ryzen 5 3600XT 3.8 GHz 6-Core AM4",
-   "gaming": 46.2,
+   "gaming": 43.3,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3600XT&id=3781"
    },
-   "work": 18.4,
+   "work": 25.6,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3600XT&id=3781"
    }
   },
   {
    "key": "ryzen 5 4500",
    "name": "AMD Ryzen 5 4500",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 14.5,
+   "gaming": 40.7,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+4500&id=4816"
+   },
+   "work": 22,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+4500&id=4816"
    }
   },
   {
    "key": "ryzen 5 4600g",
    "name": "AMD Ryzen 5 4600G",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 15.3,
+   "gaming": 41.7,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+4600G&id=3807"
+   },
+   "work": 22,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+4600G&id=3807"
    }
   },
   {
    "key": "ryzen 5 5500",
    "name": "AMD Ryzen 5 5500",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 16.5,
+   "gaming": 48.3,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5500&id=4807"
+   },
+   "work": 26.7,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5500&id=4807"
    }
   },
   {
    "key": "ryzen 5 5500gt",
    "name": "AMD Ryzen 5 5500GT",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 19,
+   "gaming": 48.6,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5500GT&id=5894"
+   },
+   "work": 26.4,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5500GT&id=5894"
    }
   },
   {
    "key": "ryzen 5 5600",
    "name": "AMD Ryzen 5 5600",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 21.7,
+   "gaming": 51.3,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600&id=4811"
+   },
+   "work": 29.8,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600&id=4811"
    }
   },
   {
    "key": "ryzen 5 5600g",
    "name": "AMD Ryzen 5 5600G",
-   "gaming": 48.7,
+   "gaming": 50.1,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600G&id=4325"
    },
-   "work": 18.5,
+   "work": 27.2,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600G&id=4325"
    }
   },
   {
    "key": "ryzen 5 5600gt",
    "name": "AMD Ryzen 5 5600GT",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 19.8,
+   "gaming": 52.5,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600GT&id=5885"
+   },
+   "work": 27.8,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600GT&id=5885"
    }
   },
   {
    "key": "ryzen 5 5600t",
    "name": "AMD Ryzen 5 5600T",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 52.3,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600T&id=6355"
+   },
+   "work": 30.2,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600T&id=6355"
+   }
   },
   {
    "key": "ryzen 5 5600x",
    "name": "AMD Ryzen 5 5600X",
-   "gaming": 55.1,
+   "gaming": 53.1,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600X&id=3859"
    },
-   "work": 22.2,
+   "work": 30.2,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600X&id=3859"
    }
   },
   {
    "key": "ryzen 5 5600x3d",
    "name": "AMD Ryzen 5 5600X3D",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 25.4,
+   "gaming": 67.4,
+   "gamingFrom": {
+    "name": "PassMark single-thread × 1.339 for the X3D cache",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600X3D&id=5573"
+   },
+   "work": 30.5,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600X3D&id=5573"
    }
   },
   {
    "key": "ryzen 5 5600xt",
    "name": "AMD Ryzen 5 5600XT",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 20.6,
+   "gaming": 54.6,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600XT&id=6387"
+   },
+   "work": 30.8,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600XT&id=6387"
    }
   },
   {
    "key": "ryzen 5 7500f",
    "name": "AMD Ryzen 5 7500F",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 26.3,
+   "gaming": 60.3,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+7500F&id=5648"
+   },
+   "work": 36.7,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+7500F&id=5648"
    }
   },
   {
    "key": "ryzen 5 7500x3d",
    "name": "AMD Ryzen 5 7500X3D",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 28.9,
+   "gaming": 73.9,
+   "gamingFrom": {
+    "name": "PassMark single-thread × 1.339 for the X3D cache",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+7500X3D&id=7041"
+   },
+   "work": 34.7,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+7500X3D&id=7041"
    }
   },
   {
    "key": "ryzen 5 7600",
    "name": "AMD Ryzen 5 7600",
-   "gaming": 65.1,
+   "gaming": 61.6,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+7600&id=5172"
    },
-   "work": 28.4,
+   "work": 37.4,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+7600&id=5172"
    }
   },
   {
    "key": "ryzen 5 7600x",
    "name": "AMD Ryzen 5 7600X",
-   "gaming": 69.4,
+   "gaming": 65.1,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+7600X&id=5033"
    },
-   "work": 29.2,
+   "work": 39.1,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+7600X&id=5033"
    }
   },
   {
    "key": "ryzen 5 7600x3d",
    "name": "AMD Ryzen 5 7600X3D",
-   "gaming": 83.1,
+   "gaming": 76.1,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread × 1.339 for the X3D cache",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+7600X3D&id=6249"
    },
-   "work": 28.6,
+   "work": 35.8,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+7600X3D&id=6249"
    }
   },
   {
    "key": "ryzen 5 8400f",
    "name": "AMD Ryzen 5 8400F",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 26.1,
+   "gaming": 58.1,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+8400F&id=6056"
+   },
+   "work": 33.7,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+8400F&id=6056"
    }
   },
   {
    "key": "ryzen 5 8500g",
    "name": "AMD Ryzen 5 8500G",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 20.7,
+   "gaming": 61.1,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+8500G&id=5841"
+   },
+   "work": 29.6,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+8500G&id=5841"
    }
   },
   {
    "key": "ryzen 5 8600g",
    "name": "AMD Ryzen 5 8600G",
-   "gaming": 58.4,
+   "gaming": 61.1,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+8600G&id=5842"
    },
-   "work": 25.3,
+   "work": 34.9,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+8600G&id=5842"
    }
   },
   {
    "key": "ryzen 5 9600",
    "name": "AMD Ryzen 5 9600",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 69,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+9600&id=6590"
+   },
+   "work": 40.5,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+9600&id=6590"
+   }
   },
   {
    "key": "ryzen 5 9600x",
    "name": "AMD Ryzen 5 9600X",
-   "gaming": 74.9,
+   "gaming": 72,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+9600X&id=6199"
    },
-   "work": 33.3,
+   "work": 41.6,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+9600X&id=6199"
    }
   },
   {
    "key": "ryzen 5 pro 7645",
    "name": "AMD Ryzen 5 PRO 7645",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 62.4,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+PRO+7645&id=5503"
+   },
+   "work": 38.2,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+PRO+7645&id=5503"
+   }
   },
   {
    "key": "ryzen 7 3700x",
    "name": "AMD Ryzen 7 3700X",
-   "gaming": 46.7,
+   "gaming": 41.9,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+3700X&id=3485"
    },
-   "work": 25.6,
+   "work": 31,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+3700X&id=3485"
    }
   },
   {
    "key": "ryzen 7 3800x",
    "name": "AMD Ryzen 7 3800X",
-   "gaming": 46.6,
+   "gaming": 42.7,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+3800X&id=3499"
    },
-   "work": 26,
+   "work": 31.8,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+3800X&id=3499"
    }
   },
   {
    "key": "ryzen 7 3800xt",
    "name": "AMD Ryzen 7 3800XT",
-   "gaming": 46.9,
+   "gaming": 44.1,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+3800XT&id=3797"
    },
-   "work": 25.8,
+   "work": 32.4,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+3800XT&id=3797"
    }
   },
   {
    "key": "ryzen 7 5700",
    "name": "AMD Ryzen 7 5700",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 27,
+   "gaming": 52,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5700&id=4968"
+   },
+   "work": 33.5,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5700&id=4968"
    }
   },
   {
    "key": "ryzen 7 5700g",
    "name": "AMD Ryzen 7 5700G",
-   "gaming": 50.2,
+   "gaming": 51.8,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5700G&id=4323"
    },
-   "work": 27.5,
+   "work": 33.5,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5700G&id=4323"
    }
   },
   {
    "key": "ryzen 7 5700x",
    "name": "AMD Ryzen 7 5700X",
-   "gaming": 56.7,
+   "gaming": 53.4,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5700X&id=4814"
    },
-   "work": 29.1,
+   "work": 36.8,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5700X&id=4814"
    }
   },
   {
    "key": "ryzen 7 5700x3d",
    "name": "AMD Ryzen 7 5700X3D",
-   "gaming": 77.2,
+   "gaming": 62.7,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-7-5700x3d-cpu-review/2",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread × 1.339 for the X3D cache",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5700X3D&id=5884"
    },
-   "work": 28.5,
+   "work": 36.4,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5700X3D&id=5884"
    }
   },
   {
    "key": "ryzen 7 5800x",
    "name": "AMD Ryzen 7 5800X",
-   "gaming": 57.8,
+   "gaming": 54.4,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5800X&id=3869"
    },
-   "work": 30.8,
+   "work": 38.3,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5800X&id=3869"
    }
   },
   {
    "key": "ryzen 7 5800x3d",
    "name": "AMD Ryzen 7 5800X3D 3.4 GHz 8-Core AM4",
-   "gaming": 78.6,
+   "gaming": 68.3,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-9600x-cpu-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread × 1.339 for the X3D cache",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5800X3D&id=4823"
    },
-   "work": 29.9,
+   "work": 39.2,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5800X3D&id=4823"
    }
   },
   {
    "key": "ryzen 7 5800xt",
    "name": "AMD Ryzen 7 5800XT",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 31.5,
+   "gaming": 55.7,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5800XT&id=6307"
+   },
+   "work": 38.8,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5800XT&id=6307"
    }
   },
   {
    "key": "ryzen 7 7700",
    "name": "AMD Ryzen 7 7700",
-   "gaming": 68,
+   "gaming": 63.8,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-9600x-cpu-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+7700&id=5169"
    },
-   "work": 38.6,
+   "work": 47.5,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+7700&id=5169"
    }
   },
   {
    "key": "ryzen 7 7700x",
    "name": "AMD Ryzen 7 7700X",
-   "gaming": 72.8,
+   "gaming": 65.8,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+7700X&id=5036"
    },
-   "work": 39.3,
+   "work": 49.1,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+7700X&id=5036"
    }
   },
   {
    "key": "ryzen 7 7700x3d",
    "name": "AMD Ryzen 7 7700X3D",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 74.9,
+   "gamingFrom": {
+    "name": "PassMark single-thread × 1.339 for the X3D cache",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+7700X3D&id=7425"
+   },
+   "work": 45.4,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+7700X3D&id=7425"
+   }
   },
   {
    "key": "ryzen 7 7800x3d",
    "name": "AMD Ryzen 7 7800X3D",
-   "gaming": 87.8,
+   "gaming": 79.4,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread × 1.339 for the X3D cache",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+7800X3D&id=5299"
    },
-   "work": 43.3,
+   "work": 47.5,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+7800X3D&id=5299"
    }
   },
   {
    "key": "ryzen 7 8700f",
    "name": "AMD Ryzen 7 8700F",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 34.4,
+   "gaming": 61.1,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+8700F&id=6104"
+   },
+   "work": 42.7,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+8700F&id=6104"
    }
   },
   {
    "key": "ryzen 7 8700g",
    "name": "AMD Ryzen 7 8700G",
-   "gaming": 61,
+   "gaming": 61.8,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+8700G&id=5836"
    },
-   "work": 35.9,
+   "work": 43.6,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+8700G&id=5836"
    }
   },
   {
    "key": "ryzen 7 9700x",
    "name": "AMD Ryzen 7 9700X",
-   "gaming": 77.9,
+   "gaming": 73.2,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+9700X&id=6205"
    },
-   "work": 44.6,
+   "work": 51.1,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+9700X&id=6205"
    }
   },
   {
    "key": "ryzen 7 9800x3d",
    "name": "AMD Ryzen 7 9800X3D",
-   "gaming": 100,
+   "gaming": 93.3,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread × 1.339 for the X3D cache",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+9800X3D&id=6344"
    },
-   "work": 49.8,
+   "work": 55.3,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+9800X3D&id=6344"
    }
   },
   {
    "key": "ryzen 7 9850x3d",
    "name": "AMD Ryzen 7 9850X3D",
-   "gaming": 102.3,
+   "gaming": 99.4,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread × 1.339 for the X3D cache",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+9850X3D&id=7074"
    },
-   "work": 48.2,
+   "work": 57.3,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+9850X3D&id=7074"
    }
   },
   {
    "key": "ryzen 7 pro 4750g",
    "name": "AMD Ryzen 7 PRO 4750G",
-   "gaming": 38.2,
+   "gaming": 42.7,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+PRO+4750G&id=3789"
    },
-   "work": 24.2,
+   "work": 28,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+PRO+4750G&id=3789"
    }
   },
   {
    "key": "ryzen 7 pro 7745",
    "name": "AMD Ryzen 7 PRO 7745",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 64.9,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+PRO+7745&id=5504"
+   },
+   "work": 48.2,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+PRO+7745&id=5504"
+   }
   },
   {
    "key": "ryzen 9 3900x",
    "name": "AMD Ryzen 9 3900X",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 37.2,
+   "gaming": 42.6,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+3900X&id=3493"
+   },
+   "work": 45,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+3900X&id=3493"
    }
   },
   {
    "key": "ryzen 9 3900xt",
    "name": "AMD Ryzen 9 3900XT",
-   "gaming": 46.8,
+   "gaming": 43.3,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+3900XT&id=3778"
    },
-   "work": 37.5,
+   "work": 45,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+3900XT&id=3778"
    }
   },
   {
    "key": "ryzen 9 3950x",
    "name": "AMD Ryzen 9 3950X",
-   "gaming": 47.5,
+   "gaming": 42.6,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+3950X&id=3598"
    },
-   "work": 49.6,
+   "work": 53.2,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+3950X&id=3598"
    }
   },
   {
    "key": "ryzen 9 5900x",
    "name": "AMD Ryzen 9 5900X",
-   "gaming": 58.5,
+   "gaming": 54.6,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+5900X&id=3870"
    },
-   "work": 40.8,
+   "work": 53.9,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+5900X&id=3870"
    }
   },
   {
    "key": "ryzen 9 5900xt",
    "name": "AMD Ryzen 9 5900XT",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": 52.9,
+   "gaming": 54.9,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+5900XT&id=6187"
+   },
+   "work": 60.8,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+5900XT&id=6187"
    }
   },
   {
    "key": "ryzen 9 5950x",
    "name": "AMD Ryzen 9 5950X",
-   "gaming": 58.8,
+   "gaming": 54.8,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+5950X&id=3862"
    },
-   "work": 55.6,
+   "work": 62.7,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+5950X&id=3862"
    }
   },
   {
    "key": "ryzen 9 7900",
    "name": "AMD Ryzen 9 7900",
-   "gaming": 69.1,
+   "gaming": 65,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+7900&id=5167"
    },
-   "work": 56.9,
+   "work": 66.5,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+7900&id=5167"
    }
   },
   {
    "key": "ryzen 9 7900x",
    "name": "AMD Ryzen 9 7900X",
-   "gaming": 71.3,
+   "gaming": 66.6,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-9600x-cpu-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+7900X&id=5027"
    },
-   "work": 56.6,
+   "work": 70.9,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+7900X&id=5027"
    }
   },
   {
    "key": "ryzen 9 7900x3d",
    "name": "AMD Ryzen 9 7900X3D",
-   "gaming": 79.5,
+   "gaming": 86.9,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html",
-    "date": "2026-12-06"
+    "name": "PassMark single-thread × 1.339 for the X3D cache",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+7900X3D&id=5240"
    },
-   "work": 57.6,
+   "work": 69.5,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+7900X3D&id=5240"
    }
   },
   {
    "key": "ryzen 9 7950x",
    "name": "AMD Ryzen 9 7950X",
-   "gaming": 73.2,
+   "gaming": 67,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+7950X&id=5031"
    },
-   "work": 76.2,
+   "work": 86.1,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+7950X&id=5031"
    }
   },
   {
    "key": "ryzen 9 7950x3d",
    "name": "AMD Ryzen 9 7950X3D",
-   "gaming": 86.8,
+   "gaming": 87.5,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread × 1.339 for the X3D cache",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+7950X3D&id=5234"
    },
-   "work": 83.5,
+   "work": 86.3,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+7950X3D&id=5234"
    }
   },
   {
    "key": "ryzen 9 9900x",
    "name": "AMD Ryzen 9 9900X",
-   "gaming": 76.2,
+   "gaming": 73.7,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+9900X&id=6171"
    },
-   "work": 64.2,
+   "work": 75.2,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+9900X&id=6171"
    }
   },
   {
    "key": "ryzen 9 9900x3d",
    "name": "AMD Ryzen 9 9900X3D",
-   "gaming": 90.4,
+   "gaming": 97.7,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread × 1.339 for the X3D cache",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+9900X3D&id=6548"
    },
-   "work": 71.4,
+   "work": 77.6,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+9900X3D&id=6548"
    }
   },
   {
    "key": "ryzen 9 9950x",
    "name": "AMD Ryzen 9 9950X",
-   "gaming": 79.7,
+   "gaming": 74.5,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+9950X&id=6211"
    },
-   "work": 91.2,
+   "work": 91,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+9950X&id=6211"
    }
   },
   {
    "key": "ryzen 9 9950x3d",
    "name": "AMD Ryzen 9 9950X3D",
-   "gaming": 98.6,
+   "gaming": 100,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread × 1.339 for the X3D cache",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+9950X3D&id=6549"
    },
-   "work": 92.6,
+   "work": 97.1,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+9950X3D&id=6549"
    }
   },
   {
    "key": "ryzen 9 9950x3d2",
    "name": "AMD Ryzen 9 9950X3D2",
-   "gaming": 99.4,
+   "gaming": 98.7,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
-    "date": "2026-12-05"
+    "name": "PassMark single-thread × 1.339 for the X3D cache",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+9950X3D2&id=7115"
    },
    "work": 100,
    "workFrom": {
-    "name": "Blender Open Data",
-    "url": "https://opendata.blender.org/"
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+9950X3D2&id=7115"
    }
   },
   {
    "key": "ryzen 9 pro 7945",
    "name": "AMD Ryzen 9 PRO 7945",
-   "gaming": null,
-   "gamingFrom": null,
-   "work": null,
-   "workFrom": null
+   "gaming": 65.8,
+   "gamingFrom": {
+    "name": "PassMark single-thread",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+PRO+7945&id=5505"
+   },
+   "work": 65.3,
+   "workFrom": {
+    "name": "PassMark CPU Mark",
+    "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+PRO+7945&id=5505"
+   }
   }
  ],
  "gpu": [
   {
    "key": "arc a310",
    "name": "Arc A310",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 14,
+   "gamingFrom": {
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Intel+Arc+A310&id=4879"
+   },
    "work": null,
    "workFrom": null
   },
   {
    "key": "arc a380",
    "name": "Arc A380",
-   "gaming": 20.4,
+   "gaming": 16.2,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Intel+Arc+A380&id=4568"
    },
    "work": null,
    "workFrom": null
@@ -1889,11 +2072,10 @@
   {
    "key": "arc a580",
    "name": "Arc A580",
-   "gaming": 47,
+   "gaming": 30.9,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Intel+Arc+A580&id=4940"
    },
    "work": null,
    "workFrom": null
@@ -1901,11 +2083,10 @@
   {
    "key": "arc a750",
    "name": "Arc A750",
-   "gaming": 48.3,
+   "gaming": 32.3,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/intel-arc-b580-review-the-new-usd249-gpu-champion-has-arrived/4",
-    "date": "2026-12-05"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Intel+Arc+A750&id=4612"
    },
    "work": null,
    "workFrom": null
@@ -1913,10 +2094,10 @@
   {
    "key": "arc a770|16",
    "name": "Arc A770 16 GB",
-   "gaming": 55.4,
+   "gaming": 34.3,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/arc-a770.c3914"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Intel+Arc+A770&id=4605"
    },
    "work": null,
    "workFrom": null
@@ -1924,11 +2105,10 @@
   {
    "key": "arc a770|8",
    "name": "Arc A770 8 GB",
-   "gaming": 54.3,
+   "gaming": 34.3,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Intel+Arc+A770&id=4605"
    },
    "work": null,
    "workFrom": null
@@ -1936,11 +2116,10 @@
   {
    "key": "arc b570",
    "name": "Arc B570",
-   "gaming": 55.4,
+   "gaming": 36.6,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5050-review/3",
-    "date": "2026-12-05"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Intel+Arc+B570&id=5652"
    },
    "work": null,
    "workFrom": null
@@ -1948,10 +2127,10 @@
   {
    "key": "arc b580",
    "name": "Arc B580",
-   "gaming": 62.4,
+   "gaming": 41.2,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/arc-b580.c4244"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Intel+Arc+B580&id=5306"
    },
    "work": null,
    "workFrom": null
@@ -1959,11 +2138,10 @@
   {
    "key": "rtx 3050",
    "name": "GeForce RTX 3050",
-   "gaming": 39.3,
+   "gaming": 31.9,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5050-review/3",
-    "date": "2026-12-05"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+3050+8GB&id=4495"
    },
    "work": 5.8,
    "workFrom": {
@@ -1974,11 +2152,10 @@
   {
    "key": "rtx 3060 ti",
    "name": "GeForce RTX 3060 Ti",
-   "gaming": 67.8,
+   "gaming": 51.7,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5050-review/3",
-    "date": "2026-12-05"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+3060+Ti&id=4318"
    },
    "work": 14.7,
    "workFrom": {
@@ -1989,11 +2166,10 @@
   {
    "key": "rtx 3060|12",
    "name": "GeForce RTX 3060 12 GB",
-   "gaming": 57.8,
+   "gaming": 42.8,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5050-review/3",
-    "date": "2026-12-05"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+3060+12GB&id=4345"
    },
    "work": 11.4,
    "workFrom": {
@@ -2004,8 +2180,11 @@
   {
    "key": "rtx 3060|8",
    "name": "GeForce RTX 3060 8 GB",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 39.1,
+   "gamingFrom": {
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+3060+8GB&id=4966"
+   },
    "work": 11.4,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2015,10 +2194,10 @@
   {
    "key": "rtx 3070",
    "name": "GeForce RTX 3070",
-   "gaming": 79.1,
+   "gaming": 56.5,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-3070.c3674"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+3070&id=4283"
    },
    "work": 16.1,
    "workFrom": {
@@ -2029,11 +2208,10 @@
   {
    "key": "rtx 3070 ti",
    "name": "GeForce RTX 3070 Ti",
-   "gaming": 83.3,
+   "gaming": 59.3,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
-    "date": "2026-12-05"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+3070+Ti&id=4413"
    },
    "work": 14.5,
    "workFrom": {
@@ -2044,10 +2222,10 @@
   {
    "key": "rtx 3080",
    "name": "GeForce RTX 3080",
-   "gaming": 100,
+   "gaming": 68,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-3080.c3621"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+3080+12GB&id=4601"
    },
    "work": 25,
    "workFrom": {
@@ -2058,11 +2236,10 @@
   {
    "key": "rtx 3080 ti",
    "name": "GeForce RTX 3080 Ti",
-   "gaming": 105.7,
+   "gaming": 68.4,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html",
-    "date": "2026-12-06"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+3080+Ti&id=4409"
    },
    "work": 27.3,
    "workFrom": {
@@ -2073,10 +2250,10 @@
   {
    "key": "rtx 3090",
    "name": "GeForce RTX 3090",
-   "gaming": 112.5,
+   "gaming": 67.8,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-3090.c3622"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+3090&id=4284"
    },
    "work": 30.4,
    "workFrom": {
@@ -2087,11 +2264,10 @@
   {
    "key": "rtx 3090 ti",
    "name": "GeForce RTX 3090 Ti",
-   "gaming": 118.8,
+   "gaming": 74.7,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html",
-    "date": "2026-12-06"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+3090+Ti&id=4524"
    },
    "work": 27.9,
    "workFrom": {
@@ -2102,10 +2278,10 @@
   {
    "key": "rtx 4060",
    "name": "GeForce RTX 4060",
-   "gaming": 62.5,
+   "gaming": 49.9,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4060.c4107"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+4060&id=4850"
    },
    "work": 17.1,
    "workFrom": {
@@ -2116,10 +2292,10 @@
   {
    "key": "rtx 4060 ti|16",
    "name": "GeForce RTX 4060 Ti 16 GB",
-   "gaming": 75.1,
+   "gaming": 57.7,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4060-ti-16-gb.c4155"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+4060+Ti+16GB&id=4898"
    },
    "work": 22.6,
    "workFrom": {
@@ -2130,10 +2306,10 @@
   {
    "key": "rtx 4060 ti|8",
    "name": "GeForce RTX 4060 Ti 8 GB",
-   "gaming": 78.1,
+   "gaming": 57.9,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4060-ti-8-gb.c3890"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+4060+Ti&id=4827"
    },
    "work": 22.6,
    "workFrom": {
@@ -2144,10 +2320,10 @@
   {
    "key": "rtx 4070",
    "name": "GeForce RTX 4070",
-   "gaming": 102.6,
+   "gaming": 68.8,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4070.c3924"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+4070&id=4795"
    },
    "work": 28.2,
    "workFrom": {
@@ -2158,10 +2334,10 @@
   {
    "key": "rtx 4070 super",
    "name": "GeForce RTX 4070 SUPER",
-   "gaming": 107.5,
+   "gaming": 76.7,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4070-super.c4186"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+4070+SUPER&id=4973"
    },
    "work": 34.5,
    "workFrom": {
@@ -2172,10 +2348,10 @@
   {
    "key": "rtx 4070 ti",
    "name": "GeForce RTX 4070 Ti",
-   "gaming": 115.3,
+   "gaming": 80.7,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4070-ti.c3950"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+4070+Ti&id=4699"
    },
    "work": 38.6,
    "workFrom": {
@@ -2186,10 +2362,10 @@
   {
    "key": "rtx 4070 ti super",
    "name": "GeForce RTX 4070 Ti SUPER",
-   "gaming": 126,
+   "gaming": 81.6,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4070-ti-super.c4187"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+4070+Ti+SUPER&id=4980"
    },
    "work": 44.2,
    "workFrom": {
@@ -2200,10 +2376,10 @@
   {
    "key": "rtx 4080",
    "name": "GeForce RTX 4080",
-   "gaming": 149.3,
+   "gaming": 88.2,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4080.c3888"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+4080&id=4622"
    },
    "work": 46.7,
    "workFrom": {
@@ -2214,10 +2390,10 @@
   {
    "key": "rtx 4080 super",
    "name": "GeForce RTX 4080 SUPER",
-   "gaming": 150.6,
+   "gaming": 87.6,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4080-super.c4182"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+4080+SUPER&id=4984"
    },
    "work": 52.1,
    "workFrom": {
@@ -2228,10 +2404,10 @@
   {
    "key": "rtx 4090",
    "name": "GeForce RTX 4090",
-   "gaming": 195.2,
+   "gaming": 97.4,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4090.c3889"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+4090&id=4606"
    },
    "work": 73.4,
    "workFrom": {
@@ -2242,10 +2418,10 @@
   {
    "key": "rtx 5050",
    "name": "GeForce RTX 5050",
-   "gaming": 60.8,
+   "gaming": 42.7,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-5050.c4220"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+5050&id=6668"
    },
    "work": 15,
    "workFrom": {
@@ -2256,10 +2432,10 @@
   {
    "key": "rtx 5060",
    "name": "GeForce RTX 5060",
-   "gaming": 76.9,
+   "gaming": 52.7,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-5060.c4219"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+5060&id=5602"
    },
    "work": 19.6,
    "workFrom": {
@@ -2270,10 +2446,10 @@
   {
    "key": "rtx 5060 ti|16",
    "name": "GeForce RTX 5060 Ti 16 GB",
-   "gaming": 89.3,
+   "gaming": 58,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-5060-ti-16-gb.c4292"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+5060+Ti+16GB&id=6160"
    },
    "work": 24.1,
    "workFrom": {
@@ -2284,10 +2460,10 @@
   {
    "key": "rtx 5060 ti|8",
    "name": "GeForce RTX 5060 Ti 8 GB",
-   "gaming": 88.7,
+   "gaming": 55.6,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-5060-ti-8-gb.c4246"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+5060+Ti+8GB&id=6441"
    },
    "work": 24.1,
    "workFrom": {
@@ -2298,10 +2474,10 @@
   {
    "key": "rtx 5070",
    "name": "GeForce RTX 5070",
-   "gaming": 114.2,
+   "gaming": 73.5,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-5070.c4218"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+5070&id=5940"
    },
    "work": 26.7,
    "workFrom": {
@@ -2312,10 +2488,10 @@
   {
    "key": "rtx 5070 ti",
    "name": "GeForce RTX 5070 Ti",
-   "gaming": 147.1,
+   "gaming": 82.8,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-5070-ti.c4243"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+5070+Ti&id=5878"
    },
    "work": 44.4,
    "workFrom": {
@@ -2326,10 +2502,10 @@
   {
    "key": "rtx 5080",
    "name": "GeForce RTX 5080",
-   "gaming": 168.6,
+   "gaming": 91.3,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-5080.c4217"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+5080&id=5721"
    },
    "work": 51.4,
    "workFrom": {
@@ -2340,10 +2516,10 @@
   {
    "key": "rtx 5090",
    "name": "GeForce RTX 5090",
-   "gaming": 255.9,
+   "gaming": 100,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-5090.c4216"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+5090&id=5725"
    },
    "work": 100,
    "workFrom": {
@@ -2354,11 +2530,10 @@
   {
    "key": "rx 6400",
    "name": "Radeon RX 6400",
-   "gaming": 17.4,
+   "gaming": 19.9,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+6400&id=4536"
    },
    "work": 1.6,
    "workFrom": {
@@ -2369,11 +2544,10 @@
   {
    "key": "rx 6500 xt",
    "name": "Radeon RX 6500 XT",
-   "gaming": 22.1,
+   "gaming": 24.6,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
-    "date": "2026-12-06"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+6500+XT&id=4488"
    },
    "work": 2.2,
    "workFrom": {
@@ -2384,11 +2558,10 @@
   {
    "key": "rx 6600",
    "name": "Radeon RX 6600",
-   "gaming": 42.3,
+   "gaming": 38.5,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
-    "date": "2026-12-05"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+6600&id=4465"
    },
    "work": 4.3,
    "workFrom": {
@@ -2399,11 +2572,10 @@
   {
    "key": "rx 6600 xt",
    "name": "Radeon RX 6600 XT",
-   "gaming": 50.3,
+   "gaming": 42.1,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
-    "date": "2026-12-05"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+6600+XT&id=4444"
    },
    "work": 4.2,
    "workFrom": {
@@ -2414,11 +2586,10 @@
   {
    "key": "rx 6650 xt",
    "name": "Radeon RX 6650 XT",
-   "gaming": 52.2,
+   "gaming": 43.8,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
-    "date": "2026-12-05"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+6650+XT&id=4541"
    },
    "work": 5.7,
    "workFrom": {
@@ -2429,11 +2600,10 @@
   {
    "key": "rx 6700",
    "name": "Radeon RX 6700",
-   "gaming": 57.6,
+   "gaming": 48.2,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
-    "date": "2026-12-05"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+6700&id=4564"
    },
    "work": 6.9,
    "workFrom": {
@@ -2444,11 +2614,10 @@
   {
    "key": "rx 6700 xt",
    "name": "Radeon RX 6700 XT",
-   "gaming": 63.3,
+   "gaming": 50.5,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
-    "date": "2026-12-05"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+6700+XT&id=4369"
    },
    "work": 8.4,
    "workFrom": {
@@ -2459,11 +2628,10 @@
   {
    "key": "rx 6750 xt",
    "name": "Radeon RX 6750 XT",
-   "gaming": 67.5,
+   "gaming": 53,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
-    "date": "2026-12-05"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+6750+XT&id=4543"
    },
    "work": 6.7,
    "workFrom": {
@@ -2474,11 +2642,10 @@
   {
    "key": "rx 6800",
    "name": "Radeon RX 6800",
-   "gaming": 81.3,
+   "gaming": 56.5,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
-    "date": "2026-12-05"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+6800&id=4314"
    },
    "work": 11,
    "workFrom": {
@@ -2489,11 +2656,10 @@
   {
    "key": "rx 6800 xt",
    "name": "Radeon RX 6800 XT",
-   "gaming": 94.6,
+   "gaming": 64.4,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
-    "date": "2026-12-05"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+6800+XT&id=4312"
    },
    "work": 13.9,
    "workFrom": {
@@ -2504,11 +2670,10 @@
   {
    "key": "rx 6900 xt",
    "name": "Radeon RX 6900 XT",
-   "gaming": 101.5,
+   "gaming": 68.2,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
-    "date": "2026-12-05"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+6900+XT&id=4322"
    },
    "work": 14.7,
    "workFrom": {
@@ -2519,11 +2684,10 @@
   {
    "key": "rx 6950 xt",
    "name": "Radeon RX 6950 XT",
-   "gaming": 107.5,
+   "gaming": 71.9,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
-    "date": "2026-12-05"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+6950+XT&id=4540"
    },
    "work": 15.8,
    "workFrom": {
@@ -2534,10 +2698,10 @@
   {
    "key": "rx 7600",
    "name": "Radeon RX 7600",
-   "gaming": 58.9,
+   "gaming": 42.1,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-7600.c4153"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+7600&id=4832"
    },
    "work": 6.6,
    "workFrom": {
@@ -2548,10 +2712,10 @@
   {
    "key": "rx 7600 xt",
    "name": "Radeon RX 7600 XT",
-   "gaming": 62.7,
+   "gaming": 44.5,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-7600-xt.c4190"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+7600+XT&id=4982"
    },
    "work": 6.6,
    "workFrom": {
@@ -2562,10 +2726,10 @@
   {
    "key": "rx 7700 xt",
    "name": "Radeon RX 7700 XT",
-   "gaming": 87.4,
+   "gaming": 58.4,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-7700-xt.c3911"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+7700+XT&id=4919"
    },
    "work": 12.4,
    "workFrom": {
@@ -2576,10 +2740,10 @@
   {
    "key": "rx 7800 xt",
    "name": "Radeon RX 7800 XT",
-   "gaming": 99.7,
+   "gaming": 62.7,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-7800-xt.c3839"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+7800+XT&id=4917"
    },
    "work": 13.9,
    "workFrom": {
@@ -2590,10 +2754,10 @@
   {
    "key": "rx 7900 gre",
    "name": "Radeon RX 7900 GRE",
-   "gaming": 105.8,
+   "gaming": 70.3,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-7900-gre.c4166"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+7900+GRE&id=4906"
    },
    "work": 18,
    "workFrom": {
@@ -2604,10 +2768,10 @@
   {
    "key": "rx 7900 xt",
    "name": "Radeon RX 7900 XT",
-   "gaming": 128.5,
+   "gaming": 74.6,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-7900-xt.c3912"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+7900+XT&id=4646"
    },
    "work": 21.8,
    "workFrom": {
@@ -2618,10 +2782,10 @@
   {
    "key": "rx 7900 xtx",
    "name": "Radeon RX 7900 XTX",
-   "gaming": 149.2,
+   "gaming": 80.6,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-7900-xtx.c3941"
+    "name": "PassMark G3D Mark",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+7900+XTX&id=4644"
    },
    "work": 24.2,
    "workFrom": {
@@ -2632,18 +2796,21 @@
   {
    "key": "rx 9060",
    "name": "Radeon RX 9060",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 52.3,
+   "gamingFrom": {
+    "name": "PassMark G3D Mark × 1.157 for RX 9000",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+9060&id=7294"
+   },
    "work": null,
    "workFrom": null
   },
   {
    "key": "rx 9060 xt|16",
    "name": "Radeon RX 9060 XT 16 GB",
-   "gaming": 84.8,
+   "gaming": 59.7,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-9060-xt-16-gb.c4293"
+    "name": "PassMark G3D Mark × 1.157 for RX 9000",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+9060+XT+16GB&id=5957"
    },
    "work": 8.5,
    "workFrom": {
@@ -2654,10 +2821,10 @@
   {
    "key": "rx 9060 xt|8",
    "name": "Radeon RX 9060 XT 8 GB",
-   "gaming": 80,
+   "gaming": 58.4,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-9060-xt-8-gb.c4251"
+    "name": "PassMark G3D Mark × 1.157 for RX 9000",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+9060+XT+8GB&id=6575"
    },
    "work": 8.5,
    "workFrom": {
@@ -2668,10 +2835,10 @@
   {
    "key": "rx 9070",
    "name": "Radeon RX 9070",
-   "gaming": 125.9,
+   "gaming": 75.2,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-9070.c4250"
+    "name": "PassMark G3D Mark × 1.157 for RX 9000",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+9070&id=5958"
    },
    "work": 14.7,
    "workFrom": {
@@ -2682,11 +2849,10 @@
   {
    "key": "rx 9070 gre",
    "name": "Radeon RX 9070 GRE",
-   "gaming": 102.3,
+   "gaming": 68.9,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-9070-gre-review/3",
-    "date": "2026-12-05"
+    "name": "PassMark G3D Mark × 1.157 for RX 9000",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+9070+GRE&id=6421"
    },
    "work": 12.2,
    "workFrom": {
@@ -2697,10 +2863,10 @@
   {
    "key": "rx 9070 xt",
    "name": "Radeon RX 9070 XT",
-   "gaming": 140.5,
+   "gaming": 79.8,
    "gamingFrom": {
-    "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-9070-xt.c4229"
+    "name": "PassMark G3D Mark × 1.157 for RX 9000",
+    "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+9070+XT&id=5956"
    },
    "work": 17,
    "workFrom": {

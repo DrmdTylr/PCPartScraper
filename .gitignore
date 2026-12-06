@@ -7,5 +7,3 @@ probe-results.json
 dist-e2e/
 test-results/
 playwright-report/
-# PassMark scores: not to be published until PassMark gives permission (T-213)
-/catalog/bench-passmark.json

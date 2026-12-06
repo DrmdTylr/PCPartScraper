@@ -10,8 +10,6 @@ export type Bench = {
   gpu: ChipScore[]
   gpuFacts: Record<string, { length: number | null; tdp: number | null; plugs: string | null }>
 }
-/** One typed-in score, with the review it came from. vram: for chips sold in two memory sizes. */
-export type HandEntry = { name: string; score: number; source: string; url: string; date: string; vram?: number; note?: string }
 
 const CPU_MODEL = /\b(ryzen (?:threadripper|[3579])|core (?:ultra [3579]|i[3579]|[3579])|athlon|pentium(?: gold)?|celeron)(?: (pro))? ?-?([a-z]?\d{3,5}[a-z0-9]*)\b/i
 
@@ -43,21 +41,4 @@ export function benchFor(bench: Bench, p: { category: string; name: string; spec
   const sized = gpuKey(p.specs.chipset, vram)
   const plain = sized.split('|')[0]!
   return bench.gpu.find((g) => g.key === sized) ?? bench.gpu.find((g) => g.key === plain) ?? null
-}
-
-/** A hand-kept table, checked: every entry needs a name, a numeric score, its source, a link and a date. */
-export function readHandTable(json: unknown): HandEntry[] {
-  if (!Array.isArray(json)) throw new Error('a hand-kept table must be a list')
-  return json.map((e: Record<string, unknown>, i) => {
-    const at = `entry ${i + 1} (${String(e?.name)})`
-    if (typeof e?.name !== 'string' || !e.name) throw new Error(`${at}: name missing`)
-    if (typeof e.score !== 'number' || !(e.score > 0)) throw new Error(`${at}: score must be a positive number`)
-    if (typeof e.source !== 'string' || !e.source) throw new Error(`${at}: source missing`)
-    if (typeof e.url !== 'string' || !/^https:\/\//.test(e.url)) throw new Error(`${at}: url missing or not https`)
-    if (typeof e.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) throw new Error(`${at}: date must be YYYY-MM-DD`)
-    return {
-      name: e.name, score: e.score, source: e.source, url: e.url, date: e.date,
-      ...(typeof e.vram === 'number' ? { vram: e.vram } : {}), ...(typeof e.note === 'string' ? { note: e.note } : {}),
-    }
-  })
 }

@@ -1,6 +1,6 @@
 // Reading the benchmark sources and merging them into one Bench (T-171). No network here: sync.ts fetches.
 import { gpuChip } from '../derive/specs.ts'
-import { cpuKey, gpuKey, type Bench, type ChipScore, type HandEntry, type Source } from './bench.ts'
+import { cpuKey, gpuKey, type Bench, type Source } from './bench.ts'
 
 type TpuCard = { key: string; name: string; score: number | null; facts: Bench['gpuFacts'][string]; url: string }
 type Rec = Record<string, unknown>
@@ -92,8 +92,7 @@ export function fromBlender(rows: Iterable<unknown>, min = 5): { cpu: Map<string
   return out
 }
 
-const BLENDER: Source = { name: 'Blender Open Data', url: 'https://opendata.blender.org/' }
-const handSource = (e: HandEntry): Source => ({ name: e.source, url: e.url, date: e.date })
+export const BLENDER: Source = { name: 'Blender Open Data', url: 'https://opendata.blender.org/' }
 /** Each chip as a share of the best in-scope chip, best = 100, to one decimal. */
 export const scaled = (raw: Map<string, number>, keys: string[]) => {
   const plain = (k: string) => k.split('|')[0]!
@@ -102,39 +101,4 @@ export const scaled = (raw: Map<string, number>, keys: string[]) => {
     const v = raw.get(plain(k))
     return v === undefined || !top ? null : Math.round((1000 * v) / top) / 10
   }
-}
-
-/**
- * One Bench for the in-scope chips. Gaming: TechPowerUp's API, else the hand-kept tables. Work: Blender, scaled so
- * the best in-scope chip of its kind is 100. A chip no source has gets null scores.
- */
-export function mergeBench(o: {
-  tpu: TpuCard[]; blender: ReturnType<typeof fromBlender>; cpuGaming: HandEntry[]; gpuExtra: HandEntry[]
-  cpuChips: { key: string; name: string }[]; gpuChips: { key: string; name: string }[]; builtAt: string
-}): Bench {
-  const cpuWork = scaled(o.blender.cpu, o.cpuChips.map((c) => c.key))
-  const gpuWork = scaled(o.blender.gpu, o.gpuChips.map((c) => c.key))
-  const cpuHand = new Map(o.cpuGaming.flatMap((e) => { const k = cpuKey(e.name); return k ? [[k, e] as const] : [] }))
-  const gpuHand = new Map(o.gpuExtra.map((e) => [gpuKey(e.name, e.vram ?? null), e] as const))
-  const find = <T>(m: Map<string, T>, k: string) => m.get(k) ?? m.get(k.split('|')[0]!)
-  const tpu = new Map(o.tpu.filter((c) => c.score !== null).map((c) => [c.key, c] as const))
-  const cpu: ChipScore[] = o.cpuChips.map(({ key, name }) => {
-    const hand = cpuHand.get(key)
-    const work = cpuWork(key)
-    return { key, name, gaming: hand?.score ?? null, gamingFrom: hand ? handSource(hand) : null, work, workFrom: work === null ? null : BLENDER }
-  })
-  const gpu: ChipScore[] = o.gpuChips.map(({ key, name }) => {
-    const api = find(tpu, key)
-    const hand = api ? undefined : find(gpuHand, key)
-    const work = gpuWork(key)
-    return {
-      key, name,
-      gaming: api?.score ?? hand?.score ?? null,
-      gamingFrom: api ? { name: 'TechPowerUp', url: api.url } : hand ? handSource(hand) : null,
-      work, workFrom: work === null ? null : BLENDER,
-    }
-  })
-  const gpuFacts: Bench['gpuFacts'] = {}
-  for (const c of o.tpu) gpuFacts[c.key] = c.facts
-  return { builtAt: o.builtAt, cpu, gpu, gpuFacts }
 }

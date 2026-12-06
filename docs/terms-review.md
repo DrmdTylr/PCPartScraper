@@ -62,3 +62,5 @@ Pages: cpubenchmark.net (`/multithread/`, `/cpu_value_alltime.html`) and videoca
 - The chart pages carry the comment "CPU Benchmark data. Copyrighted by Passmark Software. Do not copy these charts or the information they contain."
 - robots.txt allows the pages (cpubenchmark.net: `Allow: /`, `Content-Signal: search=yes,ai-train=no,use=reference`; videocardbenchmark.net blocks only private folders), but that does not lift the copyright terms.
 - Written permission from PassMark (passmark.com, Contact Us) is the route if the owner wants these scores on the site.
+
+**Permission (2026-12-06, T-213):** the owner asked PassMark, and PassMark said yes: the scores may be shown, credited and linked, since this is a private, non-commercial hobby site with a small audience. Scores only; PassMark's prices are not used.

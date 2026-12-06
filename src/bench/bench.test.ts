@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { benchFor, cpuKey, gpuKey, readHandTable, type Bench } from './bench.ts'
+import { benchFor, cpuKey, gpuKey, type Bench } from './bench.ts'
 
 test('cpuKey reads the model from shop and catalogue names', () => {
   assert.equal(cpuKey('AMD Ryzen 7 9800X3D'), 'ryzen 7 9800x3d')
@@ -31,11 +31,4 @@ test('benchFor falls back from chip and size to chip', () => {
   assert.equal(benchFor(bench, { category: 'cpu', name: 'AMD Ryzen 7 9800X3D', specs: {} })?.gaming, 100)
   assert.equal(benchFor(bench, { category: 'gpu', name: 'x', specs: { chipset: 'GeForce RTX 4090', vram: 24 } }), null)
   assert.equal(benchFor(bench, { category: 'case', name: 'x', specs: {} }), null)
-})
-
-test('a hand table entry without a url is refused', () => {
-  assert.throws(() => readHandTable([{ name: 'x', score: 1, source: 'y', date: '2025-01-01' }]), /url/)
-  assert.throws(() => readHandTable([{ name: 'x', score: 'a', source: 'y', url: 'https://y.test', date: '2025-01-01' }]), /score/)
-  assert.throws(() => readHandTable({}), /list/)
-  assert.deepEqual(readHandTable([{ name: 'x', score: 1, source: 'y', url: 'https://y.test', date: '2025-01-01' }])[0]?.score, 1)
 })

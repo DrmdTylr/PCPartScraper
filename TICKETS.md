@@ -16,10 +16,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
-- [ ] T-210 Waits on T-213. On PassMark's yes: `bench.json` built from PassMark; Tom's and TechPowerUp scores and the hand-kept gaming tables removed. TechPowerUp's card length, power draw and plugs stay (compatibility checks).
-- [ ] T-211 Waits on T-213. Benchmarks page, builder reasons and credits (Benchmarks, About) name PassMark; value per €100 uses our shop prices. Builder picks checked on real data at a few budgets.
-- [ ] T-213 **(ask)** Owner emails PassMark (passmark.com, Contact Us) asking to show CPU Mark, single-thread rating and G3D Mark on the public site, credited and linked; draft given 06 Dec. Note the answer here.
-- [ ] T-215 **(ask)** PassMark's G3D Mark rates AMD's RX 9000 cards low: RX 9070 XT 16th of 61 (below RTX 5070 and 4070 Ti; reviews put it near the RTX 5070 Ti), RX 9070 22nd. The builder then picks an RTX 5070 over an RX 9070 XT at €2,000. Single-thread also puts Core Ultra 9 285K above the Ryzen 7 7800X3D. Owner decides: accept, or correct RX 9000 the way X3D is corrected (a factor from review pairs).
+- [ ] T-211 Benchmarks page, builder reasons and credits (Benchmarks, About) name PassMark; value per €100 uses our shop prices. Builder picks checked on real data at a few budgets.
 
 ## Waiting on a date
 
@@ -29,6 +26,9 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-210 `bench.json` built from PassMark (owner: PassMark said yes): `npm run bench:sync` reads PassMark's seven pages; Tom's Hardware and TechPowerUp scores, the hand-kept gaming tables, `--passmark`, `bench-passmark.json` and `bench:compare` removed. TechPowerUp is still asked for card length, power draw and plugs (`--no-tpu` keeps the last run's). All 146 CPUs and 61 graphics chips scored. 718 tests pass. (06 Dec)
+- [x] T-215 Owner: correct RX 9000. G3D Mark × 1.157 for RX 9000 cards: per card, its TechPowerUp-to-G3D ratio over that of the 5 cards nearest it in TechPowerUp's score (G3D squeezes fast cards together), median of the 4 cards (1.10 to 1.25); TechPowerUp's 06 Dec scores kept in code for this. RX 9070 XT 16th to 10th of 61, RX 9070 now above the RTX 5070. Core Ultra 9 285K still above the Ryzen 7 7800X3D (single-thread). (06 Dec)
+- [x] T-213 PassMark said yes (owner, 06 Dec): the scores may be shown, as this is a private hobby site for a small audience, not for money. (06 Dec)
 - [x] T-214 `npm run bench:compare` prints PassMark beside the published scores (gaming and work rankings with ranks, the X3D factor) and the builder's gaming template picks at €700 to €3,000 with each, from today's prices. Local only. (06 Dec)
 - [x] T-209 `npm run bench:sync -- --passmark` writes `catalog/bench-passmark.json` (git-ignored, never published) from seven PassMark pages 5 s apart: single-thread page and high/mid/low-end CPU and GPU pages, value lists skipped, prices not read. All 146 CPUs have gaming and work scores, all 61 graphics chips a gaming score. X3D factor 1.339 (median of nine pairs, 1.14 to 1.55). Unsized PassMark listings go to the sizes it does not list (RTX 4060 Ti 8 GB, both Arc A770s). (06 Dec)
 - [x] T-212 Owner: build the PassMark import now, publish it only after PassMark gives permission (T-213). (06 Dec)

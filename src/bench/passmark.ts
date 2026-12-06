@@ -3,7 +3,7 @@
 // nothing publishes until PassMark gives permission (docs/terms-review.md, T-213).
 import { load } from 'cheerio'
 import { cpuKey, gpuKey, type Bench, type ChipScore, type Source } from './bench.ts'
-import { scaled } from './sources.ts'
+import { BLENDER, scaled } from './sources.ts'
 
 export type PassmarkRow = { name: string; score: number; url: string }
 
@@ -58,6 +58,39 @@ export function x3dFactor(single: Map<string, number>): { factor: number; pairs:
   return { factor: Math.round(median * 1000) / 1000, pairs }
 }
 
+/**
+ * TechPowerUp's relative gaming performance (RTX 3080 = 100), as its API answered on 06 Dec 2026. Kept here so the
+ * RX 9000 factor can be worked out after TechPowerUp's scores leave bench.json (T-210).
+ */
+const TPU_GAMING: [key: string, score: number][] = [
+  ['arc a770|16', 55.4], ['arc b580', 62.4], ['rtx 3070', 79.1], ['rtx 3080', 100], ['rtx 3090', 112.5], ['rtx 4060', 62.5],
+  ['rtx 4060 ti|16', 75.1], ['rtx 4060 ti|8', 78.1], ['rtx 4070', 102.6], ['rtx 4070 super', 107.5], ['rtx 4070 ti', 115.3],
+  ['rtx 4070 ti super', 126], ['rtx 4080', 149.3], ['rtx 4080 super', 150.6], ['rtx 4090', 195.2], ['rtx 5050', 60.8],
+  ['rtx 5060', 76.9], ['rtx 5060 ti|16', 89.3], ['rtx 5060 ti|8', 88.7], ['rtx 5070', 114.2], ['rtx 5070 ti', 147.1],
+  ['rtx 5080', 168.6], ['rtx 5090', 255.9], ['rx 7600', 58.9], ['rx 7600 xt', 62.7], ['rx 7700 xt', 87.4], ['rx 7800 xt', 99.7],
+  ['rx 7900 gre', 105.8], ['rx 7900 xt', 128.5], ['rx 7900 xtx', 149.2],
+  ['rx 9060 xt|16', 84.8], ['rx 9060 xt|8', 80], ['rx 9070', 125.9], ['rx 9070 xt', 140.5],
+]
+/** AMD's RX 9000 (RDNA 4) cards, which G3D Mark rates below what games show (T-215). */
+export const isRdna4 = (key: string) => /^rx 9\d{3}\b/.test(key)
+const med = (a: number[]) => { const r = [...a].sort((x, y) => x - y), m = r.length >> 1; return r.length % 2 ? r[m]! : (r[m - 1]! + r[m]!) / 2 }
+
+/**
+ * How far G3D Mark under-rates RX 9000 cards. G3D Mark squeezes fast cards together, so each RX 9000 card is set
+ * against the 5 other cards nearest it in TechPowerUp's score: its TechPowerUp-to-G3D ratio over theirs. The median
+ * of those, to 3 decimals. g3d: G3D Mark of a chip key (g3dLookup), any scale.
+ */
+export function rdna4Factor(g3d: (key: string) => number | undefined): { factor: number; cards: { key: string; ratio: number }[] } {
+  const have = TPU_GAMING.flatMap(([key, tpu]) => { const g = g3d(key); return g ? [{ key, tpu, q: tpu / g }] : [] })
+  const refs = have.filter((c) => !isRdna4(c.key))
+  const cards = have.filter((c) => isRdna4(c.key)).map((c) => {
+    const near = [...refs].sort((a, b) => Math.abs(a.tpu - c.tpu) - Math.abs(b.tpu - c.tpu)).slice(0, 5)
+    return { key: c.key, ratio: c.q / med(near.map((n) => n.q)) }
+  })
+  if (!cards.length || refs.length < 5) throw new Error('RX 9000 factor: PassMark lacks the calibration cards')
+  return { factor: Math.round(med(cards.map((c) => c.ratio)) * 1000) / 1000, cards }
+}
+
 const byKey = <T>(rows: PassmarkRow[], key: (name: string) => T | null) => {
   const m = new Map<T, PassmarkRow>()
   for (const r of rows) {
@@ -68,15 +101,27 @@ const byKey = <T>(rows: PassmarkRow[], key: (name: string) => T | null) => {
 }
 const gpuName = (name: string) => gpuKey(name.replace(/\s+Graphics$/i, ''), null)
 
+/**
+ * A chip key's G3D Mark listing. PassMark lists some chips with their memory size and some without: the RTX 3060 has
+ * both "12GB" and "8GB" listings, the RTX 4060 Ti only "16GB" beside the plain 8 GB card, the Arc A770 only plain. A
+ * sized chip takes the plain listing when PassMark has no listing of its own size.
+ */
+export function g3dLookup(rows: PassmarkRow[]): (key: string) => PassmarkRow | undefined {
+  const g3d = byKey(rows, gpuName)
+  return (k) => g3d.get(k) ?? g3d.get(k.split('|')[0]!)
+}
+
 export function passmarkBench(o: {
   single: PassmarkRow[]; multi: PassmarkRow[]; g3d: PassmarkRow[]; x3d: number
+  /** RX 9000 cards' G3D Mark is multiplied by this (rdna4Factor). */
+  rdna4: number
   /** Graphics work keeps Blender Open Data (fromBlender's gpu map). */
   gpuWork: Map<string, number>
   /** TechPowerUp's card length, power draw and plugs from the last good run; the compatibility checks use them. */
   gpuFacts: Bench['gpuFacts']
   cpuChips: { key: string; name: string }[]; gpuChips: { key: string; name: string }[]; builtAt: string
 }): { bench: Bench; unmatched: { cpu: string[]; gpu: string[] } } {
-  const single = byKey(o.single, cpuKey), multi = byKey(o.multi, cpuKey), g3d = byKey(o.g3d, gpuName)
+  const single = byKey(o.single, cpuKey), multi = byKey(o.multi, cpuKey), g3dOf = g3dLookup(o.g3d)
   const isX3d = (k: string) => /x3d/.test(k)
   const gamingRaw = new Map([...single].map(([k, r]) => [k, isX3d(k) ? r.score * o.x3d : r.score]))
   const cpuGaming = scaled(gamingRaw, o.cpuChips.map((c) => c.key))
@@ -91,22 +136,18 @@ export function passmarkBench(o: {
       workFrom: m ? source('PassMark CPU Mark', m.url) : null,
     }
   })
-  // PassMark lists some chips with their memory size and some without: the RTX 3060 has both "12GB" and "8GB"
-  // listings, the RTX 4060 Ti only "16GB" beside the plain 8 GB card, the Arc A770 only plain. A sized chip takes the
-  // plain listing when PassMark has no listing of its own size.
-  const plain = (k: string) => k.split('|')[0]!
-  const g3dOf = (k: string) => g3d.get(k) ?? g3d.get(plain(k))
   const keys = o.gpuChips.map((c) => c.key)
-  const top = Math.max(0, ...keys.map((k) => g3dOf(k)?.score ?? 0))
+  const raw = (k: string) => { const g = g3dOf(k); return g ? g.score * (isRdna4(k) ? o.rdna4 : 1) : 0 }
+  const top = Math.max(0, ...keys.map(raw))
   const gpuWork = scaled(o.gpuWork, keys)
   const gpu: ChipScore[] = o.gpuChips.map(({ key, name }) => {
     const g = g3dOf(key)
     const work = gpuWork(key)
     return {
       key, name,
-      gaming: g && top ? Math.round((1000 * g.score) / top) / 10 : null,
-      gamingFrom: g ? source('PassMark G3D Mark', g.url) : null,
-      work, workFrom: work === null ? null : { name: 'Blender Open Data', url: 'https://opendata.blender.org/' },
+      gaming: g && top ? Math.round((1000 * raw(key)) / top) / 10 : null,
+      gamingFrom: g ? source(isRdna4(key) ? `PassMark G3D Mark × ${o.rdna4} for RX 9000` : 'PassMark G3D Mark', g.url) : null,
+      work, workFrom: work === null ? null : BLENDER,
     }
   })
   return {

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { parsePassmark, passmarkBench, x3dFactor } from './passmark.ts'
+import { parsePassmark, passmarkBench, rdna4Factor, x3dFactor } from './passmark.ts'
 
 const fixture = (name: string) => readFileSync(new URL(`../../fixtures/bench/${name}`, import.meta.url), 'utf8')
 const cpuRows = parsePassmark(fixture('passmark-cpu.html'), 'https://www.cpubenchmark.net/singleThread.html')
@@ -26,9 +26,9 @@ test('X3D factor: median of review gaming gap over single-thread gap, pairs Pass
 test('bench from PassMark: gaming and work scaled to 100, X3D raised, sizes kept apart, unknowns listed', () => {
   const { bench, unmatched } = passmarkBench({
     single: cpuRows, multi: [{ name: 'AMD Ryzen 7 9800X3D', score: 40000, url: 'https://www.cpubenchmark.net/cpu.php?id=6344' }, { name: 'AMD Ryzen 7 9700X', score: 36000, url: 'https://www.cpubenchmark.net/cpu.php?id=6200' }],
-    g3d: gpuRows, x3d: 1.2, gpuWork: new Map([['rtx 4070', 4000]]), gpuFacts: { 'rtx 4070': { length: 240, tdp: 200, plugs: '1x 16-pin' } },
+    g3d: gpuRows, x3d: 1.2, rdna4: 1.5, gpuWork: new Map([['rtx 4070', 4000]]), gpuFacts: { 'rtx 4070': { length: 240, tdp: 200, plugs: '1x 16-pin' } },
     cpuChips: [{ key: 'ryzen 7 9800x3d', name: 'AMD Ryzen 7 9800X3D' }, { key: 'ryzen 7 9700x', name: 'AMD Ryzen 7 9700X' }, { key: 'core i5 12400f', name: 'Intel Core i5 12400F' }, { key: 'core i3 12100', name: 'Intel Core i3 12100' }],
-    gpuChips: [{ key: 'rtx 4070', name: 'GeForce RTX 4070' }, { key: 'rtx 3060|8', name: 'GeForce RTX 3060 8 GB' }, { key: 'rtx 3060|12', name: 'GeForce RTX 3060 12 GB' }, { key: 'arc a770|16', name: 'Arc A770 16 GB' }, { key: 'arc a770|8', name: 'Arc A770 8 GB' }, { key: 'rx 9060', name: 'Radeon RX 9060' }],
+    gpuChips: [{ key: 'rtx 4070', name: 'GeForce RTX 4070' }, { key: 'rtx 3060|8', name: 'GeForce RTX 3060 8 GB' }, { key: 'rtx 3060|12', name: 'GeForce RTX 3060 12 GB' }, { key: 'arc a770|16', name: 'Arc A770 16 GB' }, { key: 'arc a770|8', name: 'Arc A770 8 GB' }, { key: 'rx 9060', name: 'Radeon RX 9060' }, { key: 'rx 9070 xt', name: 'Radeon RX 9070 XT' }],
     builtAt: '2026-12-06',
   })
   const cpu = (k: string) => bench.cpu.find((c) => c.key === k)!
@@ -47,5 +47,18 @@ test('bench from PassMark: gaming and work scaled to 100, X3D raised, sizes kept
   assert.equal(gpu('arc a770|8').gaming, 52.1, 'PassMark lists the A770 once, without a size, so both sizes take it')
   assert.equal(gpu('rtx 4070').work, 100)
   assert.deepEqual(bench.gpuFacts, { 'rtx 4070': { length: 240, tdp: 200, plugs: '1x 16-pin' } })
+  assert.equal(gpu('rx 9070 xt').gaming, 89.4, '16,000 × 1.5 = 24,000 of 26,850')
+  assert.match(gpu('rx 9070 xt').gamingFrom!.name, /× 1\.5 for RX 9000/)
   assert.deepEqual(unmatched, { cpu: ['Intel Core i3 12100'], gpu: ['Radeon RX 9060'] })
+})
+
+test('RX 9000 factor: each card against its 5 nearest other cards by TechPowerUp score, median of the cards', () => {
+  // G3D equal to TechPowerUp's score for every other card (ratio 1); the RX 9070 XT and RX 9070 scored 20% and 30% low.
+  const tpu: [string, number][] = [['rtx 5070 ti', 147.1], ['rtx 4080', 149.3], ['rtx 4080 super', 150.6], ['rx 7900 xtx', 149.2], ['rx 7900 xt', 128.5], ['rtx 4070 ti super', 126], ['rtx 5070', 114.2]]
+  const g3d = new Map<string, number>(tpu)
+  g3d.set('rx 9070 xt', 140.5 / 1.2)
+  g3d.set('rx 9070', 125.9 / 1.3)
+  const { factor, cards } = rdna4Factor((k) => g3d.get(k))
+  assert.deepEqual(cards.map((c) => [c.key, Math.round(c.ratio * 100) / 100]), [['rx 9070', 1.3], ['rx 9070 xt', 1.2]])
+  assert.equal(factor, 1.25)
 })

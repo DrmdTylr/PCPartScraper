@@ -18,8 +18,7 @@
     "cycle": "node src/cycle.ts",
     "ingest": "node src/ingest/server.ts",
     "accounts": "node src/accounts-cli.ts",
-    "discord": "node src/discord-cli.ts",
-    "bench:compare": "node src/bench/compare.ts"
+    "discord": "node src/discord-cli.ts"
   },
   "devDependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
