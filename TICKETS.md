@@ -16,11 +16,11 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
-- [ ] T-208 **(ask)** Owner picks which PassMark figures to use. CPU gaming: CPU Mark (multi-core, ranks 16-core chips above X3D gaming chips) or single-thread rating. Work: CPU Mark for CPUs; graphics work from G3D Mark or keep Blender Open Data. Graphics gaming: G3D Mark.
-- [ ] T-209 Waits on T-212. `npm run bench:sync` reads PassMark's CPU and graphics tables (scores only, their prices ignored) and matches every in-scope chip; it prints chips with no match. At most a few page requests a run.
-- [ ] T-210 Waits on T-212. Tom's and TechPowerUp scores removed: hand-kept gaming tables and TechPowerUp's score go, `--no-tpu` stays. TechPowerUp's card length, power draw and plugs stay, since compatibility checks use them.
-- [ ] T-211 Waits on T-212. Benchmarks page, builder reasons and credits (Benchmarks, About) name PassMark; value per €100 uses our shop prices. Builder picks checked on real data at a few budgets.
-- [ ] T-212 **(ask)** PassMark's terms forbid publishing their scores without written permission (T-207). Owner decides: ask PassMark for permission (and wait for a yes before T-208 to T-211), or keep Tom's Hardware and TechPowerUp.
+- [ ] T-209 `npm run bench:sync -- --passmark` writes `catalog/bench-passmark.json`, which nothing publishes: CPU gaming from PassMark's single-thread rating, X3D chips raised by one factor (median over same-generation X3D/non-X3D pairs of the review gaming gap over the single-thread gap); CPU work from CPU Mark; graphics gaming from G3D Mark; graphics work stays Blender Open Data. Their prices ignored. Prints chips with no match.
+- [ ] T-210 Waits on T-213. On PassMark's yes: `bench.json` built from PassMark; Tom's and TechPowerUp scores and the hand-kept gaming tables removed. TechPowerUp's card length, power draw and plugs stay (compatibility checks).
+- [ ] T-211 Waits on T-213. Benchmarks page, builder reasons and credits (Benchmarks, About) name PassMark; value per €100 uses our shop prices. Builder picks checked on real data at a few budgets.
+- [ ] T-213 **(ask)** Owner emails PassMark (passmark.com, Contact Us) asking to show CPU Mark, single-thread rating and G3D Mark on the public site, credited and linked; draft given 06 Dec. Note the answer here.
+- [ ] T-214 `npm run bench:compare` prints, on this PC only, PassMark against the current scores: both rankings side by side, the X3D factor, and the builder's picks at a few budgets with each.
 
 ## Waiting on a date
 
@@ -30,6 +30,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-212 Owner: build the PassMark import now, publish it only after PassMark gives permission (T-213). (06 Dec)
+- [x] T-208 Owner: CPU gaming from PassMark's single-thread rating with the X3D cache advantage accounted for; CPU work from CPU Mark, graphics gaming from G3D Mark (graphics work keeps Blender Open Data by default). (06 Dec)
 - [x] T-207 PassMark terms read (`docs/terms-review.md`): scores may not be reproduced for general publication without PassMark's permission; the chart pages say not to copy the data. robots.txt allows reading. Nothing built. (06 Dec)
 - [x] T-206 Dropped: owner chose PassMark scores in place of Tom's Hardware and TechPowerUp (T-207 to T-211). (06 Dec)
 - [x] T-184 More gaming scores from Tom's tables, each scaled through chips already scored and noted per entry: CPUs 54 to 80 of 146 (legacy 2020-2022 hierarchy: Ryzen 5000 and 3000, Ryzen 5 7600, Ryzen 9 7900, i5-12400(F), i9-12900K(F), PRO 4750G; 2026 hierarchy: Ryzen 9 7900X3D; 5700X3D review chart). AMD and Intel scaled apart on the Windows 10 table (they sit about 10% apart there). Graphics 51 to 58 of 61 (legacy 2022-2024 table: Arc A770 8 GB/A580/A380, RX 6500 XT/6400; 2026 table at 1440p: RTX 3080 Ti/3090 Ti), each through the 5 nearest TechPowerUp-scored cards, since Tom's 1080p squeezes the fast cards together. New `npm run bench:sync -- --no-tpu` rebuilds without asking TechPowerUp. Rest in T-206. (06 Dec)
