@@ -1,5 +1,5 @@
 {
- "builtAt": "2026-12-05T15:02:34.369Z",
+ "builtAt": "2026-12-06T14:14:30.204Z",
  "cpu": [
   {
    "key": "athlon 200ge",
@@ -529,7 +529,7 @@
     "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
     "date": "2026-12-05"
    },
-   "work": 59,
+   "work": 61.4,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -883,7 +883,7 @@
     "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
     "date": "2026-12-05"
    },
-   "work": 85.3,
+   "work": 85.5,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -1057,7 +1057,7 @@
    "name": "AMD Ryzen 5 5500",
    "gaming": null,
    "gamingFrom": null,
-   "work": 16.9,
+   "work": 16.5,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -1079,7 +1079,7 @@
    "name": "AMD Ryzen 5 5600",
    "gaming": null,
    "gamingFrom": null,
-   "work": 20.8,
+   "work": 21.7,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -1269,7 +1269,7 @@
     "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
     "date": "2026-12-05"
    },
-   "work": 33.2,
+   "work": 33.3,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -1288,7 +1288,7 @@
    "name": "AMD Ryzen 7 3700X",
    "gaming": null,
    "gamingFrom": null,
-   "work": 25.7,
+   "work": 25.6,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -1369,7 +1369,7 @@
    "name": "AMD Ryzen 7 5800X",
    "gaming": null,
    "gamingFrom": null,
-   "work": 30.5,
+   "work": 30.8,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -1384,7 +1384,7 @@
     "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-9600x-cpu-review/2",
     "date": "2026-12-05"
    },
-   "work": 30.1,
+   "work": 29.9,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -1448,7 +1448,7 @@
     "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
     "date": "2026-12-05"
    },
-   "work": 43.4,
+   "work": 43.3,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -1489,7 +1489,7 @@
     "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
     "date": "2026-12-05"
    },
-   "work": 43.8,
+   "work": 44.6,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -1519,7 +1519,7 @@
     "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
     "date": "2026-12-05"
    },
-   "work": 52.5,
+   "work": 48.2,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -1686,7 +1686,7 @@
     "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-ultra-5-250k-plus-review/2",
     "date": "2026-12-05"
    },
-   "work": 65.2,
+   "work": 64.2,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -1716,7 +1716,7 @@
     "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
     "date": "2026-12-05"
    },
-   "work": 90.8,
+   "work": 91.2,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -1731,7 +1731,7 @@
     "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-9-9950x3d2-review/2",
     "date": "2026-12-05"
    },
-   "work": 94,
+   "work": 92.6,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -1801,11 +1801,10 @@
   {
    "key": "arc a770|16",
    "name": "Arc A770 16 GB",
-   "gaming": 55.6,
+   "gaming": 55.4,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/intel-arc-b580-review-the-new-usd249-gpu-champion-has-arrived/4",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/arc-a770.c3914"
    },
    "work": null,
    "workFrom": null
@@ -1836,8 +1835,7 @@
    "gaming": 62.4,
    "gamingFrom": {
     "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/",
-    "date": "2026-12-05"
+    "url": "https://www.techpowerup.com/gpu-specs/arc-b580.c4244"
    },
    "work": null,
    "workFrom": null
@@ -1866,7 +1864,7 @@
     "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5050-review/3",
     "date": "2026-12-05"
    },
-   "work": 13.7,
+   "work": 14.7,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -1901,11 +1899,10 @@
   {
    "key": "rtx 3070",
    "name": "GeForce RTX 3070",
-   "gaming": 78.7,
+   "gaming": 79.1,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-3070.c3674"
    },
    "work": 16.1,
    "workFrom": {
@@ -1934,10 +1931,9 @@
    "gaming": 100,
    "gamingFrom": {
     "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/",
-    "date": "2026-12-05"
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-3080.c3621"
    },
-   "work": 24.9,
+   "work": 25,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -1957,8 +1953,11 @@
   {
    "key": "rtx 3090",
    "name": "GeForce RTX 3090",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 112.5,
+   "gamingFrom": {
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-3090.c3622"
+   },
    "work": 30.4,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1979,13 +1978,12 @@
   {
    "key": "rtx 4060",
    "name": "GeForce RTX 4060",
-   "gaming": 63,
+   "gaming": 62.5,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5050-review/3",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4060.c4107"
    },
-   "work": 16.9,
+   "work": 17.1,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -1994,11 +1992,10 @@
   {
    "key": "rtx 4060 ti|16",
    "name": "GeForce RTX 4060 Ti 16 GB",
-   "gaming": 80.6,
+   "gaming": 75.1,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5050-review/3",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4060-ti-16-gb.c4155"
    },
    "work": 22.6,
    "workFrom": {
@@ -2009,11 +2006,10 @@
   {
    "key": "rtx 4060 ti|8",
    "name": "GeForce RTX 4060 Ti 8 GB",
-   "gaming": 77.8,
+   "gaming": 78.1,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5050-review/3",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4060-ti-8-gb.c3890"
    },
    "work": 22.6,
    "workFrom": {
@@ -2027,10 +2023,9 @@
    "gaming": 102.6,
    "gamingFrom": {
     "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4070.c3924",
-    "date": "2026-12-05"
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4070.c3924"
    },
-   "work": 28,
+   "work": 28.2,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2042,8 +2037,7 @@
    "gaming": 107.5,
    "gamingFrom": {
     "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4070-super.c4186",
-    "date": "2026-12-05"
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4070-super.c4186"
    },
    "work": 34.5,
    "workFrom": {
@@ -2057,8 +2051,7 @@
    "gaming": 115.3,
    "gamingFrom": {
     "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4070-ti.c3950",
-    "date": "2026-12-05"
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4070-ti.c3950"
    },
    "work": 38.6,
    "workFrom": {
@@ -2072,8 +2065,7 @@
    "gaming": 126,
    "gamingFrom": {
     "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/",
-    "date": "2026-12-05"
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4070-ti-super.c4187"
    },
    "work": 44.2,
    "workFrom": {
@@ -2084,11 +2076,10 @@
   {
    "key": "rtx 4080",
    "name": "GeForce RTX 4080",
-   "gaming": 149.7,
+   "gaming": 149.3,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-9070-gre-review/3",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4080.c3888"
    },
    "work": 46.7,
    "workFrom": {
@@ -2099,11 +2090,10 @@
   {
    "key": "rtx 4080 super",
    "name": "GeForce RTX 4080 SUPER",
-   "gaming": 152.7,
+   "gaming": 150.6,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-9070-xt-review/3",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4080-super.c4182"
    },
    "work": 52.1,
    "workFrom": {
@@ -2114,13 +2104,12 @@
   {
    "key": "rtx 4090",
    "name": "GeForce RTX 4090",
-   "gaming": 200.8,
+   "gaming": 195.2,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5090-review/4",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-4090.c3889"
    },
-   "work": 73.3,
+   "work": 73.4,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2129,11 +2118,10 @@
   {
    "key": "rtx 5050",
    "name": "GeForce RTX 5050",
-   "gaming": 62.2,
+   "gaming": 60.8,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5050-review/3",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-5050.c4220"
    },
    "work": 15,
    "workFrom": {
@@ -2144,13 +2132,12 @@
   {
    "key": "rtx 5060",
    "name": "GeForce RTX 5060",
-   "gaming": 78.7,
+   "gaming": 76.9,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5050-review/3",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-5060.c4219"
    },
-   "work": 19.9,
+   "work": 19.6,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2162,8 +2149,7 @@
    "gaming": 89.3,
    "gamingFrom": {
     "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/",
-    "date": "2026-12-05"
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-5060-ti-16-gb.c4292"
    },
    "work": 24.1,
    "workFrom": {
@@ -2177,8 +2163,7 @@
    "gaming": 88.7,
    "gamingFrom": {
     "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/",
-    "date": "2026-12-05"
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-5060-ti-8-gb.c4246"
    },
    "work": 24.1,
    "workFrom": {
@@ -2189,13 +2174,12 @@
   {
    "key": "rtx 5070",
    "name": "GeForce RTX 5070",
-   "gaming": 111.1,
+   "gaming": 114.2,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-9070-xt-review/3",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-5070.c4218"
    },
-   "work": 26.6,
+   "work": 26.7,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2204,13 +2188,12 @@
   {
    "key": "rtx 5070 ti",
    "name": "GeForce RTX 5070 Ti",
-   "gaming": 145.6,
+   "gaming": 147.1,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-9070-xt-review/3",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-5070-ti.c4243"
    },
-   "work": 44.5,
+   "work": 44.4,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2219,11 +2202,10 @@
   {
    "key": "rtx 5080",
    "name": "GeForce RTX 5080",
-   "gaming": 166.8,
+   "gaming": 168.6,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5080-review/4",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-5080.c4217"
    },
    "work": 51.4,
    "workFrom": {
@@ -2234,11 +2216,10 @@
   {
    "key": "rtx 5090",
    "name": "GeForce RTX 5090",
-   "gaming": 251.2,
+   "gaming": 255.9,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5090-review/4",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/geforce-rtx-5090.c4216"
    },
    "work": 100,
    "workFrom": {
@@ -2367,7 +2348,7 @@
     "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7800-xt-review/4",
     "date": "2026-12-05"
    },
-   "work": 11.2,
+   "work": 11,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2421,11 +2402,10 @@
   {
    "key": "rx 7600",
    "name": "Radeon RX 7600",
-   "gaming": 57.1,
+   "gaming": 58.9,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5050-review/3",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-7600.c4153"
    },
    "work": 6.6,
    "workFrom": {
@@ -2436,11 +2416,10 @@
   {
    "key": "rx 7600 xt",
    "name": "Radeon RX 7600 XT",
-   "gaming": 67.5,
+   "gaming": 62.7,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5050-review/3",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-7600-xt.c4190"
    },
    "work": 6.6,
    "workFrom": {
@@ -2451,11 +2430,10 @@
   {
    "key": "rx 7700 xt",
    "name": "Radeon RX 7700 XT",
-   "gaming": 90.9,
+   "gaming": 87.4,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-9070-gre-review/3",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-7700-xt.c3911"
    },
    "work": 12.4,
    "workFrom": {
@@ -2469,10 +2447,9 @@
    "gaming": 99.7,
    "gamingFrom": {
     "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/",
-    "date": "2026-12-05"
+    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-7800-xt.c3839"
    },
-   "work": 14.9,
+   "work": 13.9,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2481,8 +2458,11 @@
   {
    "key": "rx 7900 gre",
    "name": "Radeon RX 7900 GRE",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 105.8,
+   "gamingFrom": {
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-7900-gre.c4166"
+   },
    "work": 18,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2492,11 +2472,10 @@
   {
    "key": "rx 7900 xt",
    "name": "Radeon RX 7900 XT",
-   "gaming": 128.2,
+   "gaming": 128.5,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-9070-xt-review/3",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-7900-xt.c3912"
    },
    "work": 21.8,
    "workFrom": {
@@ -2507,11 +2486,10 @@
   {
    "key": "rx 7900 xtx",
    "name": "Radeon RX 7900 XTX",
-   "gaming": 150.4,
+   "gaming": 149.2,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/amd-radeon-rx-9070-xt-review/3",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-7900-xtx.c3941"
    },
    "work": 24.2,
    "workFrom": {
@@ -2530,11 +2508,10 @@
   {
    "key": "rx 9060 xt|16",
    "name": "Radeon RX 9060 XT 16 GB",
-   "gaming": 91.2,
+   "gaming": 84.8,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5050-review/3",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-9060-xt-16-gb.c4293"
    },
    "work": 8.5,
    "workFrom": {
@@ -2545,11 +2522,10 @@
   {
    "key": "rx 9060 xt|8",
    "name": "Radeon RX 9060 XT 8 GB",
-   "gaming": 76.9,
+   "gaming": 80,
    "gamingFrom": {
-    "name": "Tom's Hardware",
-    "url": "https://www.tomshardware.com/pc-components/gpus/nvidia-geforce-rtx-5050-review/3",
-    "date": "2026-12-05"
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-9060-xt-8-gb.c4251"
    },
    "work": 8.5,
    "workFrom": {
@@ -2563,10 +2539,9 @@
    "gaming": 125.9,
    "gamingFrom": {
     "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/",
-    "date": "2026-12-05"
+    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-9070.c4250"
    },
-   "work": 14.6,
+   "work": 14.7,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2593,8 +2568,7 @@
    "gaming": 140.5,
    "gamingFrom": {
     "name": "TechPowerUp",
-    "url": "https://www.techpowerup.com/gpu-specs/",
-    "date": "2026-12-05"
+    "url": "https://www.techpowerup.com/gpu-specs/radeon-rx-9070-xt.c4229"
    },
    "work": 17,
    "workFrom": {
@@ -2603,5 +2577,176 @@
    }
   }
  ],
- "gpuFacts": {}
+ "gpuFacts": {
+  "arc a770|16": {
+   "length": null,
+   "tdp": 225,
+   "plugs": "1x 6-pin + 1x 8-pin"
+  },
+  "arc b580": {
+   "length": 272,
+   "tdp": 190,
+   "plugs": "1x 8-pin"
+  },
+  "rtx 3070": {
+   "length": 242,
+   "tdp": 220,
+   "plugs": "1x 12-pin"
+  },
+  "rtx 3080": {
+   "length": 285,
+   "tdp": 320,
+   "plugs": "1x 12-pin"
+  },
+  "rtx 3090": {
+   "length": 336,
+   "tdp": 350,
+   "plugs": "1x 12-pin"
+  },
+  "rtx 4060 ti|8": {
+   "length": 240,
+   "tdp": 160,
+   "plugs": "1x 16-pin"
+  },
+  "rtx 4060": {
+   "length": 240,
+   "tdp": 115,
+   "plugs": "1x 12-pin"
+  },
+  "rtx 4060 ti|16": {
+   "length": 240,
+   "tdp": 165,
+   "plugs": "1x 16-pin"
+  },
+  "rtx 4070": {
+   "length": 240,
+   "tdp": 200,
+   "plugs": "1x 16-pin"
+  },
+  "rtx 4070 ti": {
+   "length": 285,
+   "tdp": 285,
+   "plugs": "1x 16-pin"
+  },
+  "rtx 4070 super": {
+   "length": 244,
+   "tdp": 220,
+   "plugs": "1x 16-pin"
+  },
+  "rtx 4070 ti super": {
+   "length": 310,
+   "tdp": 285,
+   "plugs": "1x 16-pin"
+  },
+  "rtx 4080": {
+   "length": 310,
+   "tdp": 320,
+   "plugs": "1x 16-pin"
+  },
+  "rtx 4080 super": {
+   "length": 310,
+   "tdp": 320,
+   "plugs": "1x 16-pin"
+  },
+  "rtx 4090": {
+   "length": 304,
+   "tdp": 450,
+   "plugs": "1x 16-pin"
+  },
+  "rtx 5050": {
+   "length": null,
+   "tdp": 130,
+   "plugs": "1x 8-pin"
+  },
+  "rtx 5060": {
+   "length": 241,
+   "tdp": 145,
+   "plugs": "1x 8-pin"
+  },
+  "rtx 5060 ti|8": {
+   "length": 241,
+   "tdp": 180,
+   "plugs": "1x 8-pin"
+  },
+  "rtx 5060 ti|16": {
+   "length": 241,
+   "tdp": 180,
+   "plugs": "1x 8-pin"
+  },
+  "rtx 5070": {
+   "length": 242,
+   "tdp": 250,
+   "plugs": "1x 16-pin"
+  },
+  "rtx 5070 ti": {
+   "length": 304,
+   "tdp": 300,
+   "plugs": "1x 16-pin"
+  },
+  "rtx 5080": {
+   "length": 304,
+   "tdp": 360,
+   "plugs": "1x 16-pin"
+  },
+  "rtx 5090": {
+   "length": 304,
+   "tdp": 575,
+   "plugs": "1x 16-pin"
+  },
+  "rx 7600": {
+   "length": 204,
+   "tdp": 165,
+   "plugs": "1x 8-pin"
+  },
+  "rx 7600 xt": {
+   "length": 204,
+   "tdp": 190,
+   "plugs": "1x 8-pin"
+  },
+  "rx 7700 xt": {
+   "length": 267,
+   "tdp": 245,
+   "plugs": "2x 8-pin"
+  },
+  "rx 7800 xt": {
+   "length": 267,
+   "tdp": 263,
+   "plugs": "2x 8-pin"
+  },
+  "rx 7900 gre": {
+   "length": 276,
+   "tdp": 260,
+   "plugs": "2x 8-pin"
+  },
+  "rx 7900 xt": {
+   "length": 276,
+   "tdp": 315,
+   "plugs": "2x 8-pin"
+  },
+  "rx 7900 xtx": {
+   "length": 287,
+   "tdp": 355,
+   "plugs": "2x 8-pin"
+  },
+  "rx 9060 xt|8": {
+   "length": null,
+   "tdp": 150,
+   "plugs": "1x 8-pin"
+  },
+  "rx 9060 xt|16": {
+   "length": null,
+   "tdp": 160,
+   "plugs": "1x 8-pin"
+  },
+  "rx 9070 xt": {
+   "length": null,
+   "tdp": 304,
+   "plugs": "2x 8-pin"
+  },
+  "rx 9070": {
+   "length": null,
+   "tdp": 220,
+   "plugs": "2x 8-pin"
+  }
+ }
 }

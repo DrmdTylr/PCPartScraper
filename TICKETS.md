@@ -16,20 +16,13 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
-- [ ] T-184 Gaming scores still missing. CPUs (about 60 in stock): Ryzen 5 5500/5600/5600X/7500F/7600/9600/8400F/8500G, Ryzen 7 5700X/5700X3D/5800X/7500X3D, Ryzen 3000/4000, i3-12100/14100(F), i5-12400(F)/12500/13500/14500, non-K i7/i9 and Ultra 7 265/Ultra 9 285, Pentium/Athlon. Graphics (12): RTX 3080 Ti/3090/3090 Ti/3060 8 GB, RX 6400/6500 XT/7900 GRE/9060, Arc A310/A380/A580/A770 8 GB. Tom's $100 DDR4 shootout (i3-14100F, i3-12100F, Ryzen 5 5500) still shares no chip with a scored chart; the i5-14400 review's gaming chart was not found. T-180 may fill graphics.
+- [ ] T-184 Gaming scores still missing. CPUs (about 60 in stock): Ryzen 5 5500/5600/5600X/7500F/7600/9600/8400F/8500G, Ryzen 7 5700X/5700X3D/5800X/7500X3D, Ryzen 3000/4000, i3-12100/14100(F), i5-12400(F)/12500/13500/14500, non-K i7/i9 and Ultra 7 265/Ultra 9 285, Pentium/Athlon. Graphics (10, after the T-180 rerun): RTX 3080 Ti/3090 Ti/3060 8 GB, RX 6400/6500 XT/9060, Arc A310/A380/A580/A770 8 GB. Tom's $100 DDR4 shootout (i3-14100F, i3-12100F, Ryzen 5 5500) still shares no chip with a scored chart; the i5-14400 review's gaming chart was not found.
 
 ## Waiting on a date
 
-### 06 Dec
-
-- [ ] T-053 Around 06 Dec, check the Amazon product-page lookups: how many Amazon.de pages gave a barcode, how many listings then joined another shop's or matched the catalogue, and whether Amazon refused any (the lookup stops a shop on a refusal). Amazon.co.uk pages show no barcode, only the maker's part number; if that rarely matches, stop reading UK pages.
-- [ ] T-164 After the first run with T-163, check that Amazon.co.uk coolers came in (`npm run report` or the cooler page) and that no room fans or thermal paste got past the scope check.
-
-- [ ] T-180 TechPowerUp's free API refused the first `npm run bench:sync` on 05 Dec (HTTP 403, "Repeated loading of same URL", after a request a second). Rerun `npm run bench:sync` once on 06 Dec (now 10 s apart, stops at the first refusal). If refused again, ask TechPowerUp (contact on their licensing page) whether the free API allows ~60 requests a month, or fill graphics card gaming scores by hand (T-178).
-
 ### 07 Dec
 
-- [ ] T-162 After the first runs at 50 product pages a shop (T-105), check the logs for a shop that stopped on a refusal or HTTP 429 (Alternate refused 100 in one go on 03 Dec); drop that shop back to 25 if so.
+- [ ] T-162 After the first runs at 50 product pages a shop (T-105), check the logs for a shop that stopped on a refusal or HTTP 429 (Alternate refused 100 in one go on 03 Dec); drop that shop back to 25 if so. Already seen: Alternate stopped on HTTP 429 in all four lookups from 05 Dec 18:17 to 06 Dec 12:16 (36 of 50 read on 06 Dec 12:16).
 
 ### 13 Dec
 
@@ -37,6 +30,9 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-053 Amazon product-page lookups checked: no refusals (12 runs of 25 each since 03 Dec). Amazon.de: 181 of 290 pages gave a barcode; 214 of 277 current listings share a barcode or part number with another shop or match the catalogue (104 match it). Amazon.co.uk pages do give barcodes (151 of 300); 199 of 293 joined or matched (95 catalogue), so UK pages stay. (06 Dec)
+- [x] T-164 Amazon.co.uk coolers came in (204 current, about 190 a run); every title read by hand, no room fans or thermal paste. (06 Dec)
+- [x] T-180 `npm run bench:sync` rerun on 06 Dec: TechPowerUp answered every request at 10 s apart. Graphics chips with a gaming score went from 49 to 51 of 61 (RTX 3090 and RX 7900 GRE filled); CPUs unchanged at 54 of 146. (06 Dec)
 - [x] T-205 `npm run discord -- setup` run on the owner's OK (allowed in `.claude/settings.local.json`): #how-alerts-work now says new lows only and 🔥 over 30 days; channels and webhooks unchanged. (06 Dec)
 - [x] T-204 Deal alerts only for new lows (owner, 06 Dec): a shop's price must have fallen to it within the last day and be under every in-stock price that listing had over the 30 days before, so a shop that has sat under the others for days (the i7-13700 at Alternate) is not posted; applies to the part channels, #big-deals and personal alerts. 🔥 now means the lowest at any shop in 30 days (was 90). Every deal is a card, ten to a message; no plain-text overflow list after 30. On 06 Dec data: 978 standing deals of 5%+, 15 new lows. Price history is never pruned (recorded since 01 Dec), so the chart's 30 days fills by 31 Dec. 716 unit tests, typecheck. (06 Dec)
 - [x] T-203 Theme colours from the logo, new palettes: light is white panels on #f3f6f8 with navy #20313b text, teal #0f7a9b buttons and #0b6481 links; dark is #121c22 page, #1a2830 panels and a lighter teal #3bb0d3 for buttons and links (the logo's own teal is too dim there), dark text on it. Every text pair passes AA (the light price-drop badge's wash was lightened to #ecf7f1 so it does). Checked with 61 browser tests and screenshots in both themes; site deployed and the live stylesheet checked. (05 Dec)
