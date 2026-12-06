@@ -18,10 +18,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 - [ ] T-184 Gaming scores still missing. CPUs (about 60 in stock): Ryzen 5 5500/5600/5600X/7500F/7600/9600/8400F/8500G, Ryzen 7 5700X/5700X3D/5800X/7500X3D, Ryzen 3000/4000, i3-12100/14100(F), i5-12400(F)/12500/13500/14500, non-K i7/i9 and Ultra 7 265/Ultra 9 285, Pentium/Athlon. Graphics (12): RTX 3080 Ti/3090/3090 Ti/3060 8 GB, RX 6400/6500 XT/7900 GRE/9060, Arc A310/A380/A580/A770 8 GB. Tom's $100 DDR4 shootout (i3-14100F, i3-12100F, Ryzen 5 5500) still shares no chip with a scored chart; the i5-14400 review's gaming chart was not found. T-180 may fill graphics.
 
-##### Discord
-
-- [ ] T-205 **(ask)** Run `npm run discord -- setup` so #how-alerts-work says the T-204 rule (new lows only, 🔥 over 30 days); it was blocked by the permission check on 06 Dec.
-
 ## Waiting on a date
 
 ### 06 Dec
@@ -41,6 +37,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-205 `npm run discord -- setup` run on the owner's OK (allowed in `.claude/settings.local.json`): #how-alerts-work now says new lows only and 🔥 over 30 days; channels and webhooks unchanged. (06 Dec)
 - [x] T-204 Deal alerts only for new lows (owner, 06 Dec): a shop's price must have fallen to it within the last day and be under every in-stock price that listing had over the 30 days before, so a shop that has sat under the others for days (the i7-13700 at Alternate) is not posted; applies to the part channels, #big-deals and personal alerts. 🔥 now means the lowest at any shop in 30 days (was 90). Every deal is a card, ten to a message; no plain-text overflow list after 30. On 06 Dec data: 978 standing deals of 5%+, 15 new lows. Price history is never pruned (recorded since 01 Dec), so the chart's 30 days fills by 31 Dec. 716 unit tests, typecheck. (06 Dec)
 - [x] T-203 Theme colours from the logo, new palettes: light is white panels on #f3f6f8 with navy #20313b text, teal #0f7a9b buttons and #0b6481 links; dark is #121c22 page, #1a2830 panels and a lighter teal #3bb0d3 for buttons and links (the logo's own teal is too dim there), dark text on it. Every text pair passes AA (the light price-drop badge's wash was lightened to #ecf7f1 so it does). Checked with 61 browser tests and screenshots in both themes; site deployed and the live stylesheet checked. (05 Dec)
 - [x] T-202 Webhooks are made with the logo: `src/discord/avatar.ts` holds avatar.png as a data address (a test keeps them the same) so the Worker can use it; new #alerts- channels from #get-alerts, `person` and setup get the picture when their webhook is made. Worker and site deployed. (05 Dec)
