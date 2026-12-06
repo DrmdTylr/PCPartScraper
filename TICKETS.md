@@ -23,6 +23,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-219 Published PassMark scores, the CPU gaming formula, RX 9000 factor, CPU floor and new credits (`npm run deploy`, 10,868 products). The featured template builds follow at the next 6-hourly run. (06 Dec)
 - [x] T-218 Owner: CPU floor. A card at RX 9070 GRE or RTX 5070 level or faster (the slower of the two, read from the scores) is not paired with a CPU of fewer than 6 cores (catalogue core count); a CPU the reader owns or kept, or with no core count, is not held back. €1,500 template now Core Ultra 5 250KF + RX 9060 XT 8 GB instead of i3-14100F + RX 9070 GRE; the others unchanged. 720 tests pass. (06 Dec)
 - [x] T-217 Owner: cap the CPU Mark part. CPU gaming = single-thread × min(CPU Mark ÷ single-thread, 8.5)^0.2, cap and weight fitted to the 52 review scores (typical miss 5.8%, was 6.3%); i5-14400F now 9% above the i3-14100F (was 3%), i5-14400 17% above the i3-13100 (reviews 23%). X3D factor 1.33. Credits on Benchmarks and About say so. The €1,500 template still takes the i3 (T-218). (06 Dec)
 - [x] T-216 Owner: CPU gaming blends PassMark single-thread and CPU Mark: single-thread^0.9 × CPU Mark^0.1, the weight fitted to 52 review scores of non-X3D CPUs kept in code (typical miss 6.3%, against 7.4% for single-thread alone); X3D factor now 1.329 on the blend. The €2,000 template now takes an i5-14400F with the RX 9070 XT, not an i3-14100F; €1,500 still takes the i3 (T-217). Each row's source shows the blend. (06 Dec)
