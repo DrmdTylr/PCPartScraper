@@ -19,7 +19,7 @@ Read at the start of every prompt and checked again before the reply ends.
 - [ ] T-210 Waits on T-213. On PassMark's yes: `bench.json` built from PassMark; Tom's and TechPowerUp scores and the hand-kept gaming tables removed. TechPowerUp's card length, power draw and plugs stay (compatibility checks).
 - [ ] T-211 Waits on T-213. Benchmarks page, builder reasons and credits (Benchmarks, About) name PassMark; value per €100 uses our shop prices. Builder picks checked on real data at a few budgets.
 - [ ] T-213 **(ask)** Owner emails PassMark (passmark.com, Contact Us) asking to show CPU Mark, single-thread rating and G3D Mark on the public site, credited and linked; draft given 06 Dec. Note the answer here.
-- [ ] T-214 `npm run bench:compare` prints, on this PC only, PassMark against the current scores: both rankings side by side, the X3D factor, and the builder's picks at a few budgets with each.
+- [ ] T-215 **(ask)** PassMark's G3D Mark rates AMD's RX 9000 cards low: RX 9070 XT 16th of 61 (below RTX 5070 and 4070 Ti; reviews put it near the RTX 5070 Ti), RX 9070 22nd. The builder then picks an RTX 5070 over an RX 9070 XT at €2,000. Single-thread also puts Core Ultra 9 285K above the Ryzen 7 7800X3D. Owner decides: accept, or correct RX 9000 the way X3D is corrected (a factor from review pairs).
 
 ## Waiting on a date
 
@@ -29,6 +29,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-214 `npm run bench:compare` prints PassMark beside the published scores (gaming and work rankings with ranks, the X3D factor) and the builder's gaming template picks at €700 to €3,000 with each, from today's prices. Local only. (06 Dec)
 - [x] T-209 `npm run bench:sync -- --passmark` writes `catalog/bench-passmark.json` (git-ignored, never published) from seven PassMark pages 5 s apart: single-thread page and high/mid/low-end CPU and GPU pages, value lists skipped, prices not read. All 146 CPUs have gaming and work scores, all 61 graphics chips a gaming score. X3D factor 1.339 (median of nine pairs, 1.14 to 1.55). Unsized PassMark listings go to the sizes it does not list (RTX 4060 Ti 8 GB, both Arc A770s). (06 Dec)
 - [x] T-212 Owner: build the PassMark import now, publish it only after PassMark gives permission (T-213). (06 Dec)
 - [x] T-208 Owner: CPU gaming from PassMark's single-thread rating with the X3D cache advantage accounted for; CPU work from CPU Mark, graphics gaming from G3D Mark (graphics work keeps Blender Open Data by default). (06 Dec)
