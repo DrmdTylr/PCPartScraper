@@ -16,7 +16,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
-- [ ] T-211 Benchmarks page, builder reasons and credits (Benchmarks, About) name PassMark; value per €100 uses our shop prices. Builder picks checked on real data at a few budgets.
+- [ ] T-216 **(ask)** Single-thread ignores core count: the 4-core i3-14100F (59.5) scores above the 6-core i5-14400F (58.3); reviews put the 14400F about 20% ahead in games. The builder then pairs an i3-14100F with an RX 9070 GRE at €1,500 and an RX 9070 XT at €2,000. Owner decides how CPU gaming should count cores (for example a blend of single-thread and CPU Mark fitted to review scores, or a cut for fewer than 6 cores) before the site is published with these scores.
 
 ## Waiting on a date
 
@@ -26,6 +26,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-211 Benchmarks and About credit PassMark (with its permission) for the scores, say which PassMark figure each score is and that X3D and RX 9000 are raised by factors from reviews (the factor shows in each row's source); Blender for graphics work; TechPowerUp only for card length and power. Builder reasons name no source, so unchanged. Value per €100 already uses our prices. Browser tests updated; 4 related pass. Checked by a separate agent: all pass. Builder picks checked at €700 to €3,000: see T-216. (06 Dec)
 - [x] T-210 `bench.json` built from PassMark (owner: PassMark said yes): `npm run bench:sync` reads PassMark's seven pages; Tom's Hardware and TechPowerUp scores, the hand-kept gaming tables, `--passmark`, `bench-passmark.json` and `bench:compare` removed. TechPowerUp is still asked for card length, power draw and plugs (`--no-tpu` keeps the last run's). All 146 CPUs and 61 graphics chips scored. 718 tests pass. (06 Dec)
 - [x] T-215 Owner: correct RX 9000. G3D Mark × 1.157 for RX 9000 cards: per card, its TechPowerUp-to-G3D ratio over that of the 5 cards nearest it in TechPowerUp's score (G3D squeezes fast cards together), median of the 4 cards (1.10 to 1.25); TechPowerUp's 06 Dec scores kept in code for this. RX 9070 XT 16th to 10th of 61, RX 9070 now above the RTX 5070. Core Ultra 9 285K still above the Ryzen 7 7800X3D (single-thread). (06 Dec)
 - [x] T-213 PassMark said yes (owner, 06 Dec): the scores may be shown, as this is a private hobby site for a small audience, not for money. (06 Dec)

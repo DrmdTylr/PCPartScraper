@@ -125,12 +125,12 @@ export function demoBench(products: Product[]): Bench {
   const chips = [...new Set(products.filter((p) => p.category === 'gpu' && typeof p.specs.chipset === 'string').map((p) => String(p.specs.chipset)))].sort()
   return {
     builtAt: '2026-12-05T00:00:00Z',
-    cpu: [{ key: 'ryzen 5 7600', name: 'AMD Ryzen 5 7600', gaming: 80, work: 50, gamingFrom: { name: 'TechSpot', url: 'https://www.techspot.com/' }, workFrom: null },
-      { key: 'ryzen 7 9800x3d', name: 'AMD Ryzen 7 9800X3D', gaming: 100, work: 70, gamingFrom: { name: 'TechSpot', url: 'https://www.techspot.com/' }, workFrom: null }],
+    cpu: [{ key: 'ryzen 5 7600', name: 'AMD Ryzen 5 7600', gaming: 80, work: 50, gamingFrom: { name: 'PassMark single-thread', url: 'https://www.cpubenchmark.net/singleThread.html' }, workFrom: null },
+      { key: 'ryzen 7 9800x3d', name: 'AMD Ryzen 7 9800X3D', gaming: 100, work: 70, gamingFrom: { name: 'PassMark single-thread', url: 'https://www.cpubenchmark.net/singleThread.html' }, workFrom: null }],
     gpuFacts: Object.fromEntries(chips.map((name, i) => [gpuKey(name, null), { length: null, tdp: 150 + i * 20, plugs: null }])),
     gpu: chips.map((name, i) => ({
       key: gpuKey(name, null), name, gaming: 40 + i * 10, work: i % 3 ? 20 + i * 5 : null,
-      gamingFrom: { name: 'TechPowerUp', url: 'https://www.techpowerup.com/gpu-specs/' }, workFrom: i % 3 ? { name: 'Blender Open Data', url: 'https://opendata.blender.org/' } : null,
+      gamingFrom: { name: 'PassMark G3D Mark', url: 'https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+4070&id=4795' }, workFrom: i % 3 ? { name: 'Blender Open Data', url: 'https://opendata.blender.org/' } : null,
     })),
   }
 }

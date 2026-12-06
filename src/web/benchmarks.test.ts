@@ -16,7 +16,7 @@ const product = (id: string, name: string, euro: number | null, specs: IndexProd
   offers: euro === null ? [] : [{ shop: 'a', sku: id, url: `https://a.test/${id}`, price: euro * 100, currency: 'EUR', inStock: true, lastSeen: '2026-12-05T11:00:00Z', drops: none, low: null, since: '2026-12-01T00:00:00Z', trend: [] }],
 })
 const chip = (key: string, name: string, gaming: number | null, work: number | null): ChipScore =>
-  ({ key, name, gaming, work, gamingFrom: gaming === null ? null : { name: 'TechPowerUp', url: 'https://t.test' }, workFrom: null })
+  ({ key, name, gaming, work, gamingFrom: gaming === null ? null : { name: 'PassMark G3D Mark', url: 'https://t.test' }, workFrom: null })
 const bench: Bench = {
   builtAt: '', gpuFacts: {},
   cpu: [chip('ryzen 7 9800x3d', 'AMD Ryzen 7 9800X3D', 100, 70)],

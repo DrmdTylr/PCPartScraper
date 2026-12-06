@@ -348,7 +348,7 @@ test('benchmarks: one row per chip, fastest first, any column sorts, sources lin
   await page.getByRole('button', { name: /Gaming$/ }).click()
   const up = await scores()
   expect(up).toEqual([...up].sort((a, b) => a - b))
-  await expect(page.locator('.bench tbody tr').first().getByRole('link', { name: 'TechPowerUp' })).toHaveAttribute('href', 'https://www.techpowerup.com/gpu-specs/')
+  await expect(page.locator('.bench tbody tr').first().getByRole('link', { name: 'PassMark G3D Mark' })).toHaveAttribute('href', 'https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+4070&id=4795')
   await page.getByLabel('In stock only').check()
   await page.getByLabel('Search graphics cards').fill('nothing like this')
   await expect(page.getByText('No graphics cards match these filters')).toBeVisible()
