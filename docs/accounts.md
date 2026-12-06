@@ -87,7 +87,7 @@ Each scheduled run reads every account's lists through the Worker (`WORKER_URL`,
 person's webhook:
 
 - a tracked part whose in-stock price at a shop is 5% or more under the cheapest current in-stock price at any other
-  shop, 🔥 when no shop has been lower in 90 days (the deal channels' rule, T-194); each price is posted once;
+  shop, only a new low at that shop (fell within the last day, T-204), 🔥 when no shop has been lower in 30 days (the deal channels' rule, T-194); each price is posted once;
 - a tracked part, or a watch's match, at or under the item's target price at a shop;
 - a build whose total fell more than 5% since the last post about it (or since it was first seen), with the parts that
   got cheaper and where, or went to or below its target total. Parts in builds also count as tracked parts.

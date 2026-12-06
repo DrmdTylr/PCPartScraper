@@ -16,8 +16,10 @@ channels and webhooks with a bot. The Worker also uses the bot, once a minute, t
 ```
 
 - A deal, an in-stock price at one shop 5% or more under the cheapest current in-stock price at any other shop (T-194),
-  goes to its part type's channel; one of 15% or more goes to #big-deals too. 🔥 marks one that is also the lowest any
-  shop has had in 90 days. Each is a card (an embed) with the shop's picture, the price, the next cheapest shop's price
+  goes to its part type's channel; one of 15% or more goes to #big-deals too. Only a new low is posted: that shop's price
+  fell to it within the last day and is under every price it had over the 30 days before (T-204), so a shop that has
+  sat under the others for days is not. 🔥 marks one that is also the lowest any shop has had in 30 days. Every deal is
+  a card (an embed) with the shop's picture, the price, the next cheapest shop's price
   and a link to the price history, coloured by part type. Prices are compared in euro at today's rate. A price is posted
   once; again when that shop goes lower, or after 72 hours at a different price.
 - A person's channel gets their tracked parts, watches under target and build alerts (pink cards), with their own %s;

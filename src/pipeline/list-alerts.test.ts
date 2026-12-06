@@ -21,9 +21,9 @@ const product = (id: string, steps: [number, number][], o: { capacity?: number; 
       inStock: o.inStock ?? true, lastSeen: new Date(NOW - HOUR).toISOString(), history }],
   }
 }
-/** A part at Ash Parts for `price`, and at Birch PC for `next`; both prices held for 48 hours. */
+/** A part at Ash Parts for `price` (down from `price` + €10 an hour ago), and at Birch PC for `next`, held for 48 hours. */
 const onSale = (id: string, price = 9000, next = 10000, history: [number, number][] = []): Product => {
-  const p = product(id, [...history, [48, price]])
+  const p = product(id, [...history, [48, price + 1000], [1, price]])
   const birch = product(id, [[48, next]]).offers[0]!
   return { ...p, offers: [...p.offers, { ...birch, shop: 'birch', url: `https://birch.example/${id}` }] }
 }
@@ -68,11 +68,14 @@ test('under 5%, a shop as cheap, a single shop, out of stock, or old prices are 
   assert.deepEqual(listAlerts([onSale('old')], account([part(1, 'old')]), prices, SITE, NOW + 48 * HOUR, store), [])
 })
 
-test('a deal at the lowest price any shop has had in 90 days is marked with fire', () => {
+test('a deal at the lowest price any shop has had in 30 days is marked with fire', () => {
   const store = openStore(':memory:')
   const [hot] = listAlerts([onSale('a')], account([part(1, 'a')]), prices, SITE, NOW, store)
-  assert.match(hot!.text, /^🔥 .*the lowest at any shop in 90 days/)
-  const [plain] = listAlerts([onSale('b', 9000, 10000, [[24 * 30, 8000]])], account([part(1, 'b')]), prices, SITE, NOW, store)
+  assert.match(hot!.text, /^🔥 .*the lowest at any shop in 30 days/)
+  // Birch PC was €80 ten days ago.
+  const b = onSale('b')
+  const birch = { ...b.offers[1]!, history: [{ at: new Date(NOW - 240 * HOUR).toISOString(), price: 8000, inStock: true }, ...b.offers[1]!.history] }
+  const [plain] = listAlerts([{ ...b, offers: [b.offers[0]!, birch] }], account([part(1, 'b')]), prices, SITE, NOW, store)
   assert.doesNotMatch(plain!.text, /🔥|lowest/)
 })
 

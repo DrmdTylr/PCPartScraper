@@ -58,20 +58,20 @@ test('under 5% is not sent', async () => {
   await send([item('a', 5)], 80)
   assert.equal(posts.length, 1)
 })
-test('a deal at the lowest price any shop has had in 90 days is marked with fire', async () => {
+test('a deal at the lowest price any shop has had in 30 days is marked with fire', async () => {
   const { posts, send } = setup()
   await send([item('a', 20, { fire: true }), item('b', 20)], 80)
   const [hot, plain] = posts[0]!.body.embeds! as unknown as { title: string; footer: { text: string } }[]
   assert.match(hot!.title, /^🔥 /)
-  assert.match(hot!.footer.text, /lowest price at any shop in 90 days/)
+  assert.match(hot!.footer.text, /lowest price at any shop in 30 days/)
   assert.doesNotMatch(plain!.title + plain!.footer.text, /🔥/)
 })
-test('ten embeds to a message, thirty at most, then one list, biggest first', async () => {
+test('every deal is a card, ten to a message, biggest first', async () => {
   const { posts, send } = setup()
   assert.equal(await send(Array.from({ length: 34 }, (_, i) => item(`p${i}`, 10 + i / 10)), 80), 34)
-  assert.deepEqual(posts.map((p) => p.body.embeds?.length ?? 0), [10, 10, 10, 0])
+  assert.deepEqual(posts.map((p) => p.body.embeds?.length ?? 0), [10, 10, 10, 4])
+  assert.ok(posts.every((p) => p.body.content === undefined))
   assert.match(posts[0]!.body.embeds![0]!.description, /13\.3% under/)
-  assert.match(posts[3]!.body.content!, /^4 more deals/)
 })
 test('an embed has the prices, the part type colour and the links', async () => {
   const { posts, send } = setup()
@@ -141,7 +141,7 @@ test('alert items are shops under the cheapest other shop, in euro, with links',
   const at = (h: number) => new Date(now - h * HOUR).toISOString()
   const offer = (shop: string, price: number, o: { seenHours?: number; currency?: 'EUR' | 'GBP' } = {}) => ({
     shop, sku: shop, title: 't', url: `https://${shop}.test/`, price, currency: o.currency ?? 'EUR' as const, inStock: true,
-    lastSeen: at(o.seenHours ?? 1), history: [{ at: at(100), price, inStock: true }],
+    lastSeen: at(o.seenHours ?? 1), history: [{ at: at(100), price: price + 1000, inStock: true }, { at: at(5), price, inStock: true }],
   })
   const product = (id: string, offers: ReturnType<typeof offer>[]): Product => ({ id, category: 'gpu', name: `Card ${id}`, brand: 'B', specs: {}, filters: {}, offers })
   const shops = [{ id: 's', name: 'Shop' }, { id: 't', name: 'Tee' }]
@@ -157,12 +157,15 @@ test('alert items are shops under the cheapest other shop, in euro, with links',
     ['s', 16, 8400, 10000, 'Tee', 'EUR', 'https://me.github.io/x/#/p/gpu/d'],
   ])
   assert.equal(items[0]!.fire, true)
+  // A shop that has sat under the others for days is not a deal (T-204).
+  const old = (shop: string, price: number) => ({ ...offer(shop, price), history: [{ at: at(100), price, inStock: true }] })
+  assert.deepEqual(alertItems([product('e', [old('s', 8000), offer('t', 10000)])], shops, 'https://me.github.io/x/', now), [])
 })
 test('a deal at a shop without a picture borrows another shop\'s picture of the part', () => {
   const now = Date.parse('2026-06-15T12:00:00Z')
   const at = (h: number) => new Date(now - h * HOUR).toISOString()
   const offer = (shop: string, price: number, image?: string) => ({ shop, sku: shop, title: 't', url: `https://${shop}.test/`, price, currency: 'EUR' as const,
-    inStock: true, lastSeen: at(1), history: [{ at: at(100), price, inStock: true }], ...(image ? { image } : {}) })
+    inStock: true, lastSeen: at(1), history: [{ at: at(100), price: price + 1000, inStock: true }, { at: at(5), price, inStock: true }], ...(image ? { image } : {}) })
   const p: Product = { id: 'a', category: 'gpu', name: 'Card', brand: 'B', specs: {}, filters: {}, offers: [offer('s', 8000), offer('t', 10000, 'https://t.test/a.jpg')] }
   assert.deepEqual(alertItems([p], [], 'https://me.github.io/x/', now).map((i) => i.image), ['https://t.test/a.jpg'])
 })

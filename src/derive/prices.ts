@@ -87,11 +87,26 @@ export function lowest(o: Offer, now: number): { price: number; since: string; m
 
 /** A shop's price under the cheapest other shop's, in euro (T-194). `next` is that other shop. */
 export type Deal = { from: number; to: number; pct: number; next: string; fire: boolean }
-const FIRE_DAYS = 90
+/** 🔥 looks back this far (owner, 06 Dec, T-204; was 90). */
+export const FIRE_DAYS = 30
+
+/**
+ * Whether this listing's current in-stock price is new: lower than every in-stock price it had from 30 days ago until a
+ * day ago, with at least one such price. A price that has stood for more than a day, or is back in stock at an old price,
+ * is not new, so a shop that has sat under the others for days is not posted as a deal (owner, 06 Dec, T-204).
+ */
+export function newLow(o: Offer, now: number): boolean {
+  if (o.price === null || o.inStock !== true) return false
+  const from = now - 30 * DAY
+  const to = now - DAY
+  const all = steps(o)
+  const before = all.filter((s, i) => s.price !== null && s.inStock === true && s.t < to && (all[i + 1]?.t ?? now) > from)
+  return before.length > 0 && before.every((s) => s.price! > o.price!)
+}
 
 /**
  * How far this current, in-stock offer is under the cheapest current in-stock price at any other shop, in euro, or null
- * when it is not cheaper. `fire` is set when no shop has had a lower in-stock price over the last 90 days (owner, 05 Dec).
+ * when it is not cheaper. `fire` is set when no shop has had a lower in-stock price over the last 30 days (owner, 06 Dec).
  * `eur` converts a price at an offer's latest rate, so old prices are compared at today's rate.
  */
 export function deal(offers: Offer[], o: Offer, eur: (price: number, currency: Currency) => number | null, now: number): Deal | null {

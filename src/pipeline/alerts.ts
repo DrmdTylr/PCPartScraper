@@ -1,4 +1,4 @@
-import { deal, type Deal } from '../derive/prices.ts'
+import { deal, FIRE_DAYS, newLow, type Deal } from '../derive/prices.ts'
 import type { Product } from '../derive/products.ts'
 import { toEur } from '../shared/euro.ts'
 import type { Currency } from '../shared/types.ts'
@@ -14,8 +14,6 @@ const COOLDOWN_HOURS = 72
 export const BIG_PCT = 15
 /** Discord takes at most 10 embeds in one message. */
 const PER_MESSAGE = 10
-/** Embeds per channel per run; the rest are listed in one line each. */
-const MAX_EMBEDS = 30
 
 /** A deal: `to` is this shop's price and `from` the cheapest other shop's (`nextName`), both in euro. */
 export type AlertItem = {
@@ -69,7 +67,7 @@ export function embed(a: AlertItem, now: number, big = false): Embed {
       { name: 'You save', value: money(a.from - a.to, a.currency), inline: true },
     ],
     ...(a.image?.startsWith('https://') ? (big ? { image: { url: a.image } } : { thumbnail: { url: a.image } }) : {}),
-    footer: { text: `${LABELS[a.category] ?? a.category}${a.fire ? ' · 🔥 lowest price at any shop in 90 days' : ''}` },
+    footer: { text: `${LABELS[a.category] ?? a.category}${a.fire ? ` · 🔥 lowest price at any shop in ${FIRE_DAYS} days` : ''}` },
     timestamp: new Date(now).toISOString(),
   }
 }
@@ -102,10 +100,13 @@ export async function post(webhook: string, body: string | Payload, o: Pick<Opti
 export const euroToday = (rates: Record<string, number>, now: number) =>
   (price: number, currency: Currency) => toEur(price, currency, new Date(now).toISOString(), rates)
 
-/** A part's offers, each with its deal against the cheapest other shop (T-194), when it has one. */
+/**
+ * A part's offers, each with its deal against the cheapest other shop (T-194), when it has one and the shop's price fell to
+ * it within the last day (newLow, T-204).
+ */
 export const dealsOf = (p: Product, rates: Record<string, number>, now: number): { o: Product['offers'][number]; d: Deal }[] =>
   p.offers.flatMap((o) => {
-    const d = deal(p.offers, o, euroToday(rates, now), now)
+    const d = newLow(o, now) ? deal(p.offers, o, euroToday(rates, now), now) : null
     return d ? [{ o, d }] : []
   })
 
@@ -132,24 +133,18 @@ export function targets(a: AlertItem, w: Webhooks): string[] {
   return [...out]
 }
 
-/** Posts drops as embeds, ten to a message, and the ones past MAX_EMBEDS as one list. Throws if any post fails. */
-export async function postEmbeds<T>(webhook: string, due: T[], toEmbed: (x: T) => Embed, line: (x: T) => string, more: string,
+/** Posts every alert as an embed (a card), ten to a message (T-204: no plain-text overflow list). Throws if any post fails. */
+export async function postEmbeds<T>(webhook: string, due: T[], toEmbed: (x: T) => Embed,
   o: Pick<Options, 'fetch' | 'sleep'>, done: (x: T) => void): Promise<void> {
-  const shown = due.slice(0, MAX_EMBEDS)
-  for (let i = 0; i < shown.length; i += PER_MESSAGE) {
-    const chunk = shown.slice(i, i + PER_MESSAGE)
+  for (let i = 0; i < due.length; i += PER_MESSAGE) {
+    const chunk = due.slice(i, i + PER_MESSAGE)
     await post(webhook, { embeds: chunk.map(toEmbed) }, o)
     chunk.forEach(done)
-  }
-  const rest = due.slice(MAX_EMBEDS)
-  if (rest.length) {
-    await post(webhook, `${rest.length} ${more}:\n${rest.slice(0, 15).map(line).join('\n')}`.slice(0, 1990), o)
-    rest.forEach(done)
   }
 }
 
 /**
- * Posts deals of 5% or more under the next cheapest shop to their part type's channel, and those of 15% or more to
+ * Posts deals (new lows at a shop, T-204) of 5% or more under the next cheapest shop to their part type's channel, and those of 15% or more to
  * #big-deals too. A deal is posted once per price: again when that shop's price goes lower than the last post, or after
  * 72 hours at a different price. It is remembered once any of its channels took it. Returns how many deals were posted;
  * a channel that fails is logged and the others still get theirs.
@@ -168,8 +163,7 @@ export async function sendAlerts(items: AlertItem[], o: Options): Promise<number
   const errors: string[] = []
   for (const [hook, list] of byHook) {
     try {
-      await postEmbeds(hook, list, (a) => embed(a, o.now, hook === o.webhooks.big), (a) => `${a.fire ? '🔥 ' : ''}${safe(a.name)}: ${a.pct}% under the next shop at ${safe(a.shopName)}`,
-        `more deals of ${MIN_PCT}% or more`, o, (a) => sent.add(a))
+      await postEmbeds(hook, list, (a) => embed(a, o.now, hook === o.webhooks.big), o, (a) => sent.add(a))
     } catch (e) {
       errors.push((e as Error).message)
     }

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { best, deal, drops, isStale, isTooOld, lowest, type Offer, type Point } from './prices.ts'
+import { best, deal, drops, isStale, isTooOld, lowest, newLow, type Offer, type Point } from './prices.ts'
 
 const DAY = 86_400_000
 const NOW = Date.parse('2026-06-15T12:00:00Z')
@@ -106,17 +106,31 @@ test('stale and out of stock offers at other shops do not count, and the deal it
   assert.equal(d?.next, 'd')
   assert.equal(deal([at2('a', [[40, 9000]], { lastSeen: at(2) }), at2('b', [[40, 10000]])], at2('a', [[40, 9000]], { lastSeen: at(2) }), eur, NOW), null)
 })
-test('a deal is on fire when no shop has had a lower in-stock price in 90 days', () => {
-  const cheap = at2('a', [[200, 7000], [95, 9500], [40, 9000]])
-  assert.equal(deal([cheap, at2('b', [[40, 10000]])], cheap, eur, NOW)?.fire, true)
-  assert.equal(deal([cheap, at2('b', [[60, 8500], [40, 10000]])], cheap, eur, NOW)?.fire, false)
-  assert.equal(deal([cheap, at2('b', [[60, 8500, false], [40, 10000]])], cheap, eur, NOW)?.fire, true)
-  // A price in force when the 90 days began counts.
-  assert.equal(deal([at2('a', [[100, 8000], [40, 9000]]), at2('b', [[40, 10000]])], at2('a', [[100, 8000], [40, 9000]]), eur, NOW)?.fire, false)
+test('a deal is on fire when no shop has had a lower in-stock price in 30 days', () => {
+  const cheap = at2('a', [[200, 7000], [35, 9500], [20, 9000]])
+  assert.equal(deal([cheap, at2('b', [[20, 10000]])], cheap, eur, NOW)?.fire, true)
+  assert.equal(deal([cheap, at2('b', [[25, 8500], [10, 10000]])], cheap, eur, NOW)?.fire, false)
+  assert.equal(deal([cheap, at2('b', [[25, 8500, false], [10, 10000]])], cheap, eur, NOW)?.fire, true)
+  // Older than 30 days does not count, but a price in force when the 30 days began does.
+  assert.equal(deal([cheap, at2('b', [[60, 8500], [40, 10000]])], cheap, eur, NOW)?.fire, true)
+  assert.equal(deal([at2('a', [[35, 8000], [20, 9000]]), at2('b', [[40, 10000]])], at2('a', [[35, 8000], [20, 9000]]), eur, NOW)?.fire, false)
 })
 test('deals compare prices in euro', () => {
   const gbp = at2('a', [[40, 9000]], { currency: 'GBP' })
   const toEur = (price: number, currency: string) => (currency === 'GBP' ? Math.round(price * 1.2) : price)
   const d = deal([gbp, at2('b', [[40, 12000]], { currency: 'EUR' })], gbp, toEur, NOW)
   assert.deepEqual(d, { from: 12000, to: 10800, pct: 10, next: 'b', fire: true })
+})
+
+test('a price is a new low only when it fell within the last day, under every price of the 30 days before', () => {
+  assert.equal(newLow(offer([[5, 10000], [0.5, 9000]]), NOW), true)
+  // Two days at this price already (the owner's i7-13700 at Alternate, 06 Dec).
+  assert.equal(newLow(offer([[5, 10000], [2, 9000]]), NOW), false)
+  // Back at a price it had a week ago, or back in stock at its old price.
+  assert.equal(newLow(offer([[7, 9000], [5, 10000], [0.5, 9000]]), NOW), false)
+  assert.equal(newLow(offer([[5, 9000], [3, 9000, false], [0.5, 9000]]), NOW), false)
+  // Only lower than before counts, and a price older than 30 days is forgotten.
+  assert.equal(newLow(offer([[40, 8000], [35, 10000], [0.5, 9000]]), NOW), true)
+  // A listing first seen today has nothing to have fallen from.
+  assert.equal(newLow(offer([[0.5, 9000]]), NOW), false)
 })

@@ -1,13 +1,13 @@
 // Alerts for each person's tracked parts and watches (T-126), posted to their own Discord webhook.
 // A tracked part is posted when a current, in-stock shop price is 5% or more under the cheapest current in-stock price at
-// any other shop, with 🔥 when no shop has been lower in 90 days (owner, 05 Dec, T-194: the shared channels' rule), or
+// any other shop, with 🔥 when no shop has been lower in 30 days (owner, 05 Dec, T-194: the shared channels' rule), or
 // when a shop's price goes to or below the item's target. A watch is posted only when a match goes under its target:
 // a broad filter would otherwise post most of a category.
 // Builds (T-142): their parts count as tracked parts for the deal alerts, and a build is posted when its total falls more
 // than 5% below the total of the last post about it (or the total when it was first seen), naming the parts that got
 // cheaper and where, and when its total goes to or below its target. Each fall or crossing is posted once.
 // Each person sets their own 5%s, and may turn part alerts (tracked parts and watches) or build alerts off (T-198).
-import { isStale } from '../derive/prices.ts'
+import { FIRE_DAYS, isStale } from '../derive/prices.ts'
 import type { Product } from '../derive/products.ts'
 import { toIndex, type Manifest } from '../publish/bundle.ts'
 import type { Category } from '../shared/types.ts'
@@ -72,7 +72,7 @@ export function listAlerts(products: Product[], account: AdminAccount, prices: P
     for (const { o, d } of dealsOf(p, prices.rates, now)) {
       if (d.pct < prefs.parts.pct) continue
       const shop = (id: string) => safe(names.get(id) ?? id)
-      add({ key: `list:d:${account.id}:${o.shop}:${o.sku}`, value: String(d.to), text: `${d.fire ? '🔥 ' : ''}**${safe(p.name)}** is ${euro(d.to)} at ${shop(o.shop)}, ${d.pct}% under the next cheapest shop (${euro(d.from)} at ${shop(d.next)})${d.fire ? ', the lowest at any shop in 90 days' : ''}\n<${o.url}> · [history](<${link(p)}>)` }, true)
+      add({ key: `list:d:${account.id}:${o.shop}:${o.sku}`, value: String(d.to), text: `${d.fire ? '🔥 ' : ''}**${safe(p.name)}** is ${euro(d.to)} at ${shop(o.shop)}, ${d.pct}% under the next cheapest shop (${euro(d.from)} at ${shop(d.next)})${d.fire ? `, the lowest at any shop in ${FIRE_DAYS} days` : ''}\n<${o.url}> · [history](<${link(p)}>)` }, true)
     }
   }
   for (const item of items.filter((i) => i.kind === 'part')) {
@@ -164,8 +164,7 @@ export async function sendListAlerts(products: Product[], accounts: AdminAccount
       continue
     }
     try {
-      await postEmbeds(account.webhook, due, (a) => ({ description: a.text, color: COLOUR }), (a) => a.text.split('\n')[0]!,
-        'more alerts for your tracked parts', o, remember)
+      await postEmbeds(account.webhook, due, (a) => ({ description: a.text, color: COLOUR }), o, remember)
       told++
     } catch (e) {
       // One person's broken webhook does not stop the others.
