@@ -53,3 +53,12 @@ Caseking, Currys.ie and Currys UK refuse the scraper, or were left for the exten
 - **Before any of these shops' prices are first published,** the owner is asked again (T-074 to T-078).
 
 No terms review has been done for these shops yet. Each shop's ticket should search its terms as for the shops above.
+
+## PassMark benchmark tables (2026-12-06, T-207)
+
+Pages: cpubenchmark.net (`/multithread/`, `/cpu_value_alltime.html`) and videocardbenchmark.net (`/high_end_gpus.html`, `/mid_range_gpus.html`, `/gpu_value.html`). Terms read in full: passmark.com/legal/disclaimer.php ("Terms of use for this website").
+
+- **Terms forbid publishing the scores without permission.** "Information on the Site may not be reproduced in whole or in part for general publication or commercial purposes without the permission of the Host." Copying is allowed only "for your personal, non-commercial use or use within your organisation". This tracker's site is public on GitHub Pages, which is general publication.
+- The chart pages carry the comment "CPU Benchmark data. Copyrighted by Passmark Software. Do not copy these charts or the information they contain."
+- robots.txt allows the pages (cpubenchmark.net: `Allow: /`, `Content-Signal: search=yes,ai-train=no,use=reference`; videocardbenchmark.net blocks only private folders), but that does not lift the copyright terms.
+- Written permission from PassMark (passmark.com, Contact Us) is the route if the owner wants these scores on the site.

@@ -16,7 +16,11 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
-- [ ] T-206 Gaming scores still missing after T-184. CPUs (66): Ryzen 5 5500/5600/5600X3D/5600XT/5600T/5500GT/5600GT/7500F/7500X3D/8400F/8500G/9600, Ryzen 7 5700/5800XT/8700F, Ryzen 9 5900XT/3900X, Ryzen 3000/4000 budget (3500(X), 4100, 4500, 4600G), PRO 7645/7745/7945, i3-12100/14100(F)/T, i5-12500/12600/13500/13600/14500, non-K i7/i9 and KS, Ultra 5 235, Ultra 7 265(F), Ultra 9 285, Pentium G7400, Celeron G6900, Athlon. Graphics (3): Arc A310, RTX 3060 8 GB, RX 9060. Tom's 2026 and legacy hierarchy tables are used up; next are review charts (images; the 5700X3D and 7600X3D reviews are read). Rebuild with `npm run bench:sync -- --no-tpu` so TechPowerUp is not asked again.
+- [ ] T-212 **(ask)** PassMark's terms forbid publishing their scores without written permission (T-207). Owner decides: ask PassMark for permission (and wait for a yes before T-208 to T-211), or keep Tom's Hardware and TechPowerUp.
+- [ ] T-208 **(ask)** Owner picks which PassMark figures to use. CPU gaming: CPU Mark (multi-core, ranks 16-core chips above X3D gaming chips) or single-thread rating. Work: CPU Mark for CPUs; graphics work from G3D Mark or keep Blender Open Data. Graphics gaming: G3D Mark.
+- [ ] T-209 Waits on T-212. `npm run bench:sync` reads PassMark's CPU and graphics tables (scores only, their prices ignored) and matches every in-scope chip; it prints chips with no match. At most a few page requests a run.
+- [ ] T-210 Waits on T-212. Tom's and TechPowerUp scores removed: hand-kept gaming tables and TechPowerUp's score go, `--no-tpu` stays. TechPowerUp's card length, power draw and plugs stay, since compatibility checks use them.
+- [ ] T-211 Waits on T-212. Benchmarks page, builder reasons and credits (Benchmarks, About) name PassMark; value per €100 uses our shop prices. Builder picks checked on real data at a few budgets.
 
 ## Waiting on a date
 
@@ -26,6 +30,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-207 PassMark terms read (`docs/terms-review.md`): scores may not be reproduced for general publication without PassMark's permission; the chart pages say not to copy the data. robots.txt allows reading. Nothing built. (06 Dec)
+- [x] T-206 Dropped: owner chose PassMark scores in place of Tom's Hardware and TechPowerUp (T-207 to T-211). (06 Dec)
 - [x] T-184 More gaming scores from Tom's tables, each scaled through chips already scored and noted per entry: CPUs 54 to 80 of 146 (legacy 2020-2022 hierarchy: Ryzen 5000 and 3000, Ryzen 5 7600, Ryzen 9 7900, i5-12400(F), i9-12900K(F), PRO 4750G; 2026 hierarchy: Ryzen 9 7900X3D; 5700X3D review chart). AMD and Intel scaled apart on the Windows 10 table (they sit about 10% apart there). Graphics 51 to 58 of 61 (legacy 2022-2024 table: Arc A770 8 GB/A580/A380, RX 6500 XT/6400; 2026 table at 1440p: RTX 3080 Ti/3090 Ti), each through the 5 nearest TechPowerUp-scored cards, since Tom's 1080p squeezes the fast cards together. New `npm run bench:sync -- --no-tpu` rebuilds without asking TechPowerUp. Rest in T-206. (06 Dec)
 - [x] T-162 Alternate dropped back to 25 product pages a run: it answered HTTP 429 at about 36 of 50 in every lookup from 05 Dec 18:17 to 06 Dec 12:16. Scan, Overclockers and AWD-IT read 50 without a refusal and stay at 50. (06 Dec)
 - [x] T-053 Amazon product-page lookups checked: no refusals (12 runs of 25 each since 03 Dec). Amazon.de: 181 of 290 pages gave a barcode; 214 of 277 current listings share a barcode or part number with another shop or match the catalogue (104 match it). Amazon.co.uk pages do give barcodes (151 of 300); 199 of 293 joined or matched (95 catalogue), so UK pages stay. (06 Dec)
