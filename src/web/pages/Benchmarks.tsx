@@ -109,7 +109,7 @@ export function Benchmarks({ data, reload, tab }: PageProps & { tab: 'cpu' | 'gp
       {value?.bench && (
         <p className="small muted">
           Scores: <a href="https://www.cpubenchmark.net/" target="_blank" rel="noopener noreferrer">PassMark CPU</a> and <a href="https://www.videocardbenchmark.net/" target="_blank" rel="noopener noreferrer">graphics card</a> benchmarks, used with PassMark's permission.
-          CPU gaming is the single-thread rating, CPU work the CPU Mark, graphics gaming the G3D Mark; Ryzen X3D chips and Radeon RX 9000 cards are raised by the factor in their row, worked out from reviews.
+          CPU gaming blends the single-thread rating with the CPU Mark (the mix in each row, fitted to reviews), CPU work is the CPU Mark, graphics gaming the G3D Mark; Ryzen X3D chips and Radeon RX 9000 cards are raised by the factor in their row, worked out from reviews.
           Graphics work: <a href="https://opendata.blender.org/" target="_blank" rel="noopener noreferrer">Blender Open Data</a> (CC0). All scaled so the fastest here is 100. Prices are the cheapest in-stock part with that chip.
         </p>
       )}
