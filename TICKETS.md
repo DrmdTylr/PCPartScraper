@@ -11,13 +11,12 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
-- [ ] T-184 Gaming scores still missing. CPUs (about 60 in stock): Ryzen 5 5500/5600/5600X/7500F/7600/9600/8400F/8500G, Ryzen 7 5700X/5700X3D/5800X/7500X3D, Ryzen 3000/4000, i3-12100/14100(F), i5-12400(F)/12500/13500/14500, non-K i7/i9 and Ultra 7 265/Ultra 9 285, Pentium/Athlon. Graphics (10, after the T-180 rerun): RTX 3080 Ti/3090 Ti/3060 8 GB, RX 6400/6500 XT/9060, Arc A310/A380/A580/A770 8 GB. Tom's $100 DDR4 shootout (i3-14100F, i3-12100F, Ryzen 5 5500) still shares no chip with a scored chart; the i5-14400 review's gaming chart was not found.
-
 
 ## Open
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
+- [ ] T-206 Gaming scores still missing after T-184. CPUs (66): Ryzen 5 5500/5600/5600X3D/5600XT/5600T/5500GT/5600GT/7500F/7500X3D/8400F/8500G/9600, Ryzen 7 5700/5800XT/8700F, Ryzen 9 5900XT/3900X, Ryzen 3000/4000 budget (3500(X), 4100, 4500, 4600G), PRO 7645/7745/7945, i3-12100/14100(F)/T, i5-12500/12600/13500/13600/14500, non-K i7/i9 and KS, Ultra 5 235, Ultra 7 265(F), Ultra 9 285, Pentium G7400, Celeron G6900, Athlon. Graphics (3): Arc A310, RTX 3060 8 GB, RX 9060. Tom's 2026 and legacy hierarchy tables are used up; next are review charts (images; the 5700X3D and 7600X3D reviews are read). Rebuild with `npm run bench:sync -- --no-tpu` so TechPowerUp is not asked again.
 
 ## Waiting on a date
 
@@ -27,6 +26,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-184 More gaming scores from Tom's tables, each scaled through chips already scored and noted per entry: CPUs 54 to 80 of 146 (legacy 2020-2022 hierarchy: Ryzen 5000 and 3000, Ryzen 5 7600, Ryzen 9 7900, i5-12400(F), i9-12900K(F), PRO 4750G; 2026 hierarchy: Ryzen 9 7900X3D; 5700X3D review chart). AMD and Intel scaled apart on the Windows 10 table (they sit about 10% apart there). Graphics 51 to 58 of 61 (legacy 2022-2024 table: Arc A770 8 GB/A580/A380, RX 6500 XT/6400; 2026 table at 1440p: RTX 3080 Ti/3090 Ti), each through the 5 nearest TechPowerUp-scored cards, since Tom's 1080p squeezes the fast cards together. New `npm run bench:sync -- --no-tpu` rebuilds without asking TechPowerUp. Rest in T-206. (06 Dec)
 - [x] T-162 Alternate dropped back to 25 product pages a run: it answered HTTP 429 at about 36 of 50 in every lookup from 05 Dec 18:17 to 06 Dec 12:16. Scan, Overclockers and AWD-IT read 50 without a refusal and stay at 50. (06 Dec)
 - [x] T-053 Amazon product-page lookups checked: no refusals (12 runs of 25 each since 03 Dec). Amazon.de: 181 of 290 pages gave a barcode; 214 of 277 current listings share a barcode or part number with another shop or match the catalogue (104 match it). Amazon.co.uk pages do give barcodes (151 of 300); 199 of 293 joined or matched (95 catalogue), so UK pages stay. (06 Dec)
 - [x] T-164 Amazon.co.uk coolers came in (204 current, about 190 a run); every title read by hand, no room fans or thermal paste. (06 Dec)

@@ -1,5 +1,5 @@
 {
- "builtAt": "2026-12-06T14:14:30.204Z",
+ "builtAt": "2026-12-06T14:52:52.268Z",
  "cpu": [
   {
    "key": "athlon 200ge",
@@ -131,8 +131,12 @@
   {
    "key": "core i5 12400",
    "name": "Intel Core i5 12400",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 54.4,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 21.3,
    "workFrom": {
     "name": "Blender Open Data",
@@ -142,8 +146,12 @@
   {
    "key": "core i5 12400f",
    "name": "Intel Core i5 12400F",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 54.4,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 21.2,
    "workFrom": {
     "name": "Blender Open Data",
@@ -560,8 +568,12 @@
   {
    "key": "core i9 12900k",
    "name": "Intel Core i9 12900K",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 69.5,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 48.8,
    "workFrom": {
     "name": "Blender Open Data",
@@ -571,8 +583,12 @@
   {
    "key": "core i9 12900kf",
    "name": "Intel Core i9 12900KF",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 69.5,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 46.8,
    "workFrom": {
     "name": "Blender Open Data",
@@ -926,8 +942,12 @@
   {
    "key": "ryzen 3 3100",
    "name": "AMD Ryzen 3 3100",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 37.7,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 12.4,
    "workFrom": {
     "name": "Blender Open Data",
@@ -937,8 +957,12 @@
   {
    "key": "ryzen 3 3200g",
    "name": "AMD Ryzen 3 3200G",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 30,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 6.4,
    "workFrom": {
     "name": "Blender Open Data",
@@ -948,8 +972,12 @@
   {
    "key": "ryzen 3 3300x",
    "name": "AMD Ryzen 3 3300X",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 44.1,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 10.6,
    "workFrom": {
     "name": "Blender Open Data",
@@ -967,8 +995,12 @@
   {
    "key": "ryzen 5 3400g",
    "name": "AMD Ryzen 5 3400G",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 31.9,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 9.3,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1000,8 +1032,12 @@
   {
    "key": "ryzen 5 3600",
    "name": "AMD Ryzen 5 3600",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 44.8,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 20.5,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1011,8 +1047,12 @@
   {
    "key": "ryzen 5 3600x",
    "name": "AMD Ryzen 5 3600X",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 44.7,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 18.4,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1022,8 +1062,12 @@
   {
    "key": "ryzen 5 3600xt",
    "name": "AMD Ryzen 5 3600XT 3.8 GHz 6-Core AM4",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 46.2,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 18.4,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1122,8 +1166,12 @@
   {
    "key": "ryzen 5 5600x",
    "name": "AMD Ryzen 5 5600X",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 55.1,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 22.2,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1177,8 +1225,12 @@
   {
    "key": "ryzen 5 7600",
    "name": "AMD Ryzen 5 7600",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 65.1,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 28.4,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1286,8 +1338,12 @@
   {
    "key": "ryzen 7 3700x",
    "name": "AMD Ryzen 7 3700X",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 46.7,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 25.6,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1297,8 +1353,12 @@
   {
    "key": "ryzen 7 3800x",
    "name": "AMD Ryzen 7 3800X",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 46.6,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 26,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1308,8 +1368,12 @@
   {
    "key": "ryzen 7 3800xt",
    "name": "AMD Ryzen 7 3800XT",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 46.9,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 25.8,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1345,8 +1409,12 @@
   {
    "key": "ryzen 7 5700x",
    "name": "AMD Ryzen 7 5700X",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 56.7,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 29.1,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1356,8 +1424,12 @@
   {
    "key": "ryzen 7 5700x3d",
    "name": "AMD Ryzen 7 5700X3D",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 77.2,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-7-5700x3d-cpu-review/2",
+    "date": "2026-12-06"
+   },
    "work": 28.5,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1367,8 +1439,12 @@
   {
    "key": "ryzen 7 5800x",
    "name": "AMD Ryzen 7 5800X",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 57.8,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 30.8,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1528,8 +1604,12 @@
   {
    "key": "ryzen 7 pro 4750g",
    "name": "AMD Ryzen 7 PRO 4750G",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 38.2,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 24.2,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1558,8 +1638,12 @@
   {
    "key": "ryzen 9 3900xt",
    "name": "AMD Ryzen 9 3900XT",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 46.8,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 37.5,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1569,8 +1653,12 @@
   {
    "key": "ryzen 9 3950x",
    "name": "AMD Ryzen 9 3950X",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 47.5,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 49.6,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1580,8 +1668,12 @@
   {
    "key": "ryzen 9 5900x",
    "name": "AMD Ryzen 9 5900X",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 58.5,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 40.8,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1602,8 +1694,12 @@
   {
    "key": "ryzen 9 5950x",
    "name": "AMD Ryzen 9 5950X",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 58.8,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 55.6,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1613,8 +1709,12 @@
   {
    "key": "ryzen 9 7900",
    "name": "AMD Ryzen 9 7900",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 69.1,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+    "date": "2026-12-06"
+   },
    "work": 56.9,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1639,8 +1739,12 @@
   {
    "key": "ryzen 9 7900x3d",
    "name": "AMD Ryzen 9 7900X3D",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 79.5,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html",
+    "date": "2026-12-06"
+   },
    "work": 57.6,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1773,16 +1877,24 @@
   {
    "key": "arc a380",
    "name": "Arc A380",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 20.4,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
+    "date": "2026-12-06"
+   },
    "work": null,
    "workFrom": null
   },
   {
    "key": "arc a580",
    "name": "Arc A580",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 47,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
+    "date": "2026-12-06"
+   },
    "work": null,
    "workFrom": null
   },
@@ -1812,8 +1924,12 @@
   {
    "key": "arc a770|8",
    "name": "Arc A770 8 GB",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 54.3,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
+    "date": "2026-12-06"
+   },
    "work": null,
    "workFrom": null
   },
@@ -1942,8 +2058,12 @@
   {
    "key": "rtx 3080 ti",
    "name": "GeForce RTX 3080 Ti",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 105.7,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html",
+    "date": "2026-12-06"
+   },
    "work": 27.3,
    "workFrom": {
     "name": "Blender Open Data",
@@ -1967,8 +2087,12 @@
   {
    "key": "rtx 3090 ti",
    "name": "GeForce RTX 3090 Ti",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 118.8,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html",
+    "date": "2026-12-06"
+   },
    "work": 27.9,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2230,8 +2354,12 @@
   {
    "key": "rx 6400",
    "name": "Radeon RX 6400",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 17.4,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
+    "date": "2026-12-06"
+   },
    "work": 1.6,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2241,8 +2369,12 @@
   {
    "key": "rx 6500 xt",
    "name": "Radeon RX 6500 XT",
-   "gaming": null,
-   "gamingFrom": null,
+   "gaming": 22.1,
+   "gamingFrom": {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
+    "date": "2026-12-06"
+   },
    "work": 2.2,
    "workFrom": {
     "name": "Blender Open Data",
@@ -2603,11 +2735,6 @@
    "tdp": 350,
    "plugs": "1x 12-pin"
   },
-  "rtx 4060 ti|8": {
-   "length": 240,
-   "tdp": 160,
-   "plugs": "1x 16-pin"
-  },
   "rtx 4060": {
    "length": 240,
    "tdp": 115,
@@ -2618,19 +2745,24 @@
    "tdp": 165,
    "plugs": "1x 16-pin"
   },
+  "rtx 4060 ti|8": {
+   "length": 240,
+   "tdp": 160,
+   "plugs": "1x 16-pin"
+  },
   "rtx 4070": {
    "length": 240,
    "tdp": 200,
    "plugs": "1x 16-pin"
   },
-  "rtx 4070 ti": {
-   "length": 285,
-   "tdp": 285,
-   "plugs": "1x 16-pin"
-  },
   "rtx 4070 super": {
    "length": 244,
    "tdp": 220,
+   "plugs": "1x 16-pin"
+  },
+  "rtx 4070 ti": {
+   "length": 285,
+   "tdp": 285,
    "plugs": "1x 16-pin"
   },
   "rtx 4070 ti super": {
@@ -2663,12 +2795,12 @@
    "tdp": 145,
    "plugs": "1x 8-pin"
   },
-  "rtx 5060 ti|8": {
+  "rtx 5060 ti|16": {
    "length": 241,
    "tdp": 180,
    "plugs": "1x 8-pin"
   },
-  "rtx 5060 ti|16": {
+  "rtx 5060 ti|8": {
    "length": 241,
    "tdp": 180,
    "plugs": "1x 8-pin"
@@ -2728,24 +2860,24 @@
    "tdp": 355,
    "plugs": "2x 8-pin"
   },
-  "rx 9060 xt|8": {
-   "length": null,
-   "tdp": 150,
-   "plugs": "1x 8-pin"
-  },
   "rx 9060 xt|16": {
    "length": null,
    "tdp": 160,
    "plugs": "1x 8-pin"
   },
-  "rx 9070 xt": {
+  "rx 9060 xt|8": {
    "length": null,
-   "tdp": 304,
-   "plugs": "2x 8-pin"
+   "tdp": 150,
+   "plugs": "1x 8-pin"
   },
   "rx 9070": {
    "length": null,
    "tdp": 220,
+   "plugs": "2x 8-pin"
+  },
+  "rx 9070 xt": {
+   "length": null,
+   "tdp": 304,
    "plugs": "2x 8-pin"
   }
  }

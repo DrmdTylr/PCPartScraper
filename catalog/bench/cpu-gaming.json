@@ -430,5 +430,213 @@
   "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-5-8600g-cpu-review/4",
   "date": "2026-12-05",
   "note": "The Intel Core i3-13100 without built-in graphics: same cores and clocks, so its score. Tom's Hardware Ryzen 5 8600G review, 1080p FPS geomean with an RTX 4090 (stock, not PBO): 93 FPS; brought onto the 9800X3D = 100 scale by the median ratio of the Core i5-14600K, Ryzen 7 7700X and Ryzen 5 7600X in that chart (×0.513). Read 05 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 9 7900",
+  "score": 69.1,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 11 1080p gaming table (Core i9-13900K = 100%): 84.75%; scaled by the median ratio (×0.8159) of the 9 chips already scored (core i9 13900k, core i7 13700k, ryzen 7 5800x3d, core i5 13600k, ryzen 9 7900x, ryzen 9 7950x, ryzen 7 7700x, ryzen 7 7700, ryzen 5 7600x). Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 5 7600",
+  "score": 65.1,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 11 1080p gaming table (Core i9-13900K = 100%): 79.74%; scaled by the median ratio (×0.8159) of the 9 chips already scored (core i9 13900k, core i7 13700k, ryzen 7 5800x3d, core i5 13600k, ryzen 9 7900x, ryzen 9 7950x, ryzen 7 7700x, ryzen 7 7700, ryzen 5 7600x). Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 9 5950X",
+  "score": 58.8,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 11 1080p gaming table (Core i9-13900K = 100%): 72.04%; scaled by the median ratio (×0.8159) of the 9 chips already scored (core i9 13900k, core i7 13700k, ryzen 7 5800x3d, core i5 13600k, ryzen 9 7900x, ryzen 9 7950x, ryzen 7 7700x, ryzen 7 7700, ryzen 5 7600x). Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 9 5900X",
+  "score": 58.5,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 11 1080p gaming table (Core i9-13900K = 100%): 71.69%; scaled by the median ratio (×0.8159) of the 9 chips already scored (core i9 13900k, core i7 13700k, ryzen 7 5800x3d, core i5 13600k, ryzen 9 7900x, ryzen 9 7950x, ryzen 7 7700x, ryzen 7 7700, ryzen 5 7600x). Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 7 5800X",
+  "score": 57.8,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 11 1080p gaming table (Core i9-13900K = 100%): 70.9%; scaled by the median ratio (×0.8159) of the 9 chips already scored (core i9 13900k, core i7 13700k, ryzen 7 5800x3d, core i5 13600k, ryzen 9 7900x, ryzen 9 7950x, ryzen 7 7700x, ryzen 7 7700, ryzen 5 7600x). Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 7 5700X",
+  "score": 56.7,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 11 1080p gaming table (Core i9-13900K = 100%): 69.5%; scaled by the median ratio (×0.8159) of the 9 chips already scored (core i9 13900k, core i7 13700k, ryzen 7 5800x3d, core i5 13600k, ryzen 9 7900x, ryzen 9 7950x, ryzen 7 7700x, ryzen 7 7700, ryzen 5 7600x). Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 5 5600X",
+  "score": 55.1,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 11 1080p gaming table (Core i9-13900K = 100%): 67.52%; scaled by the median ratio (×0.8159) of the 9 chips already scored (core i9 13900k, core i7 13700k, ryzen 7 5800x3d, core i5 13600k, ryzen 9 7900x, ryzen 9 7950x, ryzen 7 7700x, ryzen 7 7700, ryzen 5 7600x). Read 06 Dec 2026."
+ },
+ {
+  "name": "Intel Core i5 12400",
+  "score": 54.4,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 11 1080p gaming table (Core i9-13900K = 100%): 66.62%; scaled by the median ratio (×0.8159) of the 9 chips already scored (core i9 13900k, core i7 13700k, ryzen 7 5800x3d, core i5 13600k, ryzen 9 7900x, ryzen 9 7950x, ryzen 7 7700x, ryzen 7 7700, ryzen 5 7600x). Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 9 3950X",
+  "score": 47.5,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 10 1080p gaming table (Core i9-12900K DDR4 = 100%): 72.63%; scaled by the median ratio (×0.6535) of the AMD chips scored in both (ryzen 9 5900x, ryzen 9 5950x, ryzen 5 5600x, ryzen 7 5800x, ryzen 7 5700g, ryzen 5 5600g), some of them scored from the Windows 11 table above; AMD and Intel chips sit about 10% apart on this table, so each is scaled by its own make. Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 7 3800XT",
+  "score": 46.9,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 10 1080p gaming table (Core i9-12900K DDR4 = 100%): 71.78%; scaled by the median ratio (×0.6535) of the AMD chips scored in both (ryzen 9 5900x, ryzen 9 5950x, ryzen 5 5600x, ryzen 7 5800x, ryzen 7 5700g, ryzen 5 5600g), some of them scored from the Windows 11 table above; AMD and Intel chips sit about 10% apart on this table, so each is scaled by its own make. Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 9 3900XT",
+  "score": 46.8,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 10 1080p gaming table (Core i9-12900K DDR4 = 100%): 71.67%; scaled by the median ratio (×0.6535) of the AMD chips scored in both (ryzen 9 5900x, ryzen 9 5950x, ryzen 5 5600x, ryzen 7 5800x, ryzen 7 5700g, ryzen 5 5600g), some of them scored from the Windows 11 table above; AMD and Intel chips sit about 10% apart on this table, so each is scaled by its own make. Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 7 3700X",
+  "score": 46.7,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 10 1080p gaming table (Core i9-12900K DDR4 = 100%): 71.43%; scaled by the median ratio (×0.6535) of the AMD chips scored in both (ryzen 9 5900x, ryzen 9 5950x, ryzen 5 5600x, ryzen 7 5800x, ryzen 7 5700g, ryzen 5 5600g), some of them scored from the Windows 11 table above; AMD and Intel chips sit about 10% apart on this table, so each is scaled by its own make. Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 7 3800X",
+  "score": 46.6,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 10 1080p gaming table (Core i9-12900K DDR4 = 100%): 71.3%; scaled by the median ratio (×0.6535) of the AMD chips scored in both (ryzen 9 5900x, ryzen 9 5950x, ryzen 5 5600x, ryzen 7 5800x, ryzen 7 5700g, ryzen 5 5600g), some of them scored from the Windows 11 table above; AMD and Intel chips sit about 10% apart on this table, so each is scaled by its own make. Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 5 3600XT",
+  "score": 46.2,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 10 1080p gaming table (Core i9-12900K DDR4 = 100%): 70.62%; scaled by the median ratio (×0.6535) of the AMD chips scored in both (ryzen 9 5900x, ryzen 9 5950x, ryzen 5 5600x, ryzen 7 5800x, ryzen 7 5700g, ryzen 5 5600g), some of them scored from the Windows 11 table above; AMD and Intel chips sit about 10% apart on this table, so each is scaled by its own make. Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 5 3600",
+  "score": 44.8,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 10 1080p gaming table (Core i9-12900K DDR4 = 100%): 68.63%; scaled by the median ratio (×0.6535) of the AMD chips scored in both (ryzen 9 5900x, ryzen 9 5950x, ryzen 5 5600x, ryzen 7 5800x, ryzen 7 5700g, ryzen 5 5600g), some of them scored from the Windows 11 table above; AMD and Intel chips sit about 10% apart on this table, so each is scaled by its own make. Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 5 3600X",
+  "score": 44.7,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 10 1080p gaming table (Core i9-12900K DDR4 = 100%): 68.41%; scaled by the median ratio (×0.6535) of the AMD chips scored in both (ryzen 9 5900x, ryzen 9 5950x, ryzen 5 5600x, ryzen 7 5800x, ryzen 7 5700g, ryzen 5 5600g), some of them scored from the Windows 11 table above; AMD and Intel chips sit about 10% apart on this table, so each is scaled by its own make. Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 3 3300X",
+  "score": 44.1,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 10 1080p gaming table (Core i9-12900K DDR4 = 100%): 67.49%; scaled by the median ratio (×0.6535) of the AMD chips scored in both (ryzen 9 5900x, ryzen 9 5950x, ryzen 5 5600x, ryzen 7 5800x, ryzen 7 5700g, ryzen 5 5600g), some of them scored from the Windows 11 table above; AMD and Intel chips sit about 10% apart on this table, so each is scaled by its own make. Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 7 PRO 4750G",
+  "score": 38.2,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 10 1080p gaming table (Core i9-12900K DDR4 = 100%): 58.43%; scaled by the median ratio (×0.6535) of the AMD chips scored in both (ryzen 9 5900x, ryzen 9 5950x, ryzen 5 5600x, ryzen 7 5800x, ryzen 7 5700g, ryzen 5 5600g), some of them scored from the Windows 11 table above; AMD and Intel chips sit about 10% apart on this table, so each is scaled by its own make. Same silicon as the Ryzen 7 4750g in the table. Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 3 3100",
+  "score": 37.7,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 10 1080p gaming table (Core i9-12900K DDR4 = 100%): 57.75%; scaled by the median ratio (×0.6535) of the AMD chips scored in both (ryzen 9 5900x, ryzen 9 5950x, ryzen 5 5600x, ryzen 7 5800x, ryzen 7 5700g, ryzen 5 5600g), some of them scored from the Windows 11 table above; AMD and Intel chips sit about 10% apart on this table, so each is scaled by its own make. Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 5 3400G",
+  "score": 31.9,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 10 1080p gaming table (Core i9-12900K DDR4 = 100%): 48.81%; scaled by the median ratio (×0.6535) of the AMD chips scored in both (ryzen 9 5900x, ryzen 9 5950x, ryzen 5 5600x, ryzen 7 5800x, ryzen 7 5700g, ryzen 5 5600g), some of them scored from the Windows 11 table above; AMD and Intel chips sit about 10% apart on this table, so each is scaled by its own make. Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 3 3200G",
+  "score": 30,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 10 1080p gaming table (Core i9-12900K DDR4 = 100%): 45.96%; scaled by the median ratio (×0.6535) of the AMD chips scored in both (ryzen 9 5900x, ryzen 9 5950x, ryzen 5 5600x, ryzen 7 5800x, ryzen 7 5700g, ryzen 5 5600g), some of them scored from the Windows 11 table above; AMD and Intel chips sit about 10% apart on this table, so each is scaled by its own make. Read 06 Dec 2026."
+ },
+ {
+  "name": "Intel Core i9 12900K",
+  "score": 69.5,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 10 1080p gaming table (Core i9-12900K DDR4 = 100%): 93.51% (DDR5); scaled by the median ratio (×0.7434) of the Intel chips scored in both (core i7 12700k, core i5 12600k); Intel and AMD chips sit about 10% apart on this table, so each is scaled by its own make. Read 06 Dec 2026."
+ },
+ {
+  "name": "AMD Ryzen 9 7900X3D",
+  "score": 79.5,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, 1080p gaming score table (Ryzen 7 9850X3D = 100%): 77.1% (printed as 'Ryzen 7 7900X3D'); scaled so the Ryzen 7 9800X3D (97%) = 100. Read 06 Dec 2026."
+ },
+ {
+  "name": "Intel Core i5 12400F",
+  "score": 54.4,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 11 1080p gaming table (Core i9-13900K = 100%): 66.62%; scaled by the median ratio (×0.8159) of the 9 chips already scored (core i9 13900k, core i7 13700k, ryzen 7 5800x3d, core i5 13600k, ryzen 9 7900x, ryzen 9 7950x, ryzen 7 7700x, ryzen 7 7700, ryzen 5 7600x). Read 06 Dec 2026. Intel Core i5 12400F takes its twin's score."
+ },
+ {
+  "name": "Intel Core i9 12900KF",
+  "score": 69.5,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/cpu-hierarchy,4312-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware CPU hierarchy, legacy 2020-2022 Windows 10 1080p gaming table (Core i9-12900K DDR4 = 100%): 93.51% (DDR5); scaled by the median ratio (×0.7434) of the Intel chips scored in both (core i7 12700k, core i5 12600k); Intel and AMD chips sit about 10% apart on this table, so each is scaled by its own make. Read 06 Dec 2026. Intel Core i9 12900KF takes its twin's score."
+ },
+ {
+  "name": "AMD Ryzen 7 5700X3D",
+  "score": 77.2,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/pc-components/cpus/amd-ryzen-7-5700x3d-cpu-review/2",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware Ryzen 7 5700X3D review, Windows 11 1080p FPS geomean chart (RTX 4090): 159 FPS stock; scaled by the median ratio (×0.4855) of the six chips in the chart already scored (Ryzen 7 5800X3D 174, Core i5-14600K 154, Ryzen 7 7700X 148, Ryzen 5 7600X 141, Core i5-14400 DDR5 123, Core i5-13400 DDR5 123). The chart has the 5800X3D 9% ahead; its score here comes from a different review's suite, so the two sit closer. Read 06 Dec 2026."
  }
 ]

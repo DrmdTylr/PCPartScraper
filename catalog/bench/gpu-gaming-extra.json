@@ -398,5 +398,62 @@
   "url": "https://www.tomshardware.com/reviews/amd-radeon-rx-7600-review/3",
   "date": "2026-12-05",
   "note": "Tom's Hardware RX 7600 review, 15-game 1080p overall (raster and ray tracing) geomean: 42.8 FPS; onto TechPowerUp's scale by the median ratio of the 5 scored cards nearest it in that chart (×0.989). Read 05 Dec 2026."
+ },
+ {
+  "name": "Arc A770",
+  "score": 54.3,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
+  "date": "2026-12-06",
+  "vram": 8,
+  "note": "Tom's Hardware GPU hierarchy, legacy 2022-2024 rasterization table, 1080p Ultra (RTX 4090 = 100%): 48.9%; onto TechPowerUp's scale by the median ratio (×1.110) of the 5 TechPowerUp-scored cards nearest it in the table (arc a770 16 49.9%, rx 7600 53.2%, rtx 4060 55.1%, rx 7600 xt 59.7%, rtx 3070 64.1%). Read 06 Dec 2026."
+ },
+ {
+  "name": "Arc A580",
+  "score": 47,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware GPU hierarchy, legacy 2022-2024 rasterization table, 1080p Ultra (RTX 4090 = 100%): 42.3%; onto TechPowerUp's scale by the median ratio (×1.110) of the 5 TechPowerUp-scored cards nearest it in the table (arc a770 16 49.9%, rx 7600 53.2%, rtx 4060 55.1%, rx 7600 xt 59.7%, rtx 3070 64.1%). Read 06 Dec 2026."
+ },
+ {
+  "name": "Radeon RX 6500 XT",
+  "score": 22.1,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware GPU hierarchy, legacy 2022-2024 rasterization table, 1080p Ultra (RTX 4090 = 100%): 19.9%; onto TechPowerUp's scale by the median ratio (×1.110) of the 5 TechPowerUp-scored cards nearest it in the table (arc a770 16 49.9%, rx 7600 53.2%, rtx 4060 55.1%, rx 7600 xt 59.7%, rtx 3070 64.1%). Read 06 Dec 2026."
+ },
+ {
+  "name": "Arc A380",
+  "score": 20.4,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware GPU hierarchy, legacy 2022-2024 rasterization table, 1080p Ultra (RTX 4090 = 100%): 18.4%; onto TechPowerUp's scale by the median ratio (×1.110) of the 5 TechPowerUp-scored cards nearest it in the table (arc a770 16 49.9%, rx 7600 53.2%, rtx 4060 55.1%, rx 7600 xt 59.7%, rtx 3070 64.1%). Read 06 Dec 2026."
+ },
+ {
+  "name": "Radeon RX 6400",
+  "score": 17.4,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388-2.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware GPU hierarchy, legacy 2022-2024 rasterization table, 1080p Ultra (RTX 4090 = 100%): 15.7%; onto TechPowerUp's scale by the median ratio (×1.110) of the 5 TechPowerUp-scored cards nearest it in the table (arc a770 16 49.9%, rx 7600 53.2%, rtx 4060 55.1%, rx 7600 xt 59.7%, rtx 3070 64.1%). Read 06 Dec 2026."
+ },
+ {
+  "name": "GeForce RTX 3090 Ti",
+  "score": 118.8,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware GPU hierarchy, 2026 rasterization table, 1440p Ultra (RTX 5090 = 100%; 1440p because its 1080p column is held back by the CPU for cards this fast): 59.7%; onto TechPowerUp's scale by the median ratio (×1.989) of the 5 TechPowerUp-scored cards nearest it in the table (rtx 4070 ti 58.6%, rtx 5070 57.6%, rtx 4070 ti super 62.1%, rx 9070 62.1%, rx 7900 xt 64.6%). Read 06 Dec 2026."
+ },
+ {
+  "name": "GeForce RTX 3080 Ti",
+  "score": 105.7,
+  "source": "Tom's Hardware",
+  "url": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html",
+  "date": "2026-12-06",
+  "note": "Tom's Hardware GPU hierarchy, 2026 rasterization table, 1440p Ultra (RTX 5090 = 100%; 1440p because its 1080p column is held back by the CPU for cards this fast): 53.3%; onto TechPowerUp's scale by the median ratio (×1.983) of the 5 TechPowerUp-scored cards nearest it in the table (rtx 4070 super 54.5%, rtx 3090 54.7%, rx 7800 xt 50.7%, rtx 3080 49%, rtx 5070 57.6%). Read 06 Dec 2026."
  }
 ]

@@ -48,7 +48,14 @@ const previous = (() => {
   }
 })()
 let tpu: ReturnType<typeof fromTpu> = []
-for (const query of [...new Set(gpuChips.map((c) => c.name.replace(/\s+\d{1,2} GB$/, '')))]) {
+// `npm run bench:sync -- --no-tpu`: after editing only the hand-kept tables, reuse the last good run's cards
+// rather than asking TechPowerUp again (T-184).
+const askTpu = !process.argv.includes('--no-tpu')
+if (!askTpu) {
+  console.log(`TechPowerUp not asked (--no-tpu); keeping the ${previous.length} cards from the last good run`)
+  tpu = previous
+}
+for (const query of askTpu ? [...new Set(gpuChips.map((c) => c.name.replace(/\s+\d{1,2} GB$/, '')))] : []) {
   const res = await fetch(`https://www.techpowerup.com/gpu-specs/api/v1/cards?q=${encodeURIComponent(query)}`, { headers: { 'user-agent': 'Mozilla/5.0 (part price tracker)' } })
   if (!res.ok) {
     console.warn(`TechPowerUp refused (${query}: HTTP ${res.status}); keeping the ${previous.length} cards from the last good run`)
