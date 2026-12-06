@@ -328,3 +328,25 @@ test('€700 and under: one memory stick of any speed, a hard drive beside a sma
   assert.notEqual(pick(mid, 'ram')?.row.id, 'r7')
   assert.equal(mid.best!.picks.filter((x) => x.category === 'storage').length, 1)
 })
+
+test('a card at RX 9070 GRE or RTX 5070 level is not paired with a CPU of fewer than 6 cores (owner, T-218)', () => {
+  const i3: IndexProduct = {
+    id: 'c6', category: 'cpu', name: 'Intel Core i3 14100F', brand: 'Intel', specs: { socket: 'LGA 1700', tdp: 58, ppt: 89, cooler: true, cores: 4 }, filters: {},
+    offers: [{ shop: 'a', sku: 'c6', url: 'https://a.test/c6', price: 8000, currency: 'EUR', inStock: true, lastSeen: '2026-12-05T11:00:00Z', drops: none, low: null, since: '2026-12-01T00:00:00Z', trend: [] }],
+  }
+  const rows = rowsBy([...all, i3])
+  const withI3 = { ...bench, cpu: [...bench.cpu, chip('core i3 14100f', 79, 20)] }
+  const builds = (b: Bench) => {
+    const r = runBuilder(input(1400), rows, b, manifest, NOW)
+    return [r.best!, ...r.alternatives].map((x) => [x.picks.find((p) => p.category === 'cpu')!.row.id, x.picks.find((p) => p.category === 'gpu')?.row.id])
+  }
+  // Without a reference card the floor is off, and the cheap 4-core CPU goes with the RX 7800 XT.
+  assert.ok(builds(withI3).some(([c, g]) => c === 'c6' && g === 'g2'))
+  // The RTX 5070 at 100 puts the line at the RX 7800 XT (100): it now goes with a 6-core CPU or more.
+  const floored = builds({ ...withI3, gpu: [...withI3.gpu, chip('rtx 5070', 100, 40)] })
+  assert.ok(floored.every(([c, g]) => !(c === 'c6' && (g === 'g2' || g === 'g3'))), JSON.stringify(floored))
+  assert.ok(floored.some(([, g]) => g === 'g2'), 'the fast card is still chosen, with another CPU')
+  // A kept 4-core CPU is not held back.
+  const kept = runBuilder(input(1400, { keep: { cpu: 'c6' } }), rows, { ...withI3, gpu: [...withI3.gpu, chip('rtx 5070', 100, 40)] }, manifest, NOW)
+  assert.equal(kept.best?.picks.find((p) => p.category === 'cpu')?.row.id, 'c6')
+})

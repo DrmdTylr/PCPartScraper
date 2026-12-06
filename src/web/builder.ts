@@ -31,6 +31,8 @@ export type BuildResult = { picks: Pick[]; total: number; left: number; score: n
 export type BuilderOutput = { best: BuildResult | null; alternatives: BuildResult[]; problem: string | null }
 
 const GAMING_GPU: Record<Resolution, number> = { '1080p': 0.65, '1440p': 0.75, '4k': 0.85 }
+/** From the slower of these on, a card needs a CPU of 6 cores or more (T-218). */
+const STRONG_CARDS = ['rx 9070 gre', 'rtx 5070']
 /** How much each chip score counts towards a build's score (each scaled 0-100 first). */
 export function weights(use: Use, resolution: Resolution): { cpuGaming: number; gpuGaming: number; cpuWork: number; gpuWork: number } {
   const g = GAMING_GPU[resolution]
@@ -336,10 +338,17 @@ export function runBuilder(input: BuilderInput, rowsBy: Record<Category, Row[]>,
     }
   }
 
+  // A card at RX 9070 GRE or RTX 5070 level or faster is not paired with a CPU of fewer than 6 cores (owner, 06 Dec,
+  // T-218). The line is read from the scores, so it moves with them; a CPU the reader owns or kept, or one with no core
+  // count on record, is not held back.
+  const strong = Math.min(...STRONG_CARDS.map((k) => bench.gpu.find((g) => g.key === k)?.gaming ?? Infinity))
+  const tooFewCores = (cpu: Item, gpu: Item) =>
+    !pinned('cpu', cpu) && (chip(gpu)?.gaming ?? 0) >= strong && (num(cpu.row.product.specs.cores) ?? Infinity) < 6
   const pairs: Pair[] = []
   let cheapest: number | null = null
   for (const cpu of cpus) {
     for (const gpu of gpus) {
+      if (tooFewCores(cpu, gpu)) continue
       const f = fill(cpu, gpu)
       if (!f) continue
       const total = cpu.each + gpu.each + f.cost
