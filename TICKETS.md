@@ -16,11 +16,11 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
-- [ ] T-212 **(ask)** PassMark's terms forbid publishing their scores without written permission (T-207). Owner decides: ask PassMark for permission (and wait for a yes before T-208 to T-211), or keep Tom's Hardware and TechPowerUp.
 - [ ] T-208 **(ask)** Owner picks which PassMark figures to use. CPU gaming: CPU Mark (multi-core, ranks 16-core chips above X3D gaming chips) or single-thread rating. Work: CPU Mark for CPUs; graphics work from G3D Mark or keep Blender Open Data. Graphics gaming: G3D Mark.
 - [ ] T-209 Waits on T-212. `npm run bench:sync` reads PassMark's CPU and graphics tables (scores only, their prices ignored) and matches every in-scope chip; it prints chips with no match. At most a few page requests a run.
 - [ ] T-210 Waits on T-212. Tom's and TechPowerUp scores removed: hand-kept gaming tables and TechPowerUp's score go, `--no-tpu` stays. TechPowerUp's card length, power draw and plugs stay, since compatibility checks use them.
 - [ ] T-211 Waits on T-212. Benchmarks page, builder reasons and credits (Benchmarks, About) name PassMark; value per €100 uses our shop prices. Builder picks checked on real data at a few budgets.
+- [ ] T-212 **(ask)** PassMark's terms forbid publishing their scores without written permission (T-207). Owner decides: ask PassMark for permission (and wait for a yes before T-208 to T-211), or keep Tom's Hardware and TechPowerUp.
 
 ## Waiting on a date
 
