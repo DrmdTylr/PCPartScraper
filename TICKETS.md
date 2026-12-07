@@ -17,9 +17,23 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### My Hub and Trends pages (wireframes: Balsamiq "Your First Project", https://balsamiq.cloud/syo0n58/p6sm1h2)
 
-- [ ] T-222 **(ask)** Owner: give Claude the wireframes. Balsamiq MCP server added 07 Dec (`balsamiq`, https://bais.balsamiq.com/mcp, local scope); it needs sign-in: run `/mcp`, pick balsamiq, log in to Balsamiq, then start a new session. Done when Claude can read layout, copy and comments for both pages.
-- [ ] T-223 New page My Hub, built to its wireframe (layout, copy, comments are the source of truth). Split into smaller tickets once T-222 is done.
-- [ ] T-224 New page Trends, built to its wireframe (layout, copy, comments are the source of truth). Split into smaller tickets once T-222 is done.
+Both pages are on the one board "New board 1" (https://balsamiq.cloud/syo0n58/p6sm1h2/rA310), beside Home, Drops, Benchmarks, Build and AI Builder. The board has no comments; its notes are text labels with arrows. Its body copy is placeholder squiggles, so only headings, labels and buttons are given.
+
+- [ ] T-223 New page My Hub, built to its wireframe. Done when T-225 to T-230 are done.
+- [ ] T-224 New page Trends, built to its wireframe. Done when T-231 to T-236 are done.
+- [ ] T-225 **(ask)** Owner, My Hub: (a) is a My Lists card one list or one watch? The card shows a name ("RAM"), "Best Price" with a shop ("At Alternate"), "Target Price", a small trend line and "34 Parts Match", which fits a watch better than a list of tracked parts. (b) Does My Hub replace the My lists and Builds (mine) pages, or link to them? The wireframe menu has My Hub under Home and still lists "My Lists" under Price Tracking.
+- [ ] T-226 My Hub page at `#/hub`, shown in the menu as "My Hub" for signed-in people only. Two sections, each a heading with a button under it: "My Lists" / "Create new list", then "My Builds" / "Create new build".
+- [ ] T-227 My Lists cards, 4 to a row, 2 rows: picture, name, "Best Price" with the shop, "Target Price", a small price line, "N Parts Match", and Edit and Remove buttons (as settled in T-225).
+- [ ] T-228 My Builds cards, 4 to a row, 2 rows: picture, build name, username, CPU name, GPU name, "Best Price", and Edit and Remove buttons.
+- [ ] T-229 A round arrow button at the right of each My Hub section shows the next 8 lists or builds (board note: "Buttons show more lists/builds").
+- [ ] T-230 My Hub checked: browser tests for both sections and the arrow button, screenshots in light and dark themes, with the signed-out menu showing no My Hub.
+- [ ] T-231 **(ask)** Owner, Trends: (a) what each chart's line shows: the group's lowest in-stock price per day, its median, or both (the wireframe draws two lines)? (b) The groups, taken from the wireframe's chart index: CPUs by brand, tier, generation and socket ("AMD Ryzen 7 Zen 4 (AM5)", 22 groups); GPUs by chip ("GeForce RTX 5090", 34); memory by type, speed and kit ("DDR5-6000 2x16GB", 52); storage by kind and size class ("M.2 2280 NVMe SSD 1 TB class", 22). Are these right, and in what order (the wireframe's order looks like most listings first)?
+- [ ] T-232 Trend data: each group's daily price series from the recorded price history (kept since 01 Dec), published for the site with each group's name and part count.
+- [ ] T-233 Trends page at `#/trends`, in the menu (the wireframe puts it under "Useful Tools" with Benchmarks). Top section: heading "Trends" with one line under it, four cards ("CPU Price Trends", "GPU Price Trends", "Memory Price Trends", "Storage Price Trends"), each with a line of text and an arrow that jumps to its section, then "FAQs". Claude drafts the intro line, card lines and FAQs for the owner to OK.
+- [ ] T-234 One Trends section per part ("CPU Trends", "GPU Trends", "Memory Trends", "Storage Trends"): heading and one line, a "Chart Index" list of every group at the left (a click shows that group's chart), and 4 charts in a 2-by-2 grid, each titled with the group name and a "View Products ›" link to the part page filtered to that group.
+- [ ] T-235 A round arrow button at the right of each Trends section shows the next 4 charts (board note: "All of these buttons change the trend graphs to more parts").
+- [ ] T-236 Trends checked: browser tests for the cards, chart index, arrow button and View Products links, plus screenshots in light and dark themes.
+- [ ] T-237 **(ask)** Owner: the same board also redraws Home (full-page scrolling sections like https://alvarotrigo.com/fullPage/examples/default.html, and a side menu grouped as Home, My Hub, Price Tracking, Parts, Builds and Useful Tools), Drops, Benchmarks, Build (a "Save new parts list as" pop-up with Private, an image upload, Cancel and Save) and an AI Builder page ("With info filled in from builder script"). Should these get tickets too, and in what order relative to My Hub and Trends?
 
 ## Waiting on a date
 
@@ -29,6 +43,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-222 Wireframes read via the Balsamiq MCP: layout and copy for My Hub and Trends, plus the board's notes (it has no comments). My Hub split into T-225 to T-230 and Trends into T-231 to T-236; the board's other pages are in T-237. (07 Dec)
 - [x] T-221 Owner: push main to GitHub after every ticket. (07 Dec)
 - [x] T-220 Pushed main to GitHub: 107 commits, up to 37c8a8d. GitHub now matches this PC. (06 Dec)
 - [x] T-219 Published PassMark scores, the CPU gaming formula, RX 9000 factor, CPU floor and new credits (`npm run deploy`, 10,868 products). The featured template builds follow at the next 6-hourly run. (06 Dec)
