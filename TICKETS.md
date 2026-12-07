@@ -15,6 +15,12 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
+##### My Hub and Trends pages (wireframes: Balsamiq "Your First Project", https://balsamiq.cloud/syo0n58/p6sm1h2)
+
+- [ ] T-222 **(ask)** Owner: give Claude the wireframes. No Balsamiq MCP server is set up here and the project link opens a login page. Either add the Balsamiq MCP server (`claude mcp add`), or export the My Hub and Trends wireframes (PNG or .bmpr, with comments) into `docs/wireframes/`. Done when Claude can read layout, copy and comments for both pages.
+- [ ] T-223 New page My Hub, built to its wireframe (layout, copy, comments are the source of truth). Split into smaller tickets once T-222 is done.
+- [ ] T-224 New page Trends, built to its wireframe (layout, copy, comments are the source of truth). Split into smaller tickets once T-222 is done.
+
 ## Waiting on a date
 
 ### 13 Dec
@@ -23,6 +29,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-221 Owner: push main to GitHub after every ticket. (07 Dec)
+- [x] T-220 Pushed main to GitHub: 107 commits, up to 37c8a8d. GitHub now matches this PC. (06 Dec)
 - [x] T-219 Published PassMark scores, the CPU gaming formula, RX 9000 factor, CPU floor and new credits (`npm run deploy`, 10,868 products). The featured template builds follow at the next 6-hourly run. (06 Dec)
 - [x] T-218 Owner: CPU floor. A card at RX 9070 GRE or RTX 5070 level or faster (the slower of the two, read from the scores) is not paired with a CPU of fewer than 6 cores (catalogue core count); a CPU the reader owns or kept, or with no core count, is not held back. €1,500 template now Core Ultra 5 250KF + RX 9060 XT 8 GB instead of i3-14100F + RX 9070 GRE; the others unchanged. 720 tests pass. (06 Dec)
 - [x] T-217 Owner: cap the CPU Mark part. CPU gaming = single-thread × min(CPU Mark ÷ single-thread, 8.5)^0.2, cap and weight fitted to the 52 review scores (typical miss 5.8%, was 6.3%); i5-14400F now 9% above the i3-14100F (was 3%), i5-14400 17% above the i3-13100 (reviews 23%). X3D factor 1.33. Credits on Benchmarks and About say so. The €1,500 template still takes the i3 (T-218). (06 Dec)
