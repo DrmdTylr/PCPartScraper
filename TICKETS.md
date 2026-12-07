@@ -17,7 +17,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### My Hub and Trends pages (wireframes: Balsamiq "Your First Project", https://balsamiq.cloud/syo0n58/p6sm1h2)
 
-- [ ] T-222 **(ask)** Owner: give Claude the wireframes. No Balsamiq MCP server is set up here and the project link opens a login page. Either add the Balsamiq MCP server (`claude mcp add`), or export the My Hub and Trends wireframes (PNG or .bmpr, with comments) into `docs/wireframes/`. Done when Claude can read layout, copy and comments for both pages.
+- [ ] T-222 **(ask)** Owner: give Claude the wireframes. Balsamiq MCP server added 07 Dec (`balsamiq`, https://bais.balsamiq.com/mcp, local scope); it needs sign-in: run `/mcp`, pick balsamiq, log in to Balsamiq, then start a new session. Done when Claude can read layout, copy and comments for both pages.
 - [ ] T-223 New page My Hub, built to its wireframe (layout, copy, comments are the source of truth). Split into smaller tickets once T-222 is done.
 - [ ] T-224 New page Trends, built to its wireframe (layout, copy, comments are the source of truth). Split into smaller tickets once T-222 is done.
 
