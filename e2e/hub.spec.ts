@@ -41,6 +41,9 @@ test('My Hub: 8 cards a section, the round arrow shows the next ones and then th
 
   const lists = page.locator('#hub-lists')
   await expect(lists.getByRole('heading', { name: 'My Lists' })).toBeVisible()
+  // A full page each for My Lists and My Builds, scrolled one at a time like Home (T-260).
+  await expect(page.locator('.fullpage > section')).toHaveCount(2)
+  await expect(page.locator('.fullpage > section#hub-builds')).toHaveCount(1)
   await expect(lists.getByRole('button', { name: 'Create new list' })).toBeVisible()
   await expect(lists.locator('.hub-card')).toHaveCount(8)
   await expect(lists.getByText('Showing 1–8 of 10')).toBeVisible()

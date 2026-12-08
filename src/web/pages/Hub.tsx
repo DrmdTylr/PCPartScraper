@@ -1,5 +1,6 @@
 // My Hub (T-226): the reader's lists and builds as cards, in place of the My lists and My builds pages.
-import { useEffect, useMemo, useState } from 'react'
+// A full page each, scrolled one at a time like Home (T-260).
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { CATEGORIES, type Category } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
 import { formatEuro, Notice, ShopPicture, Spark } from '../components/bits.tsx'
@@ -47,16 +48,17 @@ export function Hub({ data, reload, section }: PageProps & { section: 'lists' | 
 
   if (!account) return <div className="stack"><Title>My Hub</Title><Notice title="My Hub needs you to be logged in" /></div>
   return (
-    <div className="stack hub">
-      <Title>My Hub</Title>
-      {error && <Notice title="The prices could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
-      <ListsSection account={account} entries={value ? entries : null} shops={new Map(manifest.shops.map((s) => [s.id, s]))} />
+    <div className="fullpage hub">
+      <ListsSection account={account} entries={value ? entries : null} shops={new Map(manifest.shops.map((s) => [s.id, s]))}>
+        <Title>My Hub</Title>
+        {error && <Notice title="The prices could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
+      </ListsSection>
       {account.builds !== null && <BuildsSection account={account} builds={builds} rowsBy={value} data={data} />}
     </div>
   )
 }
 
-function ListsSection({ account, entries, shops }: { account: Account; entries: ListEntry[] | null; shops: Map<string, { name: string; host: string }> }) {
+function ListsSection({ account, entries, shops, children }: { account: Account; entries: ListEntry[] | null; shops: Map<string, { name: string; host: string }>; children: ReactNode }) {
   const names = new Map([...shops].map(([id, s]) => [id, s.name]))
   const count = entries?.length ?? 0
   const paging = usePaging(count, PAGE)
@@ -67,6 +69,7 @@ function ListsSection({ account, entries, shops }: { account: Account; entries: 
   const remove = (item: Item) => account.act(`/items/${item.id}`, 'DELETE').then(() => setError(null), (e: Error) => setError(e.message))
   return (
     <section className="hub-section" id="hub-lists" aria-labelledby="hub-lists-title">
+      {children}
       <div className="hub-head">
         <h2 id="hub-lists-title">My Lists</h2>
         <button type="button" className="primary" aria-haspopup="dialog" onClick={() => setCreating(true)}>Create new list</button>

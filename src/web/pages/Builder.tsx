@@ -138,7 +138,7 @@ export function Builder({ data, reload }: PageProps) {
   )
 
   return (
-    <div className="stack">
+    <div className="stack builder-page">
       <Title>AI Builder</Title>
       <p className="muted">Puts together the fastest PC it can for your budget from today's prices, with parts that fit together, and says why it chose each one.</p>
       {loaded.error && <Notice title="The parts could not be loaded" error><p>{loaded.error}</p><button type="button" onClick={reload}>Try again</button></Notice>}

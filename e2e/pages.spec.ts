@@ -40,6 +40,26 @@ test('Home: full-page sections, one at a time, with the menu groups and part car
   await expect(page.locator('.home-section', { hasText: 'Useful Tools' }).getByRole('link', { name: /Trends/ })).toBeVisible()
 })
 
+test('Benchmarks and Trends scroll one full page at a time like Home, centered (T-260)', async ({ page }) => {
+  await open(page, '#/benchmarks')
+  await expect(page.getByRole('heading', { name: 'Rankings' })).toBeAttached()
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toContain('mandatory')
+  // The charts one above the other on the first page, the rankings on the second.
+  await expect(page.locator('.fullpage > section')).toHaveCount(2)
+  const [overall, value] = await page.locator('.bench-charts > section').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()))
+  expect(value!.top).toBeGreaterThan(overall!.bottom - 1)
+  const height = page.viewportSize()!.height
+  for (const box of await page.locator('.fullpage > section').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) expect(box).toBeGreaterThan(height * 0.8)
+  const title = (await page.getByRole('heading', { name: 'Benchmarks', level: 1 }).boundingBox())!
+  const main = (await page.locator('main').boundingBox())!
+  expect(Math.abs(title.x + title.width / 2 - (main.x + main.width / 2))).toBeLessThan(4)
+
+  await page.goto('#/trends')
+  await expect(page.getByRole('heading', { name: 'Storage Trends' })).toBeAttached()
+  // Trends, then CPU, GPU, Memory and Storage.
+  await expect(page.locator('.fullpage > section')).toHaveCount(5)
+})
+
 for (const theme of ['light', 'dark'] as const) {
   test(`screenshots in ${theme}: side menu, Home, AI Builder, Benchmarks and Drops (T-250)`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme })

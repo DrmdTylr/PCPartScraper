@@ -17,7 +17,7 @@ export function Home({ data }: PageProps) {
   const total = CATEGORIES.reduce((n, c) => n + (manifest.counts[c] ?? 0), 0)
   const sections = navSections(account)
   return (
-    <div className="home-sections">
+    <div className="fullpage home-sections">
       <section className="home-section home-welcome" id="home-0" aria-labelledby="title">
         <Title>Welcome To PartCatcher</Title>
         <p className="muted">{count.format(total)} parts from {manifest.shops.length} shops, last published {formatTime(manifest.builtAt)}.</p>

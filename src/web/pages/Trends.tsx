@@ -1,4 +1,5 @@
 // Trends (T-233 to T-235): 12 months of regional prices for groups of comparable parts, a section per part type.
+// Each section is a full page, scrolled one at a time like Home (T-260).
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { priceOn, REGIONS, TREND_CATEGORIES, type Region, type TrendCategory, type TrendFile, type TrendGroup, type TrendSeries } from '../../derive/trends.ts'
 import type { PageProps } from '../App.tsx'
@@ -38,34 +39,36 @@ export function Trends({ data, reload }: PageProps) {
     h?.focus({ preventScroll: true })
   }
   return (
-    <div className="stack trends">
-      <div className="trends-head">
-        <div className="stack">
-          <Title>Trends</Title>
-          <p className="muted">How prices for groups of comparable parts have moved over the last 12 months, region by region.</p>
+    <div className="fullpage trends">
+      <section aria-labelledby="title">
+        <div className="trends-head">
+          <div className="stack">
+            <Title>Trends</Title>
+            <p className="muted">How prices for groups of comparable parts have moved over the last 12 months, region by region.</p>
+          </div>
+          <Segmented label="Region" value={region} onChange={setRegion} options={(Object.keys(REGIONS) as Region[]).map((r) => [r, REGIONS[r].name] as const)} />
         </div>
-        <Segmented label="Region" value={region} onChange={setRegion} options={(Object.keys(REGIONS) as Region[]).map((r) => [r, REGIONS[r].name] as const)} />
-      </div>
-      <ul className="trend-cards">
-        {TREND_CATEGORIES.map((c) => (
-          <li key={c} className="panel">
-            <span className="home-link-name">{SECTIONS[c].card}</span>
-            <span className="small muted">{SECTIONS[c].note}</span>
-            <button type="button" className="round-arrow" aria-label={`Go to ${SECTIONS[c].title}`} onClick={() => jump(c)}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <section className="stack" aria-labelledby="trends-faqs">
-        <h2 id="trends-faqs">FAQs</h2>
-        <div className="faqs">
-          {FAQS.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
-        </div>
+        <ul className="trend-cards">
+          {TREND_CATEGORIES.map((c) => (
+            <li key={c} className="panel">
+              <span className="home-link-name">{SECTIONS[c].card}</span>
+              <span className="small muted">{SECTIONS[c].note}</span>
+              <button type="button" className="round-arrow" aria-label={`Go to ${SECTIONS[c].title}`} onClick={() => jump(c)}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <section className="stack" aria-labelledby="trends-faqs">
+          <h2 id="trends-faqs">FAQs</h2>
+          <div className="faqs">
+            {FAQS.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+          </div>
+        </section>
+        {groups.error && <Notice title="The trends could not be loaded" error><p>{groups.error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
+        {!groups.value && !groups.error && <Notice title="Loading" />}
+        {groups.value && !groups.value.length && <Notice title="No trends have been published yet"><p>They come with the next price publish.</p></Notice>}
       </section>
-      {groups.error && <Notice title="The trends could not be loaded" error><p>{groups.error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
-      {!groups.value && !groups.error && <Notice title="Loading" />}
-      {groups.value && !groups.value.length && <Notice title="No trends have been published yet"><p>They come with the next price publish.</p></Notice>}
       {groups.value && groups.value.length > 0 && TREND_CATEGORIES.map((c) => <TrendSection key={c} data={data} reload={reload} category={c} groups={by[c]} region={region} />)}
     </div>
   )

@@ -1,4 +1,5 @@
 // How fast each CPU and graphics card is, next to its price today (T-175). One row per chip; a heading sorts by its column.
+// Two full pages scrolled one at a time like Home (T-260): the charts, one above the other, then the rankings.
 import { useMemo, useState } from 'react'
 import type { Source } from '../../bench/bench.ts'
 import type { PageProps } from '../App.tsx'
@@ -38,36 +39,38 @@ export function Benchmarks({ data, reload, tab }: PageProps & { tab: 'cpu' | 'gp
   const thing = tab === 'cpu' ? 'CPUs' : 'graphics cards'
 
   return (
-    <div className="stack bench-page">
-      <div className="trends-head">
-        <div className="stack">
-          <Title>Benchmarks</Title>
-          <p className="muted small">
-            Scores from <a href="https://www.cpubenchmark.net/" target="_blank" rel="noopener noreferrer">PassMark</a> (used with permission) and <a href="https://opendata.blender.org/" target="_blank" rel="noopener noreferrer">Blender Open Data</a>, indexed so the {reference ?? 'top chip'} is 100. Overall is 75% gaming and 25% work.
-          </p>
+    <div className="fullpage bench-page">
+      <section aria-labelledby="title">
+        <div className="trends-head">
+          <div className="stack">
+            <Title>Benchmarks</Title>
+            <p className="muted small">
+              Scores from <a href="https://www.cpubenchmark.net/" target="_blank" rel="noopener noreferrer">PassMark</a> (used with permission) and <a href="https://opendata.blender.org/" target="_blank" rel="noopener noreferrer">Blender Open Data</a>, indexed so the {reference ?? 'top chip'} is 100. Overall is 75% gaming and 25% work.
+            </p>
+          </div>
+          <nav className="segmented" aria-label="CPU or GPU">
+            <a className="button" href={benchmarksLink('cpu')} aria-current={tab === 'cpu' ? 'page' : undefined}>CPU</a>
+            <a className="button" href={benchmarksLink('gpu')} aria-current={tab === 'gpu' ? 'page' : undefined}>GPU</a>
+          </nav>
         </div>
-        <nav className="segmented" aria-label="CPU or GPU">
-          <a className="button" href={benchmarksLink('cpu')} aria-current={tab === 'cpu' ? 'page' : undefined}>CPU</a>
-          <a className="button" href={benchmarksLink('gpu')} aria-current={tab === 'gpu' ? 'page' : undefined}>GPU</a>
-        </nav>
-      </div>
-      {error && <Notice title="The benchmarks could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
-      {!value && !error && <Notice title="Loading" />}
-      {value && !value.bench && <Notice title="No benchmark scores yet"><p>They arrive with the next publish of the prices.</p></Notice>}
-      {top.length > 0 && (
-        <div className="bench-charts">
-          <section className="panel" aria-labelledby="bench-overall">
-            <h2 id="bench-overall">Overall</h2>
-            <OverallChart rows={top} />
-          </section>
-          <section className="panel" aria-labelledby="bench-value">
-            <h2 id="bench-value">Performance per euro</h2>
-            <ValueChart rows={top.filter((r) => r.price !== null)} />
-          </section>
-        </div>
-      )}
+        {error && <Notice title="The benchmarks could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
+        {!value && !error && <Notice title="Loading" />}
+        {value && !value.bench && <Notice title="No benchmark scores yet"><p>They arrive with the next publish of the prices.</p></Notice>}
+        {top.length > 0 && (
+          <div className="bench-charts">
+            <section className="panel" aria-labelledby="bench-overall">
+              <h2 id="bench-overall">Overall</h2>
+              <OverallChart rows={top} />
+            </section>
+            <section className="panel" aria-labelledby="bench-value">
+              <h2 id="bench-value">Performance per euro</h2>
+              <ValueChart rows={top.filter((r) => r.price !== null)} />
+            </section>
+          </div>
+        )}
+      </section>
       {value?.bench && (
-        <section className="stack" aria-labelledby="bench-rankings">
+        <section aria-labelledby="bench-rankings">
           <div className="row">
             <h2 id="bench-rankings">Rankings</h2>
             <form role="search" className="find" onSubmit={(e) => e.preventDefault()}>
@@ -112,13 +115,11 @@ export function Benchmarks({ data, reload, tab }: PageProps & { tab: 'cpu' | 'gp
               </table>
             </div>
           )}
+          <p className="small muted">
+            CPU gaming is PassMark's single-thread rating raised by a little of the CPU Mark, counting cores only up to the point where games stop gaining, CPU work is the CPU Mark, graphics gaming the G3D Mark; Ryzen X3D chips and Radeon RX 9000 cards are raised by a factor worked out from reviews.
+            Graphics work is Blender Open Data (CC0). Price Now is the cheapest in-stock part with that chip; Gaming Per 100 is the gaming score per €100 of it.
+          </p>
         </section>
-      )}
-      {value?.bench && (
-        <p className="small muted">
-          CPU gaming is PassMark's single-thread rating raised by a little of the CPU Mark, counting cores only up to the point where games stop gaining, CPU work is the CPU Mark, graphics gaming the G3D Mark; Ryzen X3D chips and Radeon RX 9000 cards are raised by a factor worked out from reviews.
-          Graphics work is Blender Open Data (CC0). Price Now is the cheapest in-stock part with that chip; Gaming Per 100 is the gaming score per €100 of it.
-        </p>
       )}
     </div>
   )
@@ -126,7 +127,7 @@ export function Benchmarks({ data, reload, tab }: PageProps & { tab: 'cpu' | 'gp
 
 /** The top chips' Overall as columns, the reference at 100. */
 function OverallChart({ rows }: { rows: RankedRow[] }) {
-  const W = 600, H = 240, M = { top: 12, right: 8, bottom: 72, left: 40 }
+  const W = 900, H = 240, M = { top: 12, right: 8, bottom: 72, left: 40 }
   const top = Math.max(100, ...rows.map((r) => r.overall!))
   const step = (W - M.left - M.right) / rows.length
   const y = (v: number) => M.top + (1 - v / top) * (H - M.top - M.bottom)
@@ -152,7 +153,7 @@ function OverallChart({ rows }: { rows: RankedRow[] }) {
 /** Overall against price, cheapest first: how much speed each step up in price buys. */
 function ValueChart({ rows }: { rows: RankedRow[] }) {
   if (rows.length < 2) return <p className="small muted">Not enough of these are in stock to compare.</p>
-  const W = 600, H = 240, M = { top: 12, right: 16, bottom: 28, left: 40 }
+  const W = 900, H = 240, M = { top: 12, right: 16, bottom: 28, left: 40 }
   const list = [...rows].sort((a, b) => a.price! - b.price!)
   // The price axis spans the chips shown, with a little room either side.
   const lo = Math.min(...list.map((r) => r.price!)) * 0.9

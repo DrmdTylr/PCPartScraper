@@ -63,7 +63,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 .theme-switch[aria-checked='true'] .moon { color: #f5c260; }
 .theme-switch[aria-checked='true'] .knob { background: #4a5f6d; }
 @media (prefers-reduced-motion: reduce) { .theme-switch .knob { transition: none; } }
-main { padding: var(--sp6); max-width: 1500px; }
+main { padding: var(--sp6); max-width: 1500px; margin-inline: auto; }
 .shell-foot { padding: var(--sp6); display: flex; flex-wrap: wrap; gap: var(--sp2) var(--sp4); border-top: 1px solid var(--line); }
 .stack { display: grid; gap: var(--sp4); }
 .row { display: flex; flex-wrap: wrap; gap: var(--sp2) var(--sp4); align-items: center; }
@@ -489,10 +489,11 @@ button.vote[aria-pressed='true'] { border-color: var(--drop); color: var(--drop)
 /* My Hub (T-226 to T-229): a heading with its button under it, then cards 4 to a row and the round arrow at the right. */
 .hub { gap: var(--sp8); }
 .hub-section { display: grid; gap: var(--sp4); scroll-margin-top: 72px; }
-.hub-head { display: grid; justify-items: start; gap: var(--sp2); }
+.hub-head { display: grid; justify-items: center; text-align: center; gap: var(--sp2); }
+.hub-section > h1 { text-align: center; }
 .hub-row { display: flex; align-items: center; gap: var(--sp4); }
 .hub-row > .cards { flex: 1; min-width: 0; }
-.cards.hub-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cards.hub-cards { grid-template-columns: repeat(4, minmax(0, 280px)); justify-content: center; }
 .hub-card { grid-template-rows: auto 1fr; }
 .hub-card .card-image { aspect-ratio: 4 / 3; }
 .hub-facts { display: grid; gap: var(--sp2); }
@@ -540,11 +541,17 @@ button.vote[aria-pressed='true'] { border-color: var(--drop); color: var(--drop)
 a.button:not(.primary) { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; }
 .edit-list-body > .stack { align-content: start; }
 .edit-list-body > .stack > a.button { justify-self: start; }
-.cards.hub-cards .card-image { aspect-ratio: 16 / 10; }
+.cards.hub-cards .card-image { aspect-ratio: 2 / 1; }
 
 /* Trends (T-233 to T-235): cards that lead to each section, FAQs, then per part type a Chart Index and 2-by-2 charts. */
 .trends { gap: var(--sp8); }
 .trends-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--sp4); }
+.fullpage .trends-head { flex-direction: column; align-items: center; text-align: center; }
+.bench-page > section > .row { justify-content: center; }
+.trend-section > .stack { justify-items: center; text-align: center; }
+.builder-page > h1, .builder-page > h1 + p, #builder-params { text-align: center; }
+.trends .faqs { width: 100%; margin-inline: auto; }
+.trends h2#trends-faqs { text-align: center; }
 .trend-cards { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp4); }
 .trend-cards .panel { gap: var(--sp2); align-content: start; }
 .trend-cards .round-arrow { justify-self: end; width: 40px; height: 40px; }
@@ -583,12 +590,14 @@ a.button:not(.primary) { display: inline-flex; align-items: center; color: var(-
 }
 @media (max-width: 520px) { .trend-cards { grid-template-columns: minmax(0, 1fr); } }
 
-/* Home (T-244): each section fills the window below the header, and the page scrolls one section at a time. */
-html:has(.home-sections) { scroll-snap-type: y mandatory; scroll-padding-top: 57px; }
-html:has(.home-sections) .shell-foot { scroll-snap-align: end; }
-.home-sections { display: grid; }
-.home-section { min-height: calc(100dvh - 57px - 2 * var(--sp6)); scroll-snap-align: start; scroll-snap-stop: always; display: grid; align-content: center; justify-items: center; text-align: center; gap: var(--sp6); padding: var(--sp6) 0; }
-main:has(.home-sections) { margin-inline: auto; }
+/* Full pages (T-244, T-260): on Home, My Hub, Benchmarks and Trends each section fills the window below the header,
+   and the page scrolls one section at a time (board note: like fullPage.js). A section taller than the window,
+   such as a long ranking, scrolls through before the next one snaps in. */
+html:has(.fullpage) { scroll-snap-type: y mandatory; scroll-padding-top: 57px; }
+html:has(.fullpage) .shell-foot { scroll-snap-align: end; }
+.fullpage { display: grid; }
+.fullpage > section { min-height: calc(100dvh - 57px - 2 * var(--sp6)); box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; display: grid; align-content: center; gap: var(--sp4); padding: var(--sp6) 0; }
+.home-section { justify-items: center; text-align: center; gap: var(--sp6); }
 .home-section > h2 { font-size: var(--f24); }
 .home-section > .home-links { width: 100%; grid-template-columns: repeat(auto-fit, minmax(240px, 340px)); justify-content: center; gap: var(--sp6); }
 .home-section .home-links a { min-height: 320px; align-content: center; justify-items: center; gap: var(--sp2); padding: var(--sp8) var(--sp6); }
@@ -599,7 +608,7 @@ main:has(.home-sections) { margin-inline: auto; }
 .home-section .home-links.home-parts a { min-height: 0; padding: var(--sp4); }
 .home-parts .card-image { width: 100%; height: 160px; border-radius: var(--radius); margin-bottom: var(--sp2); }
 @media (max-width: 860px) {
-  .home-section { min-height: calc(100dvh - 57px - 2 * var(--sp4)); }
+  .fullpage > section { min-height: calc(100dvh - 57px - 2 * var(--sp4)); }
   .home-section > .home-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-section .home-links a { min-height: 180px; }
 }
@@ -615,7 +624,7 @@ main:has(.home-sections) { margin-inline: auto; }
 .segmented a.button:first-of-type { border-radius: var(--radius) 0 0 var(--radius); margin-left: 0; }
 .segmented a.button:last-of-type { border-radius: 0 var(--radius) var(--radius) 0; }
 .segmented a.button[aria-current] { background: var(--ink); color: var(--page); border-color: var(--ink); }
-.bench-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--sp4); }
+.bench-charts { display: grid; gap: var(--sp4); width: 100%; max-width: 1000px; justify-self: center; }
 .bench-charts svg { width: 100%; height: auto; }
 .bench-bar { fill: var(--action); }
 .bench-dot { fill: var(--panel); stroke: var(--action); stroke-width: 2; }
