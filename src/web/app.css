@@ -642,6 +642,14 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .home-build-icon { position: absolute; right: 17%; bottom: 11%; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
 .home-note { color: var(--muted); }
 .home-parts .home-links { grid-template-columns: repeat(4, minmax(0, 300px)); }
+.home-pc { position: absolute; inset: 0; width: 100%; height: 100%; }
+.home-pc-case { fill: var(--panel); stroke: var(--ink); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.home-pc-glass { fill: color-mix(in srgb, var(--action) 12%, var(--panel)); stroke: var(--control); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.home-pc-fan { fill: none; stroke: var(--action); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.home-pc-blade { fill: none; stroke: var(--control); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.home-pc-gpu { fill: var(--action); }
+.home-pc-power { fill: var(--action); }
+.home-pc-foot { fill: var(--ink); }
 .home-parts .home-links a { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; align-items: start; text-align: left; padding: var(--sp4); }
 .home-part-text { display: grid; gap: var(--sp1); }
 .home-parts .card-image { width: 96px; height: 84px; border-radius: var(--radius); }
@@ -707,7 +715,7 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
   .fullpage.board > section { --top: 64; padding: calc(var(--top) * var(--u) + (100dvh - 57px - 1018 * var(--u)) / 2) 0 calc(24 * var(--u)); align-content: start; justify-items: center; gap: 0; }
   .fullpage.board > section > h2, .fullpage.board .trend-section h2 { font-size: max(var(--f24), calc(40 * var(--u))); }
 
-  /* Home: Welcome in the middle; Price Tracking and Useful Tools two tall cards with a wide gap; Parts 4 by 2;
+  /* Home: Welcome in the middle of the window (T-268); Price Tracking and Useful Tools two tall cards with a wide gap; Parts 4 by 2;
      Builds three cards. */
   .fullpage.board > .home-welcome { align-content: safe center; padding-block: 0; }
   .home-welcome h1 { font-size: max(var(--f34), calc(60 * var(--u))); }
@@ -719,7 +727,8 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
   .board .home-section > h2 { margin-bottom: calc(var(--after, 38) * var(--u)); }
   .board .home-tiles > .home-links { display: flex; justify-content: center; gap: calc(var(--gap) * var(--u)); }
   .board .home-tiles .home-links li { width: calc(var(--w) * var(--u)); }
-  .board .home-tiles .home-links a { height: calc(var(--h) * var(--u)); box-sizing: border-box; align-content: start; justify-items: center; gap: 0; padding: calc(var(--pad) * var(--u)) calc(57 * var(--u)) 0; }
+  .board .home-tiles .home-links a { height: calc(var(--h) * var(--u)); box-sizing: border-box; align-content: start; justify-items: center; gap: 0; padding: calc(var(--pad) * var(--u)) 0 0; }
+  /* T-270: no side padding, so the picture and line, each narrower than the card, sit in its middle. */
   .board .home-tiles .home-link-name { font-size: max(var(--f18), calc(24 * var(--u))); font-weight: 500; }
   .board .home-tiles .home-art { width: calc(366 * var(--u)); height: calc(234 * var(--u)); aspect-ratio: auto; margin-top: calc(var(--art) * var(--u)); }
   .board .home-builds .home-art { width: calc(355 * var(--u)); height: calc(187 * var(--u)); }

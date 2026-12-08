@@ -12,6 +12,7 @@ Read at the start of every prompt and checked again before the reply ends.
 ## In progress
 
 
+
 ## Open
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
@@ -23,6 +24,8 @@ Read at the start of every prompt and checked again before the reply ends.
 - [ ] T-018 Scan's product-page backfill: about 1,000 unmatched Scan listings still to read at 25 per run (about 10 days; 50 since 05 Dec, T-105). Check match rates around 13 Dec. Do not speed it up with an all-shop `npm run lookup`: a 100-page trial on 03 Dec got HTTP 429 from Alternate.
 
 ## Done
+
+- [x] T-270 Home's cards: the pictures and lines centered in each card (the Builds picture was off to the right), and a PC tower drawn in the Builds cards' picture. Each card's title, picture and line measured 0px off centre at 1440x900, 1920x1080 (dark) and 390x844; 75 browser tests pass. (08 Dec)
 
 - [x] T-269 Site published to GitHub Pages with T-267 (build heading bar) and T-268 (Home welcome): 10,783 products, 153 data files. (08 Dec)
 - [x] T-268 Home's welcome page: "Welcome To" on top, the logo then PartCatcher below it, then the parts line; the whole block in the middle of the window on desktop and phone. Checked with screenshots at 1440x900, 1920x1080 and 390x844 (light and dark) and 69 browser tests; the Home test now checks the centering. (08 Dec)

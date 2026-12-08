@@ -58,7 +58,7 @@ export function Home({ data }: PageProps) {
   )
 }
 
-/** The picture on a card, as drawn on the board: a line chart, a list, a column chart, or a picture with a round icon. */
+/** The picture on a card, as drawn on the board: a line chart, a list, a column chart, or a PC with a round icon. */
 function art(l: NavLink): ReactNode {
   switch (l.label) {
     case 'Drops':
@@ -109,9 +109,28 @@ function ListArt() {
 function BuildArt({ icon }: { icon: ReactNode }) {
   return (
     <span className="home-build-art">
+      <PcArt />
       <span className="home-build-icon">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
       </span>
     </span>
+  )
+}
+
+/** A PC tower with a glass side (T-270): two fans and a graphics card behind it, the power button lit. */
+function PcArt() {
+  return (
+    <svg className="home-pc" viewBox="0 0 355 187" preserveAspectRatio="xMidYMid meet">
+      <rect className="home-pc-case" x="118" y="16" width="112" height="150" rx="8" />
+      <rect className="home-pc-glass" x="128" y="26" width="70" height="130" rx="3" />
+      <circle className="home-pc-fan" cx="163" cy="56" r="16" />
+      <circle className="home-pc-fan" cx="163" cy="98" r="16" />
+      <path className="home-pc-blade" d="M163 44v24M151 56h24M163 86v24M151 98h24" />
+      <rect className="home-pc-gpu" x="134" y="128" width="58" height="12" rx="2" />
+      <path className="home-pc-blade" d="M208 30v126" />
+      <circle className="home-pc-power" cx="219" cy="34" r="4.5" />
+      <rect className="home-pc-foot" x="128" y="166" width="16" height="5" rx="2" />
+      <rect className="home-pc-foot" x="204" y="166" width="16" height="5" rx="2" />
+    </svg>
   )
 }
