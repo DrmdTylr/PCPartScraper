@@ -6,7 +6,7 @@ export function Unlock({ problem, onUnlock }: { problem: string | undefined; onU
   const [busy, setBusy] = useState(false)
   return (
     <main className="unlock">
-      <h1>Part prices</h1>
+      <h1>PartCatcher</h1>
       <p>Enter your unlock code. This browser remembers it.</p>
       {problem && <Notice title="Not unlocked" error><p>{problem}</p></Notice>}
       <form
@@ -39,7 +39,7 @@ export function Login({ problem, note, onLogin, onSignup }: {
   const switchTo = (m: 'login' | 'signup') => { setMode(m); setError(null); setAgain('') }
   return (
     <main className="unlock">
-      <h1>Part prices</h1>
+      <h1>PartCatcher</h1>
       <div className="segmented" role="group" aria-label="Log in or sign up">
         <button type="button" aria-pressed={!signup} onClick={() => switchTo('login')}>Log in</button>
         <button type="button" aria-pressed={signup} onClick={() => switchTo('signup')}>Sign up</button>

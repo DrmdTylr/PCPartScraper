@@ -1,7 +1,9 @@
 # Registers the 6-hourly price cycle for the current user, while logged in.
 # The task wakes the PC from sleep (wake timers must be allowed in the power plan).
-# Remove it with: Unregister-ScheduledTask -TaskName 'PC part prices' -Confirm:$false
+# Remove it with: Unregister-ScheduledTask -TaskName 'PartCatcher' -Confirm:$false
 $ErrorActionPreference = 'Stop'
+# The task was called 'PC part prices' before the site was named PartCatcher (T-252): remove it so it does not run twice.
+Get-ScheduledTask -TaskName 'PC part prices' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false
 $repo = Split-Path -Parent $PSScriptRoot
 $logs = Join-Path $repo 'data\logs'
 New-Item -ItemType Directory -Force $logs | Out-Null
@@ -15,6 +17,6 @@ $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatt
   -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 3)
 $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
 
-Register-ScheduledTask -TaskName 'PC part prices' -Description 'Scrapes part prices, publishes the site and sends drop alerts every 6 hours.' `
+Register-ScheduledTask -TaskName 'PartCatcher' -Description 'Scrapes part prices, publishes the site and sends drop alerts every 6 hours.' `
   -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
-Get-ScheduledTask -TaskName 'PC part prices' | Get-ScheduledTaskInfo | Select-Object NextRunTime
+Get-ScheduledTask -TaskName 'PartCatcher' | Get-ScheduledTaskInfo | Select-Object NextRunTime

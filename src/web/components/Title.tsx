@@ -9,7 +9,7 @@ let firstPage = true
 export function Title({ children, id = 'title', popup = false }: { children: string; id?: string; popup?: boolean }) {
   const ref = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    document.title = `${children} - Part prices`
+    document.title = `${children} - PartCatcher`
     if (!firstPage) {
       if (!popup) scrollTo(0, 0)
       ref.current?.focus({ preventScroll: true })

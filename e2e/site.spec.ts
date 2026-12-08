@@ -32,9 +32,9 @@ test('unlock: bad, wrong and right codes, remembered', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('does not open')
   await page.getByLabel('Unlock code').fill(` ${CODE} `)
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('heading', { name: 'Part prices', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'PartCatcher', level: 1 })).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Part prices', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'PartCatcher', level: 1 })).toBeVisible()
 })
 
 test('drops: periods and order', async ({ page }) => {

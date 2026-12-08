@@ -5,7 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
   BOT_PERMS, discordApi, ensureChannel, ensureWebhook, findMember, overwrites, personChannel,
-  HOOK_NAME, type Channel, type Kind, type Message, type Webhook,
+  HOOK_NAME, isAlertsHook, type Channel, type Kind, type Message, type Webhook,
 } from './discord/rest.ts'
 import { AVATAR } from './discord/avatar.ts'
 import { accounts, adminCall, adminFromEnv } from './worker/admin.ts'
@@ -24,8 +24,8 @@ type Group = { name: string; kind: Kind; channels: ChannelDef[] }
 
 const LAYOUT: Group[] = [
   { name: '📌 Start here', kind: 'read-only', channels: [
-    { name: 'welcome', topic: `PC part prices from 19 shops, checked every 6 hours. ${SITE}`, post: [
-      '**Welcome!** This server posts deals from the PC part price tracker: a shop selling a part for less than every other shop.',
+    { name: 'welcome', topic: `PartCatcher: PC part prices from 19 shops, checked every 6 hours. ${SITE}`, post: [
+      '**Welcome!** This server posts deals from PartCatcher, the PC part price tracker: a shop selling a part for less than every other shop.',
       `The site, with every part and its price history: ${SITE}`,
       '',
       '- {#big-deals}: deals 15% or more under the next cheapest shop, any part type. Follow just this if you only want the best ones.',
@@ -177,8 +177,8 @@ async function avatar() {
   await api('PATCH', '/users/@me', { avatar: picture })
   console.log('Bot picture set.')
   const guild = await findGuild()
-  const hooks = (await api<Webhook[]>('GET', `/guilds/${guild.id}/webhooks`)).filter((h) => h.name === HOOK_NAME)
-  for (const h of hooks) await api('PATCH', `/webhooks/${h.id}`, { avatar: picture })
+  const hooks = (await api<Webhook[]>('GET', `/guilds/${guild.id}/webhooks`)).filter(isAlertsHook)
+  for (const h of hooks) await api('PATCH', `/webhooks/${h.id}`, { name: HOOK_NAME, avatar: picture })
   console.log(`Picture set on ${hooks.length} webhooks. The server's own icon is set by hand: Server Settings, Overview, upload src/discord/avatar.png.`)
 }
 

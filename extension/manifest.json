@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "PC part prices: shop pages",
+  "name": "PartCatcher: shop pages",
   "version": "0.1.0",
   "description": "Sends pages of the shops that refuse the price tracker's scraper to the tracker running on this PC.",
   "permissions": ["storage", "tabs"],
@@ -22,6 +22,6 @@
       "run_at": "document_idle"
     }
   ],
-  "action": { "default_popup": "popup.html", "default_title": "PC part prices" },
+  "action": { "default_popup": "popup.html", "default_title": "PartCatcher" },
   "incognito": "not_allowed"
 }

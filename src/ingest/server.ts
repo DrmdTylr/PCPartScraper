@@ -1,5 +1,5 @@
 // Local server the browser extension sends shop pages to (T-012). Listens on 127.0.0.1 only.
-// Run with `npm run ingest`; the "PC part prices ingest" task starts it at logon.
+// Run with `npm run ingest`; the "PartCatcher ingest" task starts it at logon.
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'

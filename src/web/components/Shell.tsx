@@ -37,13 +37,13 @@ export function Shell({ route, theme, onTheme, builtAt, children }: Props) {
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>Skip to content</a>
       <header className="shell-head">
         <button type="button" className="icon" aria-label="Menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>{MENU}</button>
-        <a className="brand" href="#/">Part prices</a>
+        <a className="brand" href="#/">PartCatcher</a>
         <button type="button" className="icon shell-settings" aria-label="Settings" aria-haspopup="dialog" onClick={() => settings.current?.showModal()}>{GEAR}</button>
       </header>
       <dialog ref={menu} className="menu-drawer" aria-label="Menu" onClick={closeOnBackdrop(menu)}>
         <div className="menu-drawer-body">
           <div className="options-head">
-            <a className="brand" href="#/" onClick={closeMenu}>Part prices</a>
+            <a className="brand" href="#/" onClick={closeMenu}>PartCatcher</a>
             <button type="button" className="icon" aria-label="Close menu" onClick={closeMenu}>{CLOSE}</button>
           </div>
           <nav aria-label="Main">

@@ -16,7 +16,7 @@ export function Home({ data }: PageProps) {
   return (
     <div className="stack home">
       <div className="stack">
-        <Title>Part prices</Title>
+        <Title>PartCatcher</Title>
         <p className="muted">
           {count.format(total)} parts from {manifest.shops.length} shops, last published {formatTime(manifest.builtAt)}.
         </p>

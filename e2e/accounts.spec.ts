@@ -40,7 +40,7 @@ test('sign up, stay logged in, log out, and log in again; a wrong password is re
   await expect(page.getByLabel('Unlock code')).toHaveCount(0)
   const username = await login(page)
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Part prices', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'PartCatcher', level: 1 })).toBeVisible()
   await page.getByRole('button', { name: 'Settings' }).click()
   await expect(page.getByText(`Logged in as ${username}`)).toBeVisible()
   await page.getByRole('button', { name: 'Log out' }).click()

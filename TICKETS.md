@@ -11,14 +11,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
-## Open
-
-##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
-
-##### My Hub and Trends pages (wireframes: Balsamiq "Your First Project", https://balsamiq.cloud/syo0n58/p6sm1h2)
-
-Both pages are on the one board "New board 1" (https://balsamiq.cloud/syo0n58/p6sm1h2/rA310), beside Home, Drops, Benchmarks, Build and AI Builder. The board has no comments; its notes are text labels with arrows. Its body copy is placeholder squiggles, so only headings, labels and buttons are given.
-
 - [ ] T-223 New page My Hub, built to its wireframe. Done when T-226 to T-230 and T-253 are done.
 - [ ] T-224 New page Trends, built to its wireframe. Done when T-232 to T-236 are done.
 - [ ] T-226 My Hub page at `#/hub`, in place of the My lists (`#/lists`) and My builds (`#/builds/mine`) pages (owner, T-225). The menu shows "My Hub" to signed-in people only, and old links to either page open My Hub. Two sections, each a heading with a button under it: "My Lists" / "Create new list", then "My Builds" / "Create new build". Everything those two pages can do now (rename, set target, delete, copy a build) is still possible from My Hub.
@@ -31,9 +23,6 @@ Both pages are on the one board "New board 1" (https://balsamiq.cloud/syo0n58/p6
 - [ ] T-234 One Trends section per part ("CPU Trends", "GPU Trends", "Memory Trends", "Storage Trends"): a heading and one line, a "Chart Index" list of every group at the left (a click shows that group's chart), and 4 charts in a 2-by-2 grid. Each chart, as in the owner's reference picture of 07 Dec: the group name as title, "View Products →" (the part page filtered to that group), a 12-month x axis by month and a euro y axis from €0, the daily average as a line, the daily low-to-high as a shaded band, each part's price as small marks, and "History through <date> UTC" under it. An expand button shows one chart full width, and "Collapse chart" puts it back. A UK / Germany / Ireland switch at the top of the page picks the region for every chart (owner: no "All"); UK charts are in pounds, Germany and Ireland in euro.
 - [ ] T-235 A round arrow button at the right of each Trends section shows the next 4 charts (board note: "All of these buttons change the trend graphs to more parts").
 - [ ] T-236 Trends checked: browser tests for the cards, chart index, arrow button, expand and collapse, and the View Products links, plus screenshots in light and dark themes.
-
-##### Other pages from the wireframe (owner's order, 07 Dec: Build pop-up, Home, AI Builder, Benchmarks, Drops)
-
 - [ ] T-240 Build page laid out as "Choose Your Parts": a bar with the build's name ("New Build (Build name)") and "Save As" / "Start New"; under it "Compatibility: …" and "Estimated Wattage: N W"; a table with Component, Selection, Price and Where, each row with "Buy" and a remove (×) button, and buttons for empty rows ("Choose a CPU Cooler", "Choose a Video Card") plus "Add additional memory" and "Add additional storage"; then "Total: €N".
 - [ ] T-241 "Part List Price History" on the Build page: one line chart of the build's total over time, with small per-part price charts under it, each titled with the part's name. The per-part charts show only when there are enough parts to fill the row (board note).
 - [ ] T-242 "Save As" pop-up on the Build page: heading "Save new parts list as", a name box ("My Custom Build" as the example), a "Private" tick box, a picture with an "Upload" button, and Cancel and Save.
@@ -44,11 +33,18 @@ Both pages are on the one board "New board 1" (https://balsamiq.cloud/syo0n58/p6
 - [ ] T-249 Drops page as in the wireframe: heading "Biggest Price Drops", a filter column at the left (periods 24Hr / 7 Days / 30 Days / 90 Days / All Time, "My tracked parts only", and Shop, Country (Germany, UK, Ireland) and Part choices), and the table with Part, Shop, Now, Was, Drop and Trend. "All Time" and the Shop, Country and Part filters are new. As in the wireframe's demo rows (updated 07 Dec): biggest drop first; Shop as the shop's web address ("Amazon.de", "Alternate.de"); Now in bold green, Was in grey, Drop as "Down 38.3%" in bold green, and a small price line under Trend. The demo's first row: Enermax 550W 80+ Non-Modular MAXPRO IV EMP550W, Amazon.de, €32.72, was €52.99, Down 38.3%.
 - [ ] T-250 The other pages checked: browser tests and screenshots in light and dark themes for the Build page and pop-up, side menu, Home, AI Builder, Benchmarks and Drops.
 - [ ] T-253 Edit List pop-up, opened by Edit on a My Lists card (wireframe "Edit List Pop Up", added 07 Dec). Left: the name as heading ("RAM") with "Watch" beside it (a tracked part says so instead), the search on one line ("Type DDR4, Capacity 16 GB, Modules 2, Speed 3600 MHz"), and a table of the parts it matches, cheapest first, with Name, Price and a small Trend line, 5 rows then a "See All" button. Right: the picture, a "Trend" chart, a "Target: Under €110" row with Edit (changes the target, owner T-238), a "Best Price: €142.90" row with Visit (opens the cheapest shop), and Remove at the bottom. My Hub's checks (T-230) cover it.
-- [ ] T-252 Site renamed "PartCatcher" (owner, T-251) wherever it says "Part prices" now: page title (`src/web/index.html`, `Title.tsx`), header and menu (`Shell.tsx`), Home, the unlock screen (`Unlock.tsx`), Discord (`discord-cli.ts`: server text and webhook names), the browser extension (`extension/manifest.json`, `popup.html`), the ingest server and the scheduled-task scripts. The side menu (T-243) and Home (T-244) use it too. Done when a search for "Part prices" finds only history (TICKETS.md, docs).
+- [ ] T-254 Deal alerts count a drop against the part's cheapest price at any shop, not just the one listing's own history (owner, 08 Dec). Now a listing is posted when its own price fell within the last day to under everything it had over 30 days (`newLow`, T-204) and it is 5%+ under the next cheapest shop. So a shop that has sat 10% under Alternate all week is posted again after any small fall of its own, and a part is posted even when its cheapest price is higher than yesterday's. Done when a deal is posted only if, within the last day, the part's cheapest current in-stock price at any shop (in euro at today's rate) fell below the cheapest in-stock price any shop had for it over the 7 days before. This covers the part channels, #big-deals and personal alerts (`list-alerts.ts`). The card also says how far the part's cheapest fell (from €X to €Y) as well as how far it is under the next shop. Tests use a real case from the last week: the shop that was 10% under Alternate all week, and a part posted while its cheapest price rose. Both must not be posted, and a true new cheapest price must still be.
+## Open
+
+##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
+
+##### My Hub and Trends pages (wireframes: Balsamiq "Your First Project", https://balsamiq.cloud/syo0n58/p6sm1h2)
+
+Both pages are on the one board "New board 1" (https://balsamiq.cloud/syo0n58/p6sm1h2/rA310), beside Home, Drops, Benchmarks, Build and AI Builder. The board has no comments; its notes are text labels with arrows. Its body copy is placeholder squiggles, so only headings, labels and buttons are given.
+
+##### Other pages from the wireframe (owner's order, 07 Dec: Build pop-up, Home, AI Builder, Benchmarks, Drops)
 
 ##### Discord alerts
-
-- [ ] T-254 Deal alerts count a drop against the part's cheapest price at any shop, not just the one listing's own history (owner, 08 Dec). Now a listing is posted when its own price fell within the last day to under everything it had over 30 days (`newLow`, T-204) and it is 5%+ under the next cheapest shop. So a shop that has sat 10% under Alternate all week is posted again after any small fall of its own, and a part is posted even when its cheapest price is higher than yesterday's. Done when a deal is posted only if, within the last day, the part's cheapest current in-stock price at any shop (in euro at today's rate) fell below the cheapest in-stock price any shop had for it over the 30 days before. This covers the part channels, #big-deals and personal alerts (`list-alerts.ts`). The card also says how far the part's cheapest fell (from €X to €Y) as well as how far it is under the next shop. Tests use a real case from the last week: the shop that was 10% under Alternate all week, and a part posted while its cheapest price rose. Both must not be posted, and a true new cheapest price must still be.
 
 ## Waiting on a date
 
@@ -58,6 +54,7 @@ Both pages are on the one board "New board 1" (https://balsamiq.cloud/syo0n58/p6
 
 ## Done
 
+- [x] T-252 Site renamed PartCatcher: page titles, header, menu, Home, unlock and login screens, browser extension, ingest server, Discord welcome text, webhook name (old "Price alerts" hooks are found and renamed; posts carry the name) and the scheduled-task scripts, which now remove the old "PC part prices" tasks. (08 Dec)
 - [x] T-251 Owner: the site is called PartCatcher. Rename in T-252. (07 Dec)
 - [x] T-245 Owner: no site name chosen yet; "PartPrices" in the wireframe is a placeholder. Choosing one is T-251. (07 Dec)
 - [x] T-239 Owner: Trends charts are per region, UK, Germany or Ireland, with no "All"; written into T-232 and T-234 as one switch at the top of the page. (07 Dec)

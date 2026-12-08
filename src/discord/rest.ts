@@ -10,7 +10,10 @@ export const P = {
 /** What the bot is invited with: enough to make channels, their permissions and webhooks. */
 export const BOT_PERMS = P.invite | P.manageChannels | P.view | P.send | P.embed | P.history | P.manageRoles | P.manageWebhooks
 export const TALK = P.send | P.publicThreads | P.privateThreads | P.threadSend
-export const HOOK_NAME = 'Price alerts'
+export const HOOK_NAME = 'PartCatcher'
+/** Names webhooks had before the site was named PartCatcher (T-252): found and renamed. */
+export const OLD_HOOK_NAMES: readonly string[] = ['Price alerts']
+export const isAlertsHook = (h: { name: string | null }) => h.name === HOOK_NAME || OLD_HOOK_NAMES.includes(h.name ?? '')
 export const MY_ALERTS = '👤 My alerts'
 
 export type Kind = 'read-only' | 'chat' | 'private'
@@ -78,7 +81,9 @@ export async function ensureChannel(api: Api, guildId: string, all: Channel[], d
 
 export async function ensureWebhook(api: Api, channelId: string): Promise<string> {
   const hooks = await api<Webhook[]>('GET', `/channels/${channelId}/webhooks`)
-  const hook = hooks.find((h) => h.name === HOOK_NAME && h.token) ?? await api<Webhook>('POST', `/channels/${channelId}/webhooks`, { name: HOOK_NAME, avatar: AVATAR })
+  const found = hooks.find((h) => isAlertsHook(h) && h.token)
+  if (found && found.name !== HOOK_NAME) await api('PATCH', `/webhooks/${found.id}`, { name: HOOK_NAME })
+  const hook = found ?? await api<Webhook>('POST', `/channels/${channelId}/webhooks`, { name: HOOK_NAME, avatar: AVATAR })
   return `https://discord.com/api/webhooks/${hook.id}/${hook.token}`
 }
 

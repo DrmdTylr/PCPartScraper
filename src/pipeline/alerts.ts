@@ -80,7 +80,7 @@ export async function post(webhook: string, body: string | Payload, o: Pick<Opti
     try {
       res = await doFetch(`${webhook}?wait=true`, {
         method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(20_000),
-        body: JSON.stringify({ ...payload, allowed_mentions: { parse: [] } }),
+        body: JSON.stringify({ username: 'PartCatcher', ...payload, allowed_mentions: { parse: [] } }),
       })
     } catch {
       throw new Error('Discord could not be reached')
