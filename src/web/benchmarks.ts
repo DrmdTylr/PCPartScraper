@@ -37,3 +37,30 @@ export function chipRows(bench: Bench, tab: 'cpu' | 'gpu', rows: Row[]): ChipRow
     }
   })
 }
+
+/** A row with its scores indexed to the reference chip (T-248), its Overall and its rank by Overall. */
+export type RankedRow = ChipRow & { overall: number | null; rank: number | null; perHundred: number | null }
+
+/** To one decimal, halves up (94.65 is 94.7, as in the wireframe), whatever floating point makes of them. */
+const one = (n: number) => Math.round(n * 10 + 1e-6) / 10
+
+/**
+ * The wireframe's scores (T-248, 07 Dec): Overall is 75% Gaming and 25% Work; every score is indexed to the chip with
+ * the best Overall, which reads 100.0 in all three; ranks follow Overall. Gaming Per 100 is the indexed gaming score per
+ * €100 of the lowest shop price. A chip without both scores has no Overall and no rank.
+ */
+export function ranked(rows: ChipRow[]): { rows: RankedRow[]; reference: string | null } {
+  const both = rows.filter((r) => r.gaming !== null && r.work !== null && r.gaming > 0 && r.work > 0)
+  const g = Math.max(...both.map((r) => r.gaming!))
+  const w = Math.max(...both.map((r) => r.work!))
+  const ref = both.reduce<ChipRow | null>((best, r) => (!best || 0.75 * r.gaming! / g + 0.25 * r.work! / w > 0.75 * best.gaming! / g + 0.25 * best.work! / w ? r : best), null)
+  if (!ref) return { rows: rows.map((r) => ({ ...r, overall: null, rank: null, perHundred: null })), reference: null }
+  const out = rows.map((r): RankedRow => {
+    const gaming = r.gaming === null ? null : one((100 * r.gaming) / ref.gaming!)
+    const work = r.work === null ? null : one((100 * r.work) / ref.work!)
+    const overall = gaming !== null && work !== null ? one(0.75 * gaming + 0.25 * work) : null
+    return { ...r, gaming, work, overall, rank: null, perHundred: gaming !== null && r.price !== null ? one(gaming / (r.price / 10_000)) : null }
+  })
+  ;[...out].filter((r) => r.overall !== null).sort((a, b) => b.overall! - a.overall!).forEach((r, i) => { r.rank = i + 1 })
+  return { rows: out, reference: ref.name }
+}

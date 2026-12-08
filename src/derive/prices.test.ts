@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { best, deal, drops, isStale, isTooOld, lowest, partLow, type Offer, type Point } from './prices.ts'
+import { best, deal, dropAllTime, drops, isStale, isTooOld, lowest, partLow, type Offer, type Point } from './prices.ts'
 
 const DAY = 86_400_000
 const NOW = Date.parse('2026-06-15T12:00:00Z')
@@ -138,4 +138,10 @@ test("a part's cheapest price is new only when it fell within the last day under
   assert.equal(low(at2('a', [[5, 10000], [0.5, 9000]]), at2('b', [[6, 8500], [3, 8500, false]])), null)
   // A shop that has sat under the others all week, while another shop fell but is still dearer.
   assert.equal(low(at2('a', [[6, 8000]]), at2('b', [[6, 10000], [0.5, 9000]])), null)
+})
+
+test('All Time: the fall since the listing was first recorded (T-249)', () => {
+  // From the first price, or the usual price of the last 30 days if lower.
+  assert.deepEqual(dropAllTime(offer([[200, 12000], [60, 10000], [3, 8000]]), NOW), { from: 10000, to: 8000, pct: 20 })
+  assert.equal(dropAllTime(offer([[200, 8000]]), NOW), null)
 })

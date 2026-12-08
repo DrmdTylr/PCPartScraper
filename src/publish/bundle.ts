@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { drops, lowest, type Offer, type Point } from '../derive/prices.ts'
+import { dropAllTime, drops, lowest, type Drop, type Offer, type Point } from '../derive/prices.ts'
 import type { Bench } from '../bench/bench.ts'
 import type { Product } from '../derive/products.ts'
 import { REGIONS, TREND_CATEGORIES, trendFile, trendGroups, type Region } from '../derive/trends.ts'
@@ -17,12 +17,17 @@ export type Manifest = {
   priceRows: number
   shops: ShopInfo[]
   rates: Record<string, number>
+  /** Shop listings per part type, and a picture for each type's card on Home (T-244); absent before them. */
+  listings?: Record<Category, number>
+  pictures?: Partial<Record<Category, string>>
   /** Latest run per shop and category. */
   runs: RunRow[]
 }
 /** An offer as the lists need it: no full history, but a short trend. */
 export type IndexOffer = Omit<Offer, 'history' | 'title'> & {
   drops: ReturnType<typeof drops>
+  /** The fall since first recorded (T-249); absent from bundles before it. */
+  dropAll?: Drop | null
   low: ReturnType<typeof lowest>
   /** First recorded time, then up to 20 recent [time, price] steps. */
   since: string
@@ -37,6 +42,7 @@ export function toIndex(p: Product, now: number): IndexProduct {
     offers: p.offers.map(({ history, title: _title, ...o }) => ({
       ...o,
       drops: drops({ ...o, title: '', history }, now),
+      dropAll: dropAllTime({ ...o, title: '', history }, now),
       low: lowest({ ...o, title: '', history }, now),
       since: history[0]?.at ?? o.lastSeen,
       trend: history.flatMap((h): [string, number][] => (h.price === null ? [] : [[h.at, h.price]])).slice(-20),
@@ -59,9 +65,16 @@ export async function makeBundle(
     files.set(path, await encrypt(key, path, new TextEncoder().encode(JSON.stringify(value))))
   }
   const counts = {} as Record<Category, number>
+  const listings = {} as Record<Category, number>
+  const pictures: Partial<Record<Category, string>> = {}
   for (const category of CATEGORIES) {
     const list = products.filter((p) => p.category === category)
     counts[category] = list.length
+    listings[category] = list.reduce((n, p) => n + p.offers.length, 0)
+    // The picture of the part most shops sell, from a shop that gives one.
+    const pictured = list.filter((p) => p.offers.some((o) => o.image?.startsWith('https://'))).sort((a, b) => b.offers.length - a.offers.length)[0]
+    const image = pictured?.offers.find((o) => o.image?.startsWith('https://'))?.image
+    if (image) pictures[category] = image
     await add(`data/${buildId}/index-${category}.bin`, { products: list.map((p) => toIndex(p, now)) })
     const shards = new Map<string, Record<string, OfferHistory[]>>()
     for (const p of list) {
@@ -79,7 +92,7 @@ export async function makeBundle(
   for (const region of Object.keys(REGIONS) as Region[]) {
     for (const category of TREND_CATEGORIES) await add(`data/${buildId}/trends-${region}-${category}.bin`, trendFile(products, category, region, country, now))
   }
-  const manifest: Manifest = { buildId, builtAt: new Date(now).toISOString(), counts, ...extra }
+  const manifest: Manifest = { buildId, builtAt: new Date(now).toISOString(), counts, listings, pictures, ...extra }
   await add('data/manifest.bin', manifest)
   return files
 }

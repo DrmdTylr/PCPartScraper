@@ -73,7 +73,7 @@ test('missing files in any order are asked for a few times only', async ({ page 
 test('blocked storage still shows the site', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked') } }))
   await open(page)
-  await expect(page.getByRole('heading', { name: 'PartCatcher', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Welcome To PartCatcher', level: 1 })).toBeVisible()
 })
 
 test('phones can sort', async ({ page }) => {

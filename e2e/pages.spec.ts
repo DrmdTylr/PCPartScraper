@@ -1,0 +1,63 @@
+// The other wireframe pages (T-243, T-244, T-246, T-248, T-249), checked together for T-250, in light and dark.
+import { expect, test, type Page } from '@playwright/test'
+import { CODE } from './demo.ts'
+
+const problems: string[] = []
+test.beforeEach(({ page }) => {
+  problems.length = 0
+  page.on('pageerror', (e) => problems.push(e.message))
+  page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()) })
+})
+test.afterEach(() => expect(problems).toEqual([]))
+
+async function open(page: Page, hash = '#/') {
+  await page.goto('')
+  await page.getByLabel('Unlock code').fill(CODE)
+  await page.getByRole('button', { name: 'Unlock' }).click()
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible()
+  await page.goto(hash)
+}
+
+test('Home: full-page sections, one at a time, with the menu groups and part cards (T-244)', async ({ page }) => {
+  await open(page)
+  await expect(page.getByRole('heading', { name: 'Welcome To PartCatcher', level: 1 })).toBeVisible()
+  await expect(page.getByText(/^[\d,]+ parts from \d+ shops, last published /)).toBeVisible()
+  for (const s of ['Price Tracking', 'Parts', 'Builds', 'Useful Tools']) await expect(page.getByRole('heading', { name: s, level: 2 })).toBeAttached()
+  // Each section fills the window, and the page snaps to them.
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toContain('mandatory')
+  const height = page.viewportSize()!.height
+  for (const box of await page.locator('.home-section').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) expect(box).toBeGreaterThan(height * 0.8)
+  await page.getByRole('button', { name: 'Go to Price Tracking' }).click()
+  await expect(page.getByRole('heading', { name: 'Price Tracking' })).toBeInViewport()
+  const parts = page.locator('.home-parts li')
+  await expect(parts).toHaveCount(8)
+  await expect(parts.first()).toContainText(/CPU[\s\S]*\d+ parts[\s\S]*\d+ Listings/)
+  await expect(page.locator('.home-section', { hasText: 'Useful Tools' }).getByRole('link', { name: /Trends/ })).toBeVisible()
+})
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`screenshots in ${theme}: side menu, Home, AI Builder, Benchmarks and Drops (T-250)`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme })
+    await open(page)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+    await page.screenshot({ path: `test-results/shots/home-${theme}.png` })
+    await page.getByRole('button', { name: 'Menu' }).click()
+    const menu = page.getByRole('dialog', { name: 'Menu' })
+    await expect(menu.getByRole('link', { name: 'PartCatcher' })).toBeVisible()
+    await expect(menu.getByRole('button', { name: 'Close menu' })).toBeVisible()
+    await page.screenshot({ path: `test-results/shots/menu-${theme}.png` })
+    await page.keyboard.press('Escape')
+    for (const [name, hash, heading] of [['ai-builder', '#/builder', 'AI Builder'], ['benchmarks', '#/benchmarks', 'Benchmarks'], ['drops', '#/drops', 'Biggest Price Drops']]) {
+      await page.goto(hash!)
+      await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible()
+      if (name === 'ai-builder') {
+        await page.getByLabel('Budget').fill('1500')
+        await page.getByRole('button', { name: 'Build', exact: true }).click()
+        await expect(page.locator('.builder-result')).toBeVisible()
+      }
+      if (name === 'benchmarks') await expect(page.locator('.bench tbody tr').first()).toBeVisible()
+      if (name === 'drops') await expect(page.locator('.drops tbody tr').first()).toBeVisible()
+      await page.screenshot({ path: `test-results/shots/${name}-${theme}.png`, fullPage: true })
+    }
+  })
+}

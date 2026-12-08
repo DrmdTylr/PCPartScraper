@@ -582,3 +582,49 @@ a.button:not(.primary) { display: inline-flex; align-items: center; color: var(-
   .trend-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 520px) { .trend-cards { grid-template-columns: minmax(0, 1fr); } }
+
+/* Home (T-244): each section fills the window below the header, and the page scrolls one section at a time. */
+html:has(.home-sections) { scroll-snap-type: y mandatory; scroll-padding-top: 57px; }
+html:has(.home-sections) .shell-foot { scroll-snap-align: end; }
+.home-sections { display: grid; }
+.home-section { min-height: calc(100dvh - 57px - 2 * var(--sp6)); scroll-snap-align: start; scroll-snap-stop: always; display: grid; align-content: center; justify-items: start; gap: var(--sp4); padding: var(--sp6) 0; }
+.home-section > .home-links { width: 100%; }
+.home-welcome h1 { font-size: var(--f34); }
+.home-welcome p { font-size: var(--f18); }
+.home-down { margin-top: var(--sp4); }
+.home-parts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.home-parts .card-image { height: 120px; border-radius: var(--radius); margin-bottom: var(--sp2); }
+@media (max-width: 860px) {
+  .home-section { min-height: calc(100dvh - 57px - 2 * var(--sp4)); }
+  .home-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* AI Builder (T-246): the Build Parameters panel, its three groups side by side where they fit. */
+.builder-form { max-width: none; }
+.builder-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--sp6); align-items: start; }
+.builder-groups .builder-fields { grid-template-columns: max-content minmax(0, 1fr); }
+.builder-groups .segmented { flex-wrap: wrap; }
+
+/* Benchmarks (T-248): the CPU / GPU switch at the top right, two charts side by side, then Rankings. */
+.segmented a.button { border-radius: 0; margin-left: -1px; text-decoration: none; color: var(--ink); }
+.segmented a.button:first-of-type { border-radius: var(--radius) 0 0 var(--radius); margin-left: 0; }
+.segmented a.button:last-of-type { border-radius: 0 var(--radius) var(--radius) 0; }
+.segmented a.button[aria-current] { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.bench-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--sp4); }
+.bench-charts svg { width: 100%; height: auto; }
+.bench-bar { fill: var(--action); }
+.bench-dot { fill: var(--panel); stroke: var(--action); stroke-width: 2; }
+.chart-box text.small-label { font-size: 11px; }
+.bench-overall { font-weight: 700; }
+.bench th.sortable.right button { text-align: right; }
+
+/* Drops (T-249): the filter column at the left; Was in grey, Now and Drop in bold green. */
+.category.drops-page { grid-template-columns: 240px minmax(0, 1fr); }
+.drops-legend { font-size: var(--f15); font-weight: 700; margin-bottom: var(--sp2); }
+.drops-filter { display: grid; gap: var(--sp2); font-weight: 700; }
+.drops-filter select { width: 100%; font-weight: 400; }
+.drops-page .filters input[type='radio'] { accent-color: var(--action); width: 16px; height: 16px; margin: 0; }
+.drops .fall { font-weight: 750; }
+@media (max-width: 860px) { .category.drops-page { grid-template-columns: minmax(0, 1fr); } }
+.drops-page .filters fieldset.section > .drops-legend, .drops-page .filters fieldset.section > .option-rows { margin-top: 0; }
+.drops-page .filters fieldset.section { padding-top: var(--sp4); }

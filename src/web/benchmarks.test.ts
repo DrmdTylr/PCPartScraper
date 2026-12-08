@@ -47,3 +47,25 @@ test('CPUs match by model and carry their socket', () => {
   const [r] = chipRows(bench, 'cpu', rows)
   assert.deepEqual([r!.price, r!.socket, r!.brand, r!.per100], [45000, 'AM5', 'AMD', 22.2])
 })
+
+test("the wireframe's scores: indexed to the top chip, Overall 75% gaming + 25% work, ranks by Overall (T-248)", async () => {
+  const { ranked } = await import('./benchmarks.ts')
+  const chip = (name: string, gaming: number | null, work: number | null, price: number | null = null) => ({
+    key: name, name, brand: 'AMD', gaming, work, gamingFrom: null, workFrom: null, price, per100: null, listings: 1, socket: null, vram: null,
+  })
+  // Raw scores as published (fastest = 100 in each column), in the wireframe's proportions.
+  const { rows, reference } = ranked([
+    chip('Intel Core i9-14900K', 84.9 * 0.97, 84.8, 50000),
+    chip('AMD Ryzen 9 9950X3D', 97, 100),
+    chip('AMD Ryzen 7 9850X3D', 103.1 * 0.97, 69.3),
+    chip('Unscored', null, 50),
+  ])
+  assert.equal(reference, 'AMD Ryzen 9 9950X3D')
+  const by = Object.fromEntries(rows.map((r) => [r.name, [r.rank, r.overall, r.gaming, r.work]]))
+  assert.deepEqual(by['AMD Ryzen 9 9950X3D'], [1, 100, 100, 100])
+  assert.deepEqual(by['AMD Ryzen 7 9850X3D'], [2, 94.7, 103.1, 69.3])
+  assert.deepEqual(by['Intel Core i9-14900K'], [3, 84.9, 84.9, 84.8])
+  assert.deepEqual(by.Unscored, [null, null, null, 50])
+  // 84.9 points for €500: 17 per €100.
+  assert.equal(rows[0]!.perHundred, 17)
+})

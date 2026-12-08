@@ -40,7 +40,7 @@ test('sign up, stay logged in, log out, and log in again; a wrong password is re
   await expect(page.getByLabel('Unlock code')).toHaveCount(0)
   const username = await login(page)
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'PartCatcher', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Welcome To PartCatcher', level: 1 })).toBeVisible()
   await page.getByRole('button', { name: 'Settings' }).click()
   await expect(page.getByText(`Logged in as ${username}`)).toBeVisible()
   await page.getByRole('button', { name: 'Log out' }).click()
@@ -122,12 +122,12 @@ test('track a part with a target; it shows as tracked on its card, on My Hub and
   await expect(card.getByText('Below target')).toHaveCount(0)
 
   await page.goto(`${ACCOUNTS_SITE}#/drops`)
-  await page.getByLabel('Only my tracked parts').check()
+  await page.getByLabel('My tracked parts only').check()
   const rows = page.locator('.drops tbody tr')
   await expect(rows).toHaveCount(1)
   await expect(rows.first()).toContainText('Palit Vortex 110')
   await expect(rows.first().getByText('Tracked')).toBeVisible()
-  await page.getByLabel('Only my tracked parts').uncheck()
+  await page.getByLabel('My tracked parts only').uncheck()
   expect(await rows.count()).toBeGreaterThan(1)
 
   await page.goto(`${ACCOUNTS_SITE}#/hub`)
@@ -229,7 +229,7 @@ test('after a publish with a new data key, a logged-in browser gets the new key 
   await fetch(`${API_URL}/test/key?code=${OTHER_CODE}`)
   try {
     await page.reload()
-    await expect(page.getByRole('heading', { name: 'Biggest price drops' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Biggest Price Drops' })).toBeVisible()
     await expect(page.locator('.drops tbody tr').first()).toBeVisible()
   } finally {
     await writeData(join(root, 'accounts'), CODE, demoProducts(now), now)

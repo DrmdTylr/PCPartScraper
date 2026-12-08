@@ -59,17 +59,26 @@ export function drops(o: Offer, now: number): Record<Window, Drop | null> {
   const result: Record<Window, Drop | null> = { '24h': null, '7d': null, '30d': null, '90d': null }
   if (isStale(o, now) || o.price === null || o.inStock !== true) return result
   const usual = median30(all, now)
-  for (const key of Object.keys(WINDOWS) as Window[]) {
-    const start = now - WINDOWS[key] * DAY
-    const before = all.findLast((s) => s.t <= start)
-    if (!before || before.price === null || before.inStock !== true || usual === null) continue
-    const from = Math.min(before.price, usual)
-    // The last change must be inside the window, or nothing fell during it.
-    const changed = all.some((s) => s.t > start && s.price === o.price) && before.price !== o.price
-    if (!changed || from - o.price < MIN_FALL) continue
-    result[key] = { from, to: o.price, pct: Math.round((1000 * (from - o.price)) / from) / 10 }
-  }
+  for (const key of Object.keys(WINDOWS) as Window[]) result[key] = dropSince(all, now - WINDOWS[key] * DAY, usual, o.price)
   return result
+}
+
+/** The fall since `start`: from the price then (or the usual price, if lower) to `price`, when it changed since. */
+function dropSince(all: Step[], start: number, usual: number | null, price: number): Drop | null {
+  const before = all.findLast((s) => s.t <= start)
+  if (!before || before.price === null || before.inStock !== true || usual === null) return null
+  const from = Math.min(before.price, usual)
+  // The last change must be inside the window, or nothing fell during it.
+  const changed = all.some((s) => s.t > start && s.price === price) && before.price !== price
+  if (!changed || from - price < MIN_FALL) return null
+  return { from, to: price, pct: Math.round((1000 * (from - price)) / from) / 10 }
+}
+
+/** The fall since this listing was first recorded (the drops page's All Time, T-249), counted as the windows are. */
+export function dropAllTime(o: Offer, now: number): Drop | null {
+  const all = steps(o)
+  if (isStale(o, now) || o.price === null || o.inStock !== true || !all.length) return null
+  return dropSince(all, all[0]!.t, median30(all, now), o.price)
 }
 
 /** Set when today's price is the lowest in-stock price ever recorded for this listing. */
