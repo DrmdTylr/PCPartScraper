@@ -642,9 +642,6 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .home-art-row.on { fill: color-mix(in srgb, var(--action) 30%, var(--panel)); }
 .home-art-text { fill: var(--control); }
 .home-build-art { position: relative; display: block; width: 100%; height: 100%; border-radius: var(--radius); background: var(--raised); }
-.home-build-icon { position: absolute; right: 17%; bottom: 11%; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
-.home-note { color: var(--muted); }
-.home-parts .home-links { grid-template-columns: repeat(4, minmax(0, 300px)); }
 .home-pc { position: absolute; inset: 0; width: 100%; height: 100%; }
 .home-pc-case { fill: var(--panel); stroke: var(--ink); stroke-width: 3; vector-effect: non-scaling-stroke; }
 .home-pc-glass { fill: color-mix(in srgb, var(--action) 12%, var(--panel)); stroke: var(--control); stroke-width: 2; vector-effect: non-scaling-stroke; }
@@ -653,15 +650,19 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .home-pc-gpu { fill: var(--action); }
 .home-pc-power { fill: var(--action); }
 .home-pc-foot { fill: var(--ink); }
-.home-parts .home-links a { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; align-items: start; text-align: left; padding: var(--sp4); }
-.home-part-text { display: grid; gap: var(--sp1); }
-.home-parts .card-image { width: 96px; height: 84px; border-radius: var(--radius); }
+.home-build-icon { position: absolute; right: 17%; bottom: 11%; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
+.home-note { color: var(--muted); }
+.home-parts .home-links { grid-template-columns: repeat(4, minmax(0, 300px)); }
+/* T-272: the original centered card (T-258): the picture across the top, the name and counts centered under it. */
+.home-parts .home-links a { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: var(--sp2); text-align: center; padding: var(--sp4); }
+.home-part-text { display: grid; gap: var(--sp1); justify-items: center; }
+.home-parts .card-image { order: -1; width: 100%; height: 120px; box-sizing: border-box; border-radius: var(--radius); }
 @media (max-width: 860px) {
   .fullpage > section { padding: var(--sp4) 0; }
   .home-parts .home-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp4); }
   /* T-265: on a phone a card is too narrow for the name beside the picture, so the picture sits above it. */
   .home-parts .home-links a { grid-template-columns: minmax(0, 1fr); gap: var(--sp2); padding: var(--sp3); }
-  .home-parts .card-image { order: -1; width: 100%; height: 56px; box-sizing: border-box; padding: var(--sp1); }
+  .home-parts .card-image { height: 56px; padding: var(--sp1); }
   .home-parts .home-link-name { font-size: var(--f18); hyphens: manual; }
   /* The page dots narrower and in the page's margin, clear of the cards. */
   .page-dots { right: 2px; }
@@ -738,10 +739,10 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
   .board .home-build-icon { width: calc(48 * var(--u)); height: calc(48 * var(--u)); min-width: 32px; min-height: 32px; right: calc(61 * var(--u)); bottom: calc(21 * var(--u)); }
   .board .home-note { width: calc(370 * var(--u)); margin-top: calc(var(--note) * var(--u)); font-size: max(var(--f15), calc(20 * var(--u))); text-align: left; }
   .board .home-parts .home-links { grid-template-columns: repeat(4, calc(285 * var(--u))); gap: calc(66 * var(--u)) calc(151 * var(--u)); }
-  .board .home-parts .home-links a { height: calc(228 * var(--u)); box-sizing: border-box; padding: calc(23 * var(--u)) calc(19 * var(--u)) 0 calc(27 * var(--u)); column-gap: calc(13 * var(--u)); }
+  .board .home-parts .home-links a { height: calc(228 * var(--u)); box-sizing: border-box; padding: calc(20 * var(--u)) calc(20 * var(--u)) 0; gap: calc(12 * var(--u)); }
   .board .home-parts .home-link-name { font-size: max(var(--f18), calc(24 * var(--u))); font-weight: 500; hyphens: manual; }
   .board .home-parts .small { font-size: max(var(--f13), calc(16 * var(--u))); }
-  .board .home-parts .card-image { width: calc(111 * var(--u)); height: calc(98 * var(--u)); }
+  .board .home-parts .card-image { width: 100%; height: calc(98 * var(--u)); }
 
   /* Trends: the four cards two by two, FAQs under them; then a page per part type with its index, 2-by-2 charts and
      the round arrow at the right edge. */

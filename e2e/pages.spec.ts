@@ -43,6 +43,12 @@ test('Home: full-page sections, one at a time, with the menu groups and part car
   const parts = page.locator('.home-parts li')
   await expect(parts).toHaveCount(8)
   await expect(parts.first()).toContainText(/CPU[\s\S]*\d+ parts[\s\S]*\d+ Listings/)
+  // Each Parts card centered: the picture on top, the name in the middle under it (T-272).
+  for (const card of await parts.locator('a').all()) {
+    const [box, name, picture] = await Promise.all([card.boundingBox(), card.locator('.home-link-name').boundingBox(), card.locator('.card-image').boundingBox()])
+    expect(name!.y).toBeGreaterThanOrEqual(picture!.y + picture!.height - 1)
+    expect(Math.abs(name!.x + name!.width / 2 - (box!.x + box!.width / 2))).toBeLessThan(2)
+  }
   await expect(page.locator('.home-section', { hasText: 'Useful Tools' }).getByRole('link', { name: /Trends/ })).toBeVisible()
 })
 

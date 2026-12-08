@@ -17,6 +17,10 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
+##### Publishing
+
+- [ ] T-273 Push T-272 to GitHub and publish it: the push on 08 Dec stalled at a GitHub sign-in (Git Credential Manager) that Claude cannot answer; once the owner signs in, run `git push` and `npm run deploy`.
+
 ## Waiting on a date
 
 ### 13 Dec
@@ -25,6 +29,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-272 Home's Parts cards back to the original centered design (owner: "revert the parts cards back to the original centered design"): the picture across the top, the name and counts centered under it, on desktop and phone. The Home test checks each card's picture is above its name and the name is centered; 9 page tests pass. (08 Dec)
 - [x] T-271 Home's welcome in the middle of the whole window, the navbar counted (owner: "center it accounting for the navbar"): it was centered in the space under the navbar, so half a navbar low. Measured centered to the pixel at 2560x1285, 1600x900 and 390x844; the page test now checks the middle of the window; all 12 page tests pass. (08 Dec)
 - [x] T-270 Home's cards: the pictures and lines centered in each card (the Builds picture was off to the right), and a PC tower drawn in the Builds cards' picture. Each card's title, picture and line measured 0px off centre at 1440x900, 1920x1080 (dark) and 390x844; 75 browser tests pass. (08 Dec)
 
