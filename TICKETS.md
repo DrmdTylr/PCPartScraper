@@ -27,7 +27,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
-- [x] T-265 On a phone, Home's Parts cards put the picture above the name, so names show whole (CPU Cooler, Motherboard); shorter pictures on short phones so the page fits at 360x640. The page dots are narrower and sit in the page margin, clear of the cards. The footer's height is set before the first paint (the last page was briefly too tall). Checked with screenshots at 390x800 and 360x640 and 75 browser tests (one new). Not yet published. (08 Dec)
+- [x] T-267 Site published to GitHub Pages with T-265: 10,783 products, 153 data files. Checked that the live stylesheet has the phone Parts cards. (08 Dec)
+- [x] T-265 On a phone, Home's Parts cards put the picture above the name, so names show whole (CPU Cooler, Motherboard); shorter pictures on short phones so the page fits at 360x640. The page dots are narrower and sit in the page margin, clear of the cards. The footer's height is set before the first paint (the last page was briefly too tall). Checked with screenshots at 390x800 and 360x640 and 75 browser tests (one new). Published 08 Dec (T-267). (08 Dec)
 - [x] T-266 Site published to GitHub Pages with T-264: 10,783 products, 153 data files. Checked that the live stylesheet has the page dots. (08 Dec)
 - [x] T-264 Full pages (Home, My Hub, Benchmarks, Trends) are exactly one window each, the footer inside the last; one wheel turn moves one page; the scrollbar is one dot per page, a dot goes to its page; a page that would overflow is drawn smaller to fit (the rankings scroll their table). (08 Dec)
 - [x] T-263 Site published to GitHub Pages with T-262: 10,783 products, 153 data files. Checked that the live stylesheet has the board sizes. (08 Dec)
