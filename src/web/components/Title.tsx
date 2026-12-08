@@ -1,12 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
 let firstPage = true
 
 /**
  * The page's one main heading. Arriving at a page puts the reader here. In a pop-up (a part's page) it keeps its own
- * id and leaves the page behind where it was scrolled to.
+ * id and leaves the page behind where it was scrolled to. `shown` lays the heading out differently from its plain text
+ * (Home's welcome); the text still names the tab.
  */
-export function Title({ children, id = 'title', popup = false }: { children: string; id?: string; popup?: boolean }) {
+export function Title({ children, id = 'title', popup = false, shown }: { children: string; id?: string; popup?: boolean; shown?: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     document.title = `${children} - PartCatcher`
@@ -16,7 +17,7 @@ export function Title({ children, id = 'title', popup = false }: { children: str
     }
     firstPage = false
   }, [children, popup])
-  return <h1 id={id} tabIndex={-1} ref={ref}>{children}</h1>
+  return <h1 id={id} tabIndex={-1} ref={ref}>{shown ?? children}</h1>
 }
 
 export function backToTitle(): void {

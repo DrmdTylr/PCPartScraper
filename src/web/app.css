@@ -622,6 +622,10 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .home-section .home-links a { justify-items: center; gap: var(--sp3); padding: var(--sp4) var(--sp6) var(--sp6); }
 .home-section .home-link-name { font-size: var(--f24); }
 .home-welcome h1 { font-size: var(--f34); }
+.home-welcome h1 { display: grid; justify-items: center; gap: var(--sp2); }
+.home-welcome-to { font-size: 0.5em; font-weight: 600; color: var(--muted); }
+.home-welcome h1 .brand { font-size: 1em; gap: 0.3em; }
+.home-welcome h1 .brand::before { width: 0.88em; height: 1em; }
 .home-welcome p { font-size: var(--f18); }
 .home-art { display: block; width: 100%; aspect-ratio: 366 / 234; }
 .home-art svg { display: block; width: 100%; height: 100%; }
@@ -705,7 +709,7 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 
   /* Home: Welcome in the middle; Price Tracking and Useful Tools two tall cards with a wide gap; Parts 4 by 2;
      Builds three cards. */
-  .home-welcome.home-section { align-content: safe center; padding-top: 0; }
+  .fullpage.board > .home-welcome { align-content: safe center; padding-block: 0; }
   .home-welcome h1 { font-size: max(var(--f34), calc(60 * var(--u))); }
   .home-welcome p { font-size: max(var(--f15), calc(18 * var(--u))); }
   .home-section.home-tiles { --top: 144; --after: 38; --w: 484; --h: 566; --gap: 291; --pad: 24; --art: 23; --note: 36; }

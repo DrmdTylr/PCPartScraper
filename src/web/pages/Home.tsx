@@ -24,7 +24,7 @@ export function Home({ data }: PageProps) {
   return (
     <FullPage className="home-sections board">
       <section className="home-section home-welcome" id="home-0" aria-labelledby="title">
-        <Title>Welcome To PartCatcher</Title>
+        <Title shown={<><span className="home-welcome-to">Welcome To</span> <span className="brand">PartCatcher</span></>}>Welcome To PartCatcher</Title>
         <p className="muted">{count.format(total)} parts from {manifest.shops.length} shops, last published {formatTime(manifest.builtAt)}.</p>
       </section>
       {sections.map((s, i) => (

@@ -22,6 +22,12 @@ test('Home: full-page sections, one at a time, with the menu groups and part car
   await open(page)
   await expect(page.getByRole('heading', { name: 'Welcome To PartCatcher', level: 1 })).toBeVisible()
   await expect(page.getByText(/^[\d,]+ parts from \d+ shops, last published /)).toBeVisible()
+  // Welcome To above the logo and PartCatcher, the whole block in the middle of its window (T-268).
+  const mid = await page.locator('.home-welcome').evaluate((s) => {
+    const a = s.getBoundingClientRect(), h = s.querySelector('h1')!.getBoundingClientRect(), p = s.querySelector('p')!.getBoundingClientRect()
+    return [(a.top + a.bottom) / 2, (h.top + p.bottom) / 2]
+  })
+  expect(Math.abs(mid[0]! - mid[1]!)).toBeLessThan(4)
   for (const s of ['Price Tracking', 'Parts', 'Builds', 'Useful Tools']) await expect(page.getByRole('heading', { name: s, level: 2 })).toBeAttached()
   // Each section fills the window, and the page snaps to them.
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toContain('mandatory')
