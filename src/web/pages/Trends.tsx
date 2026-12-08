@@ -39,7 +39,7 @@ export function Trends({ data, reload }: PageProps) {
     h?.focus({ preventScroll: true })
   }
   return (
-    <div className="fullpage trends">
+    <div className="fullpage trends board">
       <section aria-labelledby="title">
         <div className="trends-head">
           <div className="stack">
@@ -51,19 +51,21 @@ export function Trends({ data, reload }: PageProps) {
         <ul className="trend-cards">
           {TREND_CATEGORIES.map((c) => (
             <li key={c} className="panel">
-              <span className="home-link-name">{SECTIONS[c].card}</span>
+              <span className="trend-card-head">
+                <span className="home-link-name">{SECTIONS[c].card}</span>
+                <button type="button" className="round-arrow" aria-label={`Go to ${SECTIONS[c].title}`} onClick={() => jump(c)}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+                </button>
+              </span>
               <span className="small muted">{SECTIONS[c].note}</span>
-              <button type="button" className="round-arrow" aria-label={`Go to ${SECTIONS[c].title}`} onClick={() => jump(c)}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
-              </button>
             </li>
           ))}
         </ul>
         <section className="stack" aria-labelledby="trends-faqs">
           <h2 id="trends-faqs">FAQs</h2>
-          <div className="faqs">
-            {FAQS.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
-          </div>
+          <dl className="faqs">
+            {FAQS.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}
+          </dl>
         </section>
         {groups.error && <Notice title="The trends could not be loaded" error><p>{groups.error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
         {!groups.value && !groups.error && <Notice title="Loading" />}
@@ -143,7 +145,8 @@ function TrendChart({ group, file, region, wide, onExpand }: { group: TrendGroup
   }, [])
   const { currency, name: regionName } = REGIONS[region]
   const series: TrendSeries | undefined = file?.series[group.id]
-  const height = wide ? 360 : 240
+  // The board's 575 by 276 chart; an expanded chart a little flatter.
+  const height = Math.round(width * (wide ? 0.4 : 276 / 575))
   const M = { top: 10, right: 12, bottom: 24, left: 60 }
   const money = (minor: number) => formatMoney(minor, currency).replace(/\.00$/, '')
   return (

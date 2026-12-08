@@ -490,7 +490,6 @@ button.vote[aria-pressed='true'] { border-color: var(--drop); color: var(--drop)
 .hub { gap: var(--sp8); }
 .hub-section { display: grid; gap: var(--sp4); scroll-margin-top: 72px; }
 .hub-head { display: grid; justify-items: center; text-align: center; gap: var(--sp2); }
-.hub-section > h1 { text-align: center; }
 .hub-row { display: flex; align-items: center; gap: var(--sp4); }
 .hub-row > .cards { flex: 1; min-width: 0; }
 .cards.hub-cards { grid-template-columns: repeat(4, minmax(0, 280px)); justify-content: center; }
@@ -546,20 +545,15 @@ a.button:not(.primary) { display: inline-flex; align-items: center; color: var(-
 /* Trends (T-233 to T-235): cards that lead to each section, FAQs, then per part type a Chart Index and 2-by-2 charts. */
 .trends { gap: var(--sp8); }
 .trends-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--sp4); }
-.fullpage .trends-head { flex-direction: column; align-items: center; text-align: center; }
-.bench-page > section > .row { justify-content: center; }
 .trend-section > .stack { justify-items: center; text-align: center; }
 .builder-page > h1, .builder-page > h1 + p, #builder-params { text-align: center; }
-.trends .faqs { width: 100%; margin-inline: auto; }
-.trends h2#trends-faqs { text-align: center; }
 .trend-cards { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp4); }
 .trend-cards .panel { gap: var(--sp2); align-content: start; }
-.trend-cards .round-arrow { justify-self: end; width: 40px; height: 40px; }
-.faqs { display: grid; max-width: 80ch; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
-.faqs details { padding: var(--sp3) var(--sp4); border-top: 1px solid var(--line); }
-.faqs details:first-child { border-top: 0; }
-.faqs summary { cursor: pointer; font-weight: 600; }
-.faqs details p { margin-top: var(--sp2); }
+.trend-card-head { display: flex; align-items: start; justify-content: space-between; gap: var(--sp2); }
+.trend-cards .trend-card-head .round-arrow { width: 32px; height: 32px; }
+.faqs { display: grid; gap: var(--sp4); max-width: 80ch; margin: 0; }
+.faqs dt { font-weight: 650; }
+.faqs dd { margin: var(--sp1) 0 0; color: var(--muted); }
 .trend-section { display: grid; gap: var(--sp4); }
 .trend-section h2:focus { outline: none; }
 .trend-body { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp4); align-items: start; }
@@ -599,18 +593,32 @@ html:has(.fullpage) .shell-foot { scroll-snap-align: end; }
 .fullpage > section { min-height: calc(100dvh - 57px - 2 * var(--sp6)); box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; display: grid; align-content: center; gap: var(--sp4); padding: var(--sp6) 0; }
 .home-section { justify-items: center; text-align: center; gap: var(--sp6); }
 .home-section > h2 { font-size: var(--f24); }
-.home-section > .home-links { width: 100%; grid-template-columns: repeat(auto-fit, minmax(240px, 340px)); justify-content: center; gap: var(--sp6); }
-.home-section .home-links a { min-height: 320px; align-content: center; justify-items: center; gap: var(--sp2); padding: var(--sp8) var(--sp6); }
+.home-section > .home-links { width: 100%; grid-template-columns: repeat(auto-fit, minmax(220px, 320px)); justify-content: center; gap: var(--sp6); }
+.home-section .home-links a { justify-items: center; gap: var(--sp3); padding: var(--sp4) var(--sp6) var(--sp6); }
 .home-section .home-link-name { font-size: var(--f24); }
 .home-welcome h1 { font-size: var(--f34); }
 .home-welcome p { font-size: var(--f18); }
-.home-section > .home-parts { grid-template-columns: repeat(4, minmax(0, 300px)); }
-.home-section .home-links.home-parts a { min-height: 0; padding: var(--sp4); }
-.home-parts .card-image { width: 100%; height: 160px; border-radius: var(--radius); margin-bottom: var(--sp2); }
+.home-art { display: block; width: 100%; aspect-ratio: 366 / 234; }
+.home-art svg { display: block; width: 100%; height: 100%; }
+.home-art-axis { fill: none; stroke: var(--ink); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.home-art-line, .home-art-faint { fill: none; stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.home-art-line { stroke: var(--action); }
+.home-art-faint { stroke: var(--control); }
+.home-art-bar { fill: var(--action); }
+.home-art-bar.faint { fill: var(--control); }
+.home-art-row { fill: var(--panel); stroke: var(--line); vector-effect: non-scaling-stroke; }
+.home-art-row.on { fill: color-mix(in srgb, var(--action) 30%, var(--panel)); }
+.home-art-text { fill: var(--control); }
+.home-build-art { position: relative; display: block; width: 100%; height: 100%; border-radius: var(--radius); background: var(--raised); }
+.home-build-icon { position: absolute; right: 17%; bottom: 11%; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
+.home-note { color: var(--muted); }
+.home-parts .home-links { grid-template-columns: repeat(4, minmax(0, 300px)); }
+.home-parts .home-links a { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; align-items: start; text-align: left; padding: var(--sp4); }
+.home-part-text { display: grid; gap: var(--sp1); }
+.home-parts .card-image { width: 96px; height: 84px; border-radius: var(--radius); }
 @media (max-width: 860px) {
   .fullpage > section { min-height: calc(100dvh - 57px - 2 * var(--sp4)); }
-  .home-section > .home-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .home-section .home-links a { min-height: 180px; }
+  .home-parts .home-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* AI Builder (T-246): the Build Parameters panel, its three groups side by side where they fit. */
@@ -642,3 +650,122 @@ html:has(.fullpage) .shell-foot { scroll-snap-align: end; }
 @media (max-width: 860px) { .category.drops-page { grid-template-columns: minmax(0, 1fr); } }
 .drops-page .filters fieldset.section > .drops-legend, .drops-page .filters fieldset.section > .option-rows { margin-top: 0; }
 .drops-page .filters fieldset.section { padding-top: var(--sp4); }
+
+/* The board's sizes (T-262). Pages drawn on the Balsamiq board are laid out in its units: the board's window is 2001
+   units wide and a full page 1018 tall, so one unit (--u) is the window's width over 2001, or on a full page the
+   smaller of that and the height over 1018, so a section keeps the board's shape and fits the window. Sizes and
+   places below are the board's, in units; text has a floor so it stays readable on a small window. Phones keep the
+   plain stacked layout above. */
+.build-kicker { text-align: center; font-size: var(--f24); font-weight: 700; font-stretch: 108%; }
+.builder-col { display: grid; gap: var(--sp6); align-content: start; }
+.builder-submit { justify-content: flex-end; }
+@media (min-width: 861px) {
+  .board { --u: calc(100vw / 2001); }
+  .fullpage.board { --u: min(calc(100vw / 2001), calc((100dvh - 57px) / 1018)); }
+  main:has(.board) { max-width: none; padding-inline: 0; }
+  main:has(.fullpage.board) { padding-block: 0; }
+
+  /* A full page: its contents start where the board puts them (--top), in a 1018-unit frame centered in the window. */
+  .fullpage.board > section { --top: 64; min-height: calc(100dvh - 57px); padding: calc(var(--top) * var(--u) + (100dvh - 57px - 1018 * var(--u)) / 2) 0 calc(24 * var(--u)); align-content: start; justify-items: center; gap: 0; }
+  .fullpage.board > section > h2, .fullpage.board .trend-section h2 { font-size: max(var(--f24), calc(40 * var(--u))); }
+
+  /* Home: Welcome in the middle; Price Tracking and Useful Tools two tall cards with a wide gap; Parts 4 by 2;
+     Builds three cards. */
+  .home-welcome.home-section { align-content: center; padding-top: 0; }
+  .home-welcome h1 { font-size: max(var(--f34), calc(60 * var(--u))); }
+  .home-welcome p { font-size: max(var(--f15), calc(18 * var(--u))); }
+  .home-section.home-tiles { --top: 144; --after: 38; --w: 484; --h: 566; --gap: 291; --pad: 24; --art: 23; --note: 36; }
+  .home-section.home-tools { --top: 73; --after: 73; --w: 491; --h: 560; --pad: 16; --art: 16; }
+  .home-section.home-builds { --top: 91; --after: 16; --w: 439; --gap: 95; --pad: 26; --art: 16; --note: 62; }
+  .home-section.home-parts { --top: 100; --after: 120; }
+  .board .home-section > h2 { margin-bottom: calc(var(--after, 38) * var(--u)); }
+  .board .home-tiles > .home-links { display: flex; justify-content: center; gap: calc(var(--gap) * var(--u)); }
+  .board .home-tiles .home-links li { width: calc(var(--w) * var(--u)); }
+  .board .home-tiles .home-links a { height: calc(var(--h) * var(--u)); box-sizing: border-box; align-content: start; justify-items: center; gap: 0; padding: calc(var(--pad) * var(--u)) calc(57 * var(--u)) 0; }
+  .board .home-tiles .home-link-name { font-size: max(var(--f18), calc(24 * var(--u))); font-weight: 500; }
+  .board .home-tiles .home-art { width: calc(366 * var(--u)); height: calc(234 * var(--u)); aspect-ratio: auto; margin-top: calc(var(--art) * var(--u)); }
+  .board .home-builds .home-art { width: calc(355 * var(--u)); height: calc(187 * var(--u)); }
+  .board .home-build-icon { width: calc(48 * var(--u)); height: calc(48 * var(--u)); min-width: 32px; min-height: 32px; right: calc(61 * var(--u)); bottom: calc(21 * var(--u)); }
+  .board .home-note { width: calc(370 * var(--u)); margin-top: calc(var(--note) * var(--u)); font-size: max(var(--f15), calc(20 * var(--u))); text-align: left; }
+  .board .home-parts .home-links { grid-template-columns: repeat(4, calc(285 * var(--u))); gap: calc(66 * var(--u)) calc(151 * var(--u)); }
+  .board .home-parts .home-links a { height: calc(228 * var(--u)); box-sizing: border-box; padding: calc(23 * var(--u)) calc(19 * var(--u)) 0 calc(27 * var(--u)); column-gap: calc(13 * var(--u)); }
+  .board .home-parts .home-link-name { font-size: max(var(--f18), calc(24 * var(--u))); font-weight: 500; hyphens: manual; }
+  .board .home-parts .small { font-size: max(var(--f13), calc(16 * var(--u))); }
+  .board .home-parts .card-image { width: calc(111 * var(--u)); height: calc(98 * var(--u)); }
+
+  /* Trends: the four cards two by two, FAQs under them; then a page per part type with its index, 2-by-2 charts and
+     the round arrow at the right edge. */
+  .trends.board > section:first-child { --top: 64; }
+  .trends.board .trends-head { flex-direction: column; align-items: center; text-align: center; gap: calc(16 * var(--u)); }
+  .trends.board .trends-head h1 { font-size: max(var(--f24), calc(40 * var(--u))); }
+  .trends.board .trends-head p { font-size: max(var(--f15), calc(18 * var(--u))); }
+  .trends.board .trend-cards { grid-template-columns: repeat(2, calc(529 * var(--u))); gap: calc(28 * var(--u)) calc(168 * var(--u)); margin-top: calc(30 * var(--u)); }
+  .trends.board .trend-cards .panel { min-height: calc(119 * var(--u)); box-sizing: border-box; padding: calc(16 * var(--u)); gap: calc(8 * var(--u)); }
+  .trends.board .trend-cards .home-link-name { font-size: max(var(--f18), calc(24 * var(--u))); font-weight: 500; }
+  .trends.board .trend-cards .small { font-size: max(var(--f13), calc(16 * var(--u))); }
+  .trends.board .trend-card-head .round-arrow { width: max(28px, calc(32 * var(--u))); height: max(28px, calc(32 * var(--u))); }
+  .trends.board section[aria-labelledby='trends-faqs'] { width: calc(1226 * var(--u)); margin-top: calc(88 * var(--u)); justify-items: start; gap: calc(16 * var(--u)); }
+  .trends.board #trends-faqs { font-size: max(var(--f18), calc(24 * var(--u))); font-weight: 500; }
+  .trends.board .faqs { max-width: none; grid-template-columns: repeat(2, calc(529 * var(--u))); gap: calc(24 * var(--u)) calc(168 * var(--u)); }
+  .trends.board .faqs dt { font-size: max(var(--f15), calc(20 * var(--u))); }
+  .trends.board .faqs dd { font-size: max(var(--f13), calc(16 * var(--u))); }
+  .trends.board > .trend-section { --top: 67; }
+  .trends.board .trend-section > .stack { gap: calc(16 * var(--u)); }
+  .trends.board .trend-section > .stack p { font-size: max(var(--f15), calc(18 * var(--u))); }
+  .trends.board .trend-body { width: calc(1838 * var(--u)); grid-template-columns: calc(200 * var(--u)) minmax(0, 1fr); gap: calc(45 * var(--u)); margin-top: calc(24 * var(--u)); }
+  .trends.board .trend-index { max-height: calc(747 * var(--u)); }
+  .trends.board .trend-row { gap: calc(224 * var(--u)); }
+  .trends.board .trend-grid { flex: none; width: calc(1321 * var(--u)); gap: calc(39 * var(--u)) calc(107 * var(--u)); }
+  .trends.board .trend-chart { padding: calc(13 * var(--u)); }
+  .trends.board .trend-chart-head h3 { font-size: max(var(--f15), calc(20 * var(--u))); font-weight: 500; }
+  .board .round-arrow { width: max(36px, calc(48 * var(--u))); height: max(36px, calc(48 * var(--u))); }
+
+  /* My Hub: a page each for My Lists and My Builds; the title and its button, cards 4 by 2, the arrow at the right edge. */
+  .hub.board > section { --top: 55; }
+  .hub.board .hub-section > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hub.board .hub-head { gap: calc(9 * var(--u)); }
+  .hub.board .hub-head h2 { font-size: max(var(--f24), calc(40 * var(--u))); }
+  .hub.board .hub-head .primary { min-width: calc(252 * var(--u)); min-height: calc(48 * var(--u)); font-size: max(var(--f15), calc(20 * var(--u))); justify-content: center; }
+  .hub.board .hub-row { position: relative; width: 100%; justify-content: center; margin-top: calc(25 * var(--u)); }
+  .hub.board .hub-row > .cards { flex: none; }
+  .hub.board .hub-row > .round-arrow { position: absolute; right: calc(15 * var(--u)); top: 50%; transform: translateY(-50%); }
+  .hub.board .cards.hub-cards { grid-template-columns: repeat(4, calc(294 * var(--u))); gap: calc(28 * var(--u)) calc(121 * var(--u)); }
+  .hub.board .hub-card { min-height: calc(366 * var(--u)); }
+  .hub.board .hub-card .card-image { margin: calc(22 * var(--u)) calc(16 * var(--u)) 0; aspect-ratio: 258 / 126; border-radius: var(--radius); }
+  .hub.board .hub-card .card-body { padding: calc(14 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u)); gap: calc(6 * var(--u)); }
+  .hub.board .hub-card .name { min-height: 0; font-size: max(var(--f15), calc(22 * var(--u))); }
+  .hub.board .hub-facts { grid-template-columns: 1fr 1fr; }
+  .hub.board .hub-facts div:only-child { grid-column: 1 / -1; }
+  .hub.board .card-foot { border-top: 0; padding-top: 0; align-items: center; }
+  .hub.board .card-foot > .small { flex: 1; min-width: 0; line-height: 1.2; }
+  .hub.board .card-foot button, .hub.board .card-foot .button { min-height: 0; padding: calc(4 * var(--u)) calc(12 * var(--u)); font-size: max(var(--f13), calc(15 * var(--u))); }
+  .hub.board .hub-facts { gap: calc(4 * var(--u)) calc(12 * var(--u)); }
+  .hub.board .hub-facts dd { line-height: 1.25; }
+  .hub.board .hub-facts .price { font-size: max(var(--f15), calc(20 * var(--u))); }
+  .hub.board .spark-box { height: calc(48 * var(--u)); box-sizing: border-box; padding: calc(4 * var(--u)); }
+  .hub.board .spark-box .spark { height: 100%; }
+
+  /* Benchmarks: a 1293-unit column; the title at the left and CPU / GPU at the right, the two charts one above the
+     other, then Rankings. */
+  .bench-page.board > section:first-child { --top: 34; }
+  .bench-page.board > section + section { --top: 62; }
+  .bench-page.board > section > * { width: calc(1293 * var(--u)); }
+  .bench-page.board .trends-head h1 { font-size: max(var(--f24), calc(40 * var(--u))); }
+  .bench-page.board .trends-head p { font-size: max(var(--f13), calc(16 * var(--u))); }
+  .bench-page.board .bench-charts { max-width: none; gap: calc(66 * var(--u)); margin-top: calc(20 * var(--u)); }
+  .bench-page.board .bench-charts .panel { padding: calc(16 * var(--u)); gap: calc(8 * var(--u)); }
+  .bench-page.board .bench-charts h2 { font-size: max(var(--f18), calc(24 * var(--u))); font-weight: 500; }
+  .bench-page.board > section + section > .row { justify-content: space-between; margin-bottom: calc(12 * var(--u)); }
+  .bench-page.board #bench-rankings { font-size: max(var(--f18), calc(24 * var(--u))); font-weight: 500; }
+
+  /* AI Builder: the title and its line centered, then the 908-unit Build Parameters panel: Required above Optional at
+     the left, Already Have at the right, Build at the bottom right. */
+  .builder-page.board { width: calc(908 * var(--u)); min-width: 760px; margin-inline: auto; padding-top: calc(40 * var(--u)); }
+  .builder-page.board > h1 { font-size: max(var(--f24), calc(40 * var(--u))); }
+  .builder-page.board .builder-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(50 * var(--u)); }
+  .builder-page.board #builder-params { font-size: max(var(--f18), calc(24 * var(--u))); font-weight: 500; }
+
+  /* Build: a 1318-unit column with Choose Your Parts centered above the name bar. */
+  .build-page.board { width: calc(1318 * var(--u)); min-width: 820px; margin-inline: auto; padding-top: calc(29 * var(--u)); }
+  .build-page.board .build-kicker { font-size: max(var(--f24), calc(28 * var(--u))); }
+}

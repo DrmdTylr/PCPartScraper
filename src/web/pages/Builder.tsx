@@ -71,8 +71,10 @@ export function Builder({ data, reload }: PageProps) {
     setAsked({ ...asked, keep: pinned })
   }
 
+  // Required above Optional at the left, Already Have at the right, as on the board (T-262).
   const fields = (
     <>
+      <div className="builder-col">
       <fieldset>
         <legend>Required</legend>
         <div className="builder-fields">
@@ -118,6 +120,7 @@ export function Builder({ data, reload }: PageProps) {
             options={[['all', 'All'], ...(['GB', 'DE', 'IE'] as const).filter((c) => countries.includes(c)).map((c) => [c, COUNTRIES[c]!] as const)]} />
         </div>
       </fieldset>
+      </div>
       <fieldset>
         <legend>Already Have</legend>
         <div className="builder-fields">
@@ -138,7 +141,7 @@ export function Builder({ data, reload }: PageProps) {
   )
 
   return (
-    <div className="stack builder-page">
+    <div className="stack builder-page board">
       <Title>AI Builder</Title>
       <p className="muted">Puts together the fastest PC it can for your budget from today's prices, with parts that fit together, and says why it chose each one.</p>
       {loaded.error && <Notice title="The parts could not be loaded" error><p>{loaded.error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
@@ -149,7 +152,7 @@ export function Builder({ data, reload }: PageProps) {
           <h2 id="builder-params">Build Parameters</h2>
           <div className="builder-groups">{fields}</div>
           {problem && <p className="track-error" role="alert">{problem}</p>}
-          <div className="row"><button className="primary" type="submit">Build</button></div>
+          <div className="row builder-submit"><button className="primary" type="submit">Build</button></div>
         </form>
       )}
       {out?.problem && <Notice title="No build found"><p>{out.problem}.</p></Notice>}

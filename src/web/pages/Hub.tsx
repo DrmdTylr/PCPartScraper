@@ -48,7 +48,7 @@ export function Hub({ data, reload, section }: PageProps & { section: 'lists' | 
 
   if (!account) return <div className="stack"><Title>My Hub</Title><Notice title="My Hub needs you to be logged in" /></div>
   return (
-    <div className="fullpage hub">
+    <div className="fullpage hub board">
       <ListsSection account={account} entries={value ? entries : null} shops={new Map(manifest.shops.map((s) => [s.id, s]))}>
         <Title>My Hub</Title>
         {error && <Notice title="The prices could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
@@ -125,8 +125,8 @@ function ListCard({ entry, names, onEdit, onRemove }: { entry: ListEntry; names:
             {below && <span className="badge">Below target</span>}</dd></div>
         </dl>
         <div className="spark-box">{row?.best ? <Spark trend={row.best.trend} end={row.best.lastSeen} width={200} height={36} /> : <span className="small muted">No price line yet</span>}</div>
-        <span className="small muted">{item.kind === 'watch' ? `${matches.length} ${matches.length === 1 ? 'Part Matches' : 'Parts Match'}` : row ? 'Tracked part' : 'No longer listed'}</span>
         <div className="card-foot">
+          <span className="small muted">{item.kind === 'watch' ? `${matches.length} ${matches.length === 1 ? 'Part Matches' : 'Parts Match'}` : row ? 'Tracked part' : 'No longer listed'}</span>
           <button type="button" aria-haspopup="dialog" aria-label={`Edit ${name}`} onClick={onEdit}>Edit</button>
           <button type="button" aria-label={`Remove ${name}`} onClick={onRemove}>Remove</button>
         </div>

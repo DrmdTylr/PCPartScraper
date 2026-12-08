@@ -40,6 +40,21 @@ test('Home: full-page sections, one at a time, with the menu groups and part car
   await expect(page.locator('.home-section', { hasText: 'Useful Tools' }).getByRole('link', { name: /Trends/ })).toBeVisible()
 })
 
+test("Home's cards have the board's sizes, in units of the window (T-262)", async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 })
+  await open(page)
+  // One board unit: the window's width over 2001, or its height below the header over 1018 if that is smaller.
+  const u = Math.min(1600 / 2001, (900 - 57) / 1018)
+  const tools = page.locator('.home-tools .home-links a')
+  await expect(tools).toHaveCount(2)
+  const [a, b] = await tools.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()))
+  expect(a!.width).toBeCloseTo(491 * u, -1)
+  expect(a!.height).toBeCloseTo(560 * u, -1)
+  expect(b!.left - a!.right).toBeCloseTo(291 * u, -1)
+  // The pair sits in the middle of the window.
+  expect(Math.abs((a!.left + b!.right) / 2 - 800)).toBeLessThan(10)
+})
+
 test('Benchmarks and Trends scroll one full page at a time like Home, centered (T-260)', async ({ page }) => {
   await open(page, '#/benchmarks')
   await expect(page.getByRole('heading', { name: 'Rankings' })).toBeAttached()

@@ -91,7 +91,8 @@ function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'da
     location.hash = categoryLink(category, '')
   }
   return (
-    <div className="stack build-page">
+    <div className="stack build-page board">
+      {!shared && <p className="build-kicker">Choose Your Parts</p>}
       {shared ? <SharedHead build={shared} account={account} onError={setProblem} /> : (
         <div className="build-bar">
           <Title>{build.name}</Title>
