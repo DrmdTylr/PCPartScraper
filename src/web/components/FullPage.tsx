@@ -1,6 +1,6 @@
 // Full pages (T-264): each section is exactly one window high and a scroll moves a whole page. The window's scrollbar
 // is replaced by one dot per page at the right edge; the current page's dot is filled, and a dot goes to its page.
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 export function FullPage({ className, children }: { className: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -18,10 +18,12 @@ export function FullPage({ className, children }: { className: string; children:
   }, [])
 
   // The footer shares the last page, so nothing scrolls past it.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const foot = document.querySelector<HTMLElement>('.shell-foot')
     if (!foot) return
-    const size = new ResizeObserver(() => document.documentElement.style.setProperty('--foot-h', `${foot.offsetHeight}px`))
+    const set = () => document.documentElement.style.setProperty('--foot-h', `${foot.offsetHeight}px`)
+    set()
+    const size = new ResizeObserver(set)
     size.observe(foot)
     return () => { size.disconnect(); document.documentElement.style.removeProperty('--foot-h') }
   }, [])
@@ -38,9 +40,11 @@ export function FullPage({ className, children }: { className: string; children:
           const was = p.style.getPropertyValue('--fit')
           p.style.removeProperty('--fit')
           const pad = parseFloat(getComputedStyle(p).paddingTop) + parseFloat(getComputedStyle(p).paddingBottom)
-          const f = p.scrollHeight > p.clientHeight + 1 ? Math.max(0.75, Math.floor(((p.clientHeight - pad) / (p.scrollHeight - pad)) * 100) / 100) : 1
+          let f = p.scrollHeight > p.clientHeight + 1 ? Math.max(0.75, Math.floor(((p.clientHeight - pad) / (p.scrollHeight - pad)) * 100) / 100) : 1
           if (f < 1) p.style.setProperty('--fit', String(f))
           else if (was) p.style.removeProperty('--fit')
+          // The gaps between the page's parts do not shrink, so step down a little more while it still runs over.
+          while (f > 0.75 && p.scrollHeight > p.clientHeight + 1) p.style.setProperty('--fit', String(f = Math.round((f - 0.02) * 100) / 100))
         }
       })
     }

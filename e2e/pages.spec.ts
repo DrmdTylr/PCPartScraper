@@ -105,6 +105,26 @@ for (const [hash, count] of [['#/', 5], ['#/benchmarks', 2], ['#/trends', 5]] as
   })
 }
 
+test('on a phone the Parts cards show each name whole, the page fits, and the dots clear the cards (T-265)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await open(page, '#/')
+  const parts = page.locator('.home-parts')
+  await parts.evaluate((e) => e.scrollIntoView())
+  await expect.poll(() => parts.evaluate((e) => e.scrollHeight <= e.clientHeight + 1)).toBe(true)
+  for (const card of await parts.locator('.home-links a').all()) {
+    const [name, picture] = await Promise.all([card.locator('.home-link-name').boundingBox(), card.locator('.card-image').boundingBox()])
+    expect(name!.y).toBeGreaterThanOrEqual(picture!.y + picture!.height - 1)
+    expect(await card.locator('.home-link-name').evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true)
+  }
+  // The drawn dot, not its larger tap area.
+  const dot = await page.getByRole('navigation', { name: 'Pages' }).getByRole('button').first().evaluate((e) => {
+    const box = e.getBoundingClientRect(), size = parseFloat(getComputedStyle(e, '::after').width)
+    return box.left + (box.width - size) / 2
+  })
+  const cards = (await parts.locator('.home-links').boundingBox())!
+  expect(dot).toBeGreaterThanOrEqual(cards.x + cards.width)
+})
+
 for (const theme of ['light', 'dark'] as const) {
   test(`screenshots in ${theme}: side menu, Home, AI Builder, Benchmarks and Drops (T-250)`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme })
