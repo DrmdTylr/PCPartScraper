@@ -16,10 +16,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
-##### Owner's own steps
-
-- [ ] T-257 Owner reloads the browser extension (chrome://extensions, the reload arrow on it) so it shows the PartCatcher name. Claude cannot do this from here.
-
 ## Waiting on a date
 
 ### 13 Dec
@@ -41,6 +37,7 @@ Read at the start of every prompt and checked again before the reply ends.
 - [x] T-260 My Hub, Benchmarks, Build, AI Builder and Trends centered (the page column is centered on every page now, not only Home), with headings centered as on the board. My Hub, Benchmarks and Trends scroll one full page at a time like Home: My Hub a page each for My Lists and My Builds; Benchmarks the Overall and Performance per euro charts one above the other, then Rankings; Trends a page each for Trends, CPU, GPU, Memory and Storage. My Hub cards narrower with shorter pictures. Checked with screenshots and all 70 browser tests. Published 08 Dec (T-261). (08 Dec)
 - [x] T-259 Site published to GitHub Pages with the centered Home (T-258): 10,783 products, 153 data files. Checked that the live stylesheet has the new card sizes. (08 Dec)
 - [x] T-258 Home matches the board's layout: each section's heading and cards are centered on the page, the cards are larger (taller, bigger names, bigger part pictures), and the down-arrow buttons are gone. The e2e test now checks the centering and that no arrow is shown. (08 Dec)
+- [x] T-257 Owner reloaded the browser extension in chrome://extensions; it shows the PartCatcher name. (08 Dec)
 - [x] T-256 Rename and alert text put live: the scheduled tasks are now "PartCatcher" (next run 09 Dec 00:07) and "PartCatcher ingest" (the old "PC part prices" tasks are gone; the ingest server already running keeps port 4182 until the next logon, when the new task starts it); Discord setup updated the welcome and how-alerts-work messages and renamed the webhooks in place (same addresses); avatar renamed all 13 alert webhooks. Site published to GitHub Pages (10,783 products) and checked live. The browser extension still needs a reload in the browser (T-257). (08 Dec)
 - [x] T-255 Owner OK'd Claude's Trends copy, the UK as the page's starting region, and the Home card lines. (08 Dec)
 - [x] T-250 The other pages checked: e2e/pages.spec.ts (Home sections and snapping, the side menu, AI Builder, Benchmarks, Drops in light and dark), site.spec.ts (menu, AI Builder, Benchmarks, Drops), hub.spec.ts (Build page and Save As). Screenshots in test-results/shots/. A dry-run publish on the real data built 10,783 products and the trend files. (08 Dec)
