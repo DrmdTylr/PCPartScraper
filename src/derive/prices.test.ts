@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { best, deal, drops, isStale, isTooOld, lowest, newLow, type Offer, type Point } from './prices.ts'
+import { best, deal, drops, isStale, isTooOld, lowest, partLow, type Offer, type Point } from './prices.ts'
 
 const DAY = 86_400_000
 const NOW = Date.parse('2026-06-15T12:00:00Z')
@@ -122,15 +122,20 @@ test('deals compare prices in euro', () => {
   assert.deepEqual(d, { from: 12000, to: 10800, pct: 10, next: 'b', fire: true })
 })
 
-test('a price is a new low only when it fell within the last day, under every price of the 30 days before', () => {
-  assert.equal(newLow(offer([[5, 10000], [0.5, 9000]]), NOW), true)
-  // Two days at this price already (the owner's i7-13700 at Alternate, 06 Dec).
-  assert.equal(newLow(offer([[5, 10000], [2, 9000]]), NOW), false)
-  // Back at a price it had a week ago, or back in stock at its old price.
-  assert.equal(newLow(offer([[7, 9000], [5, 10000], [0.5, 9000]]), NOW), false)
-  assert.equal(newLow(offer([[5, 9000], [3, 9000, false], [0.5, 9000]]), NOW), false)
-  // Only lower than before counts, and a price older than 30 days is forgotten.
-  assert.equal(newLow(offer([[40, 8000], [35, 10000], [0.5, 9000]]), NOW), true)
+test("a part's cheapest price is new only when it fell within the last day under every shop's price of the week before (T-254)", () => {
+  const low = (...offers: Offer[]) => partLow(offers, eur, NOW)
+  assert.deepEqual(low(offer([[5, 10000], [0.5, 9000]])), { from: 10000, to: 9000 })
+  // Two days at this price already.
+  assert.equal(low(offer([[5, 10000], [2, 9000]])), null)
+  // Back at a price it had within the week, or back in stock at its old price.
+  assert.equal(low(offer([[7, 9000], [5, 10000], [0.5, 9000]])), null)
+  assert.equal(low(offer([[5, 9000], [3, 9000, false], [0.5, 9000]])), null)
+  // A price that ended more than 8 days ago is forgotten.
+  assert.deepEqual(low(offer([[10, 8000], [9, 10000], [0.5, 9000]])), { from: 10000, to: 9000 })
   // A listing first seen today has nothing to have fallen from.
-  assert.equal(newLow(offer([[0.5, 9000]]), NOW), false)
+  assert.equal(low(offer([[0.5, 9000]])), null)
+  // Another shop had it cheaper this week, though it is out of stock now.
+  assert.equal(low(at2('a', [[5, 10000], [0.5, 9000]]), at2('b', [[6, 8500], [3, 8500, false]])), null)
+  // A shop that has sat under the others all week, while another shop fell but is still dearer.
+  assert.equal(low(at2('a', [[6, 8000]]), at2('b', [[6, 10000], [0.5, 9000]])), null)
 })

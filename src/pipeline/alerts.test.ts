@@ -8,7 +8,7 @@ const HOUR = 3_600_000
 const T0 = Date.parse('2026-06-01T00:00:00Z')
 const item = (sku: string, pct: number, o: Partial<AlertItem> = {}): AlertItem => ({
   shop: 's', shopName: 'Shop', sku, name: `Part **${sku}** @everyone`, category: 'gpu', from: 10000, to: Math.round(10000 * (1 - pct / 100)),
-  pct, currency: 'EUR', url: `https://s.test/${sku}`, link: `https://me.github.io/x/#/p/gpu/${sku}`, image: `https://img.test/${sku}.jpg`,
+  pct, was: 10000, currency: 'EUR', url: `https://s.test/${sku}`, link: `https://me.github.io/x/#/p/gpu/${sku}`, image: `https://img.test/${sku}.jpg`,
   nextName: 'Other', fire: false, ...o,
 })
 function setup(firstRun = T0) {
@@ -172,4 +172,46 @@ test('a deal at a shop without a picture borrows another shop\'s picture of the 
 test('no webhook, no sending', async () => {
   const { store } = setup()
   assert.equal(await sendAlerts([item('a', 20)], { store, webhooks: { category: {} }, now: T0 + 80 * HOUR }), 0)
+})
+
+/** Real listings from the week of 01 Dec (data/prices.db), as [time, price or null, in stock] steps. */
+const real = (shop: string, currency: 'EUR' | 'GBP', lastSeen: string, steps: [string, number | null, boolean][]) => ({
+  shop, sku: shop, title: 't', url: `https://${shop}.test/`, currency, lastSeen,
+  price: steps.at(-1)![1], inStock: steps.at(-1)![2], history: steps.map(([at, price, inStock]) => ({ at: `2026-${at}:00Z`, price, inStock })),
+})
+const part = (id: string, offers: ReturnType<typeof real>[]): Product => ({ id, category: 'psu', name: id, brand: 'B', specs: {}, filters: {}, offers })
+const RATES = { '2026-12-04': 1.1989, '2026-12-07': 1.1952, '2026-12-08': 1.1977 }
+
+test('T-254: a shop that sat 10.7% under Alternate all week is not posted (Caseking, SeaSonic CORE GC-750, 06 Dec)', () => {
+  const p = part('gc-750', [
+    real('alternate', 'EUR', '2026-12-05T12:12:00Z', [['12-01T22:27', 8390, true], ['12-03T00:12', 8390, false], ['12-03T11:10', 8390, true], ['12-04T12:12', 8390, false], ['12-05T12:12', 8390, true]]),
+    real('scan', 'GBP', '2026-12-05T18:07:00Z', [['12-02T14:43', 7999, true], ['12-04T18:07', 7999, false]]),
+    real('awd-it', 'GBP', '2026-12-05T18:07:00Z', [['12-02T14:48', 8395, true], ['12-05T06:11', 8395, false]]),
+    real('caseking', 'EUR', '2026-12-05T17:15:00Z', [['12-04T11:52', 7490, true]]),
+  ])
+  assert.deepEqual(alertItems([p], [], '', Date.parse('2026-12-06T00:18:00Z'), RATES), [])
+})
+
+test('T-254: a part posted while its cheapest price rose is not posted (Scan, Core Ultra 9 285, 08 Dec)', () => {
+  const p = part('ultra-9-285', [
+    // Alternate had it in stock at €619 on 01-02 Dec: cheaper than Scan's €688.67 now.
+    real('alternate', 'EUR', '2026-12-08T18:07:00Z', [['12-01T22:27', 61900, true], ['12-02T09:57', 61900, false], ['12-02T18:07', 67700, false], ['12-04T18:07', 68000, false], ['12-08T18:07', 67800, false]]),
+    real('scan', 'GBP', '2026-12-08T18:07:00Z', [['12-02T14:43', 57998, true], ['12-08T18:07', 57499, true]]),
+    real('overclockers', 'GBP', '2026-12-08T18:07:00Z', [['12-01T22:27', 57899, false]]),
+    real('awd-it', 'GBP', '2026-12-08T18:07:00Z', [['12-02T14:44', 67995, true]]),
+    real('caseking', 'EUR', '2026-12-06T15:56:00Z', [['12-04T11:30', 64247, true]]),
+  ])
+  assert.deepEqual(alertItems([p], [], '', Date.parse('2026-12-08T18:17:00Z'), RATES), [])
+})
+
+test('T-254: a true new cheapest price is still posted, with how far the cheapest fell (SeaSonic FOCUS GX-750 V4 White, 08 Dec)', async () => {
+  const p = part('gx-750', [
+    real('alternate', 'EUR', '2026-12-08T12:12:00Z', [['12-01T22:27', 12990, true], ['12-08T12:12', 8990, true]]),
+    real('awd-it', 'GBP', '2026-12-08T12:07:00Z', [['12-02T14:48', 14195, true]]),
+  ])
+  const items = alertItems([p], [{ id: 'alternate', name: 'Alternate' }, { id: 'awd-it', name: 'AWD-IT' }], '', Date.parse('2026-12-08T12:17:00Z'), RATES)
+  assert.deepEqual(items.map((i) => [i.shop, i.to, i.was, i.from, i.pct]), [['alternate', 8990, 12990, 17001, 47.1]])
+  const { posts, send } = setup()
+  await send(items, 80)
+  assert.match(posts[0]!.body.embeds![0]!.description, /The cheapest at any shop fell from €129\.90 to €89\.90\./)
 })

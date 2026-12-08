@@ -71,10 +71,11 @@ test('under 5%, a shop as cheap, a single shop, out of stock, or old prices are 
 test('a deal at the lowest price any shop has had in 30 days is marked with fire', () => {
   const store = openStore(':memory:')
   const [hot] = listAlerts([onSale('a')], account([part(1, 'a')]), prices, SITE, NOW, store)
-  assert.match(hot!.text, /^🔥 .*the lowest at any shop in 30 days/)
-  // Birch PC was €80 ten days ago.
+  assert.match(hot!.text, /^🔥 .*the lowest at any shop in 30 days. The cheapest at any shop fell from €100/)
+  // Birch PC was €80 for a day ten days ago: before the week a new low is judged against (T-254), inside the 30 days of 🔥.
   const b = onSale('b')
-  const birch = { ...b.offers[1]!, history: [{ at: new Date(NOW - 240 * HOUR).toISOString(), price: 8000, inStock: true }, ...b.offers[1]!.history] }
+  const birch = { ...b.offers[1]!, history: [{ at: new Date(NOW - 240 * HOUR).toISOString(), price: 8000, inStock: true },
+    { at: new Date(NOW - 216 * HOUR).toISOString(), price: 10000, inStock: true }, ...b.offers[1]!.history] }
   const [plain] = listAlerts([{ ...b, offers: [b.offers[0]!, birch] }], account([part(1, 'b')]), prices, SITE, NOW, store)
   assert.doesNotMatch(plain!.text, /🔥|lowest/)
 })

@@ -91,20 +91,6 @@ export type Deal = { from: number; to: number; pct: number; next: string; fire: 
 export const FIRE_DAYS = 30
 
 /**
- * Whether this listing's current in-stock price is new: lower than every in-stock price it had from 30 days ago until a
- * day ago, with at least one such price. A price that has stood for more than a day, or is back in stock at an old price,
- * is not new, so a shop that has sat under the others for days is not posted as a deal (owner, 06 Dec, T-204).
- */
-export function newLow(o: Offer, now: number): boolean {
-  if (o.price === null || o.inStock !== true) return false
-  const from = now - 30 * DAY
-  const to = now - DAY
-  const all = steps(o)
-  const before = all.filter((s, i) => s.price !== null && s.inStock === true && s.t < to && (all[i + 1]?.t ?? now) > from)
-  return before.length > 0 && before.every((s) => s.price! > o.price!)
-}
-
-/**
  * How far this current, in-stock offer is under the cheapest current in-stock price at any other shop, in euro, or null
  * when it is not cheaper. `fire` is set when no shop has had a lower in-stock price over the last 30 days (owner, 06 Dec).
  * `eur` converts a price at an offer's latest rate, so old prices are compared at today's rate.
@@ -119,6 +105,32 @@ export function deal(offers: Offer[], o: Offer, eur: (price: number, currency: C
   const fire = offers.every((x) => steps(x).every((s, i, all) =>
     s.price === null || s.inStock !== true || (all[i + 1]?.t ?? now) <= start || (eur(s.price, x.currency) ?? Infinity) >= to))
   return { from, to, pct: Math.round((1000 * (from - to)) / from) / 10, next: rival!.shop, fire }
+}
+
+/** A part's cheapest price is compared with the cheapest any shop had over this many days before the last day (owner, 08 Dec, T-254). */
+export const LOW_DAYS = 7
+
+/**
+ * Whether the part's cheapest current in-stock price at any shop (`to`, in euro at today's rate) fell within the last day
+ * below the cheapest in-stock price any shop had for it over the LOW_DAYS before (`from`), or null (T-254). A shop that
+ * has sat under the others all week is not new, nor is a fall at one shop while another is still cheaper.
+ */
+export function partLow(offers: Offer[], eur: (price: number, currency: Currency) => number | null, now: number): { from: number; to: number } | null {
+  const cheapest = best(offers, eur, now)
+  const to = cheapest ? eur(cheapest.price!, cheapest.currency) : null
+  if (to === null) return null
+  const start = now - (LOW_DAYS + 1) * DAY
+  const end = now - DAY
+  let from = Infinity
+  for (const o of offers) {
+    const all = steps(o)
+    all.forEach((s, i) => {
+      if (s.price === null || s.inStock !== true || s.t >= end || (all[i + 1]?.t ?? now) <= start) return
+      const value = eur(s.price, o.currency)
+      if (value !== null && value < from) from = value
+    })
+  }
+  return from !== Infinity && to < from ? { from, to } : null
 }
 
 /** Cheapest current in-stock offer, after converting each price. */

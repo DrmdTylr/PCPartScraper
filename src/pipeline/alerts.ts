@@ -1,4 +1,4 @@
-import { deal, FIRE_DAYS, newLow, type Deal } from '../derive/prices.ts'
+import { deal, FIRE_DAYS, partLow, type Deal } from '../derive/prices.ts'
 import type { Product } from '../derive/products.ts'
 import { toEur } from '../shared/euro.ts'
 import type { Currency } from '../shared/types.ts'
@@ -15,9 +15,12 @@ export const BIG_PCT = 15
 /** Discord takes at most 10 embeds in one message. */
 const PER_MESSAGE = 10
 
-/** A deal: `to` is this shop's price and `from` the cheapest other shop's (`nextName`), both in euro. */
+/**
+ * A deal: `to` is this shop's price and `from` the cheapest other shop's (`nextName`), both in euro. `was` is the
+ * cheapest price any shop had for the part over the week before the last day (T-254).
+ */
 export type AlertItem = {
-  shop: string; shopName: string; sku: string; name: string; category: string; from: number; to: number; pct: number
+  shop: string; shopName: string; sku: string; name: string; category: string; from: number; to: number; pct: number; was: number
   currency: Currency; url: string; link: string; image?: string; nextName: string; fire: boolean
 }
 /**
@@ -60,7 +63,9 @@ export const safe = (s: string) => s.replace(/[\\*_~`|>#[\]()]/g, (c) => `\\${c}
 export function embed(a: AlertItem, now: number, big = false): Embed {
   return {
     title: `${a.fire ? '🔥 ' : ''}${safe(a.name)}`.slice(0, 250), url: a.url, color: colourOf(a.category),
-    description: `**${a.pct}% under** the next cheapest shop, at ${safe(a.shopName)} · [price history](${a.link})`,
+    description: `**${a.pct}% under** the next cheapest shop, at ${safe(a.shopName)} · [price history](${a.link})
+` +
+      `The cheapest at any shop fell from ${money(a.was, a.currency)} to ${money(a.to, a.currency)}.`,
     fields: [
       { name: 'Now', value: money(a.to, a.currency), inline: true },
       { name: 'Next cheapest', value: `${money(a.from, a.currency)} at ${safe(a.nextName)}`, inline: true },
@@ -101,14 +106,21 @@ export const euroToday = (rates: Record<string, number>, now: number) =>
   (price: number, currency: Currency) => toEur(price, currency, new Date(now).toISOString(), rates)
 
 /**
- * A part's offers, each with its deal against the cheapest other shop (T-194), when it has one and the shop's price fell to
- * it within the last day (newLow, T-204).
+ * The part's deal, when it has one: only when the part's cheapest price at any shop fell within the last day below the
+ * cheapest any shop had over the LOW_DAYS before (partLow, T-254), the shop at that price, against the cheapest other
+ * shop (T-194). `was` is that earlier cheapest price, in euro.
  */
-export const dealsOf = (p: Product, rates: Record<string, number>, now: number): { o: Product['offers'][number]; d: Deal }[] =>
-  p.offers.flatMap((o) => {
-    const d = newLow(o, now) ? deal(p.offers, o, euroToday(rates, now), now) : null
-    return d ? [{ o, d }] : []
+export function dealsOf(p: Product, rates: Record<string, number>, now: number): { o: Product['offers'][number]; d: Deal & { was: number } }[] {
+  const eur = euroToday(rates, now)
+  const low = partLow(p.offers, eur, now)
+  if (!low) return []
+  return p.offers.flatMap((o) => {
+    if (o.price === null || eur(o.price, o.currency) !== low.to) return []
+    const d = deal(p.offers, o, eur, now)
+    return d ? [{ o, d: { ...d, was: low.from } }] : []
   })
+}
+
 
 /** Current in-stock prices under the cheapest current in-stock price at another shop, prices checked within the last day. */
 export function alertItems(products: Product[], shops: { id: string; name: string }[], site: string, now: number, rates: Record<string, number> = {}): AlertItem[] {
@@ -117,7 +129,7 @@ export function alertItems(products: Product[], shops: { id: string; name: strin
     // The card's picture: this shop's, else another shop's picture of the same part.
     const image = o.image ?? p.offers.find((x) => x.image)?.image
     return {
-      shop: o.shop, shopName: names.get(o.shop) ?? o.shop, sku: o.sku, name: p.name, category: p.category, from: d.from, to: d.to, pct: d.pct,
+      shop: o.shop, shopName: names.get(o.shop) ?? o.shop, sku: o.sku, name: p.name, category: p.category, from: d.from, to: d.to, pct: d.pct, was: d.was,
       currency: 'EUR' as const, url: o.url, link: `${site}#/p/${p.category}/${p.id}`, ...(image ? { image } : {}),
       nextName: names.get(d.next) ?? d.next, fire: d.fire,
     }
@@ -144,7 +156,7 @@ export async function postEmbeds<T>(webhook: string, due: T[], toEmbed: (x: T) =
 }
 
 /**
- * Posts deals (new lows at a shop, T-204) of 5% or more under the next cheapest shop to their part type's channel, and those of 15% or more to
+ * Posts deals (a new cheapest price for the part, T-254) of 5% or more under the next cheapest shop to their part type's channel, and those of 15% or more to
  * #big-deals too. A deal is posted once per price: again when that shop's price goes lower than the last post, or after
  * 72 hours at a different price. It is remembered once any of its channels took it. Returns how many deals were posted;
  * a channel that fails is logged and the others still get theirs.

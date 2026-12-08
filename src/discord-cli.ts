@@ -41,7 +41,7 @@ const LAYOUT: Group[] = [
     ].join('\n') },
     { name: 'how-alerts-work', topic: 'What gets posted and when', post: [
       '**How alerts work**',
-      '- A deal is posted when an in-stock price at one shop has **just dropped** (within the last day, lower than that shop\'s price over the past 30 days) and is **5% or more under the cheapest price at any other shop**. A shop that has sat under the others for days is not posted.',
+      '- A deal is posted when a part\'s cheapest in-stock price at any shop has **just dropped** (within the last day, lower than any shop\'s price over the 7 days before) and is **5% or more under the cheapest price at any other shop**. A shop that has sat under the others for days is not posted.',
       '- 🔥 marks a deal that is also the lowest price any shop has had for that part in 30 days.',
       '- The same price at the same shop is posted once; again if that shop goes lower, or after 72 hours at a new price.',
       '- Deals **15% or more** under the next shop go to {#big-deals} as well as to their part channel.',

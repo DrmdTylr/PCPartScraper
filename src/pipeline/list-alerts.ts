@@ -72,7 +72,7 @@ export function listAlerts(products: Product[], account: AdminAccount, prices: P
     for (const { o, d } of dealsOf(p, prices.rates, now)) {
       if (d.pct < prefs.parts.pct) continue
       const shop = (id: string) => safe(names.get(id) ?? id)
-      add({ key: `list:d:${account.id}:${o.shop}:${o.sku}`, value: String(d.to), text: `${d.fire ? '🔥 ' : ''}**${safe(p.name)}** is ${euro(d.to)} at ${shop(o.shop)}, ${d.pct}% under the next cheapest shop (${euro(d.from)} at ${shop(d.next)})${d.fire ? `, the lowest at any shop in ${FIRE_DAYS} days` : ''}\n<${o.url}> · [history](<${link(p)}>)` }, true)
+      add({ key: `list:d:${account.id}:${o.shop}:${o.sku}`, value: String(d.to), text: `${d.fire ? '🔥 ' : ''}**${safe(p.name)}** is ${euro(d.to)} at ${shop(o.shop)}, ${d.pct}% under the next cheapest shop (${euro(d.from)} at ${shop(d.next)})${d.fire ? `, the lowest at any shop in ${FIRE_DAYS} days` : ''}. The cheapest at any shop fell from ${euro(d.was)}.\n<${o.url}> · [history](<${link(p)}>)` }, true)
     }
   }
   for (const item of items.filter((i) => i.kind === 'part')) {
