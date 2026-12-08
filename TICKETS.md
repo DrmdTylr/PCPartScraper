@@ -25,6 +25,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-271 Home's welcome in the middle of the whole window, the navbar counted (owner: "center it accounting for the navbar"): it was centered in the space under the navbar, so half a navbar low. Measured centered to the pixel at 2560x1285, 1600x900 and 390x844; the page test now checks the middle of the window; all 12 page tests pass. (08 Dec)
 - [x] T-270 Home's cards: the pictures and lines centered in each card (the Builds picture was off to the right), and a PC tower drawn in the Builds cards' picture. Each card's title, picture and line measured 0px off centre at 1440x900, 1920x1080 (dark) and 390x844; 75 browser tests pass. (08 Dec)
 
 - [x] T-269 Site published to GitHub Pages with T-267 (build heading bar) and T-268 (Home welcome): 10,783 products, 153 data files. (08 Dec)
