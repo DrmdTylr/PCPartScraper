@@ -1,6 +1,221 @@
+// Trends (T-233 to T-235): 12 months of regional prices for groups of comparable parts, a section per part type.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { priceOn, REGIONS, TREND_CATEGORIES, type Region, type TrendCategory, type TrendFile, type TrendGroup, type TrendSeries } from '../../derive/trends.ts'
 import type { PageProps } from '../App.tsx'
+import { formatMoney, Notice, Segmented } from '../components/bits.tsx'
+import { MoreButton, usePaging } from '../components/More.tsx'
 import { Title } from '../components/Title.tsx'
+import { useAsync } from '../data/useAsync.ts'
+import { categoryLink } from '../route.ts'
 
-export function Trends(_: PageProps) {
-  return <div className="stack"><Title>Trends</Title></div>
+/** Charts in a section at a time: 2 by 2 (wireframe). */
+const PAGE = 4
+const DAY = 86_400_000
+
+/** Each section's names, and the card line that leads to it. Card lines and FAQs are drafts for the owner to OK (T-233). */
+const SECTIONS: Record<TrendCategory, { card: string; title: string; line: string; note: string }> = {
+  cpu: { card: 'CPU Price Trends', title: 'CPU Trends', line: 'Processors grouped by series and socket, such as Ryzen 7 9000 on AM5.', note: 'How each processor series has moved, socket by socket.' },
+  gpu: { card: 'GPU Price Trends', title: 'GPU Trends', line: 'Graphics cards grouped by chip, whoever makes the card.', note: 'Every card on one chip, from the cheapest to the dearest.' },
+  ram: { card: 'Memory Price Trends', title: 'Memory Trends', line: 'Memory kits grouped by type, speed and total size, such as DDR5-6000 32 GB.', note: 'Kits of the same type, speed and size, side by side.' },
+  storage: { card: 'Storage Price Trends', title: 'Storage Trends', line: 'Drives grouped as NVMe SSDs, SATA SSDs and hard drives, by capacity.', note: 'NVMe, SATA and hard drives, size by size.' },
+}
+
+const FAQS: [string, string][] = [
+  ['What do the price trend charts show?', 'Each chart tracks 12 months of regional price history for a group of comparable PC parts. The line shows the daily average, the shaded band shows the daily low and high, and the marks show individual part prices used in the calculation.'],
+  ["Which price counts for a part on a day?", "The cheapest in-stock price any shop in the region had for it at the end of the day. A part that was out of stock everywhere in the region that day is left out of that day's figures."],
+  ['Why are UK charts in pounds?', 'Each region is shown in the currency its shops charge, so exchange rates do not move the lines. Germany and Ireland are in euro.'],
+  ['Why does a chart start part way through the year?', 'Prices have been recorded since 1 December 2026, so the charts fill in as the year goes on.'],
+  ['What does View Products show?', 'The parts page with the filters that make up the group, so you can see every part in it and its prices today.'],
+]
+
+export function Trends({ data, reload }: PageProps) {
+  const [region, setRegion] = useState<Region>('uk')
+  const groups = useAsync(() => data.trendGroups(), [data], reload, data.manifest.buildId)
+  const by = useMemo(() => Object.fromEntries(TREND_CATEGORIES.map((c) => [c, (groups.value ?? []).filter((g) => g.category === c)])) as Record<TrendCategory, TrendGroup[]>, [groups.value])
+  const jump = (c: TrendCategory) => {
+    const h = document.getElementById(`trends-${c}-title`)
+    h?.scrollIntoView({ block: 'start' })
+    h?.focus({ preventScroll: true })
+  }
+  return (
+    <div className="stack trends">
+      <div className="trends-head">
+        <div className="stack">
+          <Title>Trends</Title>
+          <p className="muted">How prices for groups of comparable parts have moved over the last 12 months, region by region.</p>
+        </div>
+        <Segmented label="Region" value={region} onChange={setRegion} options={(Object.keys(REGIONS) as Region[]).map((r) => [r, REGIONS[r].name] as const)} />
+      </div>
+      <ul className="trend-cards">
+        {TREND_CATEGORIES.map((c) => (
+          <li key={c} className="panel">
+            <span className="home-link-name">{SECTIONS[c].card}</span>
+            <span className="small muted">{SECTIONS[c].note}</span>
+            <button type="button" className="round-arrow" aria-label={`Go to ${SECTIONS[c].title}`} onClick={() => jump(c)}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <section className="stack" aria-labelledby="trends-faqs">
+        <h2 id="trends-faqs">FAQs</h2>
+        <div className="faqs">
+          {FAQS.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+        </div>
+      </section>
+      {groups.error && <Notice title="The trends could not be loaded" error><p>{groups.error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
+      {!groups.value && !groups.error && <Notice title="Loading" />}
+      {groups.value && !groups.value.length && <Notice title="No trends have been published yet"><p>They come with the next price publish.</p></Notice>}
+      {groups.value && groups.value.length > 0 && TREND_CATEGORIES.map((c) => <TrendSection key={c} data={data} reload={reload} category={c} groups={by[c]} region={region} />)}
+    </div>
+  )
+}
+
+function TrendSection({ data, reload, category, groups, region }: Pick<PageProps, 'data' | 'reload'> & { category: TrendCategory; groups: TrendGroup[]; region: Region }) {
+  const file = useAsync(() => data.trends(region, category), [data, region, category], reload, data.manifest.buildId)
+  const paging = usePaging(groups.length, PAGE)
+  const [expanded, setExpanded] = useState<string | null>(null)
+  const shown = groups.slice(paging.from, paging.to)
+  const big = expanded ? groups.find((g) => g.id === expanded) : undefined
+  const chart = (g: TrendGroup, wide: boolean) => (
+    <TrendChart key={g.id} group={g} file={file.value} region={region} wide={wide}
+      onExpand={() => setExpanded(wide ? null : g.id)} />
+  )
+  const id = `trends-${category}`
+  return (
+    <section className="trend-section" aria-labelledby={`${id}-title`}>
+      <div className="stack">
+        <h2 id={`${id}-title`} tabIndex={-1}>{SECTIONS[category].title}</h2>
+        <p className="muted">{SECTIONS[category].line}</p>
+      </div>
+      {file.error && <Notice title="These trends could not be loaded" error><p>{file.error}</p></Notice>}
+      {!groups.length ? <p className="muted">No groups yet.</p> : (
+        <div className="trend-body">
+          <nav className="trend-index" aria-label={`Chart Index: ${SECTIONS[category].title}`}>
+            <h3>Chart Index</h3>
+            <ul>
+              {groups.map((g, i) => {
+                const on = big ? big.id === g.id : i >= paging.from && i < paging.to
+                return (
+                  <li key={g.id}>
+                    <button type="button" aria-pressed={on} onClick={() => { paging.show(i); if (big) setExpanded(g.id) }}>{g.name}</button>
+                  </li>
+                )
+              })}
+            </ul>
+          </nav>
+          <div className="hub-row trend-row">
+            {big ? <div className="trend-grid wide">{chart(big, true)}</div> : <div className="trend-grid">{shown.map((g) => chart(g, false))}</div>}
+            {!big && <MoreButton paging={paging} size={PAGE} count={groups.length} what="charts" />}
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+const MONTH = new Intl.DateTimeFormat('en-IE', { month: 'short', timeZone: 'UTC' })
+const THROUGH = new Intl.DateTimeFormat('en-IE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })
+
+/** A round top for the y axis, from 0. */
+function yTicks(high: number): number[] {
+  const rough = Math.max(high, 100) / 4
+  const power = 10 ** Math.floor(Math.log10(rough))
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= rough)!
+  return Array.from({ length: Math.ceil(high / step) + 1 }, (_, i) => i * step)
+}
+
+/**
+ * One group's chart, as in the owner's reference picture (07 Dec): the daily average as a line, the daily low to high
+ * as a shaded band, each part's price as a small mark, over a 12-month axis by month and a money axis from 0.
+ */
+function TrendChart({ group, file, region, wide, onExpand }: { group: TrendGroup; file: TrendFile | null; region: Region; wide: boolean; onExpand: () => void }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(480)
+  useEffect(() => {
+    if (!box.current) return
+    const watch = new ResizeObserver(([e]) => e && setWidth(Math.max(260, e.contentRect.width)))
+    watch.observe(box.current)
+    return () => watch.disconnect()
+  }, [])
+  const { currency, name: regionName } = REGIONS[region]
+  const series: TrendSeries | undefined = file?.series[group.id]
+  const height = wide ? 360 : 240
+  const M = { top: 10, right: 12, bottom: 24, left: 60 }
+  const money = (minor: number) => formatMoney(minor, currency).replace(/\.00$/, '')
+  return (
+    <article className="panel trend-chart" aria-labelledby={`chart-${group.id}`}>
+      <div className="trend-chart-head">
+        <h3 id={`chart-${group.id}`}>{group.name}</h3>
+        <a href={categoryLink(group.category, group.query)}>View Products →</a>
+        <button type="button" className={wide ? undefined : 'icon'} aria-label={wide ? undefined : `Expand chart: ${group.name}`} onClick={onExpand}>
+          {wide ? 'Collapse chart' : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>}
+        </button>
+      </div>
+      <div className="chart-box" ref={box}>
+        {!file ? <p className="small muted">Loading</p> : !series ? <p className="small muted trend-empty">No prices in {regionName} for this group yet.</p> : (
+          <Plot series={series} file={file} width={width} height={height} M={M} money={money} name={group.name} />
+        )}
+      </div>
+      {file && <p className="small muted">History through {THROUGH.format(new Date(file.through))} UTC{series ? ` · ${series.parts.length} ${series.parts.length === 1 ? 'part' : 'parts'}` : ''}</p>}
+    </article>
+  )
+}
+
+function Plot({ series, file, width, height, M, money, name }: {
+  series: TrendSeries; file: TrendFile; width: number; height: number; M: { top: number; right: number; bottom: number; left: number }
+  money: (minor: number) => string; name: string
+}) {
+  const start = Date.parse(file.start)
+  const end = Date.parse(file.through.slice(0, 10))
+  // The axis is always 12 months, ending today, so a chart fills in as the year goes on.
+  const from = end - 364 * DAY
+  const x = (day: number) => M.left + ((start + day * DAY - from) / (end - from)) * (width - M.left - M.right)
+  const highs = series.high.filter((v): v is number => v !== null)
+  const ticks = yTicks(highs.length ? Math.max(...highs) * 1.05 : 100)
+  const top = ticks.at(-1)!
+  const y = (v: number) => M.top + (1 - v / top) * (height - M.top - M.bottom)
+  // The band and line break where a day has no figure.
+  const runs: number[][] = []
+  series.avg.forEach((v, d) => {
+    if (v === null) return
+    if (d > 0 && series.avg[d - 1] !== null) runs.at(-1)!.push(d)
+    else runs.push([d])
+  })
+  const band = runs.map((r) => `M${r.map((d) => `${x(d).toFixed(1)} ${y(series.high[d]!).toFixed(1)}`).join('L')}L${[...r].reverse().map((d) => `${x(d).toFixed(1)} ${y(series.low[d]!).toFixed(1)}`).join('L')}Z`).join('')
+  const line = runs.map((r) => (r.length === 1 ? `M${x(r[0]!) - 2} ${y(series.avg[r[0]!]!)}h4` : `M${r.map((d) => `${x(d).toFixed(1)} ${y(series.avg[d]!).toFixed(1)}`).join('L')}`)).join('')
+  // Each part's price as marks: on the days it changed and once a week (counted back from today), so a price that
+  // holds still is dots, not a solid stripe; one mark per spot on the screen.
+  const marks = new Set<string>()
+  for (const p of series.parts) {
+    const changed = new Set(p.steps.map(([d]) => d))
+    for (let d = 0; d < file.days; d++) {
+      if (!changed.has(d) && (file.days - 1 - d) % 7 !== 0) continue
+      const v = priceOn(p.steps, d)
+      if (v !== null) marks.add(`${Math.round(x(d))},${Math.round(y(v))}`)
+    }
+  }
+  const months: number[] = []
+  for (let m = new Date(from); m.getTime() <= end; m = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 1))) {
+    const first = Date.UTC(m.getUTCFullYear(), m.getUTCMonth(), 1)
+    if (first >= from) months.push(first)
+  }
+  const every = width < 520 ? 2 : 1
+  const last = series.avg.findLastIndex((v) => v !== null)
+  const label = last < 0 ? `${name}: no prices yet` : `${name}: on the last day an average of ${money(series.avg[last]!)}, from ${money(series.low[last]!)} to ${money(series.high[last]!)}`
+  const tx = (t: number) => M.left + ((t - from) / (end - from)) * (width - M.left - M.right)
+  return (
+    <svg width={width} height={height} role="img" aria-label={label}>
+      {ticks.map((t) => (
+        <g key={t}>
+          <line className="grid" x1={M.left} x2={width - M.right} y1={y(t)} y2={y(t)} />
+          <text x={M.left - 6} y={y(t) + 4} textAnchor="end">{money(t)}</text>
+        </g>
+      ))}
+      {months.map((t, i) => i % every === 0 && <text key={t} x={tx(t)} y={height - 6} textAnchor="middle">{MONTH.format(new Date(t))}</text>)}
+      <path className="trend-band" d={band} />
+      <path className="trend-marks" d={[...marks].map((k) => { const [mx, my] = k.split(','); return `M${mx} ${my}h0.01` }).join('')} />
+      <path className="trend-line" d={line} />
+    </svg>
+  )
 }

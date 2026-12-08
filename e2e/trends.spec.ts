@@ -1,0 +1,83 @@
+// Trends (T-232 to T-236), on the demo prices.
+import { expect, test, type Page } from '@playwright/test'
+import { CODE } from './demo.ts'
+
+const problems: string[] = []
+test.beforeEach(({ page }) => {
+  problems.length = 0
+  page.on('pageerror', (e) => problems.push(e.message))
+  page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()) })
+})
+test.afterEach(() => expect(problems).toEqual([]))
+
+async function open(page: Page) {
+  await page.goto('')
+  await page.getByLabel('Unlock code').fill(CODE)
+  await page.getByRole('button', { name: 'Unlock' }).click()
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Trends' }).click()
+  await expect(page.getByRole('heading', { name: 'Trends', level: 1 })).toBeVisible()
+}
+
+test('Trends: cards lead to their sections, FAQs open, and the region switch picks the charts (T-233, T-234)', async ({ page }) => {
+  await open(page)
+  for (const card of ['CPU Price Trends', 'GPU Price Trends', 'Memory Price Trends', 'Storage Price Trends']) await expect(page.getByText(card)).toBeVisible()
+  await page.getByText('What do the price trend charts show?').click()
+  await expect(page.getByText('The line shows the daily average, the shaded band shows the daily low and high')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Go to GPU Trends' }).click()
+  const gpu = page.getByRole('region', { name: 'GPU Trends' })
+  await expect(gpu.getByRole('heading', { name: 'GPU Trends' })).toBeFocused()
+  await expect(gpu.getByRole('heading', { name: 'Chart Index' })).toBeVisible()
+  const charts = gpu.locator('.trend-chart')
+  await expect(charts).toHaveCount(4)
+  await expect(charts.first()).toContainText('History through')
+  await expect(charts.first()).toContainText(/UTC/)
+
+  // UK charts are in pounds; Germany and Ireland in euro. A group with no shop in the region says so.
+  await expect(gpu.locator('.trend-chart text').filter({ hasText: '£' }).first()).toBeVisible()
+  await expect(gpu.getByText('No prices in UK for this group yet.').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Germany', exact: true }).click()
+  await expect(gpu.locator('.trend-chart text').filter({ hasText: '€' }).first()).toBeVisible()
+  await expect(gpu.locator('.trend-chart svg[role="img"]').first()).toHaveAttribute('aria-label', /on the last day an average of €/)
+  await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveCount(0)
+  await page.screenshot({ path: 'test-results/shots/trends-light.png', fullPage: true })
+  await page.locator('.shell-head').getByRole('switch', { name: 'Dark mode' }).click()
+  await page.screenshot({ path: 'test-results/shots/trends-dark.png', fullPage: true })
+})
+
+test('Trends: the chart index, round arrow, expand and collapse, and View Products (T-235, T-236)', async ({ page }) => {
+  await open(page)
+  const gpu = page.getByRole('region', { name: 'GPU Trends' })
+  const index = gpu.getByRole('navigation', { name: 'Chart Index: GPU Trends' }).getByRole('button')
+  await expect(gpu.locator('.trend-chart').first()).toBeVisible()
+  const count = await index.count()
+  expect(count).toBeGreaterThan(4)
+  const titles = () => gpu.locator('.trend-chart h3').allTextContents()
+  const first = await titles()
+  expect(first).toEqual((await index.allTextContents()).slice(0, 4))
+
+  // The arrow shows the next 4, and after the last, the first again.
+  await gpu.getByRole('button', { name: /^Show the next \d+ charts$/ }).click()
+  await expect.poll(titles).toEqual((await index.allTextContents()).slice(4, 8))
+
+  // A click in the index shows that group's chart.
+  const last = (await index.allTextContents()).at(-1)!
+  await index.last().click()
+  await expect(gpu.locator('.trend-chart h3', { hasText: last })).toBeVisible()
+  await expect(index.last()).toHaveAttribute('aria-pressed', 'true')
+
+  // Expanded, one chart takes the full width; Collapse chart puts the grid back.
+  await gpu.getByRole('button', { name: `Expand chart: ${last}` }).click()
+  await expect(gpu.locator('.trend-chart')).toHaveCount(1)
+  await expect(gpu.locator('.trend-grid')).toHaveClass(/wide/)
+  await gpu.getByRole('button', { name: 'Collapse chart' }).click()
+  await expect(gpu.locator('.trend-chart')).not.toHaveCount(1)
+
+  // View Products is the GPU page filtered to that chip.
+  await gpu.locator('.trend-chart', { hasText: last }).getByRole('link', { name: 'View Products →' }).click()
+  await expect(page.getByRole('heading', { name: 'GPUs', level: 1 })).toBeVisible()
+  await expect(page).toHaveURL(new RegExp(`chipset=${encodeURIComponent(last).replace(/%20/g, '(%20|\\+)')}`))
+  const cards = page.locator('.cards .card')
+  await expect(cards.first()).toBeVisible()
+})

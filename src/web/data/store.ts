@@ -3,6 +3,7 @@ import type { IndexProduct, Manifest, OfferHistory } from '../../publish/bundle.
 import { decrypt } from '../../shared/crypto.ts'
 import { shardOf } from '../../shared/shard.ts'
 import type { Category } from '../../shared/types.ts'
+import type { Region, TrendCategory, TrendFile, TrendGroup } from '../../derive/trends.ts'
 
 export class NotFound extends Error {}
 export class WrongCode extends Error {}
@@ -53,6 +54,18 @@ export class Data {
       if (e instanceof NotFound) return null
       throw e
     })
+  }
+
+  /** The trend groups (T-232); none for a bundle published before trends. */
+  async trendGroups(): Promise<TrendGroup[]> {
+    return (await this.#get<{ groups: TrendGroup[] }>('trends').catch((e: unknown) => {
+      if (e instanceof NotFound) return { groups: [] }
+      throw e
+    })).groups
+  }
+
+  async trends(region: Region, category: TrendCategory): Promise<TrendFile> {
+    return this.#get<TrendFile>(`trends-${region}-${category}`)
   }
 
   async history(category: Category, id: string): Promise<OfferHistory[]> {

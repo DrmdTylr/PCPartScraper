@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { drops, lowest, type Offer, type Point } from '../derive/prices.ts'
 import type { Bench } from '../bench/bench.ts'
 import type { Product } from '../derive/products.ts'
+import { REGIONS, TREND_CATEGORIES, trendFile, trendGroups, type Region } from '../derive/trends.ts'
 import type { RunRow } from '../pipeline/store.ts'
 import { encrypt } from '../shared/crypto.ts'
 import { shardOf } from '../shared/shard.ts'
@@ -72,6 +73,12 @@ export async function makeBundle(
     for (const [shard, group] of shards) await add(`data/${buildId}/hist-${category}-${shard}.bin`, group)
   }
   if (bench) await add(`data/${buildId}/bench.bin`, bench)
+  // Price trends (T-232): the groups, then each region's figures for each part type.
+  const country = new Map(extra.shops.map((s) => [s.id, s.country]))
+  await add(`data/${buildId}/trends.bin`, { groups: trendGroups(products) })
+  for (const region of Object.keys(REGIONS) as Region[]) {
+    for (const category of TREND_CATEGORIES) await add(`data/${buildId}/trends-${region}-${category}.bin`, trendFile(products, category, region, country, now))
+  }
   const manifest: Manifest = { buildId, builtAt: new Date(now).toISOString(), counts, ...extra }
   await add('data/manifest.bin', manifest)
   return files

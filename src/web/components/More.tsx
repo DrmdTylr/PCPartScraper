@@ -6,7 +6,11 @@ export function usePaging(count: number, size: number) {
   const [start, setStart] = useState(0)
   // A list that got shorter (a removed card) never leaves an empty page.
   const from = start < count ? start : 0
-  return { from, to: Math.min(from + size, count), next: () => setStart(from + size < count ? from + size : 0), many: count > size }
+  return {
+    from, to: Math.min(from + size, count), next: () => setStart(from + size < count ? from + size : 0), many: count > size,
+    /** Brings thing i into view, at the front unless it is already shown. */
+    show: (i: number) => { if (i < from || i >= from + size) setStart(Math.min(i, Math.max(0, count - size))) },
+  }
 }
 
 const ARROW = (
