@@ -24,6 +24,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-269 Site published to GitHub Pages with T-267 (build heading bar) and T-268 (Home welcome): 10,783 products, 153 data files. (08 Dec)
 - [x] T-268 Home's welcome page: "Welcome To" on top, the logo then PartCatcher below it, then the parts line; the whole block in the middle of the window on desktop and phone. Checked with screenshots at 1440x900, 1920x1080 and 390x844 (light and dark) and 69 browser tests; the Home test now checks the centering. (08 Dec)
 
 - [x] T-267 Build page and AI Builder heading laid out like PCPartPicker's list header (owner's screenshot): the bar with the name and Save As / Start New, joined below by a green Compatibility strip (red when a check fails) with a check icon, and a blue Estimated Wattage block with a bolt at its right; on phones the wattage block takes its own full-width row. Checked with screenshots at 1600x900 light and dark and 390x844, and the 39 site and hub browser tests. (08 Dec)
