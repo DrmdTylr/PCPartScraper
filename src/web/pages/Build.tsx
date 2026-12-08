@@ -12,6 +12,7 @@ import { Window } from '../components/Track.tsx'
 import { buildHistory, linesOf, partHistory, SLOTS, slotPhrase, totalOf, type Day, type Line } from '../builds.ts'
 import { euroToCents, useAccount, type Account, type Build as BuildData, type SharedBuild } from '../data/account.ts'
 import { Checks } from '../components/Checks.tsx'
+import { BuildFacts } from '../components/BuildFacts.tsx'
 import { checkBuild, compatSummary, estimatedWattage, type Parts } from '../compat.ts'
 import { useAsync } from '../data/useAsync.ts'
 import { useNow } from '../hooks.ts'
@@ -93,6 +94,7 @@ function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'da
   return (
     <div className="stack build-page board">
       {!shared && <p className="build-kicker">Choose Your Parts</p>}
+      <div className="build-head">
       {shared ? <SharedHead build={shared} account={account} onError={setProblem} /> : (
         <div className="build-bar">
           <Title>{build.name}</Title>
@@ -102,14 +104,12 @@ function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'da
           </div>
         </div>
       )}
-      {!shared && unsaved && <p className="muted">Choose your parts: the build is saved as "New Build" when you choose the first one, or under your own name with Save As.</p>}
       {value && (
-        <p className="build-facts">
-          <span>Compatibility: <strong className={checks.some((c) => c.status === 'fail') ? 'rise' : undefined}>{compatSummary(checks)}</strong>
-            {checks.length > 0 && <> · <a href="#build-checks">details</a></>}</span>
-          <span>Estimated Wattage: <strong className="num">{watts === null ? 'not known yet' : `${watts} W`}</strong></span>
-        </p>
+        <BuildFacts fail={checks.some((c) => c.status === 'fail')} summary={compatSummary(checks)} watts={watts === null ? 'not known yet' : `${watts} W`}
+          details={checks.length > 0 ? '#build-checks' : undefined} />
       )}
+      </div>
+      {!shared && unsaved && <p className="muted">Choose your parts: the build is saved as "New Build" when you choose the first one, or under your own name with Save As.</p>}
       {problem && <Notice title="That did not work" error><p>{problem}</p></Notice>}
       {error && <Notice title="The prices could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
       {!value && !error && <Notice title="Loading" />}

@@ -11,6 +11,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
+- [ ] T-268 Home's welcome page: "Welcome To" on top, the logo then PartCatcher below it, then the parts line; the whole block in the middle of the window on desktop and phone.
+
 ## Open
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
@@ -27,6 +29,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-267 Build page and AI Builder heading laid out like PCPartPicker's list header (owner's screenshot): the bar with the name and Save As / Start New, joined below by a green Compatibility strip (red when a check fails) with a check icon, and a blue Estimated Wattage block with a bolt at its right; on phones the wattage block takes its own full-width row. Checked with screenshots at 1600x900 light and dark and 390x844, and the 39 site and hub browser tests. (08 Dec)
 - [x] T-267 Site published to GitHub Pages with T-265: 10,783 products, 153 data files. Checked that the live stylesheet has the phone Parts cards. (08 Dec)
 - [x] T-265 On a phone, Home's Parts cards put the picture above the name, so names show whole (CPU Cooler, Motherboard); shorter pictures on short phones so the page fits at 360x640. The page dots are narrower and sit in the page margin, clear of the cards. The footer's height is set before the first paint (the last page was briefly too tall). Checked with screenshots at 390x800 and 360x640 and 75 browser tests (one new). Published 08 Dec (T-267). (08 Dec)
 - [x] T-266 Site published to GitHub Pages with T-264: 10,783 products, 153 data files. Checked that the live stylesheet has the page dots. (08 Dec)

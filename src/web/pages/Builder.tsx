@@ -5,6 +5,7 @@ import type { PageProps } from '../App.tsx'
 import { SLOTS } from '../builds.ts'
 import { runBuilder, type BuilderInput, type BuildResult } from '../builder.ts'
 import type { Bench } from '../../bench/bench.ts'
+import { BuildFacts } from '../components/BuildFacts.tsx'
 import { compatSummary, estimatedWattage, type Parts } from '../compat.ts'
 import { formatEuro, Notice, Price, Segmented, ShopLink, ShopPicture } from '../components/bits.tsx'
 import { Window } from '../components/Track.tsx'
@@ -210,6 +211,7 @@ function Result({ result, asked, shops, onKeep, bench, loginToSave, save, onStar
   return (
     <>
       <section className="stack" aria-labelledby="builder-build">
+        <div className="build-head">
         <div className="build-bar">
           <h2 id="builder-build">{title}</h2>
           <div className="row">
@@ -217,11 +219,9 @@ function Result({ result, asked, shops, onKeep, bench, loginToSave, save, onStar
             <button type="button" onClick={onStartNew}>Start New</button>
           </div>
         </div>
+        <BuildFacts fail={result.checks.some((c) => c.status === 'fail')} summary={compatSummary(result.checks)} watts={watts === null ? 'not known' : `${watts} W`} />
+        </div>
         {loginToSave && <p className="small muted">Log in to save this build.</p>}
-        <p className="build-facts">
-          <span>Compatibility: <strong className={result.checks.some((c) => c.status === 'fail') ? 'rise' : undefined}>{compatSummary(result.checks)}</strong></span>
-          <span>Estimated Wattage: <strong className="num">{watts === null ? 'not known' : `${watts} W`}</strong></span>
-        </p>
         <div className="table-scroll">
           <table className="build-table builder-result">
             <caption className="sr">The parts the builder chose</caption>

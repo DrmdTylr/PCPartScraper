@@ -530,7 +530,20 @@ button.vote[aria-pressed='true'] { border-color: var(--drop); color: var(--drop)
 
 /* The build page as "Choose Your Parts" (T-240 to T-242). */
 .build-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp3); padding: var(--sp3) var(--sp4); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
-.build-facts { display: flex; flex-wrap: wrap; gap: var(--sp2) var(--sp6); }
+.build-head { display: grid; }
+.build-head > .stack + .build-facts { margin-top: var(--sp3); }
+.build-bar:has(+ .build-facts) { border-radius: 8px 8px 0 0; }
+/* Compatibility on green (red when a check fails) and Estimated Wattage on blue, the same in both themes: white text
+   on each passes 4.5:1. */
+.build-facts { display: flex; flex-wrap: wrap; border-radius: 8px; overflow: hidden; color: #fff; background: #13784a; }
+.build-bar + .build-facts { border-radius: 0 0 8px 8px; }
+.build-facts.fail { background: #b3261e; }
+.build-facts p { display: flex; align-items: center; gap: var(--sp2); padding: var(--sp2) var(--sp4); }
+.build-facts strong { font-weight: 700; }
+.build-facts a { color: inherit; }
+.build-compat { flex: 999 1 20em; }
+.build-watts { flex: 1 0 auto; background: #2365a8; white-space: nowrap; }
+.build-facts svg { flex: none; }
 .build-total strong .price { font-size: var(--f18); }
 .part-charts { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp3); }
 .part-charts .panel { gap: var(--sp2); }
