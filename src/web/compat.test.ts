@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { checkBuild, psuNeeded, type Check, type Parts } from './compat.ts'
+import { checkBuild, compatSummary, estimatedWattage, psuNeeded, type Check, type Parts } from './compat.ts'
 import type { IndexProduct } from '../publish/bundle.ts'
 import type { Category } from '../shared/types.ts'
 import type { Bench } from '../bench/bench.ts'
@@ -98,4 +98,16 @@ test('a missing value is unknown, not pass', () => {
   const c = one(checkBuild({ cpu: [cpu], motherboard: [part('motherboard', 'b', { socket: null })] }, noBench), 'socket')
   assert.equal(c?.status, 'unknown')
   assert.match(c!.why, /socket/)
+})
+
+test('the build page line: estimated wattage and a compatibility summary (T-240)', () => {
+  const gpu = part('gpu', 'Card', { tdp: 220 })
+  assert.equal(estimatedWattage({ cpu: [cpu] }, null), 165)
+  assert.equal(estimatedWattage({ cpu: [cpu], gpu: [gpu] }, null), 385)
+  assert.equal(estimatedWattage({ gpu: [gpu] }, null), null)
+  const check = (status: Check['status']): Check => ({ id: 'socket', label: '', status, why: '', shops: [] })
+  assert.equal(compatSummary([]), 'Add a CPU and a motherboard to check they fit')
+  assert.equal(compatSummary([check('pass'), check('pass')]), 'No problems found')
+  assert.equal(compatSummary([check('pass'), check('unknown')]), 'No problems found; 1 thing to check yourself')
+  assert.equal(compatSummary([check('fail'), check('fail'), check('unknown')]), '2 problems found')
 })

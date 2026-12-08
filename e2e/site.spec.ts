@@ -199,11 +199,9 @@ test('status and about', async ({ page }) => {
   await expect(page.getByText(/SPL's PSU Tier List/)).toBeVisible()
 })
 
-test('theme follows the choice', async ({ page }) => {
+test('theme follows the choice, from the switch at the top right (T-243)', async ({ page }) => {
   await open(page)
-  await page.getByRole('button', { name: 'Settings' }).click()
-  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
-  await expect(page.getByRole('switch', { name: 'Dark mode' })).toHaveAttribute('aria-checked', 'false')
+  await expect(page.locator('.shell-head').getByRole('switch', { name: 'Dark mode' })).toHaveAttribute('aria-checked', 'false')
   await page.getByRole('switch', { name: 'Dark mode' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.reload()
@@ -218,11 +216,16 @@ test('the menu opens from the left, leads to a category and closes', async ({ pa
   await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
   await expect(nav.getByRole('heading', { name: 'Parts' })).toBeVisible()
   await expect.poll(async () => (await page.getByRole('dialog', { name: 'Menu' }).boundingBox())?.x).toBe(0)
-  await nav.getByRole('link', { name: 'GPUs' }).click()
+  for (const group of ['Price Tracking', 'Parts', 'Builds', 'Useful Tools']) await expect(nav.getByRole('heading', { name: group })).toBeVisible()
+  // Without an account there is no My Hub (T-230), and no My Lists or Create a Build.
+  await expect(nav.getByRole('link', { name: 'My Hub' })).toHaveCount(0)
+  await expect(nav.getByRole('link', { name: 'My Lists' })).toHaveCount(0)
+  await expect(nav.getByRole('link', { name: 'Trends' })).toBeVisible()
+  await nav.getByRole('link', { name: 'GPU', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'GPUs', level: 1 })).toBeVisible()
   await expect(nav).toBeHidden()
   await page.getByRole('button', { name: 'Menu' }).click()
-  await expect(nav.getByRole('link', { name: 'GPUs' })).toHaveAttribute('aria-current', 'page')
+  await expect(nav.getByRole('link', { name: 'GPU', exact: true })).toHaveAttribute('aria-current', 'page')
   await page.keyboard.press('Escape')
   await expect(nav).toBeHidden()
 })
@@ -232,10 +235,7 @@ test('the header stays at the top when the page scrolls', async ({ page }) => {
   await page.mouse.wheel(0, 2000)
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(500)
   expect((await page.locator('.shell-head').boundingBox())?.y).toBe(0)
-  await page.getByRole('button', { name: 'Settings' }).click()
-  await expect(page.getByRole('switch', { name: 'Dark mode' })).toBeVisible()
-  await page.getByRole('button', { name: 'Close settings' }).click()
-  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeHidden()
+  await expect(page.getByRole('switch', { name: 'Dark mode' })).toBeInViewport()
 })
 
 test('the misc page lists misc parts with their shops and reasons', async ({ page }) => {
@@ -333,8 +333,8 @@ test('CPU coolers and cases have their own pages, filters and part specs (T-152)
   await expect(page.getByRole('dialog').getByText('Max graphics card length').first()).toBeVisible()
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Menu' }).click()
-  await expect(page.getByRole('link', { name: 'CPU coolers', exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Cases', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'CPU Cooler', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Case', exact: true })).toBeVisible()
 })
 
 test('benchmarks: one row per chip, fastest first, any column sorts, sources linked (T-175)', async ({ page }) => {

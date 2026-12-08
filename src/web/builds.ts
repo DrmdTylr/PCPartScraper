@@ -6,15 +6,15 @@ import { segments, valueAt, type Segment } from './chart.ts'
 import type { Build, BuildItem } from '../worker/api.ts'
 import { priceOf, type Row } from './rows.ts'
 
-/** The slots of a build page, in the order a PC is put together. Memory and storage take several parts. */
+/** The slots of a build page, in the order a PC is put together, named as the wireframe names them (T-240). Memory and storage take several parts. */
 export const SLOTS: readonly { category: Category; name: string; many?: true }[] = [
-  { category: 'cpu', name: 'CPU' }, { category: 'cooler', name: 'CPU cooler' }, { category: 'motherboard', name: 'Motherboard' },
+  { category: 'cpu', name: 'CPU' }, { category: 'cooler', name: 'CPU Cooler' }, { category: 'motherboard', name: 'Motherboard' },
   { category: 'ram', name: 'Memory', many: true }, { category: 'storage', name: 'Storage', many: true },
-  { category: 'gpu', name: 'Graphics card' }, { category: 'case', name: 'Case' }, { category: 'psu', name: 'Power supply' },
+  { category: 'gpu', name: 'Video Card' }, { category: 'case', name: 'Case' }, { category: 'psu', name: 'Power Supply' },
 ]
 export const slotName = (category: string) => SLOTS.find((s) => s.category === category)?.name ?? category
-/** A slot's name inside a sentence: "Choose a CPU cooler", "Choose a motherboard". */
-export const slotPhrase = (name: string) => `${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${/^[A-Z][a-z]/.test(name) ? name[0]!.toLowerCase() + name.slice(1) : name}`
+/** A slot's name in a sentence: "Choose a CPU Cooler", "Choose a Video Card" (wireframe, T-240), "Choose Memory". */
+export const slotPhrase = (name: string) => (name === 'Memory' || name === 'Storage' ? name : `${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name}`)
 
 /**
  * One part in a build, priced. offer: where its price comes from: the cheapest current in-stock offer (the price its

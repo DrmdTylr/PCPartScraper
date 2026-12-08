@@ -30,7 +30,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 
 /* Shell */
 .shell-head { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: var(--sp3); padding: var(--sp2) var(--sp6); border-bottom: 1px solid var(--line); background: var(--panel); }
-.shell-head .shell-settings { margin-left: auto; }
+.shell-tools { margin-left: auto; display: flex; align-items: center; gap: var(--sp3); }
 .shell-head button.icon, .menu-drawer button.icon, .settings button.icon { display: inline-grid; place-items: center; width: 40px; min-height: 0; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); }
 .shell-head button.icon:hover, .menu-drawer button.icon:hover, .settings button.icon:hover { background: var(--raised); }
 .brand { font-weight: 800; font-stretch: 125%; font-size: var(--f18); letter-spacing: -0.01em; color: var(--ink); text-decoration: none; white-space: nowrap; }
@@ -485,3 +485,59 @@ button.vote[aria-pressed='true'] { border-color: var(--drop); color: var(--drop)
 .settings .pct-setting { display: block; padding-left: calc(var(--sp3) + 16px); font-weight: 400; line-height: 2.6; }
 .settings .pct-setting input { display: inline-block; width: 8ch; margin: 0 var(--sp1); text-align: right; }
 .settings .channel-list { display: grid; }
+
+/* My Hub (T-226 to T-229): a heading with its button under it, then cards 4 to a row and the round arrow at the right. */
+.hub { gap: var(--sp8); }
+.hub-section { display: grid; gap: var(--sp4); scroll-margin-top: 72px; }
+.hub-head { display: grid; justify-items: start; gap: var(--sp2); }
+.hub-row { display: flex; align-items: center; gap: var(--sp4); }
+.hub-row > .cards { flex: 1; min-width: 0; }
+.cards.hub-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hub-card { grid-template-rows: auto 1fr; }
+.hub-card .card-image { aspect-ratio: 4 / 3; }
+.hub-facts { display: grid; gap: var(--sp2); }
+.hub-facts div { display: grid; }
+.hub-facts dt { color: var(--muted); font-size: var(--f13); }
+.hub-facts dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp2); }
+.hub-facts .price { color: var(--drop); font-size: var(--f18); font-weight: 750; font-stretch: var(--wide); }
+.hub-card .card-foot { align-items: center; }
+.hub-card .spark { width: 100%; }
+.hub-parts { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp2); }
+.hub-parts .button { display: block; text-align: center; color: var(--ink); text-decoration: none; }
+.round-arrow { flex: none; display: inline-grid; place-items: center; width: 48px; height: 48px; min-height: 0; padding: 0; border-radius: 50%; background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
+.round-arrow:hover { background: var(--raised); }
+@media (max-width: 1100px) { .cards.hub-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) {
+  .cards.hub-cards { grid-template-columns: minmax(0, 1fr); }
+  .hub-row { flex-direction: column; align-items: stretch; }
+  .round-arrow { align-self: flex-end; }
+}
+
+/* The Edit List pop-up (T-253): the search and its matches at the left, the picture, trend, target and best price at the right. */
+.options.edit-list { width: min(960px, calc(100% - 32px)); }
+.options.edit-list[open] { grid-template-rows: auto minmax(0, 1fr); }
+.edit-list .options-head .row { gap: var(--sp2) var(--sp3); }
+.edit-list-body { overflow-y: auto; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--sp6); align-content: start; }
+.edit-list-search { font-weight: 600; }
+.edit-list-side h3 { margin: 0; font-size: var(--f15); font-weight: 650; }
+.edit-list-side .part-image { position: relative; }
+.edit-list-side .spark { width: 100%; }
+.edit-list-line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp3); padding: var(--sp2) 0; border-top: 1px solid var(--line); }
+.edit-list-line .price { color: var(--drop); }
+.edit-list-remove { justify-self: start; }
+@media (max-width: 700px) { .edit-list-body { grid-template-columns: minmax(0, 1fr); } }
+
+/* The build page as "Choose Your Parts" (T-240 to T-242). */
+.build-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp3); padding: var(--sp3) var(--sp4); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.build-facts { display: flex; flex-wrap: wrap; gap: var(--sp2) var(--sp6); }
+.build-total strong .price { font-size: var(--f18); }
+.part-charts { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp3); }
+.part-charts .panel { gap: var(--sp2); }
+.part-charts h3 { margin: 0; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-line path { stroke: var(--action); }
+.save-as-picture { display: grid; grid-template-columns: 160px auto; gap: var(--sp3); align-items: end; justify-content: start; }
+/* A link that looks like a button reads as one: no underline, the button's ink. */
+a.button:not(.primary) { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; }
+.edit-list-body > .stack { align-content: start; }
+.edit-list-body > .stack > a.button { justify-self: start; }
+.cards.hub-cards .card-image { aspect-ratio: 16 / 10; }

@@ -84,7 +84,7 @@ test('change password in Settings', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible()
 })
 
-test('track a part with a target; it shows as tracked on its card, in My lists and on the drops page', async ({ page }) => {
+test('track a part with a target; it shows as tracked on its card, on My Hub and on the drops page; Edit changes the target (T-227, T-253)', async ({ page }) => {
   await login(page)
   await page.goto(`${ACCOUNTS_SITE}#/p/gpu/gpu-010`)
   await page.getByRole('button', { name: 'Track: Palit Vortex 110' }).click()
@@ -101,15 +101,25 @@ test('track a part with a target; it shows as tracked on its card, in My lists a
   await dialog.getByRole('button', { name: 'Close' }).click()
   await expect(page.getByRole('button', { name: 'Tracked: Palit Vortex 110' }).first()).toBeVisible()
 
+  // The old My lists address opens My Hub.
   await page.goto(`${ACCOUNTS_SITE}#/lists`)
-  const list = page.locator('.list-block', { hasText: 'Next PC' })
-  await expect(list.getByRole('link', { name: 'Palit Vortex 110' })).toBeVisible()
-  await expect(list.getByText('Below target')).toBeVisible()
-  await list.getByRole('button', { name: 'Edit target' }).click()
-  await list.getByLabel('Target price, in euro').fill('1')
-  await list.getByRole('button', { name: 'Save' }).click()
-  await expect(list.getByText('€1.00')).toBeVisible()
-  await expect(list.getByText('Below target')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'My Hub', level: 1 })).toBeVisible()
+  const card = page.locator('#hub-lists .hub-card', { hasText: 'Palit Vortex 110' })
+  await expect(card.getByRole('link', { name: 'Palit Vortex 110' })).toBeVisible()
+  await expect(card.getByText('Tracked part')).toBeVisible()
+  await expect(card.getByText('Best Price')).toBeVisible()
+  await expect(card.getByText('Below target')).toBeVisible()
+  await card.getByRole('button', { name: 'Edit Palit Vortex 110' }).click()
+  const edit = page.getByRole('dialog', { name: 'Palit Vortex 110' })
+  await expect(edit.getByText('Tracked part')).toBeVisible()
+  await expect(edit.getByText('Target: €1,000.00')).toBeVisible()
+  await expect(edit.getByRole('link', { name: 'Visit' })).toHaveAttribute('href', /^https:/)
+  await edit.getByRole('button', { name: 'Edit target' }).click()
+  await edit.getByLabel('Target price, in euro').fill('1')
+  await edit.getByRole('button', { name: 'Save' }).click()
+  await expect(edit.getByText('Target: €1.00')).toBeVisible()
+  await edit.getByRole('button', { name: 'Close' }).click()
+  await expect(card.getByText('Below target')).toHaveCount(0)
 
   await page.goto(`${ACCOUNTS_SITE}#/drops`)
   await page.getByLabel('Only my tracked parts').check()
@@ -120,12 +130,12 @@ test('track a part with a target; it shows as tracked on its card, in My lists a
   await page.getByLabel('Only my tracked parts').uncheck()
   expect(await rows.count()).toBeGreaterThan(1)
 
-  await page.goto(`${ACCOUNTS_SITE}#/lists`)
-  await page.getByRole('button', { name: 'Remove' }).click()
-  await expect(page.getByText('Nothing in this list yet.')).toBeVisible()
+  await page.goto(`${ACCOUNTS_SITE}#/hub`)
+  await page.getByRole('button', { name: 'Remove Palit Vortex 110' }).click()
+  await expect(page.getByText('You have no lists yet')).toBeVisible()
 })
 
-test('save a search as a watch; its matches show in My lists, and lists can be renamed and deleted', async ({ page }) => {
+test('save a search as a watch; it is a My Lists card, and its Edit List pop-up shows the matches, renames and removes it (T-227, T-253)', async ({ page }) => {
   await login(page)
   await page.goto(`${ACCOUNTS_SITE}#/c/ram?q=32GB`)
   await page.getByRole('button', { name: 'Save as watch' }).click()
@@ -137,18 +147,24 @@ test('save a search as a watch; its matches show in My lists, and lists can be r
   await expect(dialog).toBeHidden()
 
   await page.getByRole('button', { name: 'Menu' }).click()
-  await page.getByRole('link', { name: 'My lists' }).click()
-  const list = page.locator('.list-block', { hasText: 'Memory' })
-  await expect(list.getByText('1 part matches')).toBeVisible()
-  await expect(list.getByRole('link', { name: 'Corsair 32GB DDR5' })).toBeVisible()
-  await expect(list.getByText('Below target')).toBeVisible()
+  await page.getByRole('link', { name: 'My Lists' }).click()
+  const card = page.locator('#hub-lists .hub-card', { hasText: 'RAM: "32GB"' })
+  await expect(card.getByText('1 Part Matches')).toBeVisible()
+  await expect(card.getByText('Below target')).toBeVisible()
+  await card.getByRole('button', { name: 'Edit RAM: "32GB"' }).click()
+  const edit = page.locator('dialog.edit-list')
+  await expect(edit.getByRole('heading', { name: 'RAM: "32GB"' })).toBeVisible()
+  await expect(edit.getByText('Watch', { exact: true })).toBeVisible()
+  await expect(edit.getByText('"32GB"', { exact: true })).toBeVisible()
+  await expect(edit.getByRole('link', { name: 'Corsair 32GB DDR5' })).toBeVisible()
+  await expect(edit.getByText('Target: Under €200.00')).toBeVisible()
 
-  await list.getByRole('button', { name: 'Rename' }).click()
-  await page.getByLabel('List name').fill('RAM watch')
-  await page.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByRole('heading', { name: 'RAM watch' })).toBeVisible()
-  page.once('dialog', (d) => void d.accept())
-  await page.getByRole('button', { name: 'Delete list' }).click()
+  await edit.getByRole('button', { name: 'Rename' }).click()
+  await edit.getByLabel('Name').fill('RAM watch')
+  await edit.getByRole('button', { name: 'Save' }).click()
+  await expect(edit.getByRole('heading', { name: 'RAM watch' })).toBeVisible()
+  await edit.getByRole('button', { name: 'Remove' }).click()
+  await expect(edit).toBeHidden()
   await expect(page.getByText('You have no lists yet')).toBeVisible()
 })
 
@@ -224,32 +240,33 @@ test('after a publish with a new data key, a logged-in browser gets the new key 
 test('a build: start one, choose parts, pin a shop, two of a part, total and history; copy, rename and delete (T-140, T-141, T-143)', async ({ page }) => {
   await login(page)
   await page.getByRole('button', { name: 'Menu' }).click()
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Builds' }).click()
-  await expect(page.getByRole('heading', { name: 'All Builds' })).toBeVisible()
-  await page.getByRole('link', { name: 'My Builds' }).click()
-  await expect(page.getByText('You have no builds yet')).toBeVisible()
-  await page.getByRole('button', { name: 'New build' }).click()
-  const start = page.getByRole('dialog', { name: 'New build' })
-  await start.getByLabel('Name').fill('Gaming PC')
-  await start.getByLabel(/Target total/).fill('500')
-  await start.getByRole('button', { name: 'Start build' }).click()
-  await expect(page.getByRole('heading', { name: 'Gaming PC' })).toBeVisible()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Create a Build' }).click()
+  await expect(page.getByRole('heading', { name: 'New Build', level: 1 })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Save As' })).toBeVisible()
+  await expect(page.getByText('Estimated Wattage: not known yet')).toBeVisible()
   const table = page.locator('.build-table')
-  for (const slot of ['a CPU', 'a CPU cooler', 'a motherboard', 'a memory', 'a storage', 'a graphics card', 'a case', 'a power supply']) {
+  for (const slot of ['a CPU', 'a CPU Cooler', 'a Motherboard', 'Memory', 'Storage', 'a Video Card', 'a Case', 'a Power Supply']) {
     await expect(table.getByRole('button', { name: `Choose ${slot}`, exact: true })).toBeVisible()
   }
 
-  // Choose a part from its category page, which adds straight to the build.
-  await table.getByRole('button', { name: 'Choose a CPU cooler' }).click()
-  await expect(page.getByText('Choosing a CPU cooler for Gaming PC')).toBeVisible()
-  await page.getByRole('button', { name: 'Add to Gaming PC: Noctua Breeze 1' }).click()
+  // Choosing the first part saves the new build, then adds the part from its category page (T-240).
+  await table.getByRole('button', { name: 'Choose a CPU Cooler' }).click()
+  await expect(page.getByText('Choosing a CPU Cooler for New Build')).toBeVisible()
+  await page.getByRole('button', { name: 'Add to New Build: Noctua Breeze 1' }).click()
   await expect(table.getByRole('link', { name: 'Noctua Breeze 1' })).toBeVisible()
   await expect(table).toContainText('€85.00')
+  await page.getByRole('button', { name: 'Rename' }).click()
+  await page.getByLabel('Build name').fill('Gaming PC')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Gaming PC', level: 1 })).toBeVisible()
+  await page.getByRole('button', { name: 'Set target' }).click()
+  await page.getByLabel('Target total, in euro').fill('500')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
 
   // Memory takes several: the same kit again is two of it.
-  await table.getByRole('button', { name: 'Choose a memory' }).click()
+  await table.getByRole('button', { name: 'Choose Memory' }).click()
   await page.getByRole('button', { name: 'Add to Gaming PC: Corsair 16GB DDR5' }).click()
-  await table.getByRole('button', { name: 'Add another memory' }).click()
+  await table.getByRole('button', { name: 'Add additional memory' }).click()
   await page.getByRole('button', { name: 'Add to Gaming PC: Corsair 16GB DDR5' }).click()
   await expect(table.getByText('2 × €90.00')).toBeVisible()
   await table.getByRole('button', { name: 'One fewer: Corsair 16GB DDR5' }).click()
@@ -268,29 +285,29 @@ test('a build: start one, choose parts, pin a shop, two of a part, total and his
   await expect(table.getByText('(chosen)')).toBeVisible()
   // Oak sells in pounds: £95 at the demo rate of 1.2.
   await expect(table).toContainText('€114.00')
-  await expect(table.locator('tfoot')).toContainText('€294.00')
+  await expect(table.locator('tfoot')).toContainText('Total: €294.00')
   await expect(table.locator('tfoot').getByText('Below target')).toBeVisible()
   await expect(page.getByRole('img', { name: /total by day/ })).toBeVisible()
 
-  // My lists and the drops page know the build.
-  await page.goto(`${ACCOUNTS_SITE}#/lists`)
-  const builds = page.locator('.builds-table')
-  await expect(builds.getByRole('link', { name: 'Gaming PC' })).toBeVisible()
-  await expect(builds.getByText('€294.00')).toBeVisible()
-  await builds.getByRole('link', { name: 'Gaming PC' }).click()
+  // My Hub has it, at the old My builds address too (T-228).
+  await page.goto(`${ACCOUNTS_SITE}#/builds/mine`)
+  const card = page.locator('#hub-builds .hub-card', { hasText: 'Gaming PC' })
+  await expect(card).toContainText('€294.00')
+  await expect(card).toContainText('No CPU yet')
+  await card.getByRole('link', { name: 'Edit Gaming PC' }).click()
 
   await page.getByRole('button', { name: 'Copy' }).click()
   await expect(page.getByRole('heading', { name: 'Copy of Gaming PC' })).toBeVisible()
   await page.getByRole('button', { name: 'Rename' }).click()
   await page.getByLabel('Build name').fill('Spare')
-  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Spare' })).toBeVisible()
   page.once('dialog', (d) => void d.accept())
   await page.getByRole('button', { name: 'Delete' }).click()
   await expect(page.getByRole('heading', { name: 'My Builds' })).toBeVisible()
-  await expect(page.locator('.build-cards > li')).toHaveCount(1)
-  await expect(page.locator('.build-cards')).toContainText('Gaming PC')
-  await expect(page.locator('.build-cards')).toContainText('€294.00')
+  await expect(page.locator('#hub-builds .hub-card')).toHaveCount(1)
+  await expect(page.locator('#hub-builds')).toContainText('Gaming PC')
+  await expect(page.locator('#hub-builds')).toContainText('€294.00')
 })
 
 /** A small JPEG made in the page, as a person's photo would be. */
@@ -305,11 +322,11 @@ const photo = (page: Page) => page.evaluate(async () => {
 
 test('All Builds: a build shared with a picture shows to another account, who can open it, vote and filter (T-165)', async ({ page, browser }) => {
   const owner = await login(page)
-  await page.goto(`${ACCOUNTS_SITE}#/builds/mine`)
+  await page.goto(`${ACCOUNTS_SITE}#/builds`)
   await page.getByRole('button', { name: 'New build' }).click()
   await page.getByRole('dialog', { name: 'New build' }).getByLabel('Name').fill('Purple build')
   await page.getByRole('dialog', { name: 'New build' }).getByRole('button', { name: 'Start build' }).click()
-  await page.locator('.build-table').getByRole('button', { name: 'Choose a CPU cooler' }).click()
+  await page.locator('.build-table').getByRole('button', { name: 'Choose a CPU Cooler' }).click()
   await page.getByRole('button', { name: 'Add to Purple build: Noctua Breeze 1' }).click()
   await expect(page.locator('.build-table').getByRole('link', { name: 'Noctua Breeze 1' })).toBeVisible()
 
@@ -319,8 +336,8 @@ test('All Builds: a build shared with a picture shows to another account, who ca
   await expect(page.locator('.build-share img')).toHaveAttribute('src', /^blob:/)
   await page.getByLabel('Show in All Builds').check()
   await expect(page.getByLabel('Show in All Builds')).toBeChecked()
-  await page.goto(`${ACCOUNTS_SITE}#/builds/mine`)
-  await expect(page.locator('.build-cards').getByText('Shared')).toBeVisible()
+  await page.goto(`${ACCOUNTS_SITE}#/builds`)
+  await expect(page.locator('.build-cards')).toContainText('Purple build')
 
   // Another account sees it, with its picture and owner, and votes once.
   const other = await (await browser.newContext()).newPage()
@@ -352,8 +369,8 @@ test('All Builds: a build shared with a picture shows to another account, who ca
   await expect(other.getByRole('button', { name: 'Voted · 1' })).toBeVisible()
 
   // Unshared, it is gone for others.
-  await page.goto(`${ACCOUNTS_SITE}#/builds/mine`)
-  await page.locator('.build-cards').getByRole('link', { name: 'Purple build' }).click()
+  await page.goto(`${ACCOUNTS_SITE}#/hub`)
+  await page.locator('#hub-builds').getByRole('link', { name: 'Purple build', exact: true }).click()
   await page.getByLabel('Show in All Builds').uncheck()
   await expect(page.getByLabel('Show in All Builds')).not.toBeChecked()
   await other.reload()
@@ -363,11 +380,11 @@ test('All Builds: a build shared with a picture shows to another account, who ca
 
 test('the owner account features a shared build, which then leads All Builds; anyone can copy it to their builds (T-185, T-186)', async ({ page, browser }) => {
   await login(page)
-  await page.goto(`${ACCOUNTS_SITE}#/builds/mine`)
+  await page.goto(`${ACCOUNTS_SITE}#/builds`)
   await page.getByRole('button', { name: 'New build' }).click()
   await page.getByRole('dialog', { name: 'New build' }).getByLabel('Name').fill('Teal build')
   await page.getByRole('dialog', { name: 'New build' }).getByRole('button', { name: 'Start build' }).click()
-  await page.locator('.build-table').getByRole('button', { name: 'Choose a CPU cooler' }).click()
+  await page.locator('.build-table').getByRole('button', { name: 'Choose a CPU Cooler' }).click()
   await page.getByRole('button', { name: 'Add to Teal build: Noctua Breeze 1' }).click()
   await expect(page.locator('.build-table').getByRole('link', { name: 'Noctua Breeze 1' })).toBeVisible()
   // Only the owner account gets the Featured tick.

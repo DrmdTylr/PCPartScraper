@@ -29,3 +29,15 @@ test('the menu lists every part type once, in the Discord server order', async (
   assert.deepEqual([...MENU_PARTS].sort(), [...CATEGORIES].sort())
   assert.deepEqual(MENU_PARTS, ['cpu', 'cooler', 'motherboard', 'ram', 'gpu', 'storage', 'psu', 'case'])
 })
+
+test('My Hub, Trends and a new build (T-226, T-233, T-240); old My lists and My builds links open My Hub', () => {
+  assert.deepEqual(parseRoute('#/hub'), { page: 'hub', section: null })
+  assert.deepEqual(parseRoute('#/hub/builds'), { page: 'hub', section: 'builds' })
+  assert.deepEqual(parseRoute('#/lists'), { page: 'hub', section: 'lists' })
+  assert.deepEqual(parseRoute('#/builds/mine'), { page: 'hub', section: 'builds' })
+  assert.deepEqual(parseRoute('#/builds'), { page: 'builds' })
+  assert.deepEqual(parseRoute('#/hub/x'), { page: 'missing' })
+  assert.deepEqual(parseRoute('#/trends'), { page: 'trends' })
+  assert.deepEqual(parseRoute('#/b/new'), { page: 'build', id: null })
+  assert.deepEqual(parseRoute('#/b/12'), { page: 'build', id: 12 })
+})

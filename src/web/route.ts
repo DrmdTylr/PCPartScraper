@@ -2,10 +2,13 @@ import { useSyncExternalStore } from 'react'
 import { CATEGORIES, type Category } from '../shared/types.ts'
 
 export type Route =
-  | { page: 'home' | 'drops' | 'status' | 'about' | 'misc' | 'lists' | 'missing' }
-  /** All Builds, or the reader's own (T-165). */
-  | { page: 'builds'; mine: boolean }
-  | { page: 'build'; id: number }
+  | { page: 'home' | 'drops' | 'status' | 'about' | 'misc' | 'missing' | 'trends' }
+  /** All Builds (T-165). */
+  | { page: 'builds' }
+  /** My Hub (T-226): the reader's lists and builds; section is the one a link asked for (old My lists and My builds links). */
+  | { page: 'hub'; section: 'lists' | 'builds' | null }
+  /** A build; id null is a new one, made when its first part is chosen (T-240). */
+  | { page: 'build'; id: number | null }
   /** Chip scores (T-175): CPUs, or graphics cards. */
   | { page: 'benchmarks'; tab: 'cpu' | 'gpu' }
   /** The budget builder (T-176). */
@@ -17,6 +20,11 @@ export const CATEGORY_NAMES: Record<Category, string> = {
   cpu: 'CPUs', motherboard: 'Motherboards', ram: 'RAM', storage: 'Storage', gpu: 'GPUs', psu: 'PSUs', cooler: 'CPU coolers', case: 'Cases',
 }
 
+/** The parts as the menu and home page name them (wireframe, T-243). */
+export const MENU_NAMES: Record<Category, string> = {
+  cpu: 'CPU', cooler: 'CPU Cooler', motherboard: 'Motherboard', ram: 'RAM', gpu: 'GPU', storage: 'Storage', psu: 'PSU', case: 'Case',
+}
+
 /** The parts in the order the Discord server lists their drop channels (owner, 05 Dec): the menu and home page use it. */
 export const MENU_PARTS: readonly Category[] = ['cpu', 'cooler', 'motherboard', 'ram', 'gpu', 'storage', 'psu', 'case']
 
@@ -25,8 +33,13 @@ export function parseRoute(hash: string): Route {
   const [head, a, b] = path.split('/')
   const category = CATEGORIES.find((c) => c === a)
   if (!head) return { page: 'home' }
-  if (head === 'drops' || head === 'status' || head === 'about' || head === 'misc' || head === 'lists') return a ? { page: 'missing' } : { page: head }
-  if (head === 'builds' && (!a || a === 'mine') && !b) return { page: 'builds', mine: a === 'mine' }
+  if (head === 'drops' || head === 'status' || head === 'about' || head === 'misc' || head === 'trends') return a ? { page: 'missing' } : { page: head }
+  // My lists and My builds are now sections of My Hub (T-226): old links open it there.
+  if (head === 'lists' && !a) return { page: 'hub', section: 'lists' }
+  if (head === 'hub' && (!a || a === 'lists' || a === 'builds') && !b) return { page: 'hub', section: a === 'lists' || a === 'builds' ? a : null }
+  if (head === 'builds' && a === 'mine' && !b) return { page: 'hub', section: 'builds' }
+  if (head === 'builds' && !a) return { page: 'builds' }
+  if (head === 'b' && a === 'new' && !b) return { page: 'build', id: null }
   if (head === 'b' && a && /^\d{1,12}$/.test(a)) return { page: 'build', id: Number(a) }
   if (head === 'benchmarks' && (!a || a === 'gpu') && !b) return { page: 'benchmarks', tab: a === 'gpu' ? 'gpu' : 'cpu' }
   if (head === 'builder' && !a) return { page: 'builder' }
@@ -41,7 +54,11 @@ const subscribe = (f: () => void) => {
 }
 export const useRoute = (): Route => parseRoute(useSyncExternalStore(subscribe, () => location.hash))
 export const buildLink = (id: number) => `#/b/${id}`
-export const buildsLink = (mine: boolean) => (mine ? '#/builds/mine' : '#/builds')
+export const newBuildLink = '#/b/new'
+/** All Builds, or the reader's own: My Builds on My Hub (T-226). */
+export const buildsLink = (mine: boolean) => (mine ? '#/hub/builds' : '#/builds')
+export const hubLink = (section?: 'lists' | 'builds') => (section ? `#/hub/${section}` : '#/hub')
+export const trendsLink = '#/trends'
 export const benchmarksLink = (tab: 'cpu' | 'gpu') => (tab === 'gpu' ? '#/benchmarks/gpu' : '#/benchmarks')
 export const builderLink = '#/builder'
 export const partLink = (category: Category, id: string) => `#/p/${category}/${id}`

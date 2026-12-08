@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import { useAccount, type Account } from '../data/account.ts'
 import { navSections } from '../nav.ts'
-import type { Route } from '../route.ts'
+import { hubLink, type Route } from '../route.ts'
 import type { Theme } from '../theme.ts'
 import { useNow } from '../hooks.ts'
 import { formatTime, Notice, Segmented } from './bits.tsx'
@@ -38,7 +38,10 @@ export function Shell({ route, theme, onTheme, builtAt, children }: Props) {
       <header className="shell-head">
         <button type="button" className="icon" aria-label="Menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>{MENU}</button>
         <a className="brand" href="#/">PartCatcher</a>
-        <button type="button" className="icon shell-settings" aria-label="Settings" aria-haspopup="dialog" onClick={() => settings.current?.showModal()}>{GEAR}</button>
+        <div className="shell-tools">
+          <ThemeSwitch theme={theme} onTheme={onTheme} />
+          {account && <button type="button" className="icon" aria-label="Settings" aria-haspopup="dialog" onClick={() => settings.current?.showModal()}>{GEAR}</button>}
+        </div>
       </header>
       <dialog ref={menu} className="menu-drawer" aria-label="Menu" onClick={closeOnBackdrop(menu)}>
         <div className="menu-drawer-body">
@@ -48,6 +51,7 @@ export function Shell({ route, theme, onTheme, builtAt, children }: Props) {
           </div>
           <nav aria-label="Main">
             <a href="#/" onClick={closeMenu} {...current(route.page === 'home')}>Home</a>
+            {account && <a href={hubLink()} onClick={closeMenu} {...current(route.page === 'hub')}>My Hub</a>}
             {navSections(account).map((s) => (
               <section key={s.title} aria-labelledby={`nav-${s.title}`}>
                 <h2 id={`nav-${s.title}`}>{s.title}</h2>
@@ -68,20 +72,7 @@ export function Shell({ route, theme, onTheme, builtAt, children }: Props) {
             <Notifications account={account} />
             <WebhookSetting account={account} />
           </>
-        ) : (
-        <>
-        <div className="setting">
-          <span id="dark-mode">Dark mode</span>
-          <button type="button" role="switch" className="theme-switch" aria-checked={theme === 'dark'} aria-labelledby="dark-mode"
-            onClick={() => onTheme(theme === 'dark' ? 'light' : 'dark')}>
-            <svg className="sun" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor" /><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-            <svg className="moon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor" /></svg>
-            <span className="knob" />
-          </button>
-        </div>
-        {account && <AccountSettings account={account} />}
-        </>
-        )}
+        ) : account && <AccountSettings account={account} />}
       </dialog>
       <main id="main" tabIndex={-1}>
         {days >= 1 && <Notice title={`Prices have not been published for ${days} ${days === 1 ? 'day' : 'days'}`}><p>Check that your PC is on and the schedule is running. Old prices are greyed out.</p></Notice>}
@@ -157,5 +148,17 @@ function PasswordSetting({ account }: { account: Account }) {
       <div className="row"><button type="submit">Change password</button></div>
       {message && <p className={message.error ? 'track-error small' : 'small'} role={message.error ? 'alert' : 'status'}>{message.text}</p>}
     </form>
+  )
+}
+
+/** Light or dark, at the top right of every page (T-243). */
+function ThemeSwitch({ theme, onTheme }: { theme: 'light' | 'dark'; onTheme: (t: Theme) => void }) {
+  return (
+    <button type="button" role="switch" className="theme-switch" aria-checked={theme === 'dark'} aria-label="Dark mode"
+      onClick={() => onTheme(theme === 'dark' ? 'light' : 'dark')}>
+      <svg className="sun" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor" /><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+      <svg className="moon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor" /></svg>
+      <span className="knob" />
+    </button>
   )
 }

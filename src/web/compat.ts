@@ -21,6 +21,28 @@ export function psuNeeded(cpuTdp: number, gpuTdp: number): number {
   return PSU_SIZES.find((s) => s >= need) ?? PSU_SIZES[PSU_SIZES.length - 1]!
 }
 
+/**
+ * The build's estimated draw in watts (T-240): the CPU's and every card's power plus 100 W for the rest, as the power
+ * supply check counts it; null without a CPU, or when a power figure is not on record.
+ */
+export function estimatedWattage(parts: Parts, bench: Bench | null): number | null {
+  const cpu = parts.cpu?.[0]
+  const cpuTdp = cpu ? num(cpu.specs.tdp) : null
+  if (cpuTdp === null) return null
+  const gpus = (parts.gpu ?? []).map((g) => gpuFact(bench, g, 'tdp'))
+  return gpus.includes(null) ? null : cpuTdp + gpus.reduce<number>((s, t) => s + (t ?? 0), 0) + 100
+}
+
+/** The one-line summary over the checks (T-240). */
+export function compatSummary(checks: Check[]): string {
+  if (!checks.length) return 'Add a CPU and a motherboard to check they fit'
+  const fail = checks.filter((c) => c.status === 'fail').length
+  const unknown = checks.filter((c) => c.status === 'unknown').length
+  if (fail) return `${fail} ${fail === 1 ? 'problem' : 'problems'} found`
+  if (unknown) return `No problems found; ${unknown} ${unknown === 1 ? 'thing' : 'things'} to check yourself`
+  return 'No problems found'
+}
+
 const LABELS: Record<CheckId, string> = {
   socket: 'CPU fits the motherboard', memoryType: 'Memory type', boardSize: 'Motherboard fits the case',
   gpuLength: 'Graphics card fits the case', coolerSocket: 'Cooler fits the CPU', coolerHeight: 'Cooler fits the case',
