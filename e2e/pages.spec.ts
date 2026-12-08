@@ -27,8 +27,13 @@ test('Home: full-page sections, one at a time, with the menu groups and part car
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toContain('mandatory')
   const height = page.viewportSize()!.height
   for (const box of await page.locator('.home-section').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) expect(box).toBeGreaterThan(height * 0.8)
-  await page.getByRole('button', { name: 'Go to Price Tracking' }).click()
-  await expect(page.getByRole('heading', { name: 'Price Tracking' })).toBeInViewport()
+  // No down arrows; each section's heading and cards sit centered, as on the board (T-258).
+  await expect(page.locator('.home-down')).toHaveCount(0)
+  for (const sel of ['.home-section h2', '.home-links']) {
+    const box = (await page.locator(sel).first().boundingBox())!
+    const main = (await page.locator('main').boundingBox())!
+    expect(Math.abs(box.x + box.width / 2 - (main.x + main.width / 2))).toBeLessThan(4)
+  }
   const parts = page.locator('.home-parts li')
   await expect(parts).toHaveCount(8)
   await expect(parts.first()).toContainText(/CPU[\s\S]*\d+ parts[\s\S]*\d+ Listings/)

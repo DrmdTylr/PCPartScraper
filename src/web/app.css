@@ -587,16 +587,21 @@ a.button:not(.primary) { display: inline-flex; align-items: center; color: var(-
 html:has(.home-sections) { scroll-snap-type: y mandatory; scroll-padding-top: 57px; }
 html:has(.home-sections) .shell-foot { scroll-snap-align: end; }
 .home-sections { display: grid; }
-.home-section { min-height: calc(100dvh - 57px - 2 * var(--sp6)); scroll-snap-align: start; scroll-snap-stop: always; display: grid; align-content: center; justify-items: start; gap: var(--sp4); padding: var(--sp6) 0; }
-.home-section > .home-links { width: 100%; }
+.home-section { min-height: calc(100dvh - 57px - 2 * var(--sp6)); scroll-snap-align: start; scroll-snap-stop: always; display: grid; align-content: center; justify-items: center; text-align: center; gap: var(--sp6); padding: var(--sp6) 0; }
+main:has(.home-sections) { margin-inline: auto; }
+.home-section > h2 { font-size: var(--f24); }
+.home-section > .home-links { width: 100%; grid-template-columns: repeat(auto-fit, minmax(240px, 340px)); justify-content: center; gap: var(--sp6); }
+.home-section .home-links a { min-height: 320px; align-content: center; justify-items: center; gap: var(--sp2); padding: var(--sp8) var(--sp6); }
+.home-section .home-link-name { font-size: var(--f24); }
 .home-welcome h1 { font-size: var(--f34); }
 .home-welcome p { font-size: var(--f18); }
-.home-down { margin-top: var(--sp4); }
-.home-parts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.home-parts .card-image { height: 120px; border-radius: var(--radius); margin-bottom: var(--sp2); }
+.home-section > .home-parts { grid-template-columns: repeat(4, minmax(0, 300px)); }
+.home-section .home-links.home-parts a { min-height: 0; padding: var(--sp4); }
+.home-parts .card-image { width: 100%; height: 160px; border-radius: var(--radius); margin-bottom: var(--sp2); }
 @media (max-width: 860px) {
   .home-section { min-height: calc(100dvh - 57px - 2 * var(--sp4)); }
-  .home-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-section > .home-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-section .home-links a { min-height: 180px; }
 }
 
 /* AI Builder (T-246): the Build Parameters panel, its three groups side by side where they fit. */

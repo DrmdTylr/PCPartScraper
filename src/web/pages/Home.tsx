@@ -1,4 +1,5 @@
-// Home (T-244): full-page sections that scroll one at a time (board note: like fullPage.js), each a group of the menu.
+// Home (T-244): full-page sections that scroll one at a time (board note: like fullPage.js), each a group of the menu,
+// centered with large cards as on the board (T-258).
 // The card lines are drafts for the owner to OK (T-255).
 import { CATEGORIES } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
@@ -15,13 +16,11 @@ export function Home({ data }: PageProps) {
   const account = useAccount()
   const total = CATEGORIES.reduce((n, c) => n + (manifest.counts[c] ?? 0), 0)
   const sections = navSections(account)
-  const next = (i: number) => () => document.getElementById(`home-${i + 1}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   return (
     <div className="home-sections">
       <section className="home-section home-welcome" id="home-0" aria-labelledby="title">
         <Title>Welcome To PartCatcher</Title>
         <p className="muted">{count.format(total)} parts from {manifest.shops.length} shops, last published {formatTime(manifest.builtAt)}.</p>
-        <Down onClick={next(0)} label={`Go to ${sections[0]!.title}`} />
       </section>
       {sections.map((s, i) => (
         <section key={s.title} className="home-section" id={`home-${i + 1}`} aria-labelledby={`home-${s.title}`}>
@@ -45,17 +44,9 @@ export function Home({ data }: PageProps) {
               </li>
             ))}
           </ul>
-          {i + 1 < sections.length && <Down onClick={next(i + 1)} label={`Go to ${sections[i + 1]!.title}`} />}
         </section>
       ))}
     </div>
   )
 }
 
-function Down({ onClick, label }: { onClick: () => void; label: string }) {
-  return (
-    <button type="button" className="round-arrow home-down" aria-label={label} onClick={onClick}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
-    </button>
-  )
-}
