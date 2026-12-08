@@ -75,6 +75,36 @@ test('Benchmarks and Trends scroll one full page at a time like Home, centered (
   await expect(page.locator('.fullpage > section')).toHaveCount(5)
 })
 
+for (const [hash, count] of [['#/', 5], ['#/benchmarks', 2], ['#/trends', 5]] as const) {
+  test(`${hash}: every page exactly one window, one dot per page, one scroll one page (T-264)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 })
+    await open(page, hash)
+    const sections = page.locator('.fullpage > section')
+    await expect(sections).toHaveCount(count)
+    await expect(page.getByRole('navigation', { name: 'Pages' }).getByRole('button')).toHaveCount(count)
+    // The window's own scrollbar is hidden; the pages and the footer add up to exactly the scroll height.
+    const sizes = await page.evaluate(() => {
+      const list = [...document.querySelectorAll<HTMLElement>('.fullpage > section')]
+      const foot = document.querySelector<HTMLElement>('.shell-foot')!.offsetHeight
+      return { heights: list.map((e) => e.getBoundingClientRect().height), foot, scroll: document.documentElement.scrollHeight, bar: getComputedStyle(document.documentElement).scrollbarWidth }
+    })
+    expect(sizes.bar).toBe('none')
+    sizes.heights.forEach((h, i) => expect(Math.abs(h - (800 - 57 - (i === count - 1 ? sizes.foot : 0)))).toBeLessThan(2))
+    expect(Math.abs(sizes.scroll - 800 * count + 57 * (count - 1))).toBeLessThan(3)
+    // One turn of the wheel goes to the next page, and its dot fills.
+    const dots = page.getByRole('navigation', { name: 'Pages' }).getByRole('button')
+    await expect(dots.first()).toHaveAttribute('aria-current', 'true')
+    await page.mouse.move(40, 400)
+    await page.mouse.wheel(0, 120)
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(800 - 57)
+    await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true')
+    // A dot goes to its page.
+    await dots.last().click()
+    await expect.poll(() => page.evaluate(() => Math.round(document.querySelector('.fullpage > section:last-child')!.getBoundingClientRect().top))).toBe(57)
+    await expect(dots.last()).toHaveAttribute('aria-current', 'true')
+  })
+}
+
 for (const theme of ['light', 'dark'] as const) {
   test(`screenshots in ${theme}: side menu, Home, AI Builder, Benchmarks and Drops (T-250)`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme })

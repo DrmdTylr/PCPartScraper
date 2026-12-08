@@ -7,6 +7,7 @@ import { formatEuro, Notice, ShopPicture, Spark } from '../components/bits.tsx'
 import { EditList } from '../components/EditList.tsx'
 import { MoreButton, Showing, usePaging } from '../components/More.tsx'
 import { Title } from '../components/Title.tsx'
+import { FullPage } from '../components/FullPage.tsx'
 import { Window } from '../components/Track.tsx'
 import { linesOf } from '../builds.ts'
 import { useAccount, type Account, type Build, type Item } from '../data/account.ts'
@@ -48,13 +49,13 @@ export function Hub({ data, reload, section }: PageProps & { section: 'lists' | 
 
   if (!account) return <div className="stack"><Title>My Hub</Title><Notice title="My Hub needs you to be logged in" /></div>
   return (
-    <div className="fullpage hub board">
+    <FullPage className="hub board">
       <ListsSection account={account} entries={value ? entries : null} shops={new Map(manifest.shops.map((s) => [s.id, s]))}>
         <Title>My Hub</Title>
         {error && <Notice title="The prices could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
       </ListsSection>
       {account.builds !== null && <BuildsSection account={account} builds={builds} rowsBy={value} data={data} />}
-    </div>
+    </FullPage>
   )
 }
 

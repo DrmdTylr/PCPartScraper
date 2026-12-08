@@ -6,6 +6,7 @@ import { CATEGORIES } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
 import { formatTime, ShopPicture } from '../components/bits.tsx'
 import { Title } from '../components/Title.tsx'
+import { FullPage } from '../components/FullPage.tsx'
 import { useAccount } from '../data/account.ts'
 import { navSections, type NavLink } from '../nav.ts'
 import { MENU_PARTS } from '../route.ts'
@@ -21,7 +22,7 @@ export function Home({ data }: PageProps) {
   const total = CATEGORIES.reduce((n, c) => n + (manifest.counts[c] ?? 0), 0)
   const sections = navSections(account)
   return (
-    <div className="fullpage home-sections board">
+    <FullPage className="home-sections board">
       <section className="home-section home-welcome" id="home-0" aria-labelledby="title">
         <Title>Welcome To PartCatcher</Title>
         <p className="muted">{count.format(total)} parts from {manifest.shops.length} shops, last published {formatTime(manifest.builtAt)}.</p>
@@ -53,7 +54,7 @@ export function Home({ data }: PageProps) {
           </ul>
         </section>
       ))}
-    </div>
+    </FullPage>
   )
 }
 

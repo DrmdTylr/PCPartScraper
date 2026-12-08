@@ -6,6 +6,7 @@ import type { PageProps } from '../App.tsx'
 import { formatMoney, Notice, Segmented } from '../components/bits.tsx'
 import { MoreButton, usePaging } from '../components/More.tsx'
 import { Title } from '../components/Title.tsx'
+import { FullPage } from '../components/FullPage.tsx'
 import { useAsync } from '../data/useAsync.ts'
 import { categoryLink } from '../route.ts'
 
@@ -39,7 +40,7 @@ export function Trends({ data, reload }: PageProps) {
     h?.focus({ preventScroll: true })
   }
   return (
-    <div className="fullpage trends board">
+    <FullPage className="trends board">
       <section aria-labelledby="title">
         <div className="trends-head">
           <div className="stack">
@@ -72,7 +73,7 @@ export function Trends({ data, reload }: PageProps) {
         {groups.value && !groups.value.length && <Notice title="No trends have been published yet"><p>They come with the next price publish.</p></Notice>}
       </section>
       {groups.value && groups.value.length > 0 && TREND_CATEGORIES.map((c) => <TrendSection key={c} data={data} reload={reload} category={c} groups={by[c]} region={region} />)}
-    </div>
+    </FullPage>
   )
 }
 

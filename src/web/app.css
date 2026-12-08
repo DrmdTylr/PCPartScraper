@@ -64,6 +64,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 .theme-switch[aria-checked='true'] .knob { background: #4a5f6d; }
 @media (prefers-reduced-motion: reduce) { .theme-switch .knob { transition: none; } }
 main { padding: var(--sp6); max-width: 1500px; margin-inline: auto; }
+main:has(> .fullpage) { padding-block: 0; }
 .shell-foot { padding: var(--sp6); display: flex; flex-wrap: wrap; gap: var(--sp2) var(--sp4); border-top: 1px solid var(--line); }
 .stack { display: grid; gap: var(--sp4); }
 .row { display: flex; flex-wrap: wrap; gap: var(--sp2) var(--sp4); align-items: center; }
@@ -584,13 +585,24 @@ a.button:not(.primary) { display: inline-flex; align-items: center; color: var(-
 }
 @media (max-width: 520px) { .trend-cards { grid-template-columns: minmax(0, 1fr); } }
 
-/* Full pages (T-244, T-260): on Home, My Hub, Benchmarks and Trends each section fills the window below the header,
-   and the page scrolls one section at a time (board note: like fullPage.js). A section taller than the window,
-   such as a long ranking, scrolls through before the next one snaps in. */
-html:has(.fullpage) { scroll-snap-type: y mandatory; scroll-padding-top: 57px; }
-html:has(.fullpage) .shell-foot { scroll-snap-align: end; }
-.fullpage { display: grid; }
-.fullpage > section { min-height: calc(100dvh - 57px - 2 * var(--sp6)); box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; display: grid; align-content: center; gap: var(--sp4); padding: var(--sp6) 0; }
+/* Full pages (T-244, T-260, T-264): on Home, My Hub, Benchmarks and Trends each section is exactly the window below
+   the header, and a scroll moves one whole page (board note: like fullPage.js). The last page leaves room for the
+   footer, so nothing scrolls past a page. What does not fit, such as a long ranking, scrolls inside its page. The
+   window's scrollbar is replaced by one dot per page. */
+html:has(.fullpage) { scroll-snap-type: y mandatory; scroll-padding-top: 57px; scrollbar-width: none; }
+html:has(.fullpage)::-webkit-scrollbar { display: none; }
+.fullpage { display: grid; gap: 0; }
+.fullpage > section { height: calc(100dvh - 57px); overflow-y: auto; overscroll-behavior-y: auto; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; display: grid; align-content: safe center; gap: var(--sp4); padding: var(--sp6) 0; }
+.fullpage > section > * { zoom: var(--fit, 1); }
+.fullpage > section:last-child { height: calc(100dvh - 57px - var(--foot-h, 0px)); }
+.bench-page > section:has(#bench-rankings) { display: flex; flex-direction: column; align-items: center; }
+.bench-page > section:has(#bench-rankings) > .table-scroll { flex: 0 1 auto; min-height: 0; overflow: auto; }
+.bench-page .table-scroll thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); }
+.page-dots { position: fixed; right: var(--sp2); top: calc(50% + 28px); transform: translateY(-50%); z-index: 4; display: grid; gap: var(--sp1); }
+.page-dots button { display: grid; place-items: center; width: 24px; height: 24px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; }
+.page-dots button::after { content: ''; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--muted); }
+.page-dots button:hover::after { border-color: var(--ink); }
+.page-dots button[aria-current]::after { background: var(--ink); border-color: var(--ink); }
 .home-section { justify-items: center; text-align: center; gap: var(--sp6); }
 .home-section > h2 { font-size: var(--f24); }
 .home-section > .home-links { width: 100%; grid-template-columns: repeat(auto-fit, minmax(220px, 320px)); justify-content: center; gap: var(--sp6); }
@@ -617,7 +629,7 @@ html:has(.fullpage) .shell-foot { scroll-snap-align: end; }
 .home-part-text { display: grid; gap: var(--sp1); }
 .home-parts .card-image { width: 96px; height: 84px; border-radius: var(--radius); }
 @media (max-width: 860px) {
-  .fullpage > section { min-height: calc(100dvh - 57px - 2 * var(--sp4)); }
+  .fullpage > section { padding: var(--sp4) 0; }
   .home-parts .home-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -666,12 +678,12 @@ html:has(.fullpage) .shell-foot { scroll-snap-align: end; }
   main:has(.fullpage.board) { padding-block: 0; }
 
   /* A full page: its contents start where the board puts them (--top), in a 1018-unit frame centered in the window. */
-  .fullpage.board > section { --top: 64; min-height: calc(100dvh - 57px); padding: calc(var(--top) * var(--u) + (100dvh - 57px - 1018 * var(--u)) / 2) 0 calc(24 * var(--u)); align-content: start; justify-items: center; gap: 0; }
+  .fullpage.board > section { --top: 64; padding: calc(var(--top) * var(--u) + (100dvh - 57px - 1018 * var(--u)) / 2) 0 calc(24 * var(--u)); align-content: start; justify-items: center; gap: 0; }
   .fullpage.board > section > h2, .fullpage.board .trend-section h2 { font-size: max(var(--f24), calc(40 * var(--u))); }
 
   /* Home: Welcome in the middle; Price Tracking and Useful Tools two tall cards with a wide gap; Parts 4 by 2;
      Builds three cards. */
-  .home-welcome.home-section { align-content: center; padding-top: 0; }
+  .home-welcome.home-section { align-content: safe center; padding-top: 0; }
   .home-welcome h1 { font-size: max(var(--f34), calc(60 * var(--u))); }
   .home-welcome p { font-size: max(var(--f15), calc(18 * var(--u))); }
   .home-section.home-tiles { --top: 144; --after: 38; --w: 484; --h: 566; --gap: 291; --pad: 24; --art: 23; --note: 36; }

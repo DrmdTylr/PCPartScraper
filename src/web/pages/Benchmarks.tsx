@@ -5,6 +5,7 @@ import type { Source } from '../../bench/bench.ts'
 import type { PageProps } from '../App.tsx'
 import { formatEuro, Notice, Price } from '../components/bits.tsx'
 import { Title } from '../components/Title.tsx'
+import { FullPage } from '../components/FullPage.tsx'
 import { chipRows, ranked, type RankedRow } from '../benchmarks.ts'
 import { useAsync } from '../data/useAsync.ts'
 import { emptyQuery, toQuery } from '../facets.ts'
@@ -39,7 +40,7 @@ export function Benchmarks({ data, reload, tab }: PageProps & { tab: 'cpu' | 'gp
   const thing = tab === 'cpu' ? 'CPUs' : 'graphics cards'
 
   return (
-    <div className="fullpage bench-page board">
+    <FullPage className="bench-page board">
       <section aria-labelledby="title">
         <div className="trends-head">
           <div className="stack">
@@ -121,7 +122,7 @@ export function Benchmarks({ data, reload, tab }: PageProps & { tab: 'cpu' | 'gp
           </p>
         </section>
       )}
-    </div>
+    </FullPage>
   )
 }
 
