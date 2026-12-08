@@ -15,11 +15,9 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
-##### Copy for the owner to OK
+##### Owner's own steps
 
-- [ ] T-255 **(ask)** Owner to OK Claude's draft Trends copy (`src/web/pages/Trends.tsx`, SECTIONS and FAQS): the intro line "How prices for groups of comparable parts have moved over the last 12 months, region by region.", the card and section lines, and the FAQs "Which price counts for a part on a day?", "Why are UK charts in pounds?", "Why does a chart start part way through the year?" and "What does View Products show?". Also which region the page opens on (UK now), and the Home card lines in `src/web/nav.ts` (the notes on Drops, My Lists, Create a Build, All Builds, AI Builder, Benchmarks and Trends).
-
-- [ ] T-256 **(ask)** Put the rename (T-252) and new alert text (T-254) live outside the site: run `scripts/schedule.ps1` and `scripts/schedule-ingest.ps1` again (they remove the old "PC part prices" tasks and register "PartCatcher" ones), `npm run discord -- setup` (welcome and rules text) and `npm run discord -- avatar` (renames the webhooks), and reload the browser extension. These change the PC's scheduled tasks and the Discord server, so the owner says when.
+- [ ] T-257 Owner reloads the browser extension (chrome://extensions, the reload arrow on it) so it shows the PartCatcher name. Claude cannot do this from here.
 
 ## Waiting on a date
 
@@ -29,6 +27,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-256 Rename and alert text put live: the scheduled tasks are now "PartCatcher" (next run 09 Dec 00:07) and "PartCatcher ingest" (the old "PC part prices" tasks are gone; the ingest server already running keeps port 4182 until the next logon, when the new task starts it); Discord setup updated the welcome and how-alerts-work messages and renamed the webhooks in place (same addresses); avatar renamed all 13 alert webhooks. Site published to GitHub Pages (10,783 products) and checked live. The browser extension still needs a reload in the browser (T-257). (08 Dec)
+- [x] T-255 Owner OK'd Claude's Trends copy, the UK as the page's starting region, and the Home card lines. (08 Dec)
 - [x] T-250 The other pages checked: e2e/pages.spec.ts (Home sections and snapping, the side menu, AI Builder, Benchmarks, Drops in light and dark), site.spec.ts (menu, AI Builder, Benchmarks, Drops), hub.spec.ts (Build page and Save As). Screenshots in test-results/shots/. A dry-run publish on the real data built 10,783 products and the trend files. (08 Dec)
 - [x] T-249 Drops as in the wireframe: Biggest Price Drops, a filter column (24Hr / 7 Days / 30 Days / 90 Days / All Time, My tracked parts only, Shop, Country, Part), and Part, Shop (as its web address, Amazon.de), Now in bold green, Was in grey, Down N% in bold green, Trend line. All Time is the fall since the listing was first recorded, counted as the other periods (dropAllTime, published with each offer). (08 Dec)
 - [x] T-248 Benchmarks as in the wireframe: heading, source line, CPU / GPU switch at the top right, an Overall column chart and a Performance per euro chart (Overall against Price Now, top 12), then Rankings with a search over Rank, Brand, Processor / Graphics card, Overall, Gaming, Work, Price Now, Gaming Per 100. Scores are indexed to the chip with the best Overall (100.0 in all three), Overall = 75% Gaming + 25% Work, ranks by Overall; tested with the wireframe's rows (9850X3D 103.1/69.3/94.7, 14900K 84.9/84.8/84.9). The Maker, Socket and In stock filters went, as the wireframe has only the search; sources moved under each name. (08 Dec)
