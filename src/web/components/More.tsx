@@ -39,7 +39,7 @@ const BACK = (
   </svg>
 )
 
-/** A left arrow once past the first page and a right arrow while more follow, instead of wrapping round (T-278). */
+/** A left arrow once past the first page and a right arrow while more follow, instead of wrapping round (T-278); My Hub and Trends (T-280). */
 export function PageArrows({ paging, size, count, what }: { paging: ReturnType<typeof usePaging>; size: number; count: number; what: string }) {
   if (!paging.many) return null
   return (

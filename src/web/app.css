@@ -760,6 +760,10 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
   .trends.board .trend-body { width: calc(1838 * var(--u)); grid-template-columns: calc(200 * var(--u)) minmax(0, 1fr); gap: calc(45 * var(--u)); margin-top: calc(24 * var(--u)); }
   .trends.board .trend-index { max-height: calc(747 * var(--u)); }
   .trends.board .trend-row { gap: calc(224 * var(--u)); }
+  /* The arrows at the right of the charts, halfway down two rows of them even when a page has fewer; back left of next (T-280). */
+  .trends.board .trend-row { position: relative; align-items: flex-start; }
+  .trends.board .trend-row > .round-arrow { position: absolute; right: 0; top: calc(393 * var(--u)); transform: translateY(-50%); }
+  .trends.board .trend-row > .round-arrow.back { right: calc(72 * var(--u)); }
   .trends.board .trend-grid { flex: none; width: calc(1321 * var(--u)); gap: calc(39 * var(--u)) calc(107 * var(--u)); }
   .trends.board .trend-chart { padding: calc(13 * var(--u)); }
   .trends.board .trend-chart-head h3 { font-size: max(var(--f15), calc(20 * var(--u))); font-weight: 500; }

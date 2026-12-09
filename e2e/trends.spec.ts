@@ -57,9 +57,19 @@ test('Trends: the chart index, round arrow, expand and collapse, and View Produc
   const first = await titles()
   expect(first).toEqual((await index.allTextContents()).slice(0, 4))
 
-  // The arrow shows the next 4, and after the last, the first again.
+  // The right arrow shows the next 4; then a left arrow goes back, and the first page has no left arrow (T-280).
+  await expect(gpu.getByRole('button', { name: /^Show the previous/ })).toHaveCount(0)
   await gpu.getByRole('button', { name: /^Show the next \d+ charts$/ }).click()
   await expect.poll(titles).toEqual((await index.allTextContents()).slice(4, 8))
+  await gpu.getByRole('button', { name: 'Show the previous 4 charts' }).click()
+  await expect.poll(titles).toEqual((await index.allTextContents()).slice(0, 4))
+  await expect(gpu.getByRole('button', { name: /^Show the previous/ })).toHaveCount(0)
+  // The last page has no right arrow, and its arrow is where a full page has it: layout places, as the charts may still be scaling in.
+  const top = (name: RegExp) => gpu.getByRole('button', { name }).evaluate((b) => (b as HTMLElement).offsetTop)
+  const full = await top(/^Show the next/)
+  await index.last().click()
+  await expect(gpu.getByRole('button', { name: /^Show the next/ })).toHaveCount(0)
+  expect(await top(/^Show the previous/)).toBe(full)
 
   // A click in the index shows that group's chart.
   const last = (await index.allTextContents()).at(-1)!

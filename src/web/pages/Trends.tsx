@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { priceOn, REGIONS, TREND_CATEGORIES, type Region, type TrendCategory, type TrendFile, type TrendGroup, type TrendSeries } from '../../derive/trends.ts'
 import type { PageProps } from '../App.tsx'
 import { formatMoney, Notice, Segmented } from '../components/bits.tsx'
-import { MoreButton, usePaging } from '../components/More.tsx'
+import { PageArrows, usePaging } from '../components/More.tsx'
 import { Title } from '../components/Title.tsx'
 import { FullPage } from '../components/FullPage.tsx'
 import { useAsync } from '../data/useAsync.ts'
@@ -112,7 +112,7 @@ function TrendSection({ data, reload, category, groups, region }: Pick<PageProps
           </nav>
           <div className="hub-row trend-row">
             {big ? <div className="trend-grid wide">{chart(big, true)}</div> : <div className="trend-grid">{shown.map((g) => chart(g, false))}</div>}
-            {!big && <MoreButton paging={paging} size={PAGE} count={groups.length} what="charts" />}
+            {!big && <PageArrows paging={paging} size={PAGE} count={groups.length} what="charts" />}
           </div>
         </div>
       )}

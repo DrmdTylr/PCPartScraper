@@ -17,6 +17,10 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
+##### Trends
+
+- [ ] T-281 (ask) Trends' back arrow sits beside the next arrow at the right of the charts; check with the owner whether it should go elsewhere (the Chart Index takes the left side). Also, the demo's GPU Trends has 12 charts, so no e2e test shows a last page with fewer than 4 charts.
+
 ## Waiting on a date
 
 ### 13 Dec
@@ -25,6 +29,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-280 Trends' round arrows work like My Hub's: a left arrow back once past the first page, the right arrow only while more follow (no wrap), both at the right of the charts (back just left of next, as the Chart Index fills the left) and pinned 393 units down, halfway down two rows of charts; Trends e2e covers back/forward and the arrow's place on the last page; all 75 e2e tests pass. (09 Dec)
 - [x] T-279 My Hub's round arrows stay at the same height on a page with fewer than 4 cards: pinned 380 units down the row (halfway down two rows of cards) instead of the row's middle; the hub e2e test checks the arrow doesn't move between a full page and a one-row page, and passes. (09 Dec)
 - [x] T-278 My Hub's round arrows: right arrow moved to 50 units from the edge; past the first page a left arrow (50 units from the left) goes back, and the right arrow only shows while more pages follow, no wrap to the first (Trends keeps its wrapping arrow); typecheck and hub e2e pass. (09 Dec)
 - [x] T-277 My Builds page: its full-page top/bottom padding removed and its Create button lost the 252x48 minimum size (My Lists keeps both); build passes. (09 Dec)
