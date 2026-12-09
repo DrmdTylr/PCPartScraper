@@ -50,8 +50,15 @@ test('My Hub: 8 cards a section, a right arrow to the next ones, a left arrow ba
   // Four to a row.
   const tops = await lists.locator('.hub-card').evaluateAll((cards) => cards.map((c) => Math.round(c.getBoundingClientRect().top)))
   expect(new Set(tops).size).toBe(2)
+  const middle = async (name: string | RegExp) => {
+    const b = (await lists.getByRole('button', { name }).boundingBox())!
+    return Math.round(b.y + b.height / 2)
+  }
+  const fullPage = await middle('Show the next 2 lists')
   await lists.getByRole('button', { name: 'Show the next 2 lists' }).click()
   await expect(lists.locator('.hub-card')).toHaveCount(2)
+  // A page with one row of cards keeps the arrows where a full page has them (T-279).
+  expect(Math.abs((await middle('Show the previous 8 lists')) - fullPage)).toBeLessThanOrEqual(1)
   await expect(lists.getByText('Showing 9–10 of 10')).toBeVisible()
   // The last page has only a left arrow back; the first only a right one (T-278).
   await expect(lists.getByRole('button', { name: /^Show the next/ })).toHaveCount(0)

@@ -25,6 +25,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-279 My Hub's round arrows stay at the same height on a page with fewer than 4 cards: pinned 380 units down the row (halfway down two rows of cards) instead of the row's middle; the hub e2e test checks the arrow doesn't move between a full page and a one-row page, and passes. (09 Dec)
 - [x] T-278 My Hub's round arrows: right arrow moved to 50 units from the edge; past the first page a left arrow (50 units from the left) goes back, and the right arrow only shows while more pages follow, no wrap to the first (Trends keeps its wrapping arrow); typecheck and hub e2e pass. (09 Dec)
 - [x] T-277 My Builds page: its full-page top/bottom padding removed and its Create button lost the 252x48 minimum size (My Lists keeps both); build passes. (09 Dec)
 - [x] T-276 Publishing let WebP pictures into the site's assets, next to PNG: the publish on 09 Dec stopped at the site check because T-275's Builds card photos are WebP. Every file is still checked for private text; a test covers it and data/*.webp is still refused; 18 site tests pass. Site published with T-274 and T-275: 10,741 products; the live page has the new Parts cards and the photos load. (09 Dec)
