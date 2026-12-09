@@ -25,6 +25,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-284 Site published to GitHub Pages with T-283 (My Hub sizing, My Lists like My Builds, Trends back arrow at the left): 10,741 products, 153 data files; the live stylesheet has the new Hub sizing. (09 Dec)
 - [x] T-283 My Hub sized as on the owner's 1859x1288 reference window (units from a 2001x1325 frame), so a wide window no longer grows the cards to the bottom edge; My Lists laid out exactly like My Builds (no full-page padding, plain-size button, both titles 72px under the bar in place of My Builds' old scroll margin); measured at 1859x1288 and 2531x1279: title 129px, button 186px, cards 275-989px on both pages at both sizes. Trends: back arrow at the left, charts centered between the arrows (closes T-281). Typecheck and all 75 e2e tests pass. (09 Dec)
 - [x] T-282 Site published to GitHub Pages with T-277 to T-280 (My Builds padding and button, My Hub and Trends arrows): 10,741 products, 153 data files; the live stylesheet has the new arrow rules. (09 Dec)
 - [x] T-280 Trends' round arrows work like My Hub's: a left arrow back once past the first page, the right arrow only while more follow (no wrap), both at the right of the charts (back just left of next, as the Chart Index fills the left) and pinned 393 units down, halfway down two rows of charts; Trends e2e covers back/forward and the arrow's place on the last page; all 75 e2e tests pass. (09 Dec)
