@@ -1,5 +1,5 @@
 // My Hub (T-226): the reader's lists and builds as cards, in place of the My lists and My builds pages.
-// A full page each, scrolled one at a time like Home (T-260).
+// A full page each, scrolled one at a time like Home (T-260); first a welcome like Home's (T-285).
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { CATEGORIES, type Category } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
@@ -50,8 +50,11 @@ export function Hub({ data, reload, section }: PageProps & { section: 'lists' | 
   if (!account) return <div className="stack"><Title>My Hub</Title><Notice title="My Hub needs you to be logged in" /></div>
   return (
     <FullPage className="hub board">
+      <section className="home-section home-welcome hub-welcome" id="hub-welcome" aria-labelledby="title">
+        <Title>{`${account.username}'s Hub`}</Title>
+        <p className="muted">Your lists and builds in one place. Scroll down for the parts you track and the PCs you put together, each with today's best price.</p>
+      </section>
       <ListsSection account={account} entries={value ? entries : null} shops={new Map(manifest.shops.map((s) => [s.id, s]))}>
-        <Title>My Hub</Title>
         {error && <Notice title="The prices could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
       </ListsSection>
       {account.builds !== null && <BuildsSection account={account} builds={builds} rowsBy={value} data={data} />}

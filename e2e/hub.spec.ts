@@ -29,20 +29,24 @@ test.beforeEach(({ page }) => {
 })
 test.afterEach(() => expect(problems).toEqual([]))
 
-test('My Hub: 8 cards a section, a right arrow to the next ones, a left arrow back (T-229, T-278)', async ({ page }) => {
-  await person(page, async (call) => {
+test('My Hub: a welcome, then 8 cards a section, a right arrow to the next ones, a left arrow back (T-229, T-278, T-285)', async ({ page }) => {
+  const username = await person(page, async (call) => {
     const { id } = await call('/lists', 'POST', { name: 'Cards' })
     for (let i = 0; i < 10; i++) await call(`/lists/${id}/items`, 'POST', { kind: 'part', category: 'gpu', partId: `gpu-${String(i).padStart(3, '0')}`, label: `Card ${i}`, target: null })
     for (let i = 0; i < 9; i++) await call('/builds', 'POST', { name: `Build ${i}`, target: null })
   })
   await page.getByRole('button', { name: 'Menu' }).click()
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'My Hub' }).click()
-  await expect(page.getByRole('heading', { name: 'My Hub', level: 1 })).toBeVisible()
+  // First a welcome like Home's: the reader's name and a line on what the hub holds (T-285).
+  const welcome = page.locator('.fullpage > section#hub-welcome')
+  await expect(welcome.getByRole('heading', { name: `${username}'s Hub`, level: 1 })).toBeVisible()
+  await expect(welcome.getByText('Your lists and builds in one place.', { exact: false })).toBeVisible()
+  await expect(page).toHaveTitle(`${username}'s Hub - PartCatcher`)
 
   const lists = page.locator('#hub-lists')
   await expect(lists.getByRole('heading', { name: 'My Lists' })).toBeVisible()
-  // A full page each for My Lists and My Builds, scrolled one at a time like Home (T-260).
-  await expect(page.locator('.fullpage > section')).toHaveCount(2)
+  // A full page each for the welcome, My Lists and My Builds, scrolled one at a time like Home (T-260).
+  await expect(page.locator('.fullpage > section')).toHaveCount(3)
   await expect(page.locator('.fullpage > section#hub-builds')).toHaveCount(1)
   await expect(lists.getByRole('button', { name: 'Create new list' })).toBeVisible()
   await expect(lists.locator('.hub-card')).toHaveCount(8)
@@ -50,10 +54,8 @@ test('My Hub: 8 cards a section, a right arrow to the next ones, a left arrow ba
   // Four to a row.
   const tops = await lists.locator('.hub-card').evaluateAll((cards) => cards.map((c) => Math.round(c.getBoundingClientRect().top)))
   expect(new Set(tops).size).toBe(2)
-  const middle = async (name: string | RegExp) => {
-    const b = (await lists.getByRole('button', { name }).boundingBox())!
-    return Math.round(b.y + b.height / 2)
-  }
+  // Layout places, as the page may be scrolling.
+  const middle = (name: string | RegExp) => lists.getByRole('button', { name }).evaluate((b) => (b as HTMLElement).offsetTop)
   const fullPage = await middle('Show the next 2 lists')
   await lists.getByRole('button', { name: 'Show the next 2 lists' }).click()
   await expect(lists.locator('.hub-card')).toHaveCount(2)

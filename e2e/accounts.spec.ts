@@ -103,7 +103,7 @@ test('track a part with a target; it shows as tracked on its card, on My Hub and
 
   // The old My lists address opens My Hub.
   await page.goto(`${ACCOUNTS_SITE}#/lists`)
-  await expect(page.getByRole('heading', { name: 'My Hub', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /'s Hub$/, level: 1 })).toBeAttached()
   const card = page.locator('#hub-lists .hub-card', { hasText: 'Palit Vortex 110' })
   await expect(card.getByRole('link', { name: 'Palit Vortex 110' })).toBeVisible()
   await expect(card.getByText('Tracked part')).toBeVisible()
