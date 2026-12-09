@@ -642,14 +642,7 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .home-art-row.on { fill: color-mix(in srgb, var(--action) 30%, var(--panel)); }
 .home-art-text { fill: var(--control); }
 .home-build-art { position: relative; display: block; width: 100%; height: 100%; border-radius: var(--radius); background: var(--raised); }
-.home-pc { position: absolute; inset: 0; width: 100%; height: 100%; }
-.home-pc-case { fill: var(--panel); stroke: var(--ink); stroke-width: 3; vector-effect: non-scaling-stroke; }
-.home-pc-glass { fill: color-mix(in srgb, var(--action) 12%, var(--panel)); stroke: var(--control); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.home-pc-fan { fill: none; stroke: var(--action); stroke-width: 3; vector-effect: non-scaling-stroke; }
-.home-pc-blade { fill: none; stroke: var(--control); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.home-pc-gpu { fill: var(--action); }
-.home-pc-power { fill: var(--action); }
-.home-pc-foot { fill: var(--ink); }
+.home-build-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .home-build-icon { position: absolute; right: 17%; bottom: 11%; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
 .home-note { color: var(--muted); }
 .home-parts .home-links { grid-template-columns: repeat(4, minmax(0, 300px)); }

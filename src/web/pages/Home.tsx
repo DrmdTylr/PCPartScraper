@@ -10,6 +10,9 @@ import { FullPage } from '../components/FullPage.tsx'
 import { useAccount } from '../data/account.ts'
 import { navSections, type NavLink } from '../nav.ts'
 import { MENU_PARTS } from '../route.ts'
+import aiBuilderPic from '../home/ai-builder.webp'
+import allBuildsPic from '../home/all-builds.webp'
+import createBuildPic from '../home/create-build.webp'
 
 const count = new Intl.NumberFormat('en-IE')
 
@@ -65,9 +68,9 @@ function art(l: NavLink): ReactNode {
     case 'Trends': return <LineArt />
     case 'My Lists': return <ListArt />
     case 'Benchmarks': return <BarsArt />
-    case 'Create a Build': return <BuildArt icon={<path d="M12 6v12M6 12h12" />} />
-    case 'All Builds': return <BuildArt icon={<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>} />
-    default: return <BuildArt icon={<><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6" /></>} />
+    case 'Create a Build': return <BuildArt pic={createBuildPic} icon={<path d="M12 6v12M6 12h12" />} />
+    case 'All Builds': return <BuildArt pic={allBuildsPic} icon={<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>} />
+    default: return <BuildArt pic={aiBuilderPic} icon={<><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6" /></>} />
   }
 }
 
@@ -106,31 +109,14 @@ function ListArt() {
   )
 }
 
-function BuildArt({ icon }: { icon: ReactNode }) {
+/** The builds cards' pictures are the owner's photos (T-275): a case with parts, cases side by side, a build laid out. */
+function BuildArt({ pic, icon }: { pic: string; icon: ReactNode }) {
   return (
     <span className="home-build-art">
-      <PcArt />
+      <img className="home-build-pic" src={pic} alt="" />
       <span className="home-build-icon">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
       </span>
     </span>
-  )
-}
-
-/** A PC tower with a glass side (T-270): two fans and a graphics card behind it, the power button lit. */
-function PcArt() {
-  return (
-    <svg className="home-pc" viewBox="0 0 355 187" preserveAspectRatio="xMidYMid meet">
-      <rect className="home-pc-case" x="118" y="16" width="112" height="150" rx="8" />
-      <rect className="home-pc-glass" x="128" y="26" width="70" height="130" rx="3" />
-      <circle className="home-pc-fan" cx="163" cy="56" r="16" />
-      <circle className="home-pc-fan" cx="163" cy="98" r="16" />
-      <path className="home-pc-blade" d="M163 44v24M151 56h24M163 86v24M151 98h24" />
-      <rect className="home-pc-gpu" x="134" y="128" width="58" height="12" rx="2" />
-      <path className="home-pc-blade" d="M208 30v126" />
-      <circle className="home-pc-power" cx="219" cy="34" r="4.5" />
-      <rect className="home-pc-foot" x="128" y="166" width="16" height="5" rx="2" />
-      <rect className="home-pc-foot" x="204" y="166" width="16" height="5" rx="2" />
-    </svg>
   )
 }
