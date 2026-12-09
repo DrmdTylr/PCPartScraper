@@ -126,9 +126,10 @@ main:has(> .fullpage) { padding-block: 0; }
 .drops .now .price { font-size: var(--f18); font-weight: 750; font-stretch: var(--wide); color: var(--drop); }
 .drop-trend { width: 176px; }
 .drops .spark { width: 160px; height: 40px; }
-/* The drops page (T-297): roomier rows, a bigger picture, and the Part column three quarters of its old share. */
+/* The drops page (T-297): roomier rows and a bigger picture. The Part column is three quarters of its old width and
+   the page's column narrows by the rest (T-299, 75vw to 68vw), so the other columns keep theirs: Part was 36%. */
 .drops-page .drops td { padding: var(--sp4) var(--sp3); }
-.drops-page .drops th:first-child { width: 27%; }
+.drops-page .drops th:first-child { width: 30%; }
 .drops-page .drop-part { min-width: 220px; }
 .drops-page .card-image.drop-image { width: 88px; height: 66px; }
 
@@ -709,7 +710,7 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .bench th.sortable.right button { text-align: right; }
 
 /* Drops (T-249): the filter column at the left; Was in grey, Now and Drop in bold green. */
-.category.drops-page { grid-template-columns: 268px minmax(0, 75vw); }
+.category.drops-page { grid-template-columns: 268px minmax(0, 68vw); }
 /* Period: one rounded bar, the chosen period filled (T-287). */
 .drops-period .segmented button { min-width: 96px; padding: var(--sp2) var(--sp4); }
 .drops-period .segmented button[aria-pressed='true'] { background: var(--action); color: var(--on-action); border-color: var(--action); }

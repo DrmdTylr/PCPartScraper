@@ -50,9 +50,9 @@ test('drops: periods and order, laid out as the wireframe (T-249)', async ({ pag
   const period = page.getByRole('group', { name: 'Period' })
   for (const p of ['24Hr', '7 Days', '30 Days', '90 Days', 'All Time']) await expect(period.getByRole('button', { name: p })).toBeVisible()
   await expect(period.getByRole('button', { name: '7 Days' })).toHaveAttribute('aria-pressed', 'true')
-  // The table takes three quarters of the window (T-287).
+  // The table took three quarters of the window (T-287), less a quarter of the Part column (T-299).
   const box = (await page.locator('.drops').boundingBox())!
-  expect(Math.abs(box.width - page.viewportSize()!.width * 0.75)).toBeLessThan(25)
+  expect(Math.abs(box.width - page.viewportSize()!.width * 0.68)).toBeLessThan(25)
   await period.getByRole('button', { name: '90 Days' }).click()
   const pct = (await page.locator('.drops .fall').allTextContents()).map((t) => Number(t.match(/[\d.]+/)![0]))
   expect(pct).toEqual([...pct].sort((a, b) => b - a))
