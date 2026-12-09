@@ -25,6 +25,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-290 Site published to GitHub Pages with T-289 (drops filters head and tracked-parts spacing): 10,741 products, 153 data files; the live stylesheet has the new rules. (09 Dec)
 - [x] T-289 Biggest Price Drops filters: the Filters head is 36px with no padding below (was 52px), Clear all is set in 13px type so it fits inside it, and "My tracked parts only" sits straight under the head with no top padding; drops page only, as category and Builds share the head. Measured signed in: head 36px, tick row starts at its bottom edge. All 75 e2e tests pass. (09 Dec)
 - [x] T-288 Site published to GitHub Pages with T-287 (price drops width, tick-box filters, period bar): 10,741 products, 153 data files; the live stylesheet and script have the new period bar. (09 Dec)
 - [x] T-287 Biggest Price Drops: the table column is 3/4 of the window wide; Shop, Country and Part are folding tick-box sections like a category page's (any number of each, with counts given the other two) in place of dropdowns; Period is a rounded bar of five buttons (24Hr to All Time) above the table, the chosen one filled blue, and it fits a 360px screen. Drops e2e updated; all 75 e2e and 733 unit tests pass. (09 Dec)
