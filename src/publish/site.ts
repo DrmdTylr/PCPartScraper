@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const ALLOWED = /^(index\.html|\.nojekyll|backup(-previous)?\.bin|assets\/[\w.-]+\.(js|css|woff2|png)|data\/manifest\.bin|data\/[0-9a-z]+\/[a-z0-9-]+\.bin)$/
+const ALLOWED = /^(index\.html|\.nojekyll|backup(-previous)?\.bin|assets\/[\w.-]+\.(js|css|woff2|png|webp)|data\/manifest\.bin|data\/[0-9a-z]+\/[a-z0-9-]+\.bin)$/
 const REQUIRED = ['index.html', 'data/manifest.bin']
 
 /** Encrypted bytes look random: about 37% of them happen to be printable. */

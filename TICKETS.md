@@ -25,6 +25,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-276 Publishing let WebP pictures into the site's assets, next to PNG: the publish on 09 Dec stopped at the site check because T-275's Builds card photos are WebP. Every file is still checked for private text; a test covers it and data/*.webp is still refused; 18 site tests pass. Site published with T-274 and T-275: 10,741 products; the live page has the new Parts cards and the photos load. (09 Dec)
 - [x] T-274 Home's Parts cards a little bigger (340 by 270 board units, were 285 by 228; picture 124 tall) with a small even gap (24 units) in place of the wide one (owner: "remove the gap between parts cards and make them slightly bigger"). The board-size test checks the cards' size and gaps; 9 page tests pass; published. (09 Dec)
 - [x] T-275 Home's Builds cards show the owner's photos in place of the drawn PC: Create a Build the case with parts (412x485, its white background cleared), All Builds the three cases (350x220), AI Builder the build laid out; empty edges trimmed, WebP, 88 KB together; the round icons kept. Checked with screenshots at 1600x900 light and dark and 390x844, and the 12 page tests. (09 Dec)
 - [x] T-273 T-272 pushed to GitHub and published: the push went through on 09 Dec with sign-in prompts turned off; 10,753 products, 153 data files; the live stylesheet has the centered Parts cards. (09 Dec)
