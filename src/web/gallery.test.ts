@@ -8,7 +8,7 @@ const daysAgo = (d: number) => new Date(NOW - d * 86_400_000).toISOString()
 const line = (category: string, name: string, price: number | null, filters: Record<string, string[]> = {}): Line =>
   ({ item: { id: 1, category, partId: name, label: name, quantity: 1, shop: null }, row: { product: { name, filters } }, offer: null, each: price, price }) as unknown as Line
 const build = (id: number, o: Partial<GalleryBuild> = {}): GalleryBuild =>
-  ({ id, name: `Build ${id}`, target: null, shared: daysAgo(id), image: null, votes: 0, featured: null, items: [], owner: 'alice', ...o })
+  ({ id, name: `Build ${id}`, target: null, shared: daysAgo(id), image: null, votes: 0, featured: null, description: null, items: [], owner: 'alice', ...o })
 
 const white = cardOf(build(1, { name: 'White build', votes: 1 }), [
   line('cpu', 'AMD Ryzen 7 9800X3D', 45000, { socket: ['AM5'] }),

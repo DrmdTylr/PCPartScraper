@@ -148,6 +148,12 @@ test('build page: Choose Your Parts bar, wattage, This Build page, and Save As w
   await expect(about.getByRole('button', { name: 'Add a picture' })).toBeVisible()
   await expect(about.locator('.fit-row .fit-name')).toHaveText(['CPU', 'Motherboard', 'RAM', 'Power Supply', 'Case'])
   await expect(about.locator('.fit-row').filter({ hasText: 'Case' })).toContainText('No case yet')
+  // The description (T-304) saves when the box loses focus, and is there after a reload.
+  await about.getByLabel('Description').fill('Quiet 1440p gaming.')
+  await about.getByLabel('Description').blur()
+  await expect(about.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible()
+  await page.reload()
+  await expect(about.getByLabel('Description')).toHaveValue('Quiet 1440p gaming.')
   await expect(about.getByRole('heading', { name: 'Part List Price History' })).toBeVisible()
   await expect(about.locator('.build-key > li')).toHaveCount(3)
   await about.scrollIntoViewIfNeeded()

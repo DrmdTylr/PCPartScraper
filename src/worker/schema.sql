@@ -78,6 +78,11 @@ CREATE TABLE IF NOT EXISTS build_image (
   data BLOB NOT NULL,
   updated_at TEXT NOT NULL
 );
+-- The owner's description of a build (T-304), shown on its This Build page; no row when it has none.
+CREATE TABLE IF NOT EXISTS build_note (
+  build_id INTEGER PRIMARY KEY REFERENCES build(id) ON DELETE CASCADE,
+  description TEXT NOT NULL
+);
 -- One vote per account per shared build, for "Highest rated".
 CREATE TABLE IF NOT EXISTS build_vote (
   build_id INTEGER NOT NULL REFERENCES build(id) ON DELETE CASCADE,

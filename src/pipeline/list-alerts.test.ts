@@ -155,7 +155,7 @@ const inBuild = (id: number, partId: string, o: { quantity?: number; shop?: stri
 test('a build is posted when its total falls more than 5% since the last post, naming the parts that got cheaper', async () => {
   const store = openStore(':memory:')
   const { posts, fetchFn } = poster()
-  const build = { id: 3, name: 'Gaming PC', target: null, shared: null, image: null, votes: 0, featured: null, items: [inBuild(1, 'a', { quantity: 2 }), inBuild(2, 'b')] }
+  const build = { id: 3, name: 'Gaming PC', target: null, shared: null, image: null, votes: 0, featured: null, description: null, items: [inBuild(1, 'a', { quantity: 2 }), inBuild(2, 'b')] }
   const send = (a: number, b: number, at: number) =>
     sendListAlerts([seenAt(product('a', [[200, a]]), at), seenAt(product('b', [[200, b]]), at)], [builder([build])], prices, SITE, { store, now: at, fetch: fetchFn })
   // First seen: the total is kept, nothing is posted.
@@ -180,7 +180,7 @@ test('a build is posted when its total falls more than 5% since the last post, n
 test('a build is posted when it crosses below its target, once; changing its parts is not a fall', async () => {
   const store = openStore(':memory:')
   const { posts, fetchFn } = poster()
-  let build: Build = { id: 4, name: 'NAS', target: 30000, shared: null, image: null, votes: 0, featured: null, items: [inBuild(1, 'a')] }
+  let build: Build = { id: 4, name: 'NAS', target: 30000, shared: null, image: null, votes: 0, featured: null, description: null, items: [inBuild(1, 'a')] }
   const send = (a: number, at: number, extra: Product[] = []) =>
     sendListAlerts([product('a', [[200, a]]), ...extra].map((p) => seenAt(p, at)), [builder([build])], prices, SITE, { store, now: at, fetch: fetchFn })
   await send(31000, NOW)
@@ -197,7 +197,7 @@ test('a build is posted when it crosses below its target, once; changing its par
   assert.match(posts.at(-1)!, /under your target/)
   assert.ok(posts.at(-2)!.startsWith('**NAS** is down 6.5%: €310.00 → €290.00'))
   // A part taken out is not a fall in the total.
-  build = { ...build, target: null, shared: null, image: null, votes: 0, featured: null, items: [inBuild(1, 'a'), inBuild(2, 'b')] }
+  build = { ...build, target: null, shared: null, image: null, votes: 0, featured: null, description: null, items: [inBuild(1, 'a'), inBuild(2, 'b')] }
   await send(29000, NOW + 103 * HOUR, [product('b', [[200, 50000]])])
   build = { ...build, items: [inBuild(1, 'a')] }
   await send(29000, NOW + 104 * HOUR)
@@ -207,17 +207,17 @@ test('a build is posted when it crosses below its target, once; changing its par
 test('build parts are tracked parts: a deal is posted once, though the part is in a list and a build', () => {
   const store = openStore(':memory:')
   const fall = onSale('a')
-  const alerts = listAlerts([fall], builder([{ id: 5, name: 'B', target: null, shared: null, image: null, votes: 0, featured: null, items: [inBuild(1, 'a')] }], [part(1, 'a')]), prices, SITE, NOW, store)
+  const alerts = listAlerts([fall], builder([{ id: 5, name: 'B', target: null, shared: null, image: null, votes: 0, featured: null, description: null, items: [inBuild(1, 'a')] }], [part(1, 'a')]), prices, SITE, NOW, store)
   assert.equal(alerts.filter((a) => a.text.includes('10% under the next cheapest shop')).length, 1)
   // A build with a part that has no price has no total: nothing about it.
-  const none = listAlerts([product('gone', [[48, 10000]], { inStock: false })], builder([{ id: 6, name: 'C', target: 1, shared: null, image: null, votes: 0, featured: null, items: [inBuild(1, 'gone')] }]), prices, SITE, NOW, store)
+  const none = listAlerts([product('gone', [[48, 10000]], { inStock: false })], builder([{ id: 6, name: 'C', target: 1, shared: null, image: null, votes: 0, featured: null, description: null, items: [inBuild(1, 'gone')] }]), prices, SITE, NOW, store)
   assert.deepEqual(none, [])
 })
 
 test("each person's own % for part deals and build falls, and part or build alerts turned off (T-198)", () => {
   const store = openStore(':memory:')
   // Every target is above the price, so each posts.
-  const b = { id: 5, name: 'B', target: 1_000_000, shared: null, image: null, votes: 0, featured: null, items: [inBuild(1, 'a')] }
+  const b = { id: 5, name: 'B', target: 1_000_000, shared: null, image: null, votes: 0, featured: null, description: null, items: [inBuild(1, 'a')] }
   const withPrefs = (alerts: AdminAccount['alerts']) => ({ ...builder([b], [part(1, 'a', 1_000_000), watch(2, 'q=Kit', 1_000_000)]), alerts })
   const texts = (alerts: AdminAccount['alerts']) => listAlerts([onSale('a', 9500)], withPrefs(alerts), prices, SITE, NOW, store).filter((x) => x.text).map((x) => x.text)
   // 5% under the next shop: posted at the default 5%, not when the person asks for 6%.
@@ -239,7 +239,7 @@ test("each person's own % for part deals and build falls, and part or build aler
 test("a build's fall uses the person's own %", async () => {
   const store = openStore(':memory:')
   const { posts, fetchFn } = poster()
-  const b = { id: 9, name: 'B', target: null, shared: null, image: null, votes: 0, featured: null, items: [inBuild(1, 'a')] }
+  const b = { id: 9, name: 'B', target: null, shared: null, image: null, votes: 0, featured: null, description: null, items: [inBuild(1, 'a')] }
   const send = (price: number, at: number, pct: number) => sendListAlerts([seenAt(product('a', [[200, price]]), at)],
     [{ ...builder([b]), alerts: { parts: { on: true, pct: 5 }, builds: { on: true, pct } } }], prices, SITE, { store, now: at, fetch: fetchFn })
   await send(10000, NOW, 10)

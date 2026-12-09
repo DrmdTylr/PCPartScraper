@@ -10,7 +10,7 @@ button, select, .button {
   background: var(--panel); border: 1px solid var(--control); border-radius: var(--radius);
   padding: var(--sp1) var(--sp3); min-height: 36px; cursor: pointer;
 }
-input[type='text'], input[type='search'], input[type='password'], input[type='number'] {
+input[type='text'], input[type='search'], input[type='password'], input[type='number'], textarea {
   background: var(--panel); border: 1px solid var(--control); border-radius: var(--radius);
   padding: var(--sp1) var(--sp2); min-height: 36px; width: 100%; min-width: 0;
 }
@@ -584,6 +584,11 @@ button.vote[aria-pressed='true'] { border-color: var(--drop); color: var(--drop)
 .build-about-name strong { font-size: var(--f24); font-weight: 500; overflow-wrap: anywhere; }
 .build-about .share { display: flex; gap: var(--sp2); align-items: center; font-weight: 600; }
 .build-about-more { grid-column: 1 / -1; gap: var(--sp2); }
+.build-words { grid-column: 1 / -1; display: grid; gap: var(--sp2); }
+.build-words > .row { justify-content: space-between; }
+.build-words label, .build-words h4 { margin: 0; font-size: var(--f18); font-weight: 500; }
+.build-words textarea { box-sizing: border-box; min-height: 120px; padding: var(--sp2); resize: vertical; font: inherit; color: inherit; }
+.build-words-text { white-space: pre-line; overflow-wrap: anywhere; }
 .build-fit { display: grid; gap: var(--sp3); }
 .build-fit h3, .build-history h3 { margin: 0; font-weight: 500; }
 .fit-rows { list-style: none; display: grid; gap: var(--sp3); }
@@ -891,6 +896,8 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
   .build-page.board .build-about-name strong { font-size: max(var(--f18), calc(24 * var(--u))); }
   .build-page.board .build-about-main { gap: calc(10 * var(--u)); }
   .build-page.board .build-about-main > .muted { max-width: calc(361 * var(--u) + 4em); }
+  .build-page.board .build-words label, .build-page.board .build-words h4 { font-size: max(var(--f15), calc(20 * var(--u))); }
+  .build-page.board .build-words textarea { height: max(120px, calc(181 * var(--u))); }
   .build-page.board .build-fit { gap: calc(16 * var(--u)); }
   .build-page.board .build-fit h3 { font-size: max(var(--f18), calc(24 * var(--u))); }
   .build-page.board .fit-rows { gap: calc(18 * var(--u)); }

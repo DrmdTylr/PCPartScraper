@@ -21,7 +21,7 @@ import { buildLink, buildsLink, categoryLink, hubLink, newBuildLink, partLink } 
 import { toRows, type Row } from '../rows.ts'
 
 /** A build that is not saved yet (T-240): it is made when its first part is chosen, or with Save As. */
-const NEW_BUILD: BuildData = { id: 0, name: 'New Build', target: null, shared: null, image: null, votes: 0, featured: null, items: [] }
+const NEW_BUILD: BuildData = { id: 0, name: 'New Build', target: null, shared: null, image: null, votes: 0, featured: null, description: null, items: [] }
 
 export function Build({ data, reload, id }: PageProps & { id: number | null }) {
   const account = useAccount()
@@ -273,8 +273,8 @@ function SaveAs({ build, account, onClose }: { build: BuildData; account: Accoun
 
 /**
  * This Build's left column (T-303, board): the picture with + to add or change it, the name with Rename, Show in All
- * Builds and what that shares; under them the target, and My Builds, Copy and Delete (T-139, kept from before). A build
- * not saved yet shows the same, greyed, until its first part saves it.
+ * Builds and what that shares; the Description (T-304); under it the target, and My Builds, Copy and Delete (T-139, kept
+ * from before). A build not saved yet shows the same, greyed, until its first part saves it.
  */
 function AboutBuild({ build, account, onError }: { build: BuildData; account: Account; onError: (e: string | null) => void }) {
   const unsaved = build.id === 0
@@ -288,6 +288,14 @@ function AboutBuild({ build, account, onError }: { build: BuildData; account: Ac
   // Ticked at once; put back if the server refuses.
   const [shared, setShared] = useState(build.shared !== null)
   useEffect(() => setShared(build.shared !== null), [build.shared])
+  // The description (T-304) saves when the box loses focus, if it changed.
+  const [words, setWords] = useState(build.description ?? '')
+  const [saved, setSaved] = useState(false)
+  useEffect(() => setWords(build.description ?? ''), [build.description])
+  const saveWords = () => {
+    if (words.trim() === (build.description ?? '')) return
+    done(account.act(`/builds/${build.id}`, 'PATCH', { description: words }), () => setSaved(true))
+  }
   const done = (p: Promise<unknown>, then?: () => void, undo?: () => void) => {
     setBusy(true)
     p.then(() => { then?.(); onError(null) }, (e: Error) => { undo?.(); onError(e.message) }).finally(() => setBusy(false))
@@ -342,7 +350,15 @@ function AboutBuild({ build, account, onError }: { build: BuildData; account: Ac
           ? 'Choose a part, or use Save As, to save this build; then you can name it, add a picture and share it.'
           : 'Everyone with an account can then see this build, its parts, its picture and your username, and vote for it. The target stays yours.'}</p>
         {account.owner && shared && <Feature build={build} account={account} onError={onError} />}
-        {busy && <span className="small muted" role="status">Saving…</span>}
+      </div>
+      <div className="build-words">
+        <div className="row">
+          <label htmlFor="build-description">Description</label>
+          <span className="small muted" role="status">{busy ? 'Saving…' : saved ? 'Saved' : ''}</span>
+        </div>
+        <textarea id="build-description" rows={6} maxLength={2000} value={words} disabled={unsaved}
+          placeholder="What the build is for, and anything worth knowing about its parts."
+          onChange={(e) => { setWords(e.target.value); setSaved(false) }} onBlur={saveWords} />
       </div>
       {!unsaved && (
         <div className="build-about-more stack">
@@ -373,7 +389,7 @@ function AboutBuild({ build, account, onError }: { build: BuildData; account: Ac
   )
 }
 
-/** Someone else's build in This Build's left column: its picture and name; whose it is shows on the first page. */
+/** Someone else's build in This Build's left column: its picture, name and description; whose it is shows on the first page. */
 function SharedAbout({ build, account }: { build: SharedBuild; account: Account }) {
   const src = usePicture(account, build.id, build.image)
   return (
@@ -382,6 +398,12 @@ function SharedAbout({ build, account }: { build: SharedBuild; account: Account 
       <div className="build-about-main">
         <div className="build-about-name"><strong>{build.name}</strong></div>
       </div>
+      {build.description && (
+        <div className="build-words">
+          <h4>Description</h4>
+          <p className="build-words-text">{build.description}</p>
+        </div>
+      )}
     </div>
   )
 }

@@ -39,8 +39,9 @@ export type BuildItem = { id: number; category: string; partId: string; label: s
  * target: euro cents, or null. shared: when the owner put it in All Builds (T-165), or null while it is theirs alone.
  * image: when its picture was last changed (it is fetched from /builds/<id>/image?v=<image>), or null with none.
  * votes: how many others voted for it. featured: when the owner account featured it (T-186), or null.
+ * description: the owner's words about it (T-304), or null with none.
  */
-export type Build = { id: number; name: string; target: number | null; shared: string | null; image: string | null; votes: number; featured: string | null; items: BuildItem[] }
+export type Build = { id: number; name: string; target: number | null; shared: string | null; image: string | null; votes: number; featured: string | null; description: string | null; items: BuildItem[] }
 /** A template build the scheduled run sends: its budget in euro cents, its name and the builder's parts. */
 export type Template = { budget: number; name: string; items: Omit<BuildItem, 'id'>[] }
 /** A build in All Builds: whose it is, and whether the reader voted for it. */
@@ -62,6 +63,8 @@ const MAX_LISTS = 50
 const MAX_ITEMS = 500
 const MAX_BUILDS = 50
 const MAX_BUILD_ITEMS = 40
+/** A build's description (T-304): a few paragraphs at most. */
+const MAX_DESCRIPTION = 2000
 /** The site sends pictures as JPEGs of at most 1600 pixels a side; this leaves room for a detailed one. */
 const MAX_IMAGE_BYTES = 800_000
 const MAX_SHARED = 500
@@ -184,10 +187,11 @@ async function listsOf(db: D1, accountId: number): Promise<List[]> {
   }))
 }
 
-type BuildRow = { id: number; name: string; target: number | null; shared: string | null; image: string | null; votes: number; featured: string | null }
+type BuildRow = { id: number; name: string; target: number | null; shared: string | null; image: string | null; votes: number; featured: string | null; description: string | null }
 const BUILD_COLUMNS = `b.id, b.name, b.target, s.shared_at AS shared, g.updated_at AS image,
-  (SELECT count(*) FROM build_vote v WHERE v.build_id = b.id) AS votes, f.featured_at AS featured
-  FROM build b LEFT JOIN build_share s ON s.build_id = b.id LEFT JOIN build_image g ON g.build_id = b.id LEFT JOIN build_feature f ON f.build_id = b.id`
+  (SELECT count(*) FROM build_vote v WHERE v.build_id = b.id) AS votes, f.featured_at AS featured, n.description
+  FROM build b LEFT JOIN build_share s ON s.build_id = b.id LEFT JOIN build_image g ON g.build_id = b.id LEFT JOIN build_feature f ON f.build_id = b.id
+  LEFT JOIN build_note n ON n.build_id = b.id`
 
 async function itemsOf<T extends BuildRow>(db: D1, builds: T[]): Promise<(T & { items: BuildItem[] })[]> {
   if (!builds.length) return []
@@ -207,9 +211,9 @@ async function buildsOf(db: D1, accountId: number): Promise<Build[]> {
 /** Every shared build of an account still invited, newest first. */
 async function sharedBuilds(db: D1, readerId: number): Promise<SharedBuild[]> {
   const rows = (await db.prepare(`SELECT a.username AS owner, b.account_id, b.id, b.name, b.target, s.shared_at AS shared, g.updated_at AS image,
-    (SELECT count(*) FROM build_vote v WHERE v.build_id = b.id) AS votes, f.featured_at AS featured
+    (SELECT count(*) FROM build_vote v WHERE v.build_id = b.id) AS votes, f.featured_at AS featured, n.description
     FROM build b JOIN build_share s ON s.build_id = b.id LEFT JOIN build_image g ON g.build_id = b.id LEFT JOIN build_feature f ON f.build_id = b.id
-    JOIN account a ON a.id = b.account_id
+    LEFT JOIN build_note n ON n.build_id = b.id JOIN account a ON a.id = b.account_id
     WHERE a.revoked_at IS NULL ORDER BY s.shared_at DESC, b.id DESC LIMIT ?`).bind(MAX_SHARED).all<BuildRow & { owner: string; account_id: number }>()).results
   const voted = new Set((await db.prepare('SELECT build_id FROM build_vote WHERE account_id = ?').bind(readerId).all<{ build_id: number }>()).results.map((v) => v.build_id))
   return (await itemsOf(db, rows)).map(({ account_id, ...b }) => ({ ...b, mine: account_id === readerId, voted: voted.has(b.id) }))
@@ -516,6 +520,14 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
       const b = await body(req)
       if ('name' in b) await db.prepare('UPDATE build SET name = ? WHERE id = ?').bind(text(b.name, 'A build name', 60), id).run()
       if ('target' in b) await db.prepare('UPDATE build SET target = ? WHERE id = ?').bind(target(b.target), id).run()
+      // The description (T-304): empty removes it.
+      if ('description' in b) {
+        if (b.description !== null && typeof b.description !== 'string') throw new Problem(400, 'A description is text')
+        const words = (b.description ?? '').trim()
+        if (words.length > MAX_DESCRIPTION) throw new Problem(400, `A description must be up to ${MAX_DESCRIPTION} characters`)
+        if (words) await db.prepare('INSERT INTO build_note (build_id, description) VALUES (?, ?) ON CONFLICT (build_id) DO UPDATE SET description = excluded.description').bind(id, words).run()
+        else await db.prepare('DELETE FROM build_note WHERE build_id = ?').bind(id).run()
+      }
       if ('shared' in b) {
         if (typeof b.shared !== 'boolean') throw new Problem(400, 'Shared is true or false')
         if (b.shared) await db.prepare('INSERT INTO build_share (build_id, shared_at) VALUES (?, ?) ON CONFLICT DO NOTHING').bind(id, new Date(now).toISOString()).run()
@@ -537,6 +549,7 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
       const r = await db.prepare('INSERT INTO build (account_id, name, target, created_at) VALUES (?, ?, ?, ?)').bind(me.id, name, from!.target, at).run()
       await db.prepare(`INSERT INTO build_item (build_id, category, part_id, label, quantity, shop, created_at)
         SELECT ?, category, part_id, label, quantity, shop, ? FROM build_item WHERE build_id = ? ORDER BY id`).bind(r.meta.last_row_id, at, id).run()
+      await db.prepare('INSERT INTO build_note (build_id, description) SELECT ?, description FROM build_note WHERE build_id = ?').bind(r.meta.last_row_id, id).run()
       return { id: r.meta.last_row_id }
     }
     if (buildMatch[2] === '/items' && method === 'POST') {

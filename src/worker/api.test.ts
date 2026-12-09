@@ -197,7 +197,7 @@ test('builds: each person reads and writes only their own (T-139)', async () => 
   const build = (await t.call('POST', '/builds', { token: a, body: { name: 'Gaming PC', target: 150000 } })).json.id
   const item = (await t.call('POST', `/builds/${build}/items`, { token: a, body: { category: 'cpu', partId: 'ryzen-7-9800x3d', label: 'AMD Ryzen 7 9800X3D' } })).json.id
   const mine = (await t.call('GET', '/builds', { token: a })).json.builds
-  assert.deepEqual(mine, [{ id: build, name: 'Gaming PC', target: 150000, shared: null, image: null, votes: 0, featured: null, items: [{ id: item, category: 'cpu', partId: 'ryzen-7-9800x3d', label: 'AMD Ryzen 7 9800X3D', quantity: 1, shop: null }] }])
+  assert.deepEqual(mine, [{ id: build, name: 'Gaming PC', target: 150000, shared: null, image: null, votes: 0, featured: null, description: null, items: [{ id: item, category: 'cpu', partId: 'ryzen-7-9800x3d', label: 'AMD Ryzen 7 9800X3D', quantity: 1, shop: null }] }])
 
   assert.deepEqual((await t.call('GET', '/builds', { token: b })).json.builds, [])
   assert.equal((await t.call('PATCH', `/builds/${build}`, { token: b, body: { name: 'mine' } })).status, 404)
@@ -241,10 +241,18 @@ test('builds: rename, target, copy and delete', async () => {
   await t.call('POST', `/builds/${id}/items`, { token: a, body: { category: 'gpu', partId: 'card-1', label: 'Card', shop: 'elm' } })
   assert.equal((await t.call('PATCH', `/builds/${id}`, { token: a, body: { name: 'Renamed', target: 99900 } })).status, 200)
   assert.equal((await t.call('PATCH', `/builds/${id}`, { token: a, body: { target: 0.5 } })).status, 400)
+  // A description (T-304): set, kept trimmed, refused when too long or not text, copied with the build.
+  assert.equal((await t.call('PATCH', `/builds/${id}`, { token: a, body: { description: '  Quiet 1440p gaming.  ' } })).status, 200)
+  assert.equal((await t.call('PATCH', `/builds/${id}`, { token: a, body: { description: 'x'.repeat(2001) } })).status, 400)
+  assert.equal((await t.call('PATCH', `/builds/${id}`, { token: a, body: { description: 5 } })).status, 400)
   const copy = (await t.call('POST', `/builds/${id}/copy`, { token: a, body: {} })).json.id
   const builds = (await t.call('GET', '/builds', { token: a })).json.builds
   assert.deepEqual(builds.map((b: { name: string; target: number; items: { partId: string; shop: string }[] }) => [b.name, b.target, b.items.map((i) => `${i.partId}@${i.shop}`)]),
     [['Renamed', 99900, ['card-1@elm']], ['Copy of Renamed', 99900, ['card-1@elm']]])
+  assert.deepEqual(builds.map((b: { description: string | null }) => b.description), ['Quiet 1440p gaming.', 'Quiet 1440p gaming.'])
+  // Empty removes it, from this build only.
+  await t.call('PATCH', `/builds/${copy}`, { token: a, body: { description: ' ' } })
+  assert.deepEqual((await t.call('GET', '/builds', { token: a })).json.builds.map((b: { description: string | null }) => b.description), ['Quiet 1440p gaming.', null])
   assert.equal((await t.call('DELETE', `/builds/${id}`, { token: a })).status, 200)
   assert.deepEqual((await t.call('GET', '/builds', { token: a })).json.builds.map((b: { id: number }) => b.id), [copy])
   // The admin list carries builds for the scheduled run's alerts (T-142).

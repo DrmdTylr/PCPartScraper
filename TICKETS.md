@@ -11,13 +11,14 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
+- [ ] T-305 Site published to GitHub Pages with T-303 (This Build page) and T-304.
 
 
 ## Open
 
 ##### Build page
 
-- [ ] T-304 **(ask)** This Build's Description box (board): builds have no description on the server, so it needs a `description` column on `build` (a migration on the live D1) and the Worker deployed. Owner's OK first; then the box goes under the name block at the left.
+- [ ] T-306 Checks for every This Build row, as the board's notes ask: CPU, whether it needs a cooler (no cooler chosen and none in the box); Motherboard, sockets, ports, slots and headers for all parts (M.2 and SATA for the drives, memory slots for the sticks, fan/pump headers); RAM, cooler clearance (memory height under an air cooler); Power Supply, connector use for all parts (CPU EPS, card plugs, SATA); Case, every part fits (board, card, cooler, PSU length, radiator). Each needs its spec read from the shops or a source first; can't check says so.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
@@ -29,6 +30,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-304 This Build's Description box: the owner writes up to 2,000 characters in a box under the name block (as on the board), saved when it loses focus with Saving… / Saved; empty removes it; it is copied with the build and shown read-only on someone else's shared build. Kept in a new `build_note` table (the schema's way: run it again, no column change). 24 Worker tests (one extended), 733 unit and 76 e2e tests pass. (09 Dec)
 - [x] T-303 Build page as two full pages, from the Balsamiq board's Build column: Choose Your Parts, then This Build. This Build: the picture with a round + to add or change it, the name with Rename, Show in All Builds and its line (greyed on an unsaved New Build), and under them the target, My Builds, Copy and Delete (not on the board, kept); Compatibility at the right as the board's five rows (CPU, Motherboard, RAM, Power Supply, Case), each with the part's picture and its checks, a passed check by name only; Part List Price History under a key of one coloured cell per priced part, the chart filling the board's 249-unit height. The small per-part charts (T-241) gave way to the key. Someone else's build shows its picture and name there. Checked with screenshots at 1920x1080 dark, 1600x900, 1280x720 and 390x844; all 76 e2e and 733 unit tests pass. (09 Dec)
 - [x] T-302 Site published to GitHub Pages with T-301 (footer at the bottom of short pages): 10,694 products, 153 data files; the live stylesheet has the new rule. (09 Dec)
 - [x] T-301 The footer sits at the bottom of the window when a page is shorter than the window; longer pages and the full-page screens are unchanged. (09 Dec)
