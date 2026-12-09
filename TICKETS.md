@@ -15,10 +15,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
-##### Publishing
-
-- [ ] T-292 **(ask)** Publish the site to GitHub Pages with T-291 (cards keep one shape): `npm run deploy` was blocked by a permission check on 09 Dec.
-
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
 ## Waiting on a date
@@ -29,6 +25,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-292 Site published to GitHub Pages with T-291 (cards keep one shape): 10,694 products, 153 data files; the live stylesheet has the new card rules. (09 Dec)
 - [x] T-291 Cards keep one shape whatever they hold: names kept to two lines, empty rows (deals, price notes, CPU and graphics card) keep their height, a part with no price line gets an empty graph box, and one-line texts (specs, owner, card footers, My Hub facts) end in an ellipsis, so the graphs and footers of cards side by side line up. Parts pages, builds gallery and My Hub. (09 Dec)
 - [x] T-290 Site published to GitHub Pages with T-289 (drops filters head and tracked-parts spacing): 10,741 products, 153 data files; the live stylesheet has the new rules. (09 Dec)
 - [x] T-289 Biggest Price Drops filters: the Filters head is 36px with no padding below (was 52px), Clear all is set in 13px type so it fits inside it, and "My tracked parts only" sits straight under the head with no top padding; drops page only, as category and Builds share the head. Measured signed in: head 36px, tick row starts at its bottom edge. All 75 e2e tests pass. (09 Dec)
