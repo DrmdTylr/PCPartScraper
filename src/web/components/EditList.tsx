@@ -25,17 +25,21 @@ export function EditList({ entry, account, shops, onClose }: { entry: ListEntry;
   }, [])
   const close = () => dialog.current?.close()
   const [editing, setEditing] = useState(false)
-  const [target, setTarget] = useState(item.target === null ? '' : (item.target / 100).toFixed(2))
+  const saved = item.target === null ? '' : (item.target / 100).toFixed(2)
+  const [target, setTarget] = useState(saved)
   const [renaming, setRenaming] = useState(false)
   const [label, setLabel] = useState(item.label)
   const [error, setError] = useState<string | null>(null)
   const run = (p: Promise<unknown>, then: () => void) => p.then(() => { then(); setError(null) }, (e: Error) => setError(e.message))
-  const saveTarget = (e: FormEvent) => {
-    e.preventDefault()
+  // The target saves on Enter or when the field loses focus (owner, T-295); Cancel and Escape put it back.
+  const saveTarget = (e?: FormEvent) => {
+    e?.preventDefault()
     const cents = euroToCents(target)
     if (cents === 'bad') return setError('Enter the target in euro, such as 89.99, or leave it empty.')
+    if (cents === item.target) { setEditing(false); setError(null); return }
     run(account.act(`/items/${item.id}`, 'PATCH', { target: cents }), () => setEditing(false))
   }
+  const cancelTarget = () => { setEditing(false); setTarget(saved); setError(null) }
   const rename = (e: FormEvent) => {
     e.preventDefault()
     run(account.act(`/items/${item.id}`, 'PATCH', { label: label.trim() }), () => setRenaming(false))
@@ -96,11 +100,12 @@ export function EditList({ entry, account, shops, onClose }: { entry: ListEntry;
             <div className="spark-box">{best ? <Spark trend={best.trend} end={best.lastSeen} width={320} height={96} /> : <span className="small muted">No price line yet</span>}</div>
           </div>
           {editing ? (
-            <form className="row target-form" onSubmit={saveTarget}>
-              <label htmlFor={`${id}-target`}>{item.kind === 'watch' ? 'Any match under, in euro' : 'Target price, in euro'}</label>
-              <input id={`${id}-target`} type="text" inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="€" autoFocus />
-              <button className="primary" type="submit">Save</button>
-              <button type="button" onClick={() => setEditing(false)}>Cancel</button>
+            <form className="edit-list-target" onSubmit={saveTarget}>
+              <label htmlFor={`${id}-target`}>{item.kind === 'watch' ? 'Any match under' : 'Target price'}</label>
+              <input id={`${id}-target`} type="text" inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="€" autoFocus
+                onBlur={() => saveTarget()} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); cancelTarget() } }} />
+              {/* mousedown would blur the field first and save it */}
+              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={cancelTarget}>Cancel</button>
             </form>
           ) : (
             <div className="edit-list-line">

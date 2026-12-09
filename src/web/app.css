@@ -539,6 +539,9 @@ button.vote[aria-pressed='true'] { border-color: var(--drop); color: var(--drop)
 .edit-list-side .spark { width: 100%; }
 .edit-list-line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp3); padding: var(--sp2) 0; border-top: 1px solid var(--line); }
 .edit-list-line .price { color: var(--drop); }
+.edit-list-target { display: flex; align-items: center; gap: var(--sp3); padding: var(--sp2) 0; border-top: 1px solid var(--line); }
+.edit-list-target label { white-space: nowrap; }
+.edit-list-target input { flex: 1; min-width: 0; }
 /* Remove at the pop-up's bottom right, below everything else (T-293). */
 .edit-list-side { display: flex; flex-direction: column; }
 .edit-list-side > * { flex: none; }
