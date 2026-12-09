@@ -126,6 +126,11 @@ main:has(> .fullpage) { padding-block: 0; }
 .drops .now .price { font-size: var(--f18); font-weight: 750; font-stretch: var(--wide); color: var(--drop); }
 .drop-trend { width: 176px; }
 .drops .spark { width: 160px; height: 40px; }
+/* The drops page (T-297): roomier rows, a bigger picture, and the Part column three quarters of its old share. */
+.drops-page .drops td { padding: var(--sp4) var(--sp3); }
+.drops-page .drops th:first-child { width: 27%; }
+.drops-page .drop-part { min-width: 220px; }
+.drops-page .card-image.drop-image { width: 88px; height: 66px; }
 
 /* Category */
 /* The parts column is 1500px on a 2560px-wide screen, and keeps that share of the width on any screen above phones. */
