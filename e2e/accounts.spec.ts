@@ -246,7 +246,7 @@ test('after a publish with a new data key, a logged-in browser gets the new key 
   }
 })
 
-test('a build: start one, choose parts, pin a shop, two of a part, total and history; copy, rename and delete (T-140, T-141, T-143)', async ({ page }) => {
+test('a build: start one, choose parts in a pop-up, pin a shop, two of a part, total and history; rename and delete (T-140, T-141, T-143, T-309)', async ({ page }) => {
   await login(page)
   await page.getByRole('button', { name: 'Menu' }).click()
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Create a Build' }).click()
@@ -258,19 +258,21 @@ test('a build: start one, choose parts, pin a shop, two of a part, total and his
     await expect(table.getByRole('button', { name: `Choose ${slot}`, exact: true })).toBeVisible()
   }
 
-  // Choosing the first part saves the new build, then adds the part from its category page (T-240).
+  // Choosing the first part saves the new build, then adds the part from its category, in a pop-up over the build (T-240, T-309).
   await table.getByRole('button', { name: 'Choose a CPU Cooler' }).click()
-  await expect(page.getByText('Choosing a CPU Cooler for New Build')).toBeVisible()
-  await page.getByRole('button', { name: 'Add to New Build: Noctua Breeze 1' }).click()
+  const picker = page.getByRole('dialog', { name: 'CPU coolers' })
+  await expect(picker.getByText('Choosing a CPU Cooler for New Build')).toBeVisible()
+  await picker.getByRole('button', { name: 'Add to New Build: Noctua Breeze 1' }).click()
+  await expect(picker).toHaveCount(0)
   await expect(table.getByRole('link', { name: 'Noctua Breeze 1' })).toBeVisible()
   await expect(table).toContainText('€85.00')
   await page.getByRole('button', { name: 'Rename' }).click()
   await page.getByLabel('Build name').fill('Gaming PC')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Gaming PC', level: 1 })).toBeVisible()
-  await page.getByRole('button', { name: 'Set target' }).click()
-  await page.getByLabel('Target total, in euro').fill('500')
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  // This Build has no target, My Builds, Copy or Delete any more (T-308).
+  await expect(page.getByRole('button', { name: 'Set target' })).toHaveCount(0)
+  await expect(page.locator('.this-build').getByRole('button', { name: 'Copy' })).toHaveCount(0)
 
   // Memory takes several: the same kit again is two of it.
   await table.getByRole('button', { name: 'Choose Memory' }).click()
@@ -295,7 +297,6 @@ test('a build: start one, choose parts, pin a shop, two of a part, total and his
   // Oak sells in pounds: £95 at the demo rate of 1.2.
   await expect(table).toContainText('€114.00')
   await expect(table.locator('tfoot')).toContainText('Total: €294.00')
-  await expect(table.locator('tfoot').getByText('Below target')).toBeVisible()
   await expect(page.getByRole('img', { name: /total by day/ })).toBeVisible()
 
   // My Hub has it, at the old My builds address too (T-228).
@@ -303,20 +304,9 @@ test('a build: start one, choose parts, pin a shop, two of a part, total and his
   const card = page.locator('#hub-builds .hub-card', { hasText: 'Gaming PC' })
   await expect(card).toContainText('€294.00')
   await expect(card).toContainText('No CPU yet')
-  await card.getByRole('link', { name: 'Edit Gaming PC' }).click()
-
-  await page.getByRole('button', { name: 'Copy' }).click()
-  await expect(page.getByRole('heading', { name: 'Copy of Gaming PC' })).toBeVisible()
-  await page.getByRole('button', { name: 'Rename' }).click()
-  await page.getByLabel('Build name').fill('Spare')
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Spare' })).toBeVisible()
   page.once('dialog', (d) => void d.accept())
-  await page.getByRole('button', { name: 'Delete' }).click()
-  await expect(page.getByRole('heading', { name: 'My Builds' })).toBeVisible()
-  await expect(page.locator('#hub-builds .hub-card')).toHaveCount(1)
-  await expect(page.locator('#hub-builds')).toContainText('Gaming PC')
-  await expect(page.locator('#hub-builds')).toContainText('€294.00')
+  await card.getByRole('button', { name: 'Remove Gaming PC' }).click()
+  await expect(page.locator('#hub-builds .hub-card')).toHaveCount(0)
 })
 
 /** A small JPEG made in the page, as a person's photo would be. */

@@ -1,23 +1,25 @@
 // A build (T-140, T-141): one row per slot with the part's price, shop and stock, the total, and the price history.
 // Someone else's shared build (T-165) shows the same, without the controls that change it.
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { createPortal } from 'react-dom'
 import type { Category } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
 import { formatEuro, Notice, Price, ShopLink, ShopPicture } from '../components/bits.tsx'
 import { toJpeg, usePicture } from '../picture.ts'
 import { BuildChart, colour } from '../components/BuildChart.tsx'
 import { FullPage } from '../components/FullPage.tsx'
-import { setChoosing } from '../components/BuildButton.tsx'
+import { setChoosing, useChoosing } from '../components/BuildButton.tsx'
+import { CategoryPage, type Picker } from './Category.tsx'
 import { Title } from '../components/Title.tsx'
 import { Window } from '../components/Track.tsx'
 import { buildHistory, linesOf, partHistory, SLOTS, slotPhrase, totalOf, type Line } from '../builds.ts'
-import { euroToCents, useAccount, type Account, type Build as BuildData, type SharedBuild } from '../data/account.ts'
+import { useAccount, type Account, type Build as BuildData, type SharedBuild } from '../data/account.ts'
 import { Checks } from '../components/Checks.tsx'
 import { BuildFacts } from '../components/BuildFacts.tsx'
 import { checkBuild, compatSummary, estimatedWattage, type Check, type CheckId, type Parts } from '../compat.ts'
 import { useAsync } from '../data/useAsync.ts'
 import { useNow } from '../hooks.ts'
-import { buildLink, buildsLink, categoryLink, hubLink, newBuildLink, partLink } from '../route.ts'
+import { buildLink, buildsLink, newBuildLink, partLink } from '../route.ts'
 import { toRows, type Row } from '../rows.ts'
 
 /** A build that is not saved yet (T-240): it is made when its first part is chosen, or with Save As. */
@@ -91,8 +93,14 @@ function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'da
       }
     }
     setChoosing({ build: id, name, category })
-    location.hash = categoryLink(category, '')
+    setPicking(category)
   }
+  // The category opens in a pop-up over the build (T-309); adding a part ends the choosing, which closes it.
+  const [picking, setPicking] = useState<Category | null>(null)
+  const choosing = useChoosing()
+  useEffect(() => { if (!choosing) setPicking(null) }, [choosing])
+  const picker = useMemo((): Picker | null => (picking ? { parts, bench: bench.value ?? null, many: !!SLOTS.find((s) => s.category === picking)?.many } : null),
+    [picking, parts, bench.value])
   const priced = histories.value?.map((h) => h.name) ?? []
   return (
     <FullPage className="build-page board">
@@ -152,6 +160,7 @@ function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'da
           </div>
         )}
         {saving && <SaveAs build={build} account={account} onClose={() => setSaving(false)} />}
+        {picking && picker && <PartPicker data={data} reload={reload} category={picking} picker={picker} onClose={() => { setChoosing(null); setPicking(null) }} />}
       </section>
       {/* This Build (T-303), the board's second page: the build's picture, name and sharing at the left, each part's
           fit at the right, then its price history under a key of the parts in their chart colours. */}
@@ -176,6 +185,26 @@ function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'da
         </div>
       </section>
     </FullPage>
+  )
+}
+
+/** Choosing a part (T-309): the category's page in a pop-up over the build, as a part's page is; Back, Escape or a click beside it closes it. */
+function PartPicker({ data, reload, category, picker, onClose }: Pick<PageProps, 'data' | 'reload'> & { category: Category; picker: Picker; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const dialog = ref.current!
+    if (!dialog.open) dialog.showModal()
+    document.getElementById('picker-title')?.focus({ preventScroll: true })
+    return () => dialog.close()
+  }, [])
+  // In the body, so the build page's fitting to the window does not shrink it.
+  return createPortal(
+    <dialog ref={ref} className="part-dialog" aria-labelledby="picker-title"
+      onCancel={(e) => { e.preventDefault(); onClose() }} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      <div className="part-dialog-head"><button type="button" onClick={onClose}>← Back to the build</button></div>
+      <div className="part-dialog-body"><CategoryPage data={data} reload={reload} category={category} query="" picker={picker} /></div>
+    </dialog>,
+    document.body,
   )
 }
 
@@ -273,8 +302,8 @@ function SaveAs({ build, account, onClose }: { build: BuildData; account: Accoun
 
 /**
  * This Build's left column (T-303, board): the picture with + to add or change it, the name with Rename, Show in All
- * Builds and what that shares; the Description (T-304); under it the target, and My Builds, Copy and Delete (T-139, kept
- * from before). A build not saved yet shows the same, greyed, until its first part saves it.
+ * Builds and what that shares; the Description (T-304). The target, My Builds, Copy and Delete were taken off (T-308):
+ * the target is set when a build is made, and My Hub deletes builds. A build not saved yet shows the same, greyed, until its first part saves it.
  */
 function AboutBuild({ build, account, onError }: { build: BuildData; account: Account; onError: (e: string | null) => void }) {
   const unsaved = build.id === 0
@@ -283,8 +312,6 @@ function AboutBuild({ build, account, onError }: { build: BuildData; account: Ac
   const [busy, setBusy] = useState(false)
   const [renaming, setRenaming] = useState(false)
   const [name, setName] = useState(build.name)
-  const [editing, setEditing] = useState(false)
-  const [target, setTarget] = useState(build.target === null ? '' : (build.target / 100).toFixed(2))
   // Ticked at once; put back if the server refuses.
   const [shared, setShared] = useState(build.shared !== null)
   useEffect(() => setShared(build.shared !== null), [build.shared])
@@ -307,12 +334,6 @@ function AboutBuild({ build, account, onError }: { build: BuildData; account: Ac
   const rename = (e: FormEvent) => {
     e.preventDefault()
     done(account.act(`/builds/${build.id}`, 'PATCH', { name: name.trim() }), () => setRenaming(false))
-  }
-  const saveTarget = (e: FormEvent) => {
-    e.preventDefault()
-    const cents = euroToCents(target)
-    if (cents === 'bad') return onError('Enter the target in euro, such as 1499.99, or leave it empty.')
-    done(account.act(`/builds/${build.id}`, 'PATCH', { target: cents }), () => setEditing(false))
   }
   return (
     <div className="build-about">
@@ -360,29 +381,9 @@ function AboutBuild({ build, account, onError }: { build: BuildData; account: Ac
           placeholder="What the build is for, and anything worth knowing about its parts."
           onChange={(e) => { setWords(e.target.value); setSaved(false) }} onBlur={saveWords} />
       </div>
-      {!unsaved && (
-        <div className="build-about-more stack">
-          {editing ? (
-            <form className="row target-form" onSubmit={saveTarget}>
-              <label htmlFor="build-target">Target total, in euro</label>
-              <input id="build-target" type="text" inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="€" autoFocus />
-              <button className="primary" type="submit">Save</button>
-              <button type="button" onClick={() => setEditing(false)}>Cancel</button>
-            </form>
-          ) : (
-            <div className="row small">
-              <span>Target total: {build.target === null ? <span className="muted">none</span> : <span className="num">{formatEuro(build.target)}</span>}</span>
-              <button type="button" className="plain small" onClick={() => setEditing(true)}>{build.target === null ? 'Set target' : 'Edit target'}</button>
-            </div>
-          )}
-          <div className="row small">
-            <a className="chip" href={hubLink('builds')}>My Builds</a>
-            <button type="button" className="plain small" onClick={() => account.act(`/builds/${build.id}/copy`, 'POST', {}).then((r) => { location.hash = buildLink((r as { id: number }).id) }, (e: Error) => onError(e.message))}>Copy</button>
-            <button type="button" className="plain small" onClick={() => {
-              if (confirm(`Delete the build "${build.name}"?`)) done(account.act(`/builds/${build.id}`, 'DELETE'), () => { location.hash = hubLink('builds') })
-            }}>Delete</button>
-            {build.image && <button type="button" className="plain small" disabled={busy} onClick={() => done(account.act(`/builds/${build.id}/image`, 'DELETE'))}>Remove picture</button>}
-          </div>
+      {!unsaved && build.image && (
+        <div className="row small build-about-more">
+          <button type="button" className="plain small" disabled={busy} onClick={() => done(account.act(`/builds/${build.id}/image`, 'DELETE'))}>Remove picture</button>
         </div>
       )}
     </div>

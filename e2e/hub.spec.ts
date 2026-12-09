@@ -160,6 +160,9 @@ test('build page: Choose Your Parts bar, wattage, This Build page, and Save As w
   await page.screenshot({ path: 'test-results/shots/this-build-light.png' })
 
   await page.locator('.build-table').getByRole('button', { name: 'Choose a Case' }).click()
+  // The cases open in a pop-up over the build, those that fit first (T-309).
+  await expect(page.getByRole('dialog', { name: 'Cases' }).locator('.card').first()).toBeVisible()
+  await page.screenshot({ path: 'test-results/shots/picker-light.png' })
   await page.getByRole('button', { name: 'Add to Four parts: Fractal Design Shelter 0' }).click()
   await expect(about.locator('.build-key > li')).toHaveCount(4)
   await expect(about.locator('.build-key')).toContainText('Fractal Design Shelter 0')

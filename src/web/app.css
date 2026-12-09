@@ -450,7 +450,6 @@ input[type='email'], input[type='url'] {
 .build-table .quantity button { min-height: 28px; min-width: 28px; padding: 0; }
 .build-table .pin { display: block; margin-top: var(--sp1); }
 .builds-table td { padding: var(--sp3); vertical-align: top; }
-.build-page .target-form input { width: 120px; }
 .card-image.build-photo { border-radius: 8px; border: 1px solid var(--line); }
 .card-image.build-photo.large { max-width: 640px; }
 
@@ -480,7 +479,6 @@ button.vote { min-height: 30px; padding: 0 var(--sp2); border: 1px solid var(--l
 button.vote:hover { border-color: var(--control); }
 button.vote[aria-pressed='true'] { border-color: var(--drop); color: var(--drop); background: var(--drop-wash); }
 .filters select { width: 100%; }
-.chart-box .day.on rect { opacity: 0.85; }
 /* On a phone each part is a block: its slot and name on top, then price, shop and buttons. */
 @media (max-width: 700px) {
   .build-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -910,3 +908,6 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
   .build-page.board .build-key-bar { height: max(8px, calc(16 * var(--u))); }
   .build-page.board .build-history .chart-box.fill { height: max(140px, calc(249 * var(--u))); }
 }
+/* Whether a part fits the build being chosen for (T-309). */
+.fit-note.pass { color: var(--drop); }
+.fit-note.fail { color: var(--rise); }

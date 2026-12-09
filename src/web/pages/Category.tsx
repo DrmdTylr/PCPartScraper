@@ -18,18 +18,29 @@ import { applyFilters, bestDrop, cleanQuery, DEFAULT_SORT, emptyQuery, facetCoun
 import { CARD_SPECS, FILTERS, SPECS, UNIT_NAMES } from '../filters/defs.ts'
 import { CATEGORY_NAMES, partLink } from '../route.ts'
 import { priceOf, toRows, type Row } from '../rows.ts'
+import type { Bench } from '../../bench/bench.ts'
+import type { Parts } from '../compat.ts'
+import { fitOf, fitRank, type Fit } from '../fit.ts'
+
+/**
+ * Shown in a pop-up over a build while choosing its part (T-309): the filters and sort are kept in the pop-up, not the
+ * address, and parts that fit the build's other parts come first.
+ */
+export type Picker = { parts: Parts; bench: Bench | null; many: boolean }
 
 const PAGE_SIZE = 50
 const COUNTRIES: Record<string, string> = { GB: 'United Kingdom', IE: 'Ireland', DE: 'Germany' }
 const show = (v: unknown, unit?: string) => (v === null || v === undefined ? '' : `${v === true ? 'Yes' : v === false ? 'No' : v}${unit ? ` ${unit}` : ''}`)
 
-export function CategoryPage({ data, reload, category, query: text }: PageProps & { category: Category; query: string }) {
+export function CategoryPage({ data, reload, category, query: address, picker }: PageProps & { category: Category; query: string; picker?: Picker }) {
   const defs = FILTERS[category]
   const { value, error } = useAsync(() => data.category(category), [data, category], reload, data.manifest.buildId)
   const narrow = useMedia('(max-width: 860px)')
   const dialog = useRef<HTMLDialogElement>(null)
   const now = useNow()
   const choosing = useChoosing()
+  const [kept, setKept] = useState('')
+  const text = picker ? kept : address
 
   const rows = useMemo(() => (value ? toRows(value, data.manifest, now) : []), [value, data, now])
   const query = useMemo(() => {
@@ -41,7 +52,13 @@ export function CategoryPage({ data, reload, category, query: text }: PageProps 
 
   const counts = useMemo(() => facetCounts(rows, query, defs), [rows, query, defs])
   const bounds = useMemo(() => rangeBounds(rows, ['price', ...defs.filter((d) => d.kind === 'range').map((d) => d.key)]), [rows, defs])
-  const found = useMemo(() => sortRows(applyFilters(rows, query, defs), query.sort), [rows, query, defs])
+  const fits = useMemo(() => (picker ? new Map(rows.map((r) => [r.id, fitOf(picker.parts, category, r.product, picker.many, picker.bench)])) : null),
+    [rows, picker, category])
+  const found = useMemo(() => {
+    const sorted = sortRows(applyFilters(rows, query, defs), query.sort)
+    // Stable: within each group the chosen sort holds.
+    return fits ? sorted.map((r, i) => [r, fitRank(fits.get(r.id)!), i] as const).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([r]) => r) : sorted
+  }, [rows, query, defs, fits])
   const cards = useMemo(() => byFamily(found), [found])
   const total = useMemo(() => byFamily(rows).length, [rows])
   const pages = Math.max(1, Math.ceil(cards.length / PAGE_SIZE))
@@ -52,6 +69,7 @@ export function CategoryPage({ data, reload, category, query: text }: PageProps 
 
   const go = (q: Query, replace = false) => {
     const s = toQuery(q)
+    if (picker) return setKept(s)
     const hash = `#/c/${category}${s ? `?${s}` : ''}`
     if (!replace) location.hash = hash
     else {
@@ -61,7 +79,8 @@ export function CategoryPage({ data, reload, category, query: text }: PageProps 
   }
   const turnTo = (n: number) => {
     go({ ...query, page: n })
-    backToTitle()
+    if (picker) document.getElementById('picker-title')?.scrollIntoView()
+    else backToTitle()
   }
   const panel = (done?: ReactNode) => (
     <FilterPanel defs={defs} query={query} counts={counts} names={names} bounds={bounds} onChange={(q) => go(q, true)}
@@ -75,10 +94,10 @@ export function CategoryPage({ data, reload, category, query: text }: PageProps 
       ) : panel()}
       <div className="stack">
         <div className="row">
-          <Title>{CATEGORY_NAMES[category]}</Title>
+          {picker ? <h2 id="picker-title" tabIndex={-1}>{CATEGORY_NAMES[category]}</h2> : <Title>{CATEGORY_NAMES[category]}</Title>}
           {value && <span className="muted num" role="status">{cards.length} of {total} parts</span>}
           {narrow && <button type="button" onClick={() => dialog.current?.showModal()}>Filters</button>}
-          <WatchButton category={category} query={toQuery({ ...query, page: 1, sort: DEFAULT_SORT })} label={describeQuery(category, query, names)} />
+          {!picker && <WatchButton category={category} query={toQuery({ ...query, page: 1, sort: DEFAULT_SORT })} label={describeQuery(category, query, names)} />}
           <label className="sort">Sort by <select value={query.sort} onChange={(e) => go({ ...query, page: 1, sort: e.target.value })}>
               <option value="-shops">Most popular</option><option value="price">Lowest price</option><option value="-price">Highest price</option>
               <option value="-drop">Biggest 30 day drop</option><option value="name">Name</option>{unit && <option value="perUnit">{unit}</option>}
@@ -93,11 +112,13 @@ export function CategoryPage({ data, reload, category, query: text }: PageProps 
         {choosing?.category === category && (
           <div className="notice choosing" role="status">
             <strong>Choosing {slotPhrase(slotName(category))} for {choosing.name}</strong>
-            <span>Use Add to build on the part you want.</span>
-            <div className="row">
-              <a href={buildLink(choosing.build)}>Back to the build</a>
-              <button type="button" className="plain" onClick={() => setChoosing(null)}>Stop choosing</button>
-            </div>
+            <span>Use Add to build on the part you want.{picker && ' Parts that fit the rest of the build come first.'}</span>
+            {!picker && (
+              <div className="row">
+                <a href={buildLink(choosing.build)}>Back to the build</a>
+                <button type="button" className="plain" onClick={() => setChoosing(null)}>Stop choosing</button>
+              </div>
+            )}
           </div>
         )}
         {error && <Notice title="These parts could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
@@ -107,7 +128,7 @@ export function CategoryPage({ data, reload, category, query: text }: PageProps 
         )}
         {found.length > 0 && (
           <ul className="cards">
-            {cards.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(({ row: r, versions }) => <PartCard key={r.id} row={r} versions={versions} category={category} data={data} now={now} unit={unit} names={names} />)}
+            {cards.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(({ row: r, versions }) => <PartCard key={r.id} row={r} versions={versions} category={category} data={data} now={now} unit={unit} names={names} fit={fits?.get(r.id)} />)}
           </ul>
         )}
         {pages > 1 && (
@@ -139,7 +160,7 @@ function byFamily(rows: Row[]): { row: Row; versions: number }[] {
   return out
 }
 
-function PartCard({ row, versions, category, data, now, unit, names }: Pick<PageProps, 'data'> & { row: Row; versions: number; category: Category; now: number; unit?: string; names: Record<string, string> }) {
+function PartCard({ row, versions, category, data, now, unit, names, fit }: Pick<PageProps, 'data'> & { row: Row; versions: number; category: Category; now: number; unit?: string; names: Record<string, string>; fit?: Fit }) {
   const { product: p, best } = row
   const last = p.offers.reduce((a, b) => (a.lastSeen > b.lastSeen ? a : b))
   const drop = bestDrop(row, '30d')?.pct ?? null
@@ -172,6 +193,8 @@ function PartCard({ row, versions, category, data, now, unit, names }: Pick<Page
               : <span className="muted">{last.inStock === false ? 'Out of stock' : 'No price'}</span>}
         </div>
         <div className="row small card-flags">{drop !== null && <span className="fall num">Down {drop}%</span>}{row.low && <span className="badge">Lowest tracked</span>}</div>
+        {fit?.status === 'pass' && <div className="small fit-note pass">✓ Fits the build</div>}
+        {fit?.status === 'fail' && <div className="small fit-note fail">⚠ {fit.fails[0]!.why}</div>}
         {specs.length > 0 && (
           <dl className={specs.length > 2 ? 'card-specs two' : 'card-specs'}>
             {specs.map(([label, v]) => <div key={label}><dt>{label}</dt>{v === null ? <dd className="muted">N/A</dd> : <dd className="num">{v}</dd>}</div>)}
