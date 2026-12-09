@@ -17,10 +17,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
-##### Publishing
-
-- [ ] T-300 **(ask)** Publish the site to GitHub Pages with T-299 (narrower drops column).
-
 ## Waiting on a date
 
 ### 13 Dec
@@ -29,6 +25,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-300 Site published to GitHub Pages with T-299 (narrower drops column): 10,694 products, 153 data files; the live stylesheet has the new rule. (09 Dec)
 - [x] T-299 Drops page: the page's column narrows (75vw to 68vw) by the quarter taken off the Part column, so Shop, Now, Was, Drop and Trend keep their original widths. (09 Dec)
 - [x] T-298 Site published to GitHub Pages with T-297 (drops page rows and Part column): 10,694 products, 153 data files; the live stylesheet has the new rules. (09 Dec)
 - [x] T-297 Drops page: taller rows (more padding, a bigger picture) and the Part column three quarters of its old width (27% of the table, down from about 36%). (09 Dec)
