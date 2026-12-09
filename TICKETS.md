@@ -25,6 +25,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-294 Site published to GitHub Pages with T-293 (Remove at the Edit List pop-up's bottom right): 10,694 products, 153 data files; the live stylesheet has the new rule. (09 Dec)
 - [x] T-293 Edit List pop-up: Remove sits at the bottom right, below the best price. (09 Dec)
 - [x] T-292 Site published to GitHub Pages with T-291 (cards keep one shape): 10,694 products, 153 data files; the live stylesheet has the new card rules. (09 Dec)
 - [x] T-291 Cards keep one shape whatever they hold: names kept to two lines, empty rows (deals, price notes, CPU and graphics card) keep their height, a part with no price line gets an empty graph box, and one-line texts (specs, owner, card footers, My Hub facts) end in an ellipsis, so the graphs and footers of cards side by side line up. Parts pages, builds gallery and My Hub. (09 Dec)
