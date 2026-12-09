@@ -111,7 +111,7 @@ export function Drops({ data, reload }: PageProps) {
           {(filtered || window !== '7d') && <button type="button" className="plain" onClick={() => { setWindow('7d'); setShop([]); setCountry([]); setPart([]) }}>Clear all</button>}
         </div>
         {account && (
-          <div className="section">
+          <div className="section drops-mine">
             <label className="check">
               <input type="checkbox" checked={mineOnly} onChange={(e) => { setMineOnly(e.target.checked); saved.set('drops-mine', e.target.checked ? '1' : '0') }} />
               My tracked parts only

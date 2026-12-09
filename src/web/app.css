@@ -689,6 +689,11 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .drops-period .segmented button { min-width: 96px; padding: var(--sp2) var(--sp4); }
 .drops-period .segmented button[aria-pressed='true'] { background: var(--action); color: var(--on-action); border-color: var(--action); }
 .drops .fall { font-weight: 750; }
+/* A 36px head with no gap below, and a smaller Clear all to fit it; the tracked-parts tick sits right under it (T-289). */
+.drops-page .filters-head { height: 36px; padding-bottom: 0; }
+.drops-page .filters-head button.plain { min-height: 0; font-size: var(--f13); line-height: 1.2; }
+.drops-page .filters .section.drops-mine { padding-top: 0; }
+.drops-page .filters .section.drops-mine > label { margin-top: 0; }
 @media (max-width: 860px) {
   .category.drops-page { grid-template-columns: minmax(0, 1fr); }
   .drops-period .segmented { display: flex; }
