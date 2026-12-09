@@ -11,14 +11,12 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
-- [ ] T-305 Site published to GitHub Pages with T-303 (This Build page) and T-304.
 
 
 ## Open
 
 ##### Build page
 
-- [ ] T-306 Checks for every This Build row, as the board's notes ask: CPU, whether it needs a cooler (no cooler chosen and none in the box); Motherboard, sockets, ports, slots and headers for all parts (M.2 and SATA for the drives, memory slots for the sticks, fan/pump headers); RAM, cooler clearance (memory height under an air cooler); Power Supply, connector use for all parts (CPU EPS, card plugs, SATA); Case, every part fits (board, card, cooler, PSU length, radiator). Each needs its spec read from the shops or a source first; can't check says so.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
@@ -30,9 +28,12 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-310 Site published to GitHub Pages with T-306 (checks for every This Build row) and T-307 to T-309 (stepped price history, This Build without target and links, parts chosen in a pop-up): 10,685 products, 153 data files; the live stylesheet has the new rules. (09 Dec)
+- [x] T-306 A check for every This Build row (board notes): CPU has a cooler (its own or one chosen; tray fails); Motherboard has slots for the memory, M.2 slots and SATA ports for the drives, x16 slots for the cards, headers for the cooler; RAM clears an air cooler (32 mm or lower passes; taller is "check yourself", no cooler lists its clearance); Power Supply has the board's CPU plugs and the drives' SATA plugs; Case takes the supply (size, and length where listed; towers take ATX), the radiator (always "check yourself": no case lists mounts) and the drives (bays). New catalogue specs, also on part pages: board CPU power plugs, fan and pump headers; case supply sizes. A 0 count is "not on record". 743 unit tests, 76 browser tests. Not live until the next publish (T-310). (09 Dec)
 - [x] T-309 Choosing a part opens its category as a pop-up over the build (as a part's page does) instead of going to the category page; Back, Escape or a click beside it closes it, and adding a part closes it. Its filters, search and sort stay in the pop-up. Parts that fit the rest of the build come first (then those that cannot be checked, then those that do not fit), the chosen sort kept within each group; a card says "Fits the build" or why it does not. Only the checks the part changes count (`src/web/fit.ts`, 3 unit tests). 744 unit and 76 e2e tests pass. (09 Dec)
 - [x] T-308 This Build: the target (Set target), My Builds, Copy and Delete taken off; Remove picture stays when there is a picture. A target is still set when making a build from My Hub, and My Hub's Remove deletes builds. (09 Dec)
 - [x] T-307 Part List Price History as a stepped stacked area chart: each part a band in its colour, with a line along its top, stepping day by day; a day without a total is a gap; the pointer draws a line at the day. (09 Dec)
+- [x] T-305 Published with T-303 (This Build page) and T-304 (Description): `build_note` made on the live D1 by running the schema again, the Worker deployed (version 8af3ec3a), then the site: 10,694 products, 153 data files; the live stylesheet has the This Build rules. (09 Dec)
 - [x] T-304 This Build's Description box: the owner writes up to 2,000 characters in a box under the name block (as on the board), saved when it loses focus with Saving… / Saved; empty removes it; it is copied with the build and shown read-only on someone else's shared build. Kept in a new `build_note` table (the schema's way: run it again, no column change). 24 Worker tests (one extended), 733 unit and 76 e2e tests pass. (09 Dec)
 - [x] T-303 Build page as two full pages, from the Balsamiq board's Build column: Choose Your Parts, then This Build. This Build: the picture with a round + to add or change it, the name with Rename, Show in All Builds and its line (greyed on an unsaved New Build), and under them the target, My Builds, Copy and Delete (not on the board, kept); Compatibility at the right as the board's five rows (CPU, Motherboard, RAM, Power Supply, Case), each with the part's picture and its checks, a passed check by name only; Part List Price History under a key of one coloured cell per priced part, the chart filling the board's 249-unit height. The small per-part charts (T-241) gave way to the key. Someone else's build shows its picture and name there. Checked with screenshots at 1920x1080 dark, 1600x900, 1280x720 and 390x844; all 76 e2e and 733 unit tests pass. (09 Dec)
 - [x] T-302 Site published to GitHub Pages with T-301 (footer at the bottom of short pages): 10,694 products, 153 data files; the live stylesheet has the new rule. (09 Dec)
