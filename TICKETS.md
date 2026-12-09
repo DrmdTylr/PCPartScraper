@@ -15,6 +15,10 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
+##### Build page
+
+- [ ] T-304 **(ask)** This Build's Description box (board): builds have no description on the server, so it needs a `description` column on `build` (a migration on the live D1) and the Worker deployed. Owner's OK first; then the box goes under the name block at the left.
+
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
 ## Waiting on a date
@@ -25,6 +29,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-303 Build page as two full pages, from the Balsamiq board's Build column: Choose Your Parts, then This Build. This Build: the picture with a round + to add or change it, the name with Rename, Show in All Builds and its line (greyed on an unsaved New Build), and under them the target, My Builds, Copy and Delete (not on the board, kept); Compatibility at the right as the board's five rows (CPU, Motherboard, RAM, Power Supply, Case), each with the part's picture and its checks, a passed check by name only; Part List Price History under a key of one coloured cell per priced part, the chart filling the board's 249-unit height. The small per-part charts (T-241) gave way to the key. Someone else's build shows its picture and name there. Checked with screenshots at 1920x1080 dark, 1600x900, 1280x720 and 390x844; all 76 e2e and 733 unit tests pass. (09 Dec)
 - [x] T-302 Site published to GitHub Pages with T-301 (footer at the bottom of short pages): 10,694 products, 153 data files; the live stylesheet has the new rule. (09 Dec)
 - [x] T-301 The footer sits at the bottom of the window when a page is shorter than the window; longer pages and the full-page screens are unchanged. (09 Dec)
 - [x] T-300 Site published to GitHub Pages with T-299 (narrower drops column): 10,694 products, 153 data files; the live stylesheet has the new rule. (09 Dec)

@@ -342,7 +342,7 @@ test('All Builds: a build shared with a picture shows to another account, who ca
   // A PNG is turned into a JPEG in the browser and sent.
   await page.locator('#build-picture').setInputFiles({ name: 'build.png', mimeType: 'image/png', buffer: Buffer.from(await photo(page)) })
   await expect(page.getByRole('button', { name: 'Change picture' })).toBeVisible()
-  await expect(page.locator('.build-share img')).toHaveAttribute('src', /^blob:/)
+  await expect(page.locator('.build-about img')).toHaveAttribute('src', /^blob:/)
   await page.getByLabel('Show in All Builds').check()
   await expect(page.getByLabel('Show in All Builds')).toBeChecked()
   await page.goto(`${ACCOUNTS_SITE}#/builds`)

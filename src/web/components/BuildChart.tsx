@@ -4,23 +4,33 @@ import type { Day } from '../builds.ts'
 import { axis } from '../chart.ts'
 import { formatDay, formatEuro } from './bits.tsx'
 
-const HEIGHT = 260
+const TALL = 260
 const M = { top: 12, right: 12, bottom: 28, left: 64 }
 /** The part page's eight series colours (tokens.css), in turn. */
-const colour = (i: number) => `var(--s${(i % 8) + 1})`
+export const colour = (i: number) => `var(--s${(i % 8) + 1})`
 
-export function BuildChart({ days, names }: { days: Day[]; names: string[] }) {
+/**
+ * legend: false when the page draws its own key in these colours (This Build, T-303). fill: the chart takes the height its
+ * box is given in CSS, so it fits a full page, instead of 260 px.
+ */
+export function BuildChart({ days, names, legend = true, fill = false }: { days: Day[]; names: string[]; legend?: boolean; fill?: boolean }) {
   const [width, setWidth] = useState(720)
+  const [tall, setTall] = useState(TALL)
+  const HEIGHT = fill ? tall : TALL
   const [at, setAt] = useState<number | null>(null)
   const [table, setTable] = useState(false)
   const [spoken, setSpoken] = useState('')
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!box.current) return
-    const watch = new ResizeObserver(([e]) => e && setWidth(Math.max(280, e.contentRect.width)))
+    const watch = new ResizeObserver(([e]) => {
+      if (!e) return
+      setWidth(Math.max(280, e.contentRect.width))
+      if (fill) setTall(Math.max(140, Math.round(e.contentRect.height)))
+    })
     watch.observe(box.current)
     return () => watch.disconnect()
-  }, [table])
+  }, [table, fill])
 
   const priced = days.filter((d) => d.total !== null)
   const toggle = <button type="button" aria-pressed={table} onClick={() => setTable(!table)}>{table ? 'Show graph' : 'Show table'}</button>
@@ -66,10 +76,12 @@ export function BuildChart({ days, names }: { days: Day[]; names: string[] }) {
   return (
     <div className="stack">
       <div className="row">{toggle}</div>
-      <ul className="legend">
-        {names.map((n, i) => <li key={i}><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" rx="2" fill={colour(i)} /></svg>{n}</li>)}
-      </ul>
-      <div className="chart-box" ref={box}>
+      {legend && (
+        <ul className="legend">
+          {names.map((n, i) => <li key={i}><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" rx="2" fill={colour(i)} /></svg>{n}</li>)}
+        </ul>
+      )}
+      <div className={fill ? 'chart-box fill' : 'chart-box'} ref={box}>
         <svg height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} role="img" tabIndex={0}
           aria-label={`The build's total by day, in euro, stacked by part. Latest: ${describe(last)}. Use the left and right arrow keys to read days, or show the table.`}
           onPointerMove={(e) => pick(e.clientX)} onPointerDown={(e) => pick(e.clientX)} onPointerLeave={() => setAt(null)} onKeyDown={key} onBlur={() => setAt(null)}>

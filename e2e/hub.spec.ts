@@ -124,7 +124,7 @@ test('My Hub cards and the Edit List pop-up, in light and dark (T-227, T-228, T-
   await page.screenshot({ path: 'test-results/shots/edit-list-dark.png' })
 })
 
-test('build page: Choose Your Parts bar, wattage, per-part charts from four parts, and Save As with a picture (T-240 to T-242)', async ({ page }) => {
+test('build page: Choose Your Parts bar, wattage, This Build page, and Save As with a picture (T-240 to T-242, T-303)', async ({ page }) => {
   let id = 0
   await person(page, async (call) => {
     id = (await call('/builds', 'POST', { name: 'Four parts', target: null })).id
@@ -139,14 +139,25 @@ test('build page: Choose Your Parts bar, wattage, per-part charts from four part
   await expect(page.getByText(/^Estimated Wattage: \d+ W$/)).toBeVisible()
   await expect(page.locator('.build-table thead')).toContainText('Component')
   await expect(page.locator('.build-table tfoot')).toContainText(/Total: €/)
-  await expect(page.getByRole('heading', { name: 'Part List Price History' })).toBeVisible()
-  // Three parts do not fill a row of small charts.
-  await expect(page.locator('.part-charts')).toHaveCount(0)
+  // This Build (T-303), the second page: the board's layout, a fit row per part, and a key cell per priced part.
+  const about = page.locator('section.this-build')
+  await expect(about.getByRole('heading', { name: 'This Build', level: 2 })).toBeVisible()
+  await expect(about.locator('.build-about-name')).toContainText('Four parts')
+  await expect(about.getByRole('button', { name: 'Rename' })).toBeVisible()
+  await expect(about.getByLabel('Show in All Builds')).not.toBeChecked()
+  await expect(about.getByRole('button', { name: 'Add a picture' })).toBeVisible()
+  await expect(about.locator('.fit-row .fit-name')).toHaveText(['CPU', 'Motherboard', 'RAM', 'Power Supply', 'Case'])
+  await expect(about.locator('.fit-row').filter({ hasText: 'Case' })).toContainText('No case yet')
+  await expect(about.getByRole('heading', { name: 'Part List Price History' })).toBeVisible()
+  await expect(about.locator('.build-key > li')).toHaveCount(3)
+  await about.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: 'test-results/shots/this-build-light.png' })
 
   await page.locator('.build-table').getByRole('button', { name: 'Choose a Case' }).click()
   await page.getByRole('button', { name: 'Add to Four parts: Fractal Design Shelter 0' }).click()
-  await expect(page.locator('.part-charts > li')).toHaveCount(4)
-  await expect(page.locator('.part-charts').getByRole('heading', { name: 'Fractal Design Shelter 0' })).toBeVisible()
+  await expect(about.locator('.build-key > li')).toHaveCount(4)
+  await expect(about.locator('.build-key')).toContainText('Fractal Design Shelter 0')
+  await expect(about.locator('.fit-row').filter({ hasText: 'Case' }).locator('.checks li')).not.toHaveCount(0)
   await page.screenshot({ path: 'test-results/shots/build-light.png', fullPage: true })
 
   await page.getByRole('button', { name: 'Save As' }).click()
@@ -168,7 +179,7 @@ test('build page: Choose Your Parts bar, wattage, per-part charts from four part
   await save.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'My Custom Build', level: 1 })).toBeVisible()
   await expect(page.getByLabel('Show in All Builds')).toBeChecked()
-  await expect(page.locator('.build-share img')).toHaveAttribute('src', /^blob:/)
+  await expect(page.locator('.build-about img')).toHaveAttribute('src', /^blob:/)
   await expect(page.locator('.build-table').getByRole('link', { name: 'Fractal Design Shelter 0' })).toBeVisible()
   await page.screenshot({ path: 'test-results/shots/build-dark.png', fullPage: true })
 })

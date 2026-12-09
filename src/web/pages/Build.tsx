@@ -5,15 +5,16 @@ import type { Category } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
 import { formatEuro, Notice, Price, ShopLink, ShopPicture } from '../components/bits.tsx'
 import { toJpeg, usePicture } from '../picture.ts'
-import { BuildChart } from '../components/BuildChart.tsx'
+import { BuildChart, colour } from '../components/BuildChart.tsx'
+import { FullPage } from '../components/FullPage.tsx'
 import { setChoosing } from '../components/BuildButton.tsx'
 import { Title } from '../components/Title.tsx'
 import { Window } from '../components/Track.tsx'
-import { buildHistory, linesOf, partHistory, SLOTS, slotPhrase, totalOf, type Day, type Line } from '../builds.ts'
+import { buildHistory, linesOf, partHistory, SLOTS, slotPhrase, totalOf, type Line } from '../builds.ts'
 import { euroToCents, useAccount, type Account, type Build as BuildData, type SharedBuild } from '../data/account.ts'
 import { Checks } from '../components/Checks.tsx'
 import { BuildFacts } from '../components/BuildFacts.tsx'
-import { checkBuild, compatSummary, estimatedWattage, type Parts } from '../compat.ts'
+import { checkBuild, compatSummary, estimatedWattage, type Check, type CheckId, type Parts } from '../compat.ts'
 import { useAsync } from '../data/useAsync.ts'
 import { useNow } from '../hooks.ts'
 import { buildLink, buildsLink, categoryLink, hubLink, newBuildLink, partLink } from '../route.ts'
@@ -41,7 +42,7 @@ function Shared({ data, reload, id, account }: Pick<PageProps, 'data' | 'reload'
   return <BuildView data={data} reload={reload} build={value} account={account} shared={value} />
 }
 
-/** "Choose Your Parts" (T-240): the build's bar, the fit and wattage, a row per part, the total, then its price history (T-241). */
+/** Two full pages (T-303): "Choose Your Parts" (T-240), the build's bar, the fit and wattage, a row per part and the total; then This Build. */
 function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'data' | 'reload'> & { build: BuildData; account: Account; shared: SharedBuild | null }) {
   const now = useNow()
   const { manifest } = data
@@ -56,6 +57,7 @@ function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'da
   const names = useMemo(() => new Map(manifest.shops.map((s) => [s.id, s])), [manifest])
   const [problem, setProblem] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [aboutProblem, setAboutProblem] = useState<string | null>(null)
   const run = (p: Promise<unknown>) => p.then(() => setProblem(null), (e: Error) => setProblem(e.message))
 
   // The history comes from each part's own published prices (T-141).
@@ -91,127 +93,128 @@ function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'da
     setChoosing({ build: id, name, category })
     location.hash = categoryLink(category, '')
   }
+  const priced = histories.value?.map((h) => h.name) ?? []
   return (
-    <div className="stack build-page board">
-      {!shared && <p className="build-kicker">Choose Your Parts</p>}
-      <div className="build-head">
-      {shared ? <SharedHead build={shared} account={account} onError={setProblem} /> : (
-        <div className="build-bar">
-          <Title>{build.name}</Title>
-          <div className="row">
-            <button type="button" className="primary" aria-haspopup="dialog" onClick={() => setSaving(true)}>Save As</button>
-            <a className="button" href={newBuildLink}>Start New</a>
+    <FullPage className="build-page board">
+      <section className="build-parts" aria-labelledby="title">
+        {!shared && <p className="build-kicker">Choose Your Parts</p>}
+        <div className="build-head">
+        {shared ? <SharedHead build={shared} account={account} onError={setProblem} /> : (
+          <div className="build-bar">
+            <Title>{build.name}</Title>
+            <div className="row">
+              <button type="button" className="primary" aria-haspopup="dialog" onClick={() => setSaving(true)}>Save As</button>
+              <a className="button" href={newBuildLink}>Start New</a>
+            </div>
           </div>
+        )}
+        {value && (
+          <BuildFacts fail={checks.some((c) => c.status === 'fail')} summary={compatSummary(checks)} watts={watts === null ? 'not known yet' : `${watts} W`}
+            details={checks.length > 0 ? '#build-checks' : undefined} />
+        )}
         </div>
-      )}
-      {value && (
-        <BuildFacts fail={checks.some((c) => c.status === 'fail')} summary={compatSummary(checks)} watts={watts === null ? 'not known yet' : `${watts} W`}
-          details={checks.length > 0 ? '#build-checks' : undefined} />
-      )}
-      </div>
-      {!shared && unsaved && <p className="muted">Choose your parts: the build is saved as "New Build" when you choose the first one, or under your own name with Save As.</p>}
-      {problem && <Notice title="That did not work" error><p>{problem}</p></Notice>}
-      {error && <Notice title="The prices could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
-      {!value && !error && <Notice title="Loading" />}
-      {value && (
-        <div className="table-scroll">
-          <table className="build-table">
-            <caption className="sr">Parts in {build.name}</caption>
-            <thead><tr><th>Component</th><th>Selection</th><th className="right">Price</th><th>Where</th><th><span className="sr">Actions</span></th></tr></thead>
-            <tbody>
-              {SLOTS.map((slot) => {
-                const here = lines.filter((l) => l.item.category === slot.category)
-                const button = (another: boolean) => (
-                  <button type="button" className={another ? 'plain' : 'primary'} onClick={() => void choose(slot.category)}>
-                    {another ? `Add additional ${slot.name.toLowerCase()}` : `Choose ${slotPhrase(slot.name)}`}
-                  </button>
-                )
-                if (!here.length) return <tr key={slot.category} className="empty"><th scope="row">{slot.name}</th><td colSpan={4}>{shared ? <span className="muted">None</span> : button(false)}</td></tr>
-                return [
-                  ...here.map((l, i) => <LineRow key={l.item.id} line={l} slot={i === 0 ? slot.name : ''} many={!!slot.many} account={shared ? null : account} shops={names} run={run} />),
-                  ...(slot.many && !shared ? [<tr key={`${slot.category}-more`} className="more"><th scope="row"><span className="sr">{slot.name}</span></th><td colSpan={4}>{button(true)}</td></tr>] : []),
-                ]
-              })}
-            </tbody>
-            <tfoot>
-              <tr>
-                <td colSpan={5}>
-                  <div className="build-total">
-                    <strong>Total: <span className="price num">{formatEuro(total)}</span></strong>
-                    {missing > 0 && <span className="small muted">{missing} {missing === 1 ? 'part has' : 'parts have'} no current price and {missing === 1 ? 'is' : 'are'} not counted.</span>}
-                    {below && !shared && <span className="badge">Below target</span>}
-                  </div>
-                </td>
-              </tr>
-            </tfoot>
-          </table>
+        {!shared && unsaved && <p className="muted">Choose your parts: the build is saved as "New Build" when you choose the first one, or under your own name with Save As.</p>}
+        {problem && <Notice title="That did not work" error><p>{problem}</p></Notice>}
+        {error && <Notice title="The prices could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
+        {!value && !error && <Notice title="Loading" />}
+        {value && (
+          <div className="table-scroll">
+            <table className="build-table">
+              <caption className="sr">Parts in {build.name}</caption>
+              <thead><tr><th>Component</th><th>Selection</th><th className="right">Price</th><th>Where</th><th><span className="sr">Actions</span></th></tr></thead>
+              <tbody>
+                {SLOTS.map((slot) => {
+                  const here = lines.filter((l) => l.item.category === slot.category)
+                  const button = (another: boolean) => (
+                    <button type="button" className={another ? 'plain' : 'primary'} onClick={() => void choose(slot.category)}>
+                      {another ? `Add additional ${slot.name.toLowerCase()}` : `Choose ${slotPhrase(slot.name)}`}
+                    </button>
+                  )
+                  if (!here.length) return <tr key={slot.category} className="empty"><th scope="row">{slot.name}</th><td colSpan={4}>{shared ? <span className="muted">None</span> : button(false)}</td></tr>
+                  return [
+                    ...here.map((l, i) => <LineRow key={l.item.id} line={l} slot={i === 0 ? slot.name : ''} many={!!slot.many} account={shared ? null : account} shops={names} run={run} />),
+                    ...(slot.many && !shared ? [<tr key={`${slot.category}-more`} className="more"><th scope="row"><span className="sr">{slot.name}</span></th><td colSpan={4}>{button(true)}</td></tr>] : []),
+                  ]
+                })}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colSpan={5}>
+                    <div className="build-total">
+                      <strong>Total: <span className="price num">{formatEuro(total)}</span></strong>
+                      {missing > 0 && <span className="small muted">{missing} {missing === 1 ? 'part has' : 'parts have'} no current price and {missing === 1 ? 'is' : 'are'} not counted.</span>}
+                      {below && !shared && <span className="badge">Below target</span>}
+                    </div>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        )}
+        {saving && <SaveAs build={build} account={account} onClose={() => setSaving(false)} />}
+      </section>
+      {/* This Build (T-303), the board's second page: the build's picture, name and sharing at the left, each part's
+          fit at the right, then its price history under a key of the parts in their chart colours. */}
+      <section className="this-build" aria-labelledby="this-build">
+        <h2 id="this-build">This Build</h2>
+        {aboutProblem && <Notice title="That did not work" error><p>{aboutProblem}</p></Notice>}
+        <div className="this-build-top">
+          {shared ? <SharedAbout build={shared} account={account} /> : <AboutBuild build={build} account={account} onError={setAboutProblem} />}
+          <Fit lines={lines} checks={checks} shops={names} loading={!value && !error} />
         </div>
-      )}
-      {!shared && !unsaved && <BuildHead build={build} account={account} onError={setProblem} />}
-      {value && build.items.length > 0 && (
-        <section className="stack" aria-labelledby="build-checks">
-          <h2 id="build-checks">Compatibility</h2>
-          {checks.length ? <Checks checks={checks} shops={names} /> : <p className="muted">Add a CPU and a motherboard to check they fit.</p>}
-        </section>
-      )}
-      {value && build.items.length > 0 && (
-        <section className="stack" aria-labelledby="build-history">
-          <h2 id="build-history">Part List Price History</h2>
-          {histories.error && <Notice title="The price history could not be loaded" error><p>{histories.error}</p></Notice>}
-          {!histories.value && !histories.error && <Notice title="Loading" />}
-          {histories.value && <BuildChart days={days} names={histories.value.map((h) => h.name)} />}
-          {histories.value && histories.value.length >= PART_CHARTS_ROW && <PartCharts days={days} names={histories.value.map((h) => h.name)} />}
-        </section>
-      )}
-      {saving && <SaveAs build={build} account={account} onClose={() => setSaving(false)} />}
+        <div className="build-history">
+          <h3 id="build-history">Part List Price History</h3>
+          {!build.items.length && <p className="small muted">Choose parts to see what the build has cost day by day.</p>}
+          {build.items.length > 0 && histories.error && <Notice title="The price history could not be loaded" error><p>{histories.error}</p></Notice>}
+          {build.items.length > 0 && !histories.value && !histories.error && <Notice title="Loading" />}
+          {priced.length > 0 && (
+            <ul className="build-key">
+              {priced.map((n, i) => <li key={`${i}-${n}`}><span className="build-key-bar" style={{ background: colour(i) }} aria-hidden="true" /><span className="small">{n}</span></li>)}
+            </ul>
+          )}
+          {histories.value && build.items.length > 0 && <BuildChart days={days} names={priced} legend={false} fill />}
+        </div>
+      </section>
+    </FullPage>
+  )
+}
+
+/** A part's picture: its shop's, or any shop's that has one. */
+const pictureOf = (line: Line | undefined) => line?.offer?.image ?? line?.row?.product.offers.find((o) => o.image)?.image
+
+/** The board's Compatibility rows (T-303): a row per part, holding the checks that part is in. Each check is in one row. */
+const FIT_ROWS: readonly { category: Category; name: string; none: string; checks: CheckId[] }[] = [
+  { category: 'cpu', name: 'CPU', none: 'No CPU yet', checks: ['coolerSocket'] },
+  { category: 'motherboard', name: 'Motherboard', none: 'No motherboard yet', checks: ['socket'] },
+  { category: 'ram', name: 'RAM', none: 'No RAM yet', checks: ['memoryType'] },
+  { category: 'psu', name: 'Power Supply', none: 'No power supply yet', checks: ['psuWattage', 'psuPlugs'] },
+  { category: 'case', name: 'Case', none: 'No case yet', checks: ['boardSize', 'gpuLength', 'coolerHeight'] },
+]
+
+/** Compatibility as five rows (T-303): the part's picture, its name, and its checks; warnings only (T-177). */
+function Fit({ lines, checks, shops, loading }: { lines: Line[]; checks: Check[]; shops: Map<string, { name: string }>; loading: boolean }) {
+  return (
+    <div className="build-fit">
+      <h3 id="build-checks">Compatibility</h3>
+      <ul className="fit-rows">
+        {FIT_ROWS.map((r) => {
+          const line = lines.find((l) => l.item.category === r.category && l.row)
+          const mine = checks.filter((c) => r.checks.includes(c.id))
+          return (
+            <li key={r.category} className="fit-row">
+              <div className="card-image fit-image"><ShopPicture src={pictureOf(line)} lazy /></div>
+              <strong className="fit-name">{r.name}</strong>
+              <div className="fit-result">
+                {loading ? <span className="small muted">Loading</span>
+                  : !line ? <span className="small muted">{r.none}</span>
+                  : mine.length ? <Checks checks={mine} shops={shops} brief />
+                  : <span className="small muted">Nothing to check it against yet</span>}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
     </div>
-  )
-}
-
-/** The small per-part charts show only when there are enough parts to fill their row (board note, T-241). */
-const PART_CHARTS_ROW = 4
-
-/** One small price chart per part, titled with its name (T-241): its price each day, as the total's chart counts it. */
-function PartCharts({ days, names }: { days: Day[]; names: string[] }) {
-  return (
-    <ul className="part-charts">
-      {names.map((name, i) => {
-        const values = days.map((d) => d.parts[i] ?? null)
-        const priced = values.filter((v): v is number => v !== null)
-        const last = priced.at(-1)
-        return (
-          <li key={`${i}-${name}`} className="panel">
-            <h3 className="small">{name}</h3>
-            {last === undefined ? <p className="small muted">No price yet</p> : <>
-              <MiniLine values={values} />
-              <span className="small muted">Now <span className="num">{formatEuro(last)}</span></span>
-            </>}
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
-
-/** A day-by-day line, scaled to its own low and high; a day without a price is a gap. */
-function MiniLine({ values }: { values: (number | null)[] }) {
-  const W = 240
-  const H = 64
-  const priced = values.filter((v): v is number => v !== null)
-  const lo = Math.min(...priced)
-  const hi = Math.max(...priced)
-  const x = (i: number) => (values.length < 2 ? W : (i / (values.length - 1)) * W)
-  const y = (v: number) => (hi === lo ? H / 2 : H - 4 - ((v - lo) / (hi - lo)) * (H - 8))
-  let d = ''
-  values.forEach((v, i) => {
-    if (v === null) return
-    d += `${i > 0 && values[i - 1] !== null ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`
-    if (values.length === 1) d += `H${W}`
-  })
-  return (
-    <svg className="spark mini-line" width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-      <path d={d} vectorEffect="non-scaling-stroke" />
-    </svg>
   )
 }
 
@@ -268,13 +271,31 @@ function SaveAs({ build, account, onClose }: { build: BuildData; account: Accoun
   )
 }
 
-/** The target, and Rename, Copy and Delete, with the build's picture and sharing. */
-function BuildHead({ build, account, onError }: { build: BuildData; account: Account; onError: (e: string | null) => void }) {
+/**
+ * This Build's left column (T-303, board): the picture with + to add or change it, the name with Rename, Show in All
+ * Builds and what that shares; under them the target, and My Builds, Copy and Delete (T-139, kept from before). A build
+ * not saved yet shows the same, greyed, until its first part saves it.
+ */
+function AboutBuild({ build, account, onError }: { build: BuildData; account: Account; onError: (e: string | null) => void }) {
+  const unsaved = build.id === 0
+  const src = usePicture(account, build.id, build.image)
+  const file = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
   const [renaming, setRenaming] = useState(false)
   const [name, setName] = useState(build.name)
   const [editing, setEditing] = useState(false)
   const [target, setTarget] = useState(build.target === null ? '' : (build.target / 100).toFixed(2))
-  const done = (p: Promise<unknown>, then: () => void) => p.then(() => { then(); onError(null) }, (e: Error) => onError(e.message))
+  // Ticked at once; put back if the server refuses.
+  const [shared, setShared] = useState(build.shared !== null)
+  useEffect(() => setShared(build.shared !== null), [build.shared])
+  const done = (p: Promise<unknown>, then?: () => void, undo?: () => void) => {
+    setBusy(true)
+    p.then(() => { then?.(); onError(null) }, (e: Error) => { undo?.(); onError(e.message) }).finally(() => setBusy(false))
+  }
+  const send = (f: File | undefined) => {
+    if (f) done(toJpeg(f).then((jpeg) => account.act(`/builds/${build.id}/image`, 'PUT', jpeg)))
+    if (file.current) file.current.value = ''
+  }
   const rename = (e: FormEvent) => {
     e.preventDefault()
     done(account.act(`/builds/${build.id}`, 'PATCH', { name: name.trim() }), () => setRenaming(false))
@@ -286,89 +307,87 @@ function BuildHead({ build, account, onError }: { build: BuildData; account: Acc
     done(account.act(`/builds/${build.id}`, 'PATCH', { target: cents }), () => setEditing(false))
   }
   return (
-    <section className="stack" aria-labelledby="build-settings">
-      <h2 id="build-settings">This build</h2>
-      {renaming ? (
-        <form className="row" onSubmit={rename}>
-          <label className="sr" htmlFor="build-name">Build name</label>
-          <input id="build-name" type="text" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
-          <button className="primary" type="submit">Save</button>
-          <button type="button" onClick={() => { setRenaming(false); setName(build.name) }}>Cancel</button>
-        </form>
-      ) : (
-        <div className="row">
-          <a className="chip" href={hubLink('builds')}>My Builds</a>
-          <button type="button" className="plain" onClick={() => setRenaming(true)}>Rename</button>
-          <button type="button" className="plain" onClick={() => account.act(`/builds/${build.id}/copy`, 'POST', {}).then((r) => { location.hash = buildLink((r as { id: number }).id) }, (e: Error) => onError(e.message))}>Copy</button>
-          <button type="button" className="plain" onClick={() => {
-            if (confirm(`Delete the build "${build.name}"?`)) done(account.act(`/builds/${build.id}`, 'DELETE'), () => { location.hash = hubLink('builds') })
-          }}>Delete</button>
-        </div>
-      )}
-      {editing ? (
-        <form className="row target-form" onSubmit={saveTarget}>
-          <label htmlFor="build-target">Target total, in euro</label>
-          <input id="build-target" type="text" inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="€" autoFocus />
-          <button className="primary" type="submit">Save</button>
-          <button type="button" onClick={() => setEditing(false)}>Cancel</button>
-        </form>
-      ) : (
-        <div className="row small">
-          <span>Target total: {build.target === null ? <span className="muted">none</span> : <span className="num">{formatEuro(build.target)}</span>}</span>
-          <button type="button" className="plain small" onClick={() => setEditing(true)}>{build.target === null ? 'Set target' : 'Edit target'}</button>
-        </div>
-      )}
-      <BuildShare build={build} account={account} onError={onError} />
-    </section>
-  )
-}
-
-/** The build's picture, and whether it is in All Builds (T-165). */
-function BuildShare({ build, account, onError }: { build: BuildData; account: Account; onError: (e: string | null) => void }) {
-  const src = usePicture(account, build.id, build.image)
-  const file = useRef<HTMLInputElement>(null)
-  const [busy, setBusy] = useState(false)
-  // Ticked at once; put back if the server refuses.
-  const [shared, setShared] = useState(build.shared !== null)
-  useEffect(() => setShared(build.shared !== null), [build.shared])
-  const done = (p: Promise<unknown>, undo?: () => void) => {
-    setBusy(true)
-    p.then(() => onError(null), (e: Error) => { undo?.(); onError(e.message) }).finally(() => setBusy(false))
-  }
-  const send = (f: File | undefined) => {
-    if (f) done(toJpeg(f).then((jpeg) => account.act(`/builds/${build.id}/image`, 'PUT', jpeg)))
-    if (file.current) file.current.value = ''
-  }
-  return (
-    <div className="build-share">
+    <div className="build-about">
       <div className="card-image build-photo">
         {build.image ? <ShopPicture src={src} /> : <span className="small muted">No picture yet</span>}
+        <input ref={file} id="build-picture" className="sr" type="file" accept="image/*" disabled={unsaved} onChange={(e) => send(e.target.files?.[0])} />
+        <button type="button" className="round-arrow build-photo-add" disabled={busy || unsaved} onClick={() => file.current?.click()}
+          aria-label={build.image ? 'Change picture' : 'Add a picture'}>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+        </button>
       </div>
-      <div className="stack">
+      <div className="build-about-main">
+        {renaming ? (
+          <form className="row" onSubmit={rename}>
+            <label className="sr" htmlFor="build-name">Build name</label>
+            <input id="build-name" type="text" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+            <button className="primary" type="submit" disabled={busy}>Save</button>
+            <button type="button" onClick={() => { setRenaming(false); setName(build.name) }}>Cancel</button>
+          </form>
+        ) : (
+          <div className="build-about-name">
+            <strong>{build.name}</strong>
+            {!unsaved && <button type="button" className="plain small" onClick={() => setRenaming(true)}>Rename</button>}
+          </div>
+        )}
         <label className="check share">
-          <input type="checkbox" checked={shared} disabled={busy} onChange={(e) => {
+          <input type="checkbox" checked={shared} disabled={busy || unsaved} onChange={(e) => {
             const on = e.target.checked
             setShared(on)
-            done(account.act(`/builds/${build.id}`, 'PATCH', { shared: on }), () => setShared(!on))
+            done(account.act(`/builds/${build.id}`, 'PATCH', { shared: on }), undefined, () => setShared(!on))
           }} />
           Show in All Builds
         </label>
-        <p className="small muted">Everyone with an account can then see this build, its parts, its picture and your username, and vote for it. The target stays yours.</p>
+        <p className="small muted">{unsaved
+          ? 'Choose a part, or use Save As, to save this build; then you can name it, add a picture and share it.'
+          : 'Everyone with an account can then see this build, its parts, its picture and your username, and vote for it. The target stays yours.'}</p>
         {account.owner && shared && <Feature build={build} account={account} onError={onError} />}
-        <div className="row">
-          <input ref={file} id="build-picture" className="sr" type="file" accept="image/*" onChange={(e) => send(e.target.files?.[0])} />
-          <button type="button" disabled={busy} onClick={() => file.current?.click()}>{build.image ? 'Change picture' : 'Add a picture'}</button>
-          {build.image && <button type="button" className="plain" disabled={busy} onClick={() => done(account.act(`/builds/${build.id}/image`, 'DELETE'))}>Remove picture</button>}
-          {busy && <span className="small muted" role="status">Saving…</span>}
+        {busy && <span className="small muted" role="status">Saving…</span>}
+      </div>
+      {!unsaved && (
+        <div className="build-about-more stack">
+          {editing ? (
+            <form className="row target-form" onSubmit={saveTarget}>
+              <label htmlFor="build-target">Target total, in euro</label>
+              <input id="build-target" type="text" inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="€" autoFocus />
+              <button className="primary" type="submit">Save</button>
+              <button type="button" onClick={() => setEditing(false)}>Cancel</button>
+            </form>
+          ) : (
+            <div className="row small">
+              <span>Target total: {build.target === null ? <span className="muted">none</span> : <span className="num">{formatEuro(build.target)}</span>}</span>
+              <button type="button" className="plain small" onClick={() => setEditing(true)}>{build.target === null ? 'Set target' : 'Edit target'}</button>
+            </div>
+          )}
+          <div className="row small">
+            <a className="chip" href={hubLink('builds')}>My Builds</a>
+            <button type="button" className="plain small" onClick={() => account.act(`/builds/${build.id}/copy`, 'POST', {}).then((r) => { location.hash = buildLink((r as { id: number }).id) }, (e: Error) => onError(e.message))}>Copy</button>
+            <button type="button" className="plain small" onClick={() => {
+              if (confirm(`Delete the build "${build.name}"?`)) done(account.act(`/builds/${build.id}`, 'DELETE'), () => { location.hash = hubLink('builds') })
+            }}>Delete</button>
+            {build.image && <button type="button" className="plain small" disabled={busy} onClick={() => done(account.act(`/builds/${build.id}/image`, 'DELETE'))}>Remove picture</button>}
+          </div>
         </div>
+      )}
+    </div>
+  )
+}
+
+/** Someone else's build in This Build's left column: its picture and name; whose it is shows on the first page. */
+function SharedAbout({ build, account }: { build: SharedBuild; account: Account }) {
+  const src = usePicture(account, build.id, build.image)
+  return (
+    <div className="build-about">
+      <div className="card-image build-photo">{build.image ? <ShopPicture src={src} /> : <span className="small muted">No picture</span>}</div>
+      <div className="build-about-main">
+        <div className="build-about-name"><strong>{build.name}</strong></div>
       </div>
     </div>
   )
 }
 
-/** Someone else's build: whose it is, its picture and votes. */
+/** Someone else's build: whose it is, and its votes; its picture is on This Build. */
 function SharedHead({ build, account, onError }: { build: SharedBuild; account: Account; onError: (e: string | null) => void }) {
-  const src = usePicture(account, build.id, build.image)
   const [vote, setVote] = useState({ votes: build.votes, voted: build.voted })
   const toggle = () => {
     const on = !vote.voted
@@ -390,7 +409,6 @@ function SharedHead({ build, account, onError }: { build: SharedBuild; account: 
         <button type="button" onClick={() => account.act(`/builds/${build.id}/copy`, 'POST', {}).then((r) => { location.hash = buildLink((r as { id: number }).id) }, (e: Error) => onError(e.message))}>Copy to my builds</button>
         {account.owner && <Feature build={build} account={account} onError={onError} />}
       </div>
-      {build.image && <div className="card-image build-photo large"><ShopPicture src={src} /></div>}
     </div>
   )
 }
@@ -428,7 +446,7 @@ function LineRow({ line, slot, many, account, shops, run }: {
       <th scope="row">{slot}</th>
       <td>
         <div className="drop-part">
-          <div className="card-image drop-image"><ShopPicture src={offer?.image ?? row?.product.offers.find((o) => o.image)?.image} lazy /></div>
+          <div className="card-image drop-image"><ShopPicture src={pictureOf(line)} lazy /></div>
           <div>
             {row ? <a className="name" href={partLink(category, row.id)}>{row.product.name}</a>
               : <><span className="name">{item.label}</span><div className="small muted">No longer listed: it may have been joined to another part.</div></>}

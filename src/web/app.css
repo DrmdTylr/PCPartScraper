@@ -451,8 +451,6 @@ input[type='email'], input[type='url'] {
 .build-table .pin { display: block; margin-top: var(--sp1); }
 .builds-table td { padding: var(--sp3); vertical-align: top; }
 .build-page .target-form input { width: 120px; }
-.build-share { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp4); align-items: start; max-width: 760px; }
-.build-share .share { display: flex; gap: var(--sp2); align-items: center; font-weight: 600; }
 .card-image.build-photo { border-radius: 8px; border: 1px solid var(--line); }
 .card-image.build-photo.large { max-width: 640px; }
 
@@ -497,7 +495,6 @@ button.vote[aria-pressed='true'] { border-color: var(--drop); color: var(--drop)
   .build-table .build-actions { justify-content: flex-start; }
   .build-table .drop-part { min-width: 0; }
   .builds-table td:not(:first-child), .builds-table th:not(:first-child) { white-space: nowrap; }
-  .build-share { grid-template-columns: 1fr; }
   .gallery-head .find { width: 100%; }
 }
 .settings .segmented { justify-self: start; }
@@ -574,10 +571,35 @@ button.vote[aria-pressed='true'] { border-color: var(--drop); color: var(--drop)
 .build-watts { flex: 1 0 auto; background: #2365a8; white-space: nowrap; }
 .build-facts svg { flex: none; }
 .build-total strong .price { font-size: var(--f18); }
-.part-charts { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp3); }
-.part-charts .panel { gap: var(--sp2); }
-.part-charts h3 { margin: 0; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mini-line path { stroke: var(--action); }
+/* This Build (T-303), the build page's second page: about the build at the left, the fit at the right, then the
+   price history under a key of the parts in their chart colours. Phones stack it. */
+.this-build > h2 { text-align: center; }
+.this-build-top { display: grid; gap: var(--sp6); align-items: start; }
+.build-about { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--sp4); align-items: start; }
+.build-about .build-photo { position: relative; aspect-ratio: 180 / 165; }
+.build-about .build-photo > .small { position: absolute; inset: 0; display: grid; place-items: center; }
+.build-photo-add.round-arrow { position: absolute; right: var(--sp2); bottom: var(--sp2); width: 36px; height: 36px; }
+.build-about-main { display: grid; gap: var(--sp2); align-content: start; }
+.build-about-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp3); }
+.build-about-name strong { font-size: var(--f24); font-weight: 500; overflow-wrap: anywhere; }
+.build-about .share { display: flex; gap: var(--sp2); align-items: center; font-weight: 600; }
+.build-about-more { grid-column: 1 / -1; gap: var(--sp2); }
+.build-fit { display: grid; gap: var(--sp3); }
+.build-fit h3, .build-history h3 { margin: 0; font-weight: 500; }
+.fit-rows { list-style: none; display: grid; gap: var(--sp3); }
+.fit-row { display: grid; grid-template-columns: 61px 8.5em minmax(0, 1fr); gap: var(--sp3); align-items: center; min-height: 55px; box-sizing: border-box; padding: var(--sp1) var(--sp4); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.fit-row .fit-image { width: 61px; height: 46px; aspect-ratio: auto; padding: 2px; }
+.fit-name { font-size: var(--f18); font-weight: 500; }
+.fit-row .checks { gap: var(--sp1); }
+.fit-row .checks li { grid-template-columns: 1.2em minmax(0, 1fr); gap: var(--sp1); }
+.build-history { display: grid; gap: var(--sp3); }
+.build-key { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--sp2) var(--sp4); padding-top: var(--sp1); border-top: 1px solid var(--line); }
+.build-key li { display: grid; gap: var(--sp1); align-content: start; }
+.build-key-bar { display: block; height: 16px; border-radius: 2px; }
+/* The chart takes this box's height (BuildChart's fill); the svg is out of flow so it never props the box open. */
+.chart-box.fill { height: 260px; }
+.chart-box.fill > svg { position: absolute; inset: 0 auto auto 0; }
+.build-key .small { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .save-as-picture { display: grid; grid-template-columns: 160px auto; gap: var(--sp3); align-items: end; justify-content: start; }
 /* A link that looks like a button reads as one: no underline, the button's ink. */
 a.button:not(.primary) { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; }
@@ -855,7 +877,29 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
   .builder-page.board .builder-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(50 * var(--u)); }
   .builder-page.board #builder-params { font-size: max(var(--f18), calc(24 * var(--u))); font-weight: 500; }
 
-  /* Build: a 1318-unit column with Choose Your Parts centered above the name bar. */
-  .build-page.board { width: calc(1318 * var(--u)); min-width: 820px; margin-inline: auto; padding-top: calc(29 * var(--u)); }
+  /* Build: two full pages in a 1318-unit column. Choose Your Parts centered above the name bar; then This Build (T-303):
+     the title, about the build (557 units) at the left and Compatibility (553) at the right, five 55-unit rows, then
+     Part List Price History with its key, one 150-unit cell per part, over the chart. */
+  .build-page.board > section > * { width: calc(1318 * var(--u)); min-width: min(820px, calc(100vw - 32px)); }
+  .build-page.board > section:first-child { --top: 29; gap: calc(16 * var(--u)); }
   .build-page.board .build-kicker { font-size: max(var(--f24), calc(28 * var(--u))); }
+  .build-page.board > .this-build { --top: 62; }
+  .build-page.board .this-build-top { grid-template-columns: minmax(0, 557fr) minmax(0, 553fr); column-gap: calc(208 * var(--u)); margin-top: calc(16 * var(--u)); }
+  .build-page.board .build-about { grid-template-columns: max(120px, calc(180 * var(--u))) minmax(0, 1fr); gap: calc(16 * var(--u)); }
+  .build-page.board .build-about .build-photo { aspect-ratio: 180 / 165; }
+  .build-page.board .build-photo-add.round-arrow { width: max(28px, calc(36 * var(--u))); height: max(28px, calc(36 * var(--u))); right: calc(11 * var(--u)); bottom: calc(10 * var(--u)); }
+  .build-page.board .build-about-name strong { font-size: max(var(--f18), calc(24 * var(--u))); }
+  .build-page.board .build-about-main { gap: calc(10 * var(--u)); }
+  .build-page.board .build-about-main > .muted { max-width: calc(361 * var(--u) + 4em); }
+  .build-page.board .build-fit { gap: calc(16 * var(--u)); }
+  .build-page.board .build-fit h3 { font-size: max(var(--f18), calc(24 * var(--u))); }
+  .build-page.board .fit-rows { gap: calc(18 * var(--u)); }
+  .build-page.board .fit-row { grid-template-columns: max(44px, calc(61 * var(--u))) max(108px, calc(117 * var(--u))) minmax(0, 1fr); column-gap: calc(8 * var(--u)); min-height: calc(55 * var(--u)); padding: calc(4 * var(--u)) calc(16 * var(--u)); }
+  .build-page.board .fit-row .fit-image { width: max(44px, calc(61 * var(--u))); height: max(33px, calc(46 * var(--u))); }
+  .build-page.board .fit-name { font-size: max(var(--f15), calc(18 * var(--u))); }
+  .build-page.board .build-history { margin-top: calc(8 * var(--u)); gap: calc(10 * var(--u)); }
+  .build-page.board .build-history h3 { font-size: max(var(--f18), calc(20 * var(--u))); }
+  .build-page.board .build-key { grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: calc(16 * var(--u)); }
+  .build-page.board .build-key-bar { height: max(8px, calc(16 * var(--u))); }
+  .build-page.board .build-history .chart-box.fill { height: max(140px, calc(249 * var(--u))); }
 }
