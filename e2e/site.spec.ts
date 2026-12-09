@@ -47,28 +47,33 @@ test('drops: periods and order, laid out as the wireframe (T-249)', async ({ pag
   await expect(items.first().locator('td').nth(1)).toContainText(/\.example/)
   await expect(items.first().locator('.drop-trend svg')).toBeVisible()
   const filters = page.getByRole('region', { name: 'Filters' })
-  for (const p of ['24Hr', '7 Days', '30 Days', '90 Days', 'All Time']) await expect(filters.getByLabel(p)).toBeVisible()
-  await filters.getByLabel('90 Days').check()
+  const period = page.getByRole('group', { name: 'Period' })
+  for (const p of ['24Hr', '7 Days', '30 Days', '90 Days', 'All Time']) await expect(period.getByRole('button', { name: p })).toBeVisible()
+  await expect(period.getByRole('button', { name: '7 Days' })).toHaveAttribute('aria-pressed', 'true')
+  // The table takes three quarters of the window (T-287).
+  const box = (await page.locator('.drops').boundingBox())!
+  expect(Math.abs(box.width - page.viewportSize()!.width * 0.75)).toBeLessThan(25)
+  await period.getByRole('button', { name: '90 Days' }).click()
   const pct = (await page.locator('.drops .fall').allTextContents()).map((t) => Number(t.match(/[\d.]+/)![0]))
   expect(pct).toEqual([...pct].sort((a, b) => b - a))
-  await filters.getByLabel('All Time').check()
+  await period.getByRole('button', { name: 'All Time' }).click()
   await expect(items.first()).toContainText('Down')
   // Shop, Country and Part narrow the table.
-  await filters.getByLabel('Part').selectOption({ label: 'GPU' })
+  await filters.getByRole('group', { name: 'Part' }).getByLabel('GPU').check()
   await expect(items.first()).toBeVisible()
-  await filters.getByLabel('Country').selectOption({ label: 'UK' })
+  await filters.getByRole('group', { name: 'Country' }).getByLabel('UK').check()
   for (const shop of await page.locator('.drops tbody tr td:nth-child(2) > div:first-child').allTextContents()) expect(shop).toBe('Oak.example')
-  await filters.getByLabel('Shop').selectOption({ label: 'Ash.example' })
+  await filters.getByRole('group', { name: 'Shop' }).getByLabel('Ash.example').check()
   await expect(page.getByText(/^Nothing has dropped since tracking began with these filters$/)).toBeVisible()
   await page.screenshot({ path: 'test-results/shots/drops-light.png', fullPage: true })
   await filters.getByRole('button', { name: 'Clear all' }).click()
-  await filters.getByLabel('24Hr').check()
+  await period.getByRole('button', { name: '24Hr' }).click()
   await expect(page.getByText('Nothing has dropped in the last 24 hours')).toBeVisible()
 })
 
 test('drops: any column sorts the table, and again the other way', async ({ page }) => {
   await open(page, '#/drops')
-  await page.getByLabel('90 Days').check()
+  await page.getByRole('button', { name: '90 Days' }).click()
   const prices = async () => (await page.locator('.drops tbody .now .price').allTextContents()).map((t) => Number(t.replace(/[^\d.]/g, '')))
   // Anywhere in the heading cell sorts, not only on its word.
   const now = page.getByRole('columnheader', { name: /Now/ })
@@ -79,7 +84,7 @@ test('drops: any column sorts the table, and again the other way', async ({ page
   await page.getByRole('button', { name: /Now/ }).click()
   const up = await prices()
   expect(up).toEqual([...up].sort((a, b) => a - b))
-  await page.getByRole('button', { name: 'Part' }).click()
+  await page.getByRole('button', { name: 'Part', exact: true }).click()
   const names = await page.locator('.drops tbody .name').allTextContents()
   expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
 })
@@ -101,7 +106,7 @@ test('a part opens as a pop-up over its list, and Back returns to the list as it
 
 test('drops: says so when there is not enough history yet', async ({ page }) => {
   await open(page, '#/drops', 'http://127.0.0.1:4183/PCPartScraper/')
-  await page.getByLabel('30 Days').check()
+  await page.getByRole('button', { name: '30 Days' }).click()
   await expect(page.getByText('Not enough history for 30 days yet')).toBeVisible()
 })
 

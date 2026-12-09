@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { isStale, WINDOWS, type Window } from '../../derive/prices.ts'
 import { CATEGORIES } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
-import { formatDay, formatEuro, formatMoney, formatTime, Notice, Price, ShopPicture, Spark } from '../components/bits.tsx'
+import { formatDay, formatEuro, formatMoney, formatTime, Notice, Price, Segmented, ShopPicture, Spark } from '../components/bits.tsx'
+import { Section } from '../components/FilterPanel.tsx'
 import { Title } from '../components/Title.tsx'
 import { useAsync } from '../data/useAsync.ts'
 import { useNow } from '../hooks.ts'
@@ -29,9 +30,11 @@ const COLUMNS: [Key, string][] = [['name', 'Part'], ['shop', 'Shop'], ['price', 
 export function Drops({ data, reload }: PageProps) {
   const { manifest } = data
   const [window, setWindow] = useState<Period>('7d')
-  const [shop, setShop] = useState('')
-  const [country, setCountry] = useState('')
-  const [part, setPart] = useState<Category | ''>('')
+  // Shop, Country and Part as on a category page: tick any number of each (T-287).
+  const [shop, setShop] = useState<string[]>([])
+  const [country, setCountry] = useState<string[]>([])
+  const [part, setPart] = useState<string[]>([])
+  const [closed, setClosed] = useState<Set<string>>(new Set())
   const now = useNow()
   const { value, error } = useAsync(async () => (await Promise.all(CATEGORIES.map((c) => data.category(c)))).flat(), [data], reload, manifest.buildId)
   const names = useMemo(() => new Map(manifest.shops.map((s) => [s.id, address(s.host)])), [manifest])
@@ -48,12 +51,23 @@ export function Drops({ data, reload }: PageProps) {
   const tracked = useMemo(() => new Set(account?.lists.flatMap((l) => l.items.flatMap((i) => (i.partId ? [i.partId] : []))) ?? []), [account])
   const onlyMine = mineOnly && mine !== null
 
-  const list = useMemo(() => (value ?? []).flatMap((p) => (onlyMine && !mine.has(p.id)) || (part && p.category !== part) ? [] : p.offers.flatMap((o) => {
-    if ((shop && o.shop !== shop) || (country && countryOf.get(o.shop) !== country)) return []
+  // Every drop in the period, before Shop, Country and Part.
+  const all = useMemo(() => (value ?? []).flatMap((p) => onlyMine && !mine.has(p.id) ? [] : p.offers.flatMap((o) => {
     const drop = window === 'all' ? o.dropAll ?? null : o.drops[window]
-    return drop && drop.pct > MIN_PCT && !isStale(o, now) ? [{ p, o, drop }] : []
-  })).sort((a, b) => b.drop.pct - a.drop.pct).slice(0, 100), [value, window, now, onlyMine, mine, part, shop, country, countryOf])
-  const filtered = !!(shop || country || part)
+    return drop && drop.pct > MIN_PCT && !isStale(o, now) ? [{ p, o, drop, shop: o.shop, country: countryOf.get(o.shop) ?? '', part: p.category as string }] : []
+  })), [value, window, now, onlyMine, mine, countryOf])
+  type Facet = 'shop' | 'country' | 'part'
+  const chosen: Record<Facet, string[]> = { shop, country, part }
+  const passes = (r: (typeof all)[number], skip?: Facet) =>
+    (['shop', 'country', 'part'] as const).every((f) => f === skip || !chosen[f].length || chosen[f].includes(r[f]))
+  const list = useMemo(() => all.filter((r) => passes(r)).sort((a, b) => b.drop.pct - a.drop.pct).slice(0, 100), [all, shop, country, part])
+  // How many drops each option would show, given the other two filters.
+  const counts = useMemo(() => {
+    const c: Record<Facet, Map<string, number>> = { shop: new Map(), country: new Map(), part: new Map() }
+    for (const f of ['shop', 'country', 'part'] as const) for (const r of all) if (passes(r, f)) c[f].set(r[f], (c[f].get(r[f]) ?? 0) + 1)
+    return c
+  }, [all, shop, country, part])
+  const filtered = !!(shop.length || country.length || part.length)
   // Biggest fall first, as the page is named; any heading sorts by its column instead.
   const [sort, setSort] = useState<{ key: Key; up: boolean }>({ key: 'pct', up: false })
   const sorted = useMemo(() => {
@@ -74,32 +88,28 @@ export function Drops({ data, reload }: PageProps) {
   const first = useMemo(() => (value ?? []).flatMap((p) => p.offers.map((o) => o.since)).sort()[0], [value])
   const age = first ? (Date.parse(manifest.builtAt) - Date.parse(first)) / 86_400_000 : 0
 
-  const pick = (label: string, value: string, set: (v: string) => void, options: [string, string][], all: string) => (
-    <div className="section">
-      <label className="drops-filter">
-        <span>{label}</span>
-        <select value={value} onChange={(e) => set(e.target.value)}>
-          <option value="">{all}</option>
-          {options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
-        </select>
-      </label>
-    </div>
+  const pick = (id: Facet, label: string, set: (v: string[]) => void, options: [string, string][]) => (
+    <Section key={id} id={id} title={label} open={!closed.has(id)} onToggle={() => { const next = new Set(closed); if (!next.delete(id)) next.add(id); setClosed(next) }}>
+      <fieldset>
+        <legend className="sr">{label}</legend>
+        <div className="option-rows">
+          {options.map(([v, text]) => (
+            <label className="check" key={v}>
+              <input type="checkbox" checked={chosen[id].includes(v)} onChange={() => set(chosen[id].includes(v) ? chosen[id].filter((c) => c !== v) : [...chosen[id], v])} />
+              {text} <span className="num">{counts[id].get(v) ?? 0}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </Section>
   )
   const since = (w: Period) => (w === 'all' ? 'since tracking began' : `in the last ${LABELS[w]}`)
   return (
     <div className="category drops-page">
       <section className="filters" aria-label="Filters">
         <div className="filters-head"><h2>Filters</h2>
-          {(filtered || window !== '7d') && <button type="button" className="plain" onClick={() => { setWindow('7d'); setShop(''); setCountry(''); setPart('') }}>Clear all</button>}
+          {(filtered || window !== '7d') && <button type="button" className="plain" onClick={() => { setWindow('7d'); setShop([]); setCountry([]); setPart([]) }}>Clear all</button>}
         </div>
-        <fieldset className="section">
-          <legend className="drops-legend">Period</legend>
-          <div className="option-rows">
-            {PERIODS.map(([w, text]) => (
-              <label className="check" key={w}><input type="radio" name="period" checked={window === w} onChange={() => setWindow(w)} />{text}</label>
-            ))}
-          </div>
-        </fieldset>
         {account && (
           <div className="section">
             <label className="check">
@@ -108,12 +118,13 @@ export function Drops({ data, reload }: PageProps) {
             </label>
           </div>
         )}
-        {pick('Shop', shop, setShop, manifest.shops.map((s) => [s.id, address(s.host)] as [string, string]).sort((a, b) => a[1].localeCompare(b[1])), 'All shops')}
-        {pick('Country', country, setCountry, COUNTRY_NAMES.filter(([c]) => manifest.shops.some((s) => s.country === c)), 'All countries')}
-        {pick('Part', part, (v) => setPart(v as Category | ''), MENU_PARTS.map((c) => [c, MENU_NAMES[c]] as [string, string]), 'All parts')}
+        {pick('shop', 'Shop', setShop, manifest.shops.map((s) => [s.id, address(s.host)] as [string, string]).sort((a, b) => a[1].localeCompare(b[1])))}
+        {pick('country', 'Country', setCountry, COUNTRY_NAMES.filter(([c]) => manifest.shops.some((s) => s.country === c)))}
+        {pick('part', 'Part', setPart, MENU_PARTS.map((c) => [c, MENU_NAMES[c]] as [string, string]))}
       </section>
       <div className="stack">
       <Title>Biggest Price Drops</Title>
+      <div className="drops-period"><Segmented label="Period" value={window} options={PERIODS} onChange={setWindow} /></div>
       {error && <Notice title="The drops could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
       {!value && !error && <Notice title="Loading" />}
       {value && list.length === 0 && onlyMine ? (
