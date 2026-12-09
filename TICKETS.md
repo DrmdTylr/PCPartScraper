@@ -15,6 +15,10 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
+##### Publishing
+
+- [ ] T-292 **(ask)** Publish the site to GitHub Pages with T-291 (cards keep one shape): `npm run deploy` was blocked by a permission check on 09 Dec.
+
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
 ## Waiting on a date
