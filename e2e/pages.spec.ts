@@ -65,6 +65,12 @@ test("Home's cards have the board's sizes, in units of the window (T-262)", asyn
   expect(b!.left - a!.right).toBeCloseTo(291 * u, -1)
   // The pair sits in the middle of the window.
   expect(Math.abs((a!.left + b!.right) / 2 - 800)).toBeLessThan(10)
+  // The Parts cards 340 by 270, a small even gap between them (T-274).
+  const parts = await page.locator('.home-parts .home-links a').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()))
+  expect(parts[0]!.width).toBeCloseTo(340 * u, -1)
+  expect(parts[0]!.height).toBeCloseTo(270 * u, -1)
+  expect(parts[1]!.left - parts[0]!.right).toBeCloseTo(24 * u, 0)
+  expect(parts[4]!.top - parts[0]!.bottom).toBeCloseTo(24 * u, 0)
 })
 
 test('Benchmarks and Trends scroll one full page at a time like Home, centered (T-260)', async ({ page }) => {
