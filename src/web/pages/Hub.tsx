@@ -124,9 +124,9 @@ function ListCard({ entry, names, onEdit, onRemove }: { entry: ListEntry; names:
         {href ? <a className="name" href={href}><strong>{name}</strong></a> : <span className="name"><strong>{name}</strong></span>}
         <dl className="hub-facts">
           <div><dt>Best Price</dt><dd>{row?.price != null ? <span className="price num">{formatEuro(row.price)}</span> : <span className="muted">None</span>}
-            {row?.best && <span className="small muted">At {names.get(row.best.shop) ?? row.best.shop}</span>}</dd></div>
+            <span className="small muted">{row?.best ? `At ${names.get(row.best.shop) ?? row.best.shop}` : ''}</span></dd></div>
           <div><dt>Target Price</dt><dd>{item.target === null ? <span className="muted">None</span> : <span className="num">{item.kind === 'watch' ? 'Under ' : ''}{formatEuro(item.target)}</span>}
-            {below && <span className="badge">Below target</span>}</dd></div>
+            <span className="small">{below && <span className="badge">Below target</span>}</span></dd></div>
         </dl>
         <div className="spark-box">{row?.best ? <Spark trend={row.best.trend} end={row.best.lastSeen} width={200} height={36} /> : <span className="small muted">No price line yet</span>}</div>
         <div className="card-foot">

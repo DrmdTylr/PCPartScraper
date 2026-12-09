@@ -269,8 +269,10 @@ tbody tr:hover { background: var(--raised); }
 .card-price .price.stale { color: var(--muted); }
 .card-specs { display: grid; gap: var(--sp2) var(--sp3); }
 .card-specs.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.card-specs div { min-width: 0; }
 .card-specs dt { color: var(--muted); font-size: var(--f13); }
-.card-specs dd { margin: 0; overflow-wrap: anywhere; }
+.card-specs dt, .card-specs dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-specs dd { margin: 0; }
 .tier-badge { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; font-size: 12px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; vertical-align: middle; color: #111; }
 .tier-bg-A { background: #6cced1; } .tier-bg-B { background: #638aff; } .tier-bg-C { background: #efcc00; }
 .tier-bg-D { background: #eb9800; } .tier-bg-E { background: #e6416f; } .tier-bg-F { background: #8a427e; }
@@ -281,6 +283,13 @@ tbody tr:hover { background: var(--raised); }
 .spark.shops { width: 100%; height: 36px; }
 .spark.shops path { fill: none; stroke-width: 2; }
 .card-foot { margin-top: auto; display: flex; justify-content: space-between; gap: var(--sp2); padding-top: var(--sp2); border-top: 1px solid var(--line); }
+/* Every card keeps one shape whatever it holds (T-291): a row keeps its height when empty, one-line text ends in an
+   ellipsis rather than wrapping, so the graphs and footers of cards side by side line up. */
+.card-flags { flex-wrap: nowrap; min-height: calc(1.5 * var(--f13)); overflow: hidden; white-space: nowrap; }
+.card .spark-box { display: grid; align-items: center; min-height: 36px; }
+.card-foot > * { min-width: 0; }
+.card-foot > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-foot > button, .card-foot > .button { flex: none; white-space: nowrap; }
 
 /* Part: a pop-up over the page it was opened from */
 .part-dialog { width: min(1400px, calc(100% - 48px)); max-width: none; max-height: calc(100% - 48px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--page); color: var(--ink); box-shadow: 0 20px 60px rgb(0 0 0 / 0.4); }
@@ -453,9 +462,9 @@ input[type='email'], input[type='url'] {
 :root[data-theme='dark'] .build-card .card-image, :root[data-theme='dark'] .card-image.build-photo { background: var(--raised); }
 .build-card .card-image img, .card-image.build-photo img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .card-image.build-photo { aspect-ratio: 4 / 3; }
-.build-card .owner { color: var(--link); font-weight: 600; min-height: 1.4em; }
-.build-card .name { min-height: 0; }
-.build-card .parts { display: grid; gap: 2px; }
+.build-card .owner { color: var(--link); font-weight: 600; min-height: 1.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Two lines kept for the CPU and graphics card, filled or not. */
+.build-card .parts { display: grid; grid-template-rows: repeat(2, 1.5em); gap: 2px; }
 .build-card .parts span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .build-card .card-foot { align-items: center; }
 .build-card .card-foot .price { font-weight: 650; }
@@ -496,11 +505,16 @@ button.vote[aria-pressed='true'] { border-color: var(--drop); color: var(--drop)
 .cards.hub-cards { grid-template-columns: repeat(4, minmax(0, 280px)); justify-content: center; }
 .hub-card { grid-template-rows: auto 1fr; }
 .hub-card .card-image { aspect-ratio: 4 / 3; }
-.hub-facts { display: grid; gap: var(--sp2); }
-.hub-facts div { display: grid; }
-.hub-facts dt { color: var(--muted); font-size: var(--f13); }
-.hub-facts dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp2); }
-.hub-facts .price { color: var(--drop); font-size: var(--f18); font-weight: 750; font-stretch: var(--wide); }
+.hub-facts { --price-size: var(--f18); display: grid; gap: var(--sp2); }
+.hub-facts div { display: grid; min-width: 0; }
+.hub-facts dt { color: var(--muted); font-size: var(--f13); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A price line and a note line, both kept when empty, so "None" and a price take the same room (T-291). */
+.hub-facts dd { margin: 0; display: grid; grid-template-rows: calc(1.25 * var(--price-size)) calc(1.5 * var(--f13)); align-items: start; line-height: 1.25; }
+.hub-facts dd > * { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hub-facts dd > :first-child { align-self: end; }
+/* A build's total has no note under it. */
+.build-card .hub-facts dd { grid-template-rows: calc(1.25 * var(--price-size)); }
+.hub-facts .price { color: var(--drop); font-size: var(--price-size); font-weight: 750; font-stretch: var(--wide); }
 .hub-card .card-foot { align-items: center; }
 .hub-card .spark { width: 100%; }
 .hub-parts { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp2); }
@@ -794,7 +808,7 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
   .hub.board .hub-card { min-height: calc(366 * var(--u)); }
   .hub.board .hub-card .card-image { margin: calc(22 * var(--u)) calc(16 * var(--u)) 0; aspect-ratio: 258 / 126; border-radius: var(--radius); }
   .hub.board .hub-card .card-body { padding: calc(14 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u)); gap: calc(6 * var(--u)); }
-  .hub.board .hub-card .name { min-height: 0; font-size: max(var(--f15), calc(22 * var(--u))); }
+  .hub.board .hub-card .name { font-size: max(var(--f15), calc(22 * var(--u))); }
   .hub.board .hub-facts { grid-template-columns: 1fr 1fr; }
   .hub.board .hub-facts div:only-child { grid-column: 1 / -1; }
   .hub.board .card-foot { border-top: 0; padding-top: 0; align-items: center; }
@@ -802,7 +816,7 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
   .hub.board .card-foot button, .hub.board .card-foot .button { min-height: 0; padding: calc(4 * var(--u)) calc(12 * var(--u)); font-size: max(var(--f13), calc(15 * var(--u))); }
   .hub.board .hub-facts { gap: calc(4 * var(--u)) calc(12 * var(--u)); }
   .hub.board .hub-facts dd { line-height: 1.25; }
-  .hub.board .hub-facts .price { font-size: max(var(--f15), calc(20 * var(--u))); }
+  .hub.board .hub-facts { --price-size: max(var(--f15), calc(20 * var(--u))); }
   .hub.board .spark-box { height: calc(48 * var(--u)); box-sizing: border-box; padding: calc(4 * var(--u)); }
   .hub.board .spark-box .spark { height: 100%; }
 

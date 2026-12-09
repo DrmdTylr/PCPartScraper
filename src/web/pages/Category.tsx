@@ -171,9 +171,7 @@ function PartCard({ row, versions, category, data, now, unit, names }: Pick<Page
             : isStale(last, now) ? <><Price cents={priceOf(last, data.manifest)} stale /> <StaleNote at={last.lastSeen} /></>
               : <span className="muted">{last.inStock === false ? 'Out of stock' : 'No price'}</span>}
         </div>
-        {(drop !== null || row.low) && (
-          <div className="row small">{drop !== null && <span className="fall num">Down {drop}%</span>}{row.low && <span className="badge">Lowest tracked</span>}</div>
-        )}
+        <div className="row small card-flags">{drop !== null && <span className="fall num">Down {drop}%</span>}{row.low && <span className="badge">Lowest tracked</span>}</div>
         {specs.length > 0 && (
           <dl className={specs.length > 2 ? 'card-specs two' : 'card-specs'}>
             {specs.map(([label, v]) => <div key={label}><dt>{label}</dt>{v === null ? <dd className="muted">N/A</dd> : <dd className="num">{v}</dd>}</div>)}
@@ -200,7 +198,8 @@ function ShopSpark({ offers, rates, shops }: { offers: Row['product']['offers'];
       return eur === null ? [] : [[Date.parse(at), eur]]
     }),
   })).filter((l) => l.points.length)
-  if (!lines.length) return null
+  // An empty box keeps the card the same shape as its neighbours.
+  if (!lines.length) return <div className="spark-box"><span className="small muted">No price line yet</span></div>
   const paths = sparkPaths(lines, width, height)
   return (
     <div className="spark-box"><svg className="spark shops" width={width} height={height} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
