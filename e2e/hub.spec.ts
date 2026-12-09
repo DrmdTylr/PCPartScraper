@@ -29,7 +29,7 @@ test.beforeEach(({ page }) => {
 })
 test.afterEach(() => expect(problems).toEqual([]))
 
-test('My Hub: 8 cards a section, the round arrow shows the next ones and then the first again (T-229)', async ({ page }) => {
+test('My Hub: 8 cards a section, a right arrow to the next ones, a left arrow back (T-229, T-278)', async ({ page }) => {
   await person(page, async (call) => {
     const { id } = await call('/lists', 'POST', { name: 'Cards' })
     for (let i = 0; i < 10; i++) await call(`/lists/${id}/items`, 'POST', { kind: 'part', category: 'gpu', partId: `gpu-${String(i).padStart(3, '0')}`, label: `Card ${i}`, target: null })
@@ -53,8 +53,11 @@ test('My Hub: 8 cards a section, the round arrow shows the next ones and then th
   await lists.getByRole('button', { name: 'Show the next 2 lists' }).click()
   await expect(lists.locator('.hub-card')).toHaveCount(2)
   await expect(lists.getByText('Showing 9–10 of 10')).toBeVisible()
-  await lists.getByRole('button', { name: 'Show the first 8 lists' }).click()
+  // The last page has only a left arrow back; the first only a right one (T-278).
+  await expect(lists.getByRole('button', { name: /^Show the next/ })).toHaveCount(0)
+  await lists.getByRole('button', { name: 'Show the previous 8 lists' }).click()
   await expect(lists.locator('.hub-card')).toHaveCount(8)
+  await expect(lists.getByRole('button', { name: 'Show the previous 8 lists' })).toHaveCount(0)
 
   const builds = page.locator('#hub-builds')
   await expect(builds.getByRole('link', { name: 'Create new build' })).toHaveAttribute('href', '#/b/new')

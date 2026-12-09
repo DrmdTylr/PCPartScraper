@@ -5,7 +5,7 @@ import { CATEGORIES, type Category } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
 import { formatEuro, Notice, ShopPicture, Spark } from '../components/bits.tsx'
 import { EditList } from '../components/EditList.tsx'
-import { MoreButton, Showing, usePaging } from '../components/More.tsx'
+import { PageArrows, Showing, usePaging } from '../components/More.tsx'
 import { Title } from '../components/Title.tsx'
 import { FullPage } from '../components/FullPage.tsx'
 import { Window } from '../components/Track.tsx'
@@ -90,7 +90,7 @@ function ListsSection({ account, entries, shops, children }: { account: Account;
               <ListCard key={e.item.id} entry={e} names={names} onEdit={() => setEditing(e.item.id)} onRemove={() => void remove(e.item)} />
             ))}
           </ul>
-          <MoreButton paging={paging} size={PAGE} count={count} what="lists" />
+          <PageArrows paging={paging} size={PAGE} count={count} what="lists" />
         </div>
       )}
       {creating && (
@@ -161,7 +161,7 @@ function BuildsSection({ account, builds, rowsBy, data }: { account: Account; bu
               <BuildCard key={c.build.id} build={c.build} cpu={c.cpu} gpu={c.gpu} total={c.total} missing={c.missing} account={account} onRemove={() => remove(c.build)} />
             ))}
           </ul>
-          <MoreButton paging={paging} size={PAGE} count={builds.length} what="builds" />
+          <PageArrows paging={paging} size={PAGE} count={builds.length} what="builds" />
         </div>
       )}
     </section>

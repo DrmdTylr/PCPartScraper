@@ -775,7 +775,8 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
   .hub.board #hub-lists .hub-head .primary { min-width: calc(252 * var(--u)); min-height: calc(48 * var(--u)); }
   .hub.board .hub-row { position: relative; width: 100%; justify-content: center; margin-top: calc(25 * var(--u)); }
   .hub.board .hub-row > .cards { flex: none; }
-  .hub.board .hub-row > .round-arrow { position: absolute; right: calc(15 * var(--u)); top: 50%; transform: translateY(-50%); }
+  .hub.board .hub-row > .round-arrow { position: absolute; right: calc(50 * var(--u)); top: 50%; transform: translateY(-50%); }
+  .hub.board .hub-row > .round-arrow.back { right: auto; left: calc(50 * var(--u)); }
   .hub.board .cards.hub-cards { grid-template-columns: repeat(4, calc(294 * var(--u))); gap: calc(28 * var(--u)) calc(121 * var(--u)); }
   .hub.board .hub-card { min-height: calc(366 * var(--u)); }
   .hub.board .hub-card .card-image { margin: calc(22 * var(--u)) calc(16 * var(--u)) 0; aspect-ratio: 258 / 126; border-radius: var(--radius); }

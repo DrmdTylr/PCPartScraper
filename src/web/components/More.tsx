@@ -8,6 +8,8 @@ export function usePaging(count: number, size: number) {
   const from = start < count ? start : 0
   return {
     from, to: Math.min(from + size, count), next: () => setStart(from + size < count ? from + size : 0), many: count > size,
+    /** One page back; nothing on the first page. */
+    prev: () => setStart(Math.max(0, from - size)),
     /** Brings thing i into view, at the front unless it is already shown. */
     show: (i: number) => { if (i < from || i >= from + size) setStart(Math.min(i, Math.max(0, count - size))) },
   }
@@ -28,6 +30,27 @@ export function MoreButton({ paging, size, count, what }: { paging: ReturnType<t
       aria-label={last ? `Show the first ${size} ${what}` : `Show the next ${Math.min(size, count - paging.to)} ${what}`}>
       {ARROW}
     </button>
+  )
+}
+
+const BACK = (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M19 12H5M11 6l-6 6 6 6" />
+  </svg>
+)
+
+/** A left arrow once past the first page and a right arrow while more follow, instead of wrapping round (T-278). */
+export function PageArrows({ paging, size, count, what }: { paging: ReturnType<typeof usePaging>; size: number; count: number; what: string }) {
+  if (!paging.many) return null
+  return (
+    <>
+      {paging.from > 0 && (
+        <button type="button" className="round-arrow back" onClick={paging.prev} aria-label={`Show the previous ${size} ${what}`}>{BACK}</button>
+      )}
+      {paging.to < count && (
+        <button type="button" className="round-arrow" onClick={paging.next} aria-label={`Show the next ${Math.min(size, count - paging.to)} ${what}`}>{ARROW}</button>
+      )}
+    </>
   )
 }
 
