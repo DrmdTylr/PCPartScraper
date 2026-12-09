@@ -17,10 +17,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
-##### Publishing
-
-- [ ] T-302 **(ask)** Publish the site to GitHub Pages with T-301 (footer at the bottom of short pages).
-
 ## Waiting on a date
 
 ### 13 Dec
@@ -29,6 +25,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-302 Site published to GitHub Pages with T-301 (footer at the bottom of short pages): 10,694 products, 153 data files; the live stylesheet has the new rule. (09 Dec)
 - [x] T-301 The footer sits at the bottom of the window when a page is shorter than the window; longer pages and the full-page screens are unchanged. (09 Dec)
 - [x] T-300 Site published to GitHub Pages with T-299 (narrower drops column): 10,694 products, 153 data files; the live stylesheet has the new rule. (09 Dec)
 - [x] T-299 Drops page: the page's column narrows (75vw to 68vw) by the quarter taken off the Part column, so Shop, Now, Was, Drop and Trend keep their original widths. (09 Dec)
