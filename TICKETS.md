@@ -29,6 +29,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-282 Site published to GitHub Pages with T-277 to T-280 (My Builds padding and button, My Hub and Trends arrows): 10,741 products, 153 data files; the live stylesheet has the new arrow rules. (09 Dec)
 - [x] T-280 Trends' round arrows work like My Hub's: a left arrow back once past the first page, the right arrow only while more follow (no wrap), both at the right of the charts (back just left of next, as the Chart Index fills the left) and pinned 393 units down, halfway down two rows of charts; Trends e2e covers back/forward and the arrow's place on the last page; all 75 e2e tests pass. (09 Dec)
 - [x] T-279 My Hub's round arrows stay at the same height on a page with fewer than 4 cards: pinned 380 units down the row (halfway down two rows of cards) instead of the row's middle; the hub e2e test checks the arrow doesn't move between a full page and a one-row page, and passes. (09 Dec)
 - [x] T-278 My Hub's round arrows: right arrow moved to 50 units from the edge; past the first page a left arrow (50 units from the left) goes back, and the right arrow only shows while more pages follow, no wrap to the first (Trends keeps its wrapping arrow); typecheck and hub e2e pass. (09 Dec)
