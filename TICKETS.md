@@ -17,10 +17,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
-##### Publishing
-
-- [ ] T-298 **(ask)** Publish the site to GitHub Pages with T-297 (drops page rows and Part column).
-
 ## Waiting on a date
 
 ### 13 Dec
@@ -29,6 +25,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-298 Site published to GitHub Pages with T-297 (drops page rows and Part column): 10,694 products, 153 data files; the live stylesheet has the new rules. (09 Dec)
 - [x] T-297 Drops page: taller rows (more padding, a bigger picture) and the Part column three quarters of its old width (27% of the table, down from about 36%). (09 Dec)
 - [x] T-296 Site published to GitHub Pages with T-295 (Edit List target on one line, saves on Enter or leaving the field): 10,694 products, 153 data files; the live stylesheet has the new rule. (09 Dec)
 - [x] T-295 Edit List pop-up: the target edit is one line ("Target price" or "Any match under", a wide field, Cancel); no Save button: Enter or leaving the field saves it, Cancel or Escape puts it back. (09 Dec)
