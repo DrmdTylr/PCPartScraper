@@ -184,6 +184,13 @@ const trackedSockets = (v: unknown): string | null => {
   return list.length ? list.join(' / ') : null
 }
 
+const PSU_SIZES = ['ATX', 'SFX', 'SFX-L', 'TFX', 'Flex ATX']
+/** The supply sizes a case's catalogue entry lists, as "ATX / SFX"; null when it lists none. */
+const psuSizes = (v: unknown): string | null => {
+  const list = Array.isArray(v) ? PSU_SIZES.filter((s) => v.includes(s)) : []
+  return list.length ? list.join(' / ') : null
+}
+
 /** Full Tower, Mid Tower, Mini Tower, Small Form Factor, Desktop or Test Bench, from a case's title or catalogue form factor. */
 export function caseSize(s: string): string | null {
   if (/full[ -]?tower|big[ -]?tower|super[ -]?tower/i.test(s)) return 'Full Tower'
@@ -363,11 +370,19 @@ export function flattenSpecs(part: Part): Specs {
       const memory = raw(s.memory)
       const lan = Array.isArray(s.onboard_ethernet) ? str(raw(s.onboard_ethernet[0]).speed) : null
       const pcie = Array.isArray(s.pcie_slots) ? s.pcie_slots.map(raw) : null
+      // OpenDB writes "8-pin'" now and then; an empty list means not recorded, as every board takes CPU power.
+      const cpuPlugs = (Array.isArray(raw(s.power_connectors).cpu_power) ? raw(s.power_connectors).cpu_power as unknown[] : [])
+        .map((p) => String(p).match(/\d+-pin/)?.[0]).filter((p): p is string => !!p)
+      const fans = raw(s.fan_headers)
+      const fansListed = Object.keys(fans).length > 0
       return {
         chipset: str(s.chipset)?.replace(/^(AMD|Intel) /, '') ?? null, socket: str(s.socket), formFactor: str(s.form_factor),
         memoryType: str(memory.ram_type), memoryMax: num(memory.max), memorySlots: num(memory.slots),
         pcieX16: pcie ? pcie.filter((p) => p.lanes === 16).reduce((n, p) => n + (count(p.quantity) ?? 1), 0) : null,
         m2: Array.isArray(s.m2_slots) ? s.m2_slots.length : null, sata: sum(raw(s.storage_devices), /^sata_6/),
+        cpuPower: cpuPlugs.join(' + ') || null,
+        // A pump header or an AIO header (CPU_OPT) takes a liquid cooler's pump.
+        fanHeaders: fansListed ? sum(fans, /./) : null, pumpHeaders: fansListed ? (count(fans.pump) ?? 0) + (count(fans.cpu_opt) ?? 0) : null,
         usbHeaders: sum(raw(s.usb_headers), /./), ethernet: lan, wifi: /wi-?fi/i.test(part.name) || !!str(s.wireless_networking) ? true : null,
         raid: bool(s.raid_support), ecc: bool(s.ecc_support), backConnect: bool(s.back_connect_connectors), color: colors(s.color),
         // "None" is kept here: it says the board has no WiFi.
@@ -431,7 +446,7 @@ export function flattenSpecs(part: Part): Specs {
         formFactor: form, size: form ? caseSize(form) : fromName.size ?? null,
         board: boards[0] ?? (form ? largestBoard(form) : null), boards: boards.join(' / ') || null,
         sidePanel: str(s.side_panel), gpuLength: num(s.max_video_card_length), coolerHeight: num(s.max_cpu_cooler_height),
-        psuLength: num(s.max_psu_length), slots: num(s.expansion_slots), bays35: count(s.internal_3_5_bays), bays25: count(s.internal_2_5_bays),
+        psuLength: num(s.max_psu_length), psuSizes: psuSizes(s.supported_power_supply_form_factors), slots: num(s.expansion_slots), bays35: count(s.internal_3_5_bays), bays25: count(s.internal_2_5_bays),
         frontUsbC: /type-?c|usb-?c/i.test(usb) ? true : usb.trim() ? false : null,
         psu: s.power_supply_included === true || /\d+\s?w/i.test(String(s.power_supply ?? '')) ? true : s.power_supply === 'None' ? false : null,
         volume: num(s.volume), color: colors(s.color),

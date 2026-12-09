@@ -8,10 +8,10 @@ import type { Bench } from '../bench/bench.ts'
 const part = (category: Category, name: string, specs: IndexProduct['specs'], o: Partial<IndexProduct> = {}): IndexProduct =>
   ({ id: name, category, name, brand: 'X', specs, filters: {}, offers: [], ...o })
 const cpu = part('cpu', 'AMD Ryzen 7 7700', { socket: 'AM5', tdp: 65, cooler: true })
-const am5 = part('motherboard', 'B650 board', { socket: 'AM5', formFactor: 'ATX', memoryType: 'DDR5' })
-const lga = part('motherboard', 'B760 board', { socket: 'LGA 1700', formFactor: 'Micro ATX', memoryType: 'DDR4' })
-const ddr5 = part('ram', 'DDR5 kit', { type: 'DDR5' })
-const ddr4 = part('ram', 'DDR4 kit', { type: 'DDR4' })
+const am5 = part('motherboard', 'B650 board', { socket: 'AM5', formFactor: 'ATX', memoryType: 'DDR5', memorySlots: 4 })
+const lga = part('motherboard', 'B760 board', { socket: 'LGA 1700', formFactor: 'Micro ATX', memoryType: 'DDR4', memorySlots: 2 })
+const ddr5 = part('ram', 'DDR5 kit', { type: 'DDR5', modules: '2 x 16 GB' })
+const ddr4 = part('ram', 'DDR4 kit', { type: 'DDR4', modules: '2 x 16 GB' })
 const gpu = (length: number | null, o: IndexProduct['specs'] = {}) => part('gpu', `card ${length}`, { chipset: 'GeForce RTX 4070', vram: 12, length, tdp: 200, power: '1 x 8-pin', ...o })
 const pc = (o: IndexProduct['specs'] = {}, from?: Record<string, string>) =>
   part('case', 'case', { boards: 'ATX / Micro ATX / Mini-ITX', gpuLength: 330, coolerHeight: 165, ...o }, from ? { specFrom: from } : {})
@@ -88,7 +88,7 @@ test('a fact read from a shop names the shop', () => {
 })
 
 test('a partial build checks only filled pairs', () => {
-  assert.deepEqual(checkBuild({ cpu: [cpu] }, noBench), [])
+  assert.deepEqual(checkBuild({ cpu: [cpu] }, noBench).map((c) => c.id), ['cpuCooler'], 'a CPU alone is checked only for its cooler')
   assert.deepEqual(checkBuild({}, noBench), [])
   const twoCards = checkBuild({ gpu: [gpu(300), gpu(340)], case: [pc()] }, noBench).filter((c) => c.id === 'gpuLength')
   assert.deepEqual(twoCards.map((c) => c.status), ['pass', 'fail'], 'each card is checked')
@@ -110,4 +110,69 @@ test('the build page line: estimated wattage and a compatibility summary (T-240)
   assert.equal(compatSummary([check('pass'), check('pass')]), 'No problems found')
   assert.equal(compatSummary([check('pass'), check('unknown')]), 'No problems found; 1 thing to check yourself')
   assert.equal(compatSummary([check('fail'), check('fail'), check('unknown')]), '2 problems found')
+})
+
+const ssd = part('storage', 'nvme', { type: 'SSD', formFactor: 'M.2-2280', interface: 'M.2 PCIe 4.0 x4' })
+const hdd = part('storage', 'hdd', { type: 'HDD', formFactor: '3.5"', interface: 'SATA 6.0 Gb/s' })
+const sata25 = part('storage', 'sata ssd', { type: 'SSD', formFactor: '2.5"', interface: 'SATA 6.0 Gb/s' })
+const board = (o: IndexProduct['specs'] = {}) => part('motherboard', 'board', { socket: 'AM5', formFactor: 'ATX', memoryType: 'DDR5', memorySlots: 4, m2: 2, sata: 4, pcieX16: 1, cpuPower: '8-pin + 4-pin', fanHeaders: 6, pumpHeaders: 1, ...o })
+const supply = (o: IndexProduct['specs'] = {}) => part('psu', 'supply', { wattage: 750, pcie8: 2, pcie16: 1, eps: 2, sataPower: 6, formFactor: 'ATX', length: 160, ...o })
+const aio = part('cooler', 'aio 360', { type: 'Liquid', radiator: 360, sockets: 'AM5' })
+const status = (parts: Parts, id: Check['id']) => one(checkBuild(parts, noBench), id)?.status
+
+test('the CPU needs a cooler: its own, or one chosen (T-306)', () => {
+  assert.equal(status({ cpu: [cpu] }, 'cpuCooler'), 'pass')
+  assert.equal(status({ cpu: [part('cpu', 'tray', { socket: 'AM5', cooler: false })] }, 'cpuCooler'), 'fail')
+  assert.equal(status({ cpu: [part('cpu', 'tray', { socket: 'AM5', packaging: 'Tray' })] }, 'cpuCooler'), 'fail', 'a tray CPU has no cooler')
+  assert.equal(status({ cpu: [part('cpu', 'x', { socket: 'AM5' })] }, 'cpuCooler'), 'unknown')
+  assert.equal(status({ cpu: [part('cpu', 'tray', { cooler: false })], cooler: [air(150)] }, 'cpuCooler'), undefined, 'a chosen cooler settles it')
+})
+
+test('the board has slots and ports for the memory, drives and cards (T-306)', () => {
+  assert.equal(status({ motherboard: [board()], ram: [ddr5] }, 'memorySlots'), 'pass')
+  assert.equal(status({ motherboard: [board({ memorySlots: 2 })], ram: [ddr5, ddr5] }, 'memorySlots'), 'fail')
+  assert.equal(status({ motherboard: [board()], ram: [part('ram', 'kit', { type: 'DDR5' })] }, 'memorySlots'), 'unknown')
+  assert.equal(status({ motherboard: [board()], storage: [ssd, ssd, hdd] }, 'driveSlots'), 'pass')
+  assert.equal(one(checkBuild({ motherboard: [board()], storage: [ssd, hdd] }, noBench), 'driveSlots')?.why, '1 M.2 drive in 2 M.2 slots; 1 SATA drive on 4 SATA ports')
+  assert.equal(status({ motherboard: [board()], storage: [ssd, ssd, ssd] }, 'driveSlots'), 'fail')
+  assert.equal(status({ motherboard: [board({ sata: 0 })], storage: [hdd] }, 'driveSlots'), 'unknown', '0 SATA ports means not recorded')
+  assert.equal(status({ motherboard: [board()], gpu: [gpu(300)] }, 'gpuSlots'), 'pass')
+  assert.equal(status({ motherboard: [board()], gpu: [gpu(300), gpu(300)] }, 'gpuSlots'), 'fail')
+})
+
+test("the board's headers take the cooler; a pumpless board is left to the reader (T-306)", () => {
+  assert.equal(status({ motherboard: [board()], cooler: [air(150)] }, 'coolerHeaders'), 'pass')
+  assert.equal(status({ motherboard: [board()], cooler: [aio] }, 'coolerHeaders'), 'pass')
+  assert.equal(status({ motherboard: [board({ pumpHeaders: 0 })], cooler: [aio] }, 'coolerHeaders'), 'unknown')
+  assert.equal(status({ motherboard: [board({ fanHeaders: null })], cooler: [aio] }, 'coolerHeaders'), 'unknown')
+})
+
+test('memory under an air cooler: low-profile passes, taller is for the reader to check (T-306)', () => {
+  const ram = (height: number | null) => part('ram', `ram ${height}`, { type: 'DDR5', modules: '2 x 16 GB', height })
+  assert.equal(status({ ram: [ram(31)], cooler: [air(150)] }, 'ramHeight'), 'pass')
+  assert.equal(status({ ram: [ram(44)], cooler: [air(150)] }, 'ramHeight'), 'unknown')
+  assert.equal(status({ ram: [ram(null)], cooler: [air(150)] }, 'ramHeight'), 'unknown')
+  assert.equal(status({ ram: [ram(44)], cooler: [aio] }, 'ramHeight'), 'pass')
+})
+
+test("the supply has the board's CPU plugs and the drives' SATA plugs (T-306)", () => {
+  assert.equal(status({ motherboard: [board()], psu: [supply()] }, 'cpuPower'), 'pass')
+  assert.equal(status({ motherboard: [board()], psu: [supply({ eps: 1 })] }, 'cpuPower'), 'unknown', 'one plug often runs a board with two')
+  assert.equal(status({ motherboard: [board()], psu: [supply({ eps: 0 })] }, 'cpuPower'), 'unknown', '0 means not recorded')
+  assert.equal(status({ psu: [supply()], storage: [hdd, sata25] }, 'sataPower'), 'pass')
+  assert.equal(status({ psu: [supply({ sataPower: 1 })], storage: [hdd, sata25] }, 'sataPower'), 'fail')
+  assert.equal(status({ psu: [supply()], storage: [ssd] }, 'sataPower'), undefined, 'M.2 drives take no SATA plug')
+})
+
+test('the case takes the supply, the radiator and the drives (T-306)', () => {
+  assert.equal(status({ psu: [supply()], case: [pc({ size: 'Mid Tower' })] }, 'psuFit'), 'pass', 'towers take ATX')
+  assert.equal(status({ psu: [supply()], case: [pc({ psuSizes: 'SFX / SFX-L' })] }, 'psuFit'), 'fail')
+  assert.equal(status({ psu: [supply({ formFactor: 'SFX' })], case: [pc({ psuSizes: 'ATX' })] }, 'psuFit'), 'unknown', 'SFX in ATX needs a bracket')
+  assert.equal(status({ psu: [supply({ length: 200 })], case: [pc({ psuSizes: 'ATX', psuLength: 180 })] }, 'psuFit'), 'fail')
+  assert.equal(status({ psu: [supply()], case: [pc()] }, 'psuFit'), 'unknown', 'no sizes and not a tower')
+  assert.equal(status({ cooler: [aio], case: [pc()] }, 'radiator'), 'unknown')
+  assert.equal(status({ cooler: [air(150)], case: [pc()] }, 'radiator'), undefined)
+  assert.equal(status({ storage: [hdd, sata25], case: [pc({ bays35: 2, bays25: 0 })] }, 'driveBays'), 'pass', 'a free 3.5" bay takes a 2.5" drive')
+  assert.equal(status({ storage: [hdd, hdd], case: [pc({ bays35: 1, bays25: 2 })] }, 'driveBays'), 'fail')
+  assert.equal(status({ storage: [ssd], case: [pc()] }, 'driveBays'), undefined)
 })

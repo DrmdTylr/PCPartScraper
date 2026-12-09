@@ -16,7 +16,8 @@ export const SPECS: Record<Category, FilterDef[]> = {
   motherboard: [
     choice('socket', 'Socket'), choice('chipset', 'Chipset'), choice('formFactor', 'Form factor'), choice('memoryType', 'Memory type'),
     choice('memoryMax', 'Maximum memory', 'GB'), choice('memorySlots', 'Memory slots'), choice('pcieX16', 'PCIe x16 slots'), choice('m2', 'M.2 slots'),
-    choice('sata', 'SATA ports'), range('usbHeaders', 'USB headers'), choice('ethernet', 'Ethernet'), choice('wifi', 'WiFi'),
+    choice('sata', 'SATA ports'), choice('cpuPower', 'CPU power connectors'), choice('fanHeaders', 'Fan headers'),
+    choice('pumpHeaders', 'Pump / AIO headers'), range('usbHeaders', 'USB headers'), choice('ethernet', 'Ethernet'), choice('wifi', 'WiFi'),
     choice('raid', 'RAID'), choice('ecc', 'ECC support'), choice('flashback', 'BIOS Flashback'), choice('clearCmos', 'Clear CMOS button'),
     choice('backConnect', 'Back-connect'), choice('wireless', 'Wireless'), choice('color', 'Colour'),
   ],
@@ -48,7 +49,7 @@ export const SPECS: Record<Category, FilterDef[]> = {
   ],
   case: [
     choice('formFactor', 'Form factor'), choice('size', 'Size'), choice('boards', 'Motherboards'), choice('sidePanel', 'Side panel'),
-    range('gpuLength', 'Max graphics card length', 'mm'), range('coolerHeight', 'Max CPU cooler height', 'mm'), range('psuLength', 'Max PSU length', 'mm'),
+    range('gpuLength', 'Max graphics card length', 'mm'), range('coolerHeight', 'Max CPU cooler height', 'mm'), range('psuLength', 'Max PSU length', 'mm'), choice('psuSizes', 'Power supply sizes'),
     choice('slots', 'Expansion slots'), choice('bays35', 'Internal 3.5" bays'), choice('bays25', 'Internal 2.5" bays'), choice('frontUsbC', 'Front USB-C'),
     choice('psu', 'Power supply included'), range('volume', 'Volume', 'L'), choice('rgb', 'RGB'), choice('color', 'Colour'),
   ],

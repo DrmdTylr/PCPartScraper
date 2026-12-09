@@ -182,13 +182,13 @@ function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'da
 /** A part's picture: its shop's, or any shop's that has one. */
 const pictureOf = (line: Line | undefined) => line?.offer?.image ?? line?.row?.product.offers.find((o) => o.image)?.image
 
-/** The board's Compatibility rows (T-303): a row per part, holding the checks that part is in. Each check is in one row. */
+/** The board's Compatibility rows (T-303, T-306): a row per part, holding the checks that part is in. Each check is in one row. */
 const FIT_ROWS: readonly { category: Category; name: string; none: string; checks: CheckId[] }[] = [
-  { category: 'cpu', name: 'CPU', none: 'No CPU yet', checks: ['coolerSocket'] },
-  { category: 'motherboard', name: 'Motherboard', none: 'No motherboard yet', checks: ['socket'] },
-  { category: 'ram', name: 'RAM', none: 'No RAM yet', checks: ['memoryType'] },
-  { category: 'psu', name: 'Power Supply', none: 'No power supply yet', checks: ['psuWattage', 'psuPlugs'] },
-  { category: 'case', name: 'Case', none: 'No case yet', checks: ['boardSize', 'gpuLength', 'coolerHeight'] },
+  { category: 'cpu', name: 'CPU', none: 'No CPU yet', checks: ['cpuCooler', 'coolerSocket'] },
+  { category: 'motherboard', name: 'Motherboard', none: 'No motherboard yet', checks: ['socket', 'memorySlots', 'driveSlots', 'gpuSlots', 'coolerHeaders'] },
+  { category: 'ram', name: 'RAM', none: 'No RAM yet', checks: ['memoryType', 'ramHeight'] },
+  { category: 'psu', name: 'Power Supply', none: 'No power supply yet', checks: ['psuWattage', 'psuPlugs', 'cpuPower', 'sataPower'] },
+  { category: 'case', name: 'Case', none: 'No case yet', checks: ['boardSize', 'gpuLength', 'coolerHeight', 'psuFit', 'radiator', 'driveBays'] },
 ]
 
 /** Compatibility as five rows (T-303): the part's picture, its name, and its checks; warnings only (T-177). */

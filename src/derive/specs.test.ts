@@ -222,3 +222,15 @@ test("a CPU's peak power (PPT, or PL2 for Intel) is kept; 0 is unknown (T-183)",
   assert.equal(cpu(253).ppt, 253)
   assert.equal(cpu(0).ppt, null)
 })
+
+test("the board's CPU power plugs and fan headers, and the case's supply sizes, from the catalogue (T-306)", () => {
+  const part = (category: Category, specs: Record<string, unknown>) =>
+    flattenSpecs({ id: 'x', category, name: 'x', brand: '', mpns: [], eans: [], shopIds: {}, specs })
+  const b = part('motherboard', { power_connectors: { main_power: '24-pin', cpu_power: ['8-pin', "4-pin'"] }, fan_headers: { cpu_fan: 1, cpu_opt: 1, case_fan: 4, pump: 1 } })
+  assert.deepEqual([b.cpuPower, b.fanHeaders, b.pumpHeaders], ['8-pin + 4-pin', 7, 2])
+  const none = part('motherboard', { power_connectors: { cpu_power: [] } })
+  assert.deepEqual([none.cpuPower, none.fanHeaders, none.pumpHeaders], [null, null, null], 'an empty list is not recorded')
+  assert.equal(part('motherboard', { fan_headers: { cpu_fan: 1, case_fan: 2 } }).pumpHeaders, 0)
+  assert.equal(part('case', { supported_power_supply_form_factors: ['SFX-L', 'SFX'] }).psuSizes, 'SFX / SFX-L')
+  assert.equal(part('case', { supported_power_supply_form_factors: [] }).psuSizes, null)
+})
