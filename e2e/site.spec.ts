@@ -428,3 +428,10 @@ test('builder: a budget gives a build within it, with reasons and checks; Keep p
   await page.getByRole('button', { name: 'Build', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText('Enter the budget in euro')
 })
+
+test('the footer sits at the bottom of the window on a short page (T-301)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1400 })
+  await open(page, '#/about')
+  const foot = (await page.locator('.shell-foot').boundingBox())!
+  expect(Math.abs(foot.y + foot.height - 1400)).toBeLessThan(2)
+})
