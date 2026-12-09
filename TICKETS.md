@@ -25,6 +25,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-286 Site published to GitHub Pages with T-285 (My Hub welcome page): 10,741 products, 153 data files; the live script has the welcome page. (09 Dec)
 - [x] T-285 My Hub opens on a welcome page like Home's, above My Lists: "[username]'s Hub" as the page's heading (and tab title) with a short muted line on what the hub holds; three pages now (welcome, My Lists, My Builds). Hub and accounts tests updated; all 75 e2e and 733 unit tests pass; checked in a screenshot. (09 Dec)
 - [x] T-284 Site published to GitHub Pages with T-283 (My Hub sizing, My Lists like My Builds, Trends back arrow at the left): 10,741 products, 153 data files; the live stylesheet has the new Hub sizing. (09 Dec)
 - [x] T-283 My Hub sized as on the owner's 1859x1288 reference window (units from a 2001x1325 frame), so a wide window no longer grows the cards to the bottom edge; My Lists laid out exactly like My Builds (no full-page padding, plain-size button, both titles 72px under the bar in place of My Builds' old scroll margin); measured at 1859x1288 and 2531x1279: title 129px, button 186px, cards 275-989px on both pages at both sizes. Trends: back arrow at the left, charts centered between the arrows (closes T-281). Typecheck and all 75 e2e tests pass. (09 Dec)
