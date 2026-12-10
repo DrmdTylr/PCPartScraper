@@ -1075,4 +1075,12 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .compare-table td.best { background: var(--raised); font-weight: 750; }
 .compare-label-col { width: 170px; }
 @media (max-width: 600px) { .compare-label-col { width: 110px; } }
-.compare-head-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+/* T-371: every row of the comparison is one line high; text that does not fit ends in "…" (the full text on hover).
+   Lists of codes sit on one line, and a score's bar sits beside its number. */
+.compare-table th, .compare-table td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.compare-table thead .compare-heads th { white-space: nowrap; overflow-wrap: normal; }
+.compare-table thead .compare-parts td { white-space: normal; }
+.compare-col > * { min-width: 0; }
+.compare-name, .compare-col > .small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.compare-price { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+.compare-meter { display: inline-block; width: 55%; vertical-align: middle; margin: 0 0 0 var(--sp3); }

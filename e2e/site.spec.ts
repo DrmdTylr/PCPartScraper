@@ -470,7 +470,7 @@ test('benchmarks: the GPU price axis is not capped at €1,000, the CPU one is (
   await expect(ticks.last()).toHaveText('€1,000')
 })
 
-test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353, T-355, T-357, T-360, T-361, T-369)', async ({ page }) => {
+test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353, T-355, T-357, T-360, T-361, T-369, T-371)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await open(page, '#/compare')
   await expect(page.getByRole('heading', { name: 'Compare', level: 1 })).toBeVisible()
@@ -504,9 +504,12 @@ test('compare: choose a kind, then up to four parts side by side in sections, ad
   const sections = await page.locator('.compare-section th').allTextContents()
   expect(sections).toEqual(['Benchmarks', 'Product', 'Product information', 'General specifications', 'Performance'])
   // The scores on top in their own section, each value with a bar (T-357).
-  for (const label of ['Overall', 'Gaming', 'Work', 'Gaming points per €100']) await expect(page.getByRole('row', { name: new RegExp(`^${label} \\d`) }).locator('.compare-meter')).toHaveCount(2)
+  for (const label of ['Overall', 'Gaming', 'Work', 'Gaming per €100']) await expect(page.getByRole('row', { name: new RegExp(`^${label} \\d`) }).locator('.compare-meter')).toHaveCount(2)
   await expect(page.getByRole('row', { name: /^Boost clock/ })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Open in new tab' }).first()).toHaveAttribute('target', '_blank')
+  // Every row one line high (T-371): no row in the table body, nor the header row, is taller than one line.
+  const heights = await page.locator('.compare-table tbody tr, .compare-heads').evaluateAll((rows) => rows.map((r) => r.getBoundingClientRect().height))
+  expect(Math.max(...heights)).toBeLessThan(48)
   // Column headers (T-369): Specs, then each part's name, blank over empty slots.
   const names = await page.locator('.compare-name').allTextContents()
   expect((await page.locator('.compare-heads th').allTextContents()).slice(0, 3)).toEqual(['Specs', ...names])

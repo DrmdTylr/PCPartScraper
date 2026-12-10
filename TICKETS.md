@@ -36,6 +36,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-371 Owner's screenshot: every row of the comparison table is one line high, the header names and the names under the pictures included; text that does not fit ends in "…" with the full text on hover; lists of codes (EAN, UPC) sit on one line; a score's bar sits beside its number. Gaming points per €100 reads "Gaming per €100" there so it fits. Not yet published. (10 Dec)
 - [x] T-370 Site published to GitHub Pages with T-369 (comparison column headers pinned): 10,809 products, 153 data files; the live page serves script index-C4oX1hXU.js. (10 Dec)
 - [x] T-369 Owner: the comparison's top header row is column headers: Specs, then each part's name (two lines at most, the full name on hover), blank over empty slots, in place of T-367's single Specs and prices cell. That row stays pinned at the top of the table; the pictures, prices and Add more row below scrolls away with the rows. (10 Dec)
 - [x] T-368 Site published to GitHub Pages with T-367 (Specs and prices as the comparison table's top header row): 10,809 products, 153 data files; the live page serves script index-D-Pk8XIG.js. (10 Dec)

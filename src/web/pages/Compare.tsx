@@ -101,7 +101,7 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
   const fast = PERFORMANCE[category]
   // The scores in their own section at the top (T-357), each with a bar: the indexed scores out of 100 (the reference
   // chip), gaming per €100 against the best of the parts compared.
-  const benchLines: Line[] = scores ? ([['Overall', 'overall'], ['Gaming', 'gaming'], ['Work', 'work'], ['Gaming points per €100', 'perHundred']] as const).map(([label, k]) => {
+  const benchLines: Line[] = scores ? ([['Overall', 'overall'], ['Gaming', 'gaming'], ['Work', 'work'], ['Gaming per €100', 'perHundred']] as const).map(([label, k]) => {
     const raw = chosen.map((r) => scores(r)?.[k] ?? null)
     const full = k === 'perHundred' ? Math.max(0, ...raw.map((v) => v ?? 0)) || 1 : 100
     return { label, values: raw.map((v) => v?.toFixed(1) ?? null), bars: raw.map((v) => (v === null ? null : Math.min(1, v / full))), best: bestOf(raw, 'high') }
@@ -152,7 +152,7 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
                 {/* Column headers (T-369): Specs, then each part's name; pinned while the pictures row below scrolls away. */}
                 <tr className="compare-heads">
                   <th scope="col">Specs</th>
-                  {slots.map((r, i) => <th key={r?.id ?? `empty-${i}`} scope="col">{r && <span className="compare-head-name" title={r.product.name}>{r.product.name}</span>}</th>)}
+                  {slots.map((r, i) => <th key={r?.id ?? `empty-${i}`} scope="col" title={r?.product.name}>{r?.product.name ?? ''}</th>)}
                 </tr>
                 <tr className="compare-parts">
                   <td />
@@ -169,9 +169,10 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
                   <tr className="compare-section"><th scope="colgroup" colSpan={COMPARE_MAX + 1}>{s.title}</th></tr>
                   {s.lines.map((l) => (
                     <tr key={l.label}>
-                      <th scope="row">{l.label}</th>
+                      <th scope="row" title={l.label}>{l.label}</th>
                       {slots.map((r, i) => (
-                        <td key={r?.id ?? `empty-${i}`} className={r && l.values[i] === null ? 'muted' : l.best?.[i] ? 'best' : undefined}>
+                        <td key={r?.id ?? `empty-${i}`} className={r && l.values[i] === null ? 'muted' : l.best?.[i] ? 'best' : undefined}
+                          title={typeof l.values[i] === 'string' ? (l.values[i] as string).replace(/\n/g, ', ') : undefined}>
                           {r ? l.values[i] ?? 'Unknown' : ''}
                           {r && l.bars?.[i] != null && <span className="compare-meter" aria-hidden="true"><span style={{ width: `${l.bars[i]! * 100}%` }} /></span>}
                         </td>
@@ -199,7 +200,7 @@ function PartColumn({ row, category, onRemove }: { row: Row; category: Category;
     <div className="compare-col">
       <button type="button" className="compare-remove" aria-label={`Remove ${p.name}`} onClick={onRemove}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
       <a className="compare-image card-image" href={partLink(category, p.id)} tabIndex={-1} aria-hidden="true"><ShopPicture src={image} lazy /></a>
-      <a className="compare-name" href={partLink(category, p.id)}>{p.name}</a>
+      <a className="compare-name" href={partLink(category, p.id)} title={p.name}>{p.name}</a>
       <div className="compare-price">
         <Price cents={row.price} />
         {was !== null && was > row.price! && <span className="compare-save">Save {formatEuro(was - row.price!)}</span>}
