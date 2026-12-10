@@ -507,6 +507,10 @@ test('compare: choose a kind, then up to four parts side by side in sections, ad
   for (const label of ['Overall', 'Gaming', 'Work', 'Gaming points per €100']) await expect(page.getByRole('row', { name: new RegExp(`^${label} \\d`) }).locator('.compare-meter')).toHaveCount(2)
   await expect(page.getByRole('row', { name: /^Boost clock/ })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Open in new tab' }).first()).toHaveAttribute('target', '_blank')
+  // Specs and prices is the table's top header row, not a heading above it (T-367).
+  await expect(page.locator('.compare-table thead tr').first()).toHaveText('Specs and prices')
+  await expect(page.getByRole('heading', { name: 'Specs and prices' })).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Specs and prices' })).toBeVisible()
   // The better value has a grey fill (T-360): the higher Overall, the lower price.
   await expect(page.getByRole('row', { name: /^Overall \d/ }).locator('td.best')).toHaveCount(1)
   await expect(page.getByRole('row', { name: /^Price €/ }).locator('td.best')).toHaveCount(1)

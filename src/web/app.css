@@ -1026,7 +1026,6 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .compare { gap: 0; padding: 0; overflow: hidden; }
 .compare-table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
 .compare-table th, .compare-table td { padding: var(--sp2) var(--sp4); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; white-space: pre-line; }
-.compare-table thead th:first-child, .compare-table tbody th { width: 170px; }
 .compare-table tbody th { font-weight: 500; color: var(--muted); }
 .compare-table td { font-weight: 600; font-variant-numeric: tabular-nums; }
 .compare-table td.muted { font-weight: 400; }
@@ -1046,9 +1045,10 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 /* The + and ✕ are drawn (as the back arrow is), so they sit in the middle of their circles; Add more drops its
    underline on hover, where thead buttons otherwise gain one. */
 .compare-table .compare-add:hover, .compare-table .compare-add:hover > span { text-decoration: none; }
-.compare-heading { margin: 0; text-align: center; }
+/* T-367: Specs and prices is the table's top header row, not a heading above it; only the part row stays pinned. */
+.compare-table thead tr.compare-caption th { position: static; padding: var(--sp3) var(--sp4); border-right: 0; border-bottom: 1px solid var(--line); text-align: center; font-size: var(--f18); font-weight: 700; color: var(--ink); }
 .part-best .compare-button { margin-left: 0; }
-@media (max-width: 600px) { .compare-table { min-width: 640px; } .compare-table thead th:first-child, .compare-table tbody th { width: 110px; } }
+@media (max-width: 600px) { .compare-table { min-width: 640px; } }
 /* Compare's parts pop-up (T-355): a card adds its part on a click anywhere; one already compared is quieter. */
 .compare-card { cursor: pointer; }
 .compare-card:hover { border-color: var(--action); }
@@ -1070,3 +1070,5 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .compare > .table-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .compare-table thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); }
 .compare-table td.best { background: var(--raised); font-weight: 750; }
+.compare-label-col { width: 170px; }
+@media (max-width: 600px) { .compare-label-col { width: 110px; } }

@@ -143,12 +143,14 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
       {error && <Notice title="The parts could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
       {!value && !error && <Notice title="Loading" />}
       {value && (
-        <>
-        <h2 id="compare-heading" className="compare-heading">Specs and prices</h2>
         <section ref={box} className="compare panel" aria-labelledby="compare-heading">
           <div className="table-scroll">
             <table className="compare-table">
+              {/* Widths set here: with a fixed layout the first row (the one-cell heading row) would otherwise set them. */}
+              <colgroup><col className="compare-label-col" />{slots.map((_, i) => <col key={i} />)}</colgroup>
               <thead>
+                {/* The table's own heading row across every column (T-367); it scrolls away, the part row below stays pinned. */}
+                <tr className="compare-caption"><th id="compare-heading" scope="colgroup" colSpan={COMPARE_MAX + 1}>Specs and prices</th></tr>
                 <tr>
                   <th scope="col"><span className="sr">Spec</span></th>
                   {slots.map((r, i) => (
@@ -178,7 +180,6 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
             </table>
           </div>
         </section>
-        </>
       )}
     </div>
   )
