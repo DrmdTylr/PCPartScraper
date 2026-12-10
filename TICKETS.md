@@ -36,7 +36,9 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
-- [x] T-375 Owner: on Compare, EAN and UPC list one code a line (those rows may be taller; every other row stays one line); each section heading (Benchmarks, Product, Product information, General specifications, Performance) is a toggle with an arrow that folds its rows away and back. Not yet published. (10 Dec)
+- [x] T-376 Site published to GitHub Pages with T-375 (EAN and UPC one code a line; foldable sections on Compare): 10,809 products, 153 data files; the live page serves script index-COSynIoi.js. The build now warns that the main script is over 500 kB. (10 Dec)
+- [x] T-376 Owner: Trends opens on All; on the large screen the FAQs sit closer to the cards (38 in place of 88) and their columns closer together (100 in place of 168). Not yet published. (10 Dec)
+- [x] T-375 Owner: on Compare, EAN and UPC list one code a line (those rows may be taller; every other row stays one line); each section heading (Benchmarks, Product, Product information, General specifications, Performance) is a toggle with an arrow that folds its rows away and back. (10 Dec)
 - [x] T-373 Trends cards: bigger, with a small even gap (together as wide as the FAQs), the part type's picture on the left, the whole card one button to its section, the line in smaller text, and the groups and products charted in the region shown at the foot. (10 Dec)
 - [x] T-374 Site published to GitHub Pages with T-373 (Trends cards): 10,809 products, 153 data files; the live page serves script index-BKTW8nJC.js. (10 Dec)
 - [x] T-372 Site published to GitHub Pages with T-371 (comparison rows one line high): 10,809 products, 153 data files; the live page serves script index-BEi8_QM8.js. (10 Dec)
