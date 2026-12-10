@@ -434,7 +434,7 @@ input[type='email'], input[type='url'] {
 /* Builds (T-140 to T-143). */
 .card-track { display: flex; gap: var(--sp1); }
 .card-track .build-button { background: var(--panel); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
-/* More options on a card (T-388): a round dark button; open, it spins half a turn into a cross and Build, Track and
+/* More options on a card (T-388): a round button; open, it spins half a turn into a cross and Build, Track and
    Compare slide out to its left. The Build and Track windows live inside the items, so only the buttons are hidden. */
 .card-menu { display: flex; align-items: center; gap: var(--sp1); }
 .card-menu-items { display: flex; gap: var(--sp1); }
@@ -442,9 +442,11 @@ input[type='email'], input[type='url'] {
 .card-menu:not(.open) .card-menu-items > :not(dialog) { opacity: 0; visibility: hidden; transform: translateX(8px); }
 .card-menu-toggle {
   width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%; flex: none;
-  display: grid; place-items: center; background: var(--ink); border-color: var(--ink); color: var(--panel);
+  display: grid; place-items: center; background: var(--panel); color: var(--ink);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
 }
+/* T-393: themed like Build and Track beside it; open, it takes the action colour, as a chosen control does. */
+.card-menu.open .card-menu-toggle { background: var(--action); border-color: var(--action); color: var(--on-action); }
 .card-menu-toggle svg { transition: transform 0.3s ease; }
 .card-menu-toggle .dots, .card-menu-toggle .cross { transition: opacity 0.3s ease; }
 .card-menu-toggle .cross { opacity: 0; }
