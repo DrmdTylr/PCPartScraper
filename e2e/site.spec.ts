@@ -451,6 +451,18 @@ test('benchmarks: hovering a bar or dot shows the chip, clicking opens its previ
   await expect(page.locator('dialog.bench-preview')).toBeHidden()
 })
 
+test('benchmarks: the GPU price axis is not capped at €1,000, the CPU one is (T-344)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await open(page, '#/benchmarks/gpu')
+  const ticks = page.locator('.bench-charts .fill-box').nth(1).locator('svg > text')
+  await expect(ticks.first()).toBeVisible()
+  const gpu = await ticks.allTextContents()
+  expect(gpu.at(-1)).not.toBe('€1,000')
+  expect(gpu).not.toContain('Over €1,000')
+  await page.getByRole('link', { name: 'CPU', exact: true }).click()
+  await expect(ticks.last()).toHaveText('€1,000')
+})
+
 test('builder: a budget gives a build within it, with reasons and checks; Keep pins a part (T-176)', async ({ page }) => {
   await open(page, '#/builder')
   await expect(page.getByRole('heading', { name: 'AI Builder', level: 1 })).toBeVisible()

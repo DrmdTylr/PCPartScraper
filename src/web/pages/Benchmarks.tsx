@@ -69,7 +69,7 @@ export function Benchmarks({ data, reload, tab }: PageProps & { tab: 'cpu' | 'gp
             </section>
             <section className="panel" aria-labelledby="bench-value">
               <h2 id="bench-value">Performance per euro</h2>
-              <ValueChart rows={chips.filter((r) => r.price !== null && r.overall !== null)} onPick={pick} />
+              <ValueChart rows={chips.filter((r) => r.price !== null && r.overall !== null)} onPick={pick} cap={capFor(tab)} />
             </section>
           </div>
         )}
@@ -126,7 +126,7 @@ export function Benchmarks({ data, reload, tab }: PageProps & { tab: 'cpu' | 'gp
           </p>
         </section>
       )}
-      {chosen && <BenchPreview chip={chosen} chips={chips} top={top} reference={reference} onPick={pick} onClose={() => setOpen(null)} />}
+      {chosen && <BenchPreview chip={chosen} chips={chips} top={top} reference={reference} cap={capFor(tab)} onPick={pick} onClose={() => setOpen(null)} />}
     </FullPage>
   )
 }
@@ -225,14 +225,25 @@ function OverallChart({ rows, onPick, selected }: { rows: RankedRow[]; onPick: P
 
 /** The price axis ends here (T-338); dearer chips sit in a strip at the right edge (T-339). */
 const PRICE_CAP = 100_000
+/** Only the CPU charts are capped: graphics cards over €1,000 are common, so their axis runs to the dearest (T-344). */
+const capFor = (tab: 'cpu' | 'gpu') => (tab === 'cpu' ? PRICE_CAP : null)
+
+/** Euro-cent ticks from €0 in round steps (€100, €200, €250, €500, €1,000...) reaching at least `most`, about five of them. */
+function priceTicks(most: number): number[] {
+  const raw = most / 5
+  const mag = 10 ** Math.floor(Math.log10(raw))
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw)!
+  return Array.from({ length: Math.ceil(most / step) + 1 }, (_, i) => i * step)
+}
 
 /**
  * Overall against price for every priced chip, drawn the same on the page and in the preview (T-343): the line is the
- * best-value frontier, the axis runs €0 to €1,000 with dearer chips at the right edge, and every dot hovers. In the
+ * best-value frontier, the axis runs €0 to €1,000 with dearer chips at the right edge (CPUs only: graphics cards run to
+ * the dearest, T-344), and every dot hovers. In the
  * preview the chosen chip is ringed, named, its tip showing, chips cheaper and faster than it sit in a green box, and
  * the rest is greyed; no other dot is named.
  */
-function ValueChart({ rows, onPick, selected }: { rows: RankedRow[]; onPick: Pick; selected?: string }) {
+function ValueChart({ rows, onPick, selected, cap }: { rows: RankedRow[]; onPick: Pick; selected?: string; cap: number | null }) {
   const [at, setAt] = useState<Hover>(null)
   const [box, size] = useBox()
   if (rows.length < 2) return <p className="small muted">Not enough of these are in stock to compare.</p>
@@ -246,10 +257,13 @@ function ValueChart({ rows, onPick, selected }: { rows: RankedRow[]; onPick: Pic
   )
   if (!size.w) return <>{legend}<div ref={box} className="chart-box fill-box" /></>
   const W = size.w, H = size.h, M = { top: 12, right: 32, bottom: 24, left: 40 }
-  const over = list.some((r) => r.price! > PRICE_CAP)
+  const over = cap !== null && list.some((r) => r.price! > cap)
   const EDGE = over ? 70 : 0
-  const axis = (p: number) => M.left + (p / PRICE_CAP) * (W - M.left - M.right - EDGE)
-  const x = (p: number) => (p > PRICE_CAP ? W - M.right - EDGE / 2 : axis(p))
+  // Capped: €0 to the cap, dearer chips at the edge. Uncapped: €0 to a round step past the dearest.
+  const ticks = cap !== null ? [0, 0.2, 0.4, 0.6, 0.8, 1].map((f) => cap * f) : priceTicks(Math.max(...list.map((r) => r.price!)))
+  const end = ticks.at(-1)!
+  const axis = (p: number) => M.left + (p / end) * (W - M.left - M.right - EDGE)
+  const x = (p: number) => (cap !== null && p > cap ? W - M.right - EDGE / 2 : axis(p))
   const top = Math.max(100, ...list.map((r) => r.overall!))
   const y = (v: number) => M.top + (1 - v / top) * (H - M.top - M.bottom)
   const euro = (c: number) => formatEuro(c).replace(/\.00$/, '')
@@ -268,7 +282,7 @@ function ValueChart({ rows, onPick, selected }: { rows: RankedRow[]; onPick: Pic
           {chosen && <rect className="bench-better" x={M.left} y={M.top} width={Math.max(0, x(chosen.price!) - M.left)} height={y(chosen.overall!) - M.top} />}
           {over && <rect className="bench-over" x={W - M.right - EDGE} y={M.top} width={EDGE} height={y(0) - M.top} />}
           {[0, 25, 50, 75, 100].map((t) => <g key={t}><line className="grid" x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} /><text x={M.left - 6} y={y(t) + 4} textAnchor="end">{t}</text></g>)}
-          {[0, 0.2, 0.4, 0.6, 0.8, 1].map((f) => <text key={f} x={axis(PRICE_CAP * f)} y={H - 6} textAnchor="middle">{euro(PRICE_CAP * f)}</text>)}
+          {ticks.map((t) => <text key={t} x={axis(t)} y={H - 6} textAnchor="middle">{euro(t)}</text>)}
           {over && <text x={W - M.right - EDGE / 2} y={H - 6} textAnchor="middle">Over €1,000</text>}
           <path className="trend-line frontier" d={`M${frontier.map((r) => `${x(r.price!).toFixed(1)} ${y(r.overall!).toFixed(1)}`).join('L')}`} />
           {list.map((r) => {
@@ -306,8 +320,8 @@ function useModal(onClose: () => void) {
 }
 
 /** A chip's benchmark preview (T-334, T-338): its scores, where it ranks among the top chips, and its score against price, on one screen. */
-function BenchPreview({ chip, chips, top, reference, onPick, onClose }: {
-  chip: RankedRow; chips: RankedRow[]; top: RankedRow[]; reference: string | null; onPick: Pick; onClose: () => void
+function BenchPreview({ chip, chips, top, reference, cap, onPick, onClose }: {
+  chip: RankedRow; chips: RankedRow[]; top: RankedRow[]; reference: string | null; cap: number | null; onPick: Pick; onClose: () => void
 }) {
   const modal = useModal(onClose)
   const [comparing, setComparing] = useState(false)
@@ -347,7 +361,7 @@ function BenchPreview({ chip, chips, top, reference, onPick, onClose }: {
         )}
         <section className="panel" aria-labelledby="bench-preview-value">
           <div className="row"><h2 id="bench-preview-value">Overall vs. price</h2><span className="muted small">{priced.length} priced · hover a dot for its name</span></div>
-          <ValueChart rows={priced} onPick={onPick} selected={chip.key} />
+          <ValueChart rows={priced} onPick={onPick} selected={chip.key} cap={cap} />
         </section>
       </div>
       {comparing && <BenchCompare first={chip} chips={chips} onClose={() => setComparing(false)} />}
