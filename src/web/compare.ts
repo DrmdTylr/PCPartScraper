@@ -28,5 +28,3 @@ export function withPart(last: Comparison | null, category: Category, id: string
   return { comparison: { category, ids: [...last.ids, id] }, added: true }
 }
 
-/** Whether a row's values differ across the compared parts (Highlight differences): unknowns count as values. */
-export const differs = (values: (string | null)[]) => values.length > 1 && new Set(values.map((v) => v ?? '')).size > 1

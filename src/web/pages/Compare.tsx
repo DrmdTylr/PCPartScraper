@@ -1,39 +1,49 @@
-// Compare (T-349): up to four parts of one category side by side, laid out like a shop's compare bar: picture, name,
-// price and any recent saving, then the same rows the part page shows (and benchmark scores for CPUs and graphics cards).
-// The parts are in the link, so Copy link shares the comparison; the last one is also kept in the browser.
+// Compare (T-349, T-351): first the kind of part, as Home's part cards; then up to four parts of that kind side by side,
+// laid out like a shop's compare table: picture, name, price, then Product, Product information, General specifications
+// and Performance rows. The parts are in the link; the last comparison is kept in the browser for part pages' Compare.
 import { useEffect, useMemo, useState } from 'react'
 import { benchFor } from '../../bench/bench.ts'
 import type { Category } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
 import { chipRows, ranked, type RankedRow } from '../benchmarks.ts'
-import { differs, keepComparison, lastComparison } from '../compare.ts'
-import { formatEuro, Notice, Price, ShopPicture } from '../components/bits.tsx'
+import { keepComparison } from '../compare.ts'
+import { formatEuro, Notice, Price, ShopLink, ShopPicture } from '../components/bits.tsx'
+import { PartCards } from '../components/PartCards.tsx'
 import { Title } from '../components/Title.tsx'
 import { useAsync } from '../data/useAsync.ts'
+import { SPECS } from '../filters/defs.ts'
 import { useNow } from '../hooks.ts'
-import { COMPARE_MAX, compareLink, MENU_NAMES, MENU_PARTS, partLink } from '../route.ts'
+import { CATEGORY_NAMES, COMPARE_MAX, compareLink, partLink } from '../route.ts'
 import { toRows, type Row } from '../rows.ts'
-import { generalSpecs, productInfo, specText } from '../specs.tsx'
+import { productInfo, specText } from '../specs.tsx'
+import type { ReactNode } from 'react'
 
-type Line = { label: string; values: (string | null)[] }
+/** Specs about speed, read under Performance; the rest of a category's specs are General specifications (T-351). */
+const PERFORMANCE: Record<Category, string[]> = {
+  cpu: ['cores', 'threads', 'baseClock', 'boostClock', 'l2', 'l3', 'tdp'],
+  gpu: ['vram', 'vramType', 'bus', 'baseClock', 'boostClock', 'tdp'],
+  ram: ['speed', 'cl'],
+  storage: ['interface', 'nvme', 'rpm'],
+  psu: ['wattage', 'efficiency', 'splTier'],
+  cooler: ['fanSize', 'fans', 'maxRpm', 'noise', 'maxNoise'],
+  motherboard: [],
+  case: [],
+}
+
+type Line = { label: string; values: ReactNode[] }
 
 export function Compare({ data, reload, category, ids }: PageProps & { category: Category | null; ids: string[] }) {
+  const { manifest } = data
   const now = useNow()
-  // The menu's Compare link opens the last comparison.
-  useEffect(() => {
-    if (category) return
-    const last = lastComparison()
-    if (last) location.replace(compareLink(last.category, last.ids))
-  }, [category])
   useEffect(() => { if (category) keepComparison({ category, ids }) }, [category, ids])
 
   const { value, error } = useAsync(async () => {
     if (!category) return null
     const benched = category === 'cpu' || category === 'gpu'
     return { products: await data.category(category), bench: benched ? await data.bench() : null }
-  }, [data, category], reload, data.manifest.buildId)
+  }, [data, category], reload, manifest.buildId)
 
-  const rows = useMemo(() => (value ? toRows(value.products, data.manifest, now) : []), [value, data, now])
+  const rows = useMemo(() => (value ? toRows(value.products, manifest, now) : []), [value, manifest, now])
   const chosen = ids.map((id) => rows.find((r) => r.id === id)).filter((r): r is Row => !!r)
   // Benchmark scores, indexed as on the Benchmarks page.
   const scores = useMemo(() => {
@@ -42,57 +52,64 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
     return (row: Row): RankedRow | null => byKey.get(benchFor(value.bench!, row.product)?.key ?? '') ?? null
   }, [value, category, rows])
 
-  const [highlight, setHighlight] = useState(false)
-  const [copied, setCopied] = useState(false)
-  const copy = () => {
-    navigator.clipboard?.writeText(location.href).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000) }, () => setCopied(false))
+  // The first step: which kind of part to compare.
+  if (!category) {
+    return (
+      <div className="stack compare-page">
+        <Title>Compare</Title>
+        <section className="home-section home-parts compare-kinds" aria-label="Kind of part to compare">
+          <PartCards manifest={manifest} href={(c) => compareLink(c)} />
+        </section>
+      </div>
+    )
   }
+
   const go = (next: string[]) => { location.hash = compareLink(category, next) }
   const slots = Array.from({ length: COMPARE_MAX }, (_, i) => chosen[i] ?? null)
-
-  const sections: { title: string; lines: Line[] }[] = chosen.length && category ? [
-    ...(scores ? [{
-      title: 'Benchmarks',
-      lines: ([['Overall', 'overall'], ['Gaming', 'gaming'], ['Work', 'work'], ['Gaming points per €100', 'perHundred']] as const).map(([label, k]) => ({
-        label, values: chosen.map((r) => scores(r)?.[k]?.toFixed(1) ?? null),
-      })),
-    }] : []),
-    { title: 'General specifications', lines: generalSpecs(category).map((d) => ({ label: d.label, values: chosen.map((r) => specText(r.product, d.key, d.unit)) })) },
+  const shop = (id: string) => manifest.shops.find((s) => s.id === id)
+  const spec = (key: string): Line | null => {
+    const d = SPECS[category].find((x) => x.key === key)
+    return d ? { label: d.label, values: chosen.map((r) => specText(r.product, d.key, d.unit)) } : null
+  }
+  const fast = PERFORMANCE[category]
+  const sections: { title: string; lines: Line[] }[] = chosen.length ? [
+    {
+      title: 'Product',
+      lines: [
+        { label: 'Price', values: chosen.map((r) => (r.price === null ? null : formatEuro(r.price))) },
+        { label: 'Shop', values: chosen.map((r) => (r.best ? shop(r.best.shop)?.name ?? r.best.shop : null)) },
+        {
+          label: 'Product page',
+          values: chosen.map((r) => (r.best ? <ShopLink className="compare-out" url={r.best.url} host={shop(r.best.shop)?.host ?? ''}>Open in new tab</ShopLink> : null)),
+        },
+      ],
+    },
     {
       title: 'Product information',
       lines: productInfo(chosen[0]!.product, category).map(([label], i) => ({ label, values: chosen.map((r) => productInfo(r.product, category)[i]![1]) })),
     },
-  ] : []
+    { title: 'General specifications', lines: SPECS[category].filter((d) => d.key !== 'perUnit' && !fast.includes(d.key)).map((d) => spec(d.key)!) },
+    {
+      title: 'Performance',
+      lines: [
+        ...(scores ? ([['Overall', 'overall'], ['Gaming', 'gaming'], ['Work', 'work'], ['Gaming points per €100', 'perHundred']] as const).map(([label, k]) => ({
+          label, values: chosen.map((r) => scores(r)?.[k]?.toFixed(1) ?? null),
+        })) : []),
+        ...fast.map(spec).filter((l): l is Line => !!l),
+      ],
+    },
+  ].filter((s) => s.lines.length) : []
 
   return (
     <div className="stack compare-page">
-      <div className="trends-head">
-        <div className="stack">
-          <Title>Compare</Title>
-          <p className="muted small">Up to {COMPARE_MAX} parts of one kind side by side. Add parts here, or with Compare on a part's page.</p>
-        </div>
-        <nav className="segmented" aria-label="Kind of part">
-          {MENU_PARTS.map((c) => <a key={c} className="button" href={compareLink(c)} aria-current={c === category ? 'page' : undefined}>{MENU_NAMES[c]}</a>)}
-        </nav>
+      <div className="row compare-title">
+        <Title>{`Compare ${CATEGORY_NAMES[category]}`}</Title>
+        <a href={compareLink()}>Compare other parts</a>
       </div>
-      {!category && <Notice title="Choose a kind of part to compare"><p>Pick CPU, GPU or another kind above, then add up to {COMPARE_MAX} parts.</p></Notice>}
-      {category && error && <Notice title="The parts could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
-      {category && !value && !error && <Notice title="Loading" />}
-      {category && value && (
-        <section className="compare panel" aria-labelledby="compare-count">
-          <div className="compare-head">
-            <h2 id="compare-count">Compare ({chosen.length} of {COMPARE_MAX})</h2>
-            {chosen.length > 0 && <button type="button" onClick={() => go([])}>Clear all</button>}
-          </div>
-          <div className="compare-bar">
-            <button type="button" role="switch" className="compare-switch" aria-checked={highlight} onClick={() => setHighlight(!highlight)}>
-              <span className="knob" aria-hidden="true" />
-              <span>Highlight differences</span>
-            </button>
-            <button type="button" className="plain" onClick={copy} disabled={!chosen.length}>Copy link</button>
-            <span className="sr" role="status">{copied ? 'Link copied' : ''}</span>
-            {copied && <span className="small muted" aria-hidden="true">Copied</span>}
-          </div>
+      {error && <Notice title="The parts could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
+      {!value && !error && <Notice title="Loading" />}
+      {value && (
+        <section className="compare panel" aria-label={`Compared ${CATEGORY_NAMES[category]}`}>
           <div className="table-scroll">
             <table className="compare-table">
               <thead>
@@ -110,7 +127,7 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
                 <tbody key={s.title}>
                   <tr className="compare-section"><th scope="colgroup" colSpan={COMPARE_MAX + 1}>{s.title}</th></tr>
                   {s.lines.map((l) => (
-                    <tr key={l.label} className={highlight && differs(l.values) ? 'diff' : undefined}>
+                    <tr key={l.label}>
                       <th scope="row">{l.label}</th>
                       {slots.map((r, i) => <td key={r?.id ?? `empty-${i}`} className={r && l.values[i] === null ? 'muted' : undefined}>{r ? l.values[i] ?? 'Unknown' : ''}</td>)}
                     </tr>
@@ -119,7 +136,6 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
               ))}
             </table>
           </div>
-          {!chosen.length && <p className="muted">Nothing to compare yet: use Add more to choose the first part.</p>}
         </section>
       )}
     </div>
@@ -147,7 +163,7 @@ function PartColumn({ row, category, onRemove }: { row: Row; category: Category;
   )
 }
 
-/** Add more: a search over the category's parts; choosing one adds it. */
+/** Add more: a square with a + in its middle; it opens a search over the category's parts, and choosing one adds it. */
 function AddPart({ rows, taken, onAdd }: { rows: Row[]; taken: string[]; onAdd: (id: string) => void }) {
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
@@ -157,7 +173,14 @@ function AddPart({ rows, taken, onAdd }: { rows: Row[]; taken: string[]; onAdd: 
     return rows.filter((r) => !taken.includes(r.id) && words.every((w) => r.search.includes(w)))
       .sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity)).slice(0, 8)
   }, [rows, taken, q])
-  if (!open) return <button type="button" className="compare-add" onClick={() => setOpen(true)}><span aria-hidden="true">＋</span> Add more</button>
+  if (!open) {
+    return (
+      <button type="button" className="compare-add" onClick={() => setOpen(true)}>
+        <span className="compare-plus" aria-hidden="true">+</span>
+        <span>Add more</span>
+      </button>
+    )
+  }
   return (
     <div className="compare-find">
       <label className="sr" htmlFor="compare-q">Find a part to compare</label>

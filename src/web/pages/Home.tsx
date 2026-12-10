@@ -4,7 +4,8 @@
 import type { ReactNode } from 'react'
 import { CATEGORIES } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
-import { formatTime, ShopPicture } from '../components/bits.tsx'
+import { formatTime } from '../components/bits.tsx'
+import { PartCards } from '../components/PartCards.tsx'
 import { Title } from '../components/Title.tsx'
 import { FullPage } from '../components/FullPage.tsx'
 import { useAccount } from '../data/account.ts'
@@ -33,19 +34,9 @@ export function Home({ data }: PageProps) {
       {sections.map((s, i) => (
         <section key={s.title} className={`home-section ${KIND[s.title] ?? 'home-tiles'}`} id={`home-${i + 1}`} aria-labelledby={`home-${s.title}`}>
           <h2 id={`home-${s.title}`}>{s.title}</h2>
+          {s.title === 'Parts' ? <PartCards manifest={manifest} href={(c) => s.links[MENU_PARTS.indexOf(c)]!.href} /> : (
           <ul className="home-links">
-            {s.title === 'Parts' ? MENU_PARTS.map((c, j) => (
-              <li key={c}>
-                <a href={s.links[j]!.href}>
-                  <span className="home-part-text">
-                    <span className="home-link-name">{s.links[j]!.label.replace('Motherboard', 'Mother­board')}</span>
-                    <span className="small muted">{count.format(manifest.counts[c] ?? 0)} parts</span>
-                    {manifest.listings && <span className="small muted">{count.format(manifest.listings[c])} Listings</span>}
-                  </span>
-                  <span className="card-image"><ShopPicture src={manifest.pictures?.[c]} lazy /></span>
-                </a>
-              </li>
-            )) : s.links.map((l) => (
+            {s.links.map((l) => (
               <li key={l.href}>
                 <a href={l.href}>
                   <span className="home-link-name">{l.label}</span>
@@ -55,6 +46,7 @@ export function Home({ data }: PageProps) {
               </li>
             ))}
           </ul>
+          )}
         </section>
       ))}
     </FullPage>
