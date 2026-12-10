@@ -23,6 +23,21 @@ test('X3D factor: median of review gaming gap over single-thread gap, pairs Pass
   assert.equal(factor, 1.395)
 })
 
+test('a dual-cache X3D2 games 2% above its single-cache twin, even where PassMark has its single thread lower (T-332)', () => {
+  const row = (name: string, score: number) => ({ name, score, url: `https://www.cpubenchmark.net/cpu.php?cpu=${name}` })
+  const { bench } = passmarkBench({
+    single: [row('AMD Ryzen 9 9950X3D', 4700), row('AMD Ryzen 9 9950X3D2', 4630)],
+    multi: [row('AMD Ryzen 9 9950X3D', 68000), row('AMD Ryzen 9 9950X3D2', 70000)],
+    g3d: [], x3d: 1.2, w: 0, cap: 8, rdna4: 1, gpuWork: new Map(), gpuFacts: {},
+    cpuChips: [{ key: 'ryzen 9 9950x3d', name: 'AMD Ryzen 9 9950X3D' }, { key: 'ryzen 9 9950x3d2', name: 'AMD Ryzen 9 9950X3D2' }],
+    gpuChips: [], builtAt: '2026-12-10',
+  })
+  const cpu = (k: string) => bench.cpu.find((c) => c.key === k)!
+  assert.equal(cpu('ryzen 9 9950x3d2').gaming, 100)
+  assert.equal(cpu('ryzen 9 9950x3d').gaming, 98, '1 / 1.02')
+  assert.match(cpu('ryzen 9 9950x3d2').gamingFrom!.name, /9950X3D × 1\.02 for the second cache/)
+})
+
 test('bench from PassMark: gaming and work scaled to 100, X3D raised, sizes kept apart, unknowns listed', () => {
   const { bench, unmatched } = passmarkBench({
     single: cpuRows, multi: [{ name: 'AMD Ryzen 7 9800X3D', score: 40000, url: 'https://www.cpubenchmark.net/cpu.php?id=6344' }, { name: 'AMD Ryzen 7 9700X', score: 36000, url: 'https://www.cpubenchmark.net/cpu.php?id=6200' }, { name: 'Intel Core i5-12400F', score: 20000, url: 'https://www.cpubenchmark.net/cpu.php?id=5000' }],

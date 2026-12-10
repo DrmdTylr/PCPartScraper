@@ -1,10 +1,10 @@
 {
- "builtAt": "2026-12-06T15:36:40.415Z",
+ "builtAt": "2026-12-10T01:26:07.396Z",
  "cpu": [
   {
    "key": "athlon 200ge",
    "name": "AMD Athlon 200GE",
-   "gaming": 21.9,
+   "gaming": 21.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Athlon+200GE&id=3325"
@@ -18,7 +18,7 @@
   {
    "key": "athlon 220ge",
    "name": "AMD Athlon 220GE",
-   "gaming": 23.9,
+   "gaming": 23.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Athlon+220GE&id=3416"
@@ -32,7 +32,7 @@
   {
    "key": "athlon 240ge",
    "name": "AMD Athlon 240GE",
-   "gaming": 24.1,
+   "gaming": 23.6,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Athlon+240GE&id=3394"
@@ -46,7 +46,7 @@
   {
    "key": "athlon 3000g",
    "name": "AMD Athlon 3000G",
-   "gaming": 23.7,
+   "gaming": 23.2,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Athlon+3000G&id=3614"
@@ -60,7 +60,7 @@
   {
    "key": "celeron g6900",
    "name": "Intel Celeron G6900",
-   "gaming": 30.6,
+   "gaming": 30,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Celeron+G6900&id=4709"
@@ -74,7 +74,7 @@
   {
    "key": "core i3 12100",
    "name": "Intel Core i3 12100",
-   "gaming": 44.1,
+   "gaming": 43.2,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-12100&id=4687"
@@ -88,7 +88,7 @@
   {
    "key": "core i3 12100f",
    "name": "Intel Core i3 12100F",
-   "gaming": 47,
+   "gaming": 46.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-12100F&id=4670"
@@ -102,7 +102,7 @@
   {
    "key": "core i3 12100t",
    "name": "Intel Core i3 12100T",
-   "gaming": 43.7,
+   "gaming": 42.8,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-12100T&id=4802"
@@ -116,7 +116,7 @@
   {
    "key": "core i3 13100",
    "name": "Intel Core i3 13100",
-   "gaming": 48.3,
+   "gaming": 47.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-13100&id=5170"
@@ -130,7 +130,7 @@
   {
    "key": "core i3 13100f",
    "name": "Intel Core i3 13100F",
-   "gaming": 49.3,
+   "gaming": 48.3,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-13100F&id=5156"
@@ -144,7 +144,7 @@
   {
    "key": "core i3 13100t",
    "name": "Intel Core i3 13100T",
-   "gaming": 45.4,
+   "gaming": 44.5,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-13100T&id=5295"
@@ -158,7 +158,7 @@
   {
    "key": "core i3 14100",
    "name": "Intel Core i3 14100",
-   "gaming": 51.4,
+   "gaming": 50.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-14100&id=5831"
@@ -172,7 +172,7 @@
   {
    "key": "core i3 14100f",
    "name": "Intel Core i3 14100F",
-   "gaming": 51.7,
+   "gaming": 50.7,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i3-14100F&id=5853"
@@ -186,7 +186,7 @@
   {
    "key": "core i5 12400",
    "name": "Intel Core i5 12400",
-   "gaming": 50.3,
+   "gaming": 49.3,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12400&id=4677"
@@ -200,7 +200,7 @@
   {
    "key": "core i5 12400f",
    "name": "Intel Core i5 12400F",
-   "gaming": 50.9,
+   "gaming": 49.9,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12400F&id=4681"
@@ -214,7 +214,7 @@
   {
    "key": "core i5 12500",
    "name": "Intel Core i5 12500",
-   "gaming": 52.8,
+   "gaming": 51.8,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12500&id=4675"
@@ -228,7 +228,7 @@
   {
    "key": "core i5 12600",
    "name": "Intel Core i5-12600",
-   "gaming": 55.6,
+   "gaming": 54.5,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12600&id=4688"
@@ -242,7 +242,7 @@
   {
    "key": "core i5 12600k",
    "name": "Intel Core i5 12600K",
-   "gaming": 59.9,
+   "gaming": 58.7,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12600K&id=4603"
@@ -256,7 +256,7 @@
   {
    "key": "core i5 12600kf",
    "name": "Intel Core i5 12600KF",
-   "gaming": 59.8,
+   "gaming": 58.6,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-12600KF&id=4625"
@@ -270,7 +270,7 @@
   {
    "key": "core i5 13400",
    "name": "Intel Core i5 13400",
-   "gaming": 54.3,
+   "gaming": 53.2,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13400&id=4994"
@@ -284,12 +284,12 @@
   {
    "key": "core i5 13400f",
    "name": "Intel Core i5 13400F",
-   "gaming": 55.2,
+   "gaming": 54.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13400F&id=5166"
    },
-   "work": 34.5,
+   "work": 34.4,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13400F&id=5166"
@@ -298,7 +298,7 @@
   {
    "key": "core i5 13500",
    "name": "Intel Core i5 13500",
-   "gaming": 60.2,
+   "gaming": 59.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13500&id=4993"
@@ -312,12 +312,12 @@
   {
    "key": "core i5 13500t",
    "name": "Intel Core i5 13500T",
-   "gaming": 53.5,
+   "gaming": 52.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13500T&id=5239"
    },
-   "work": 31.1,
+   "work": 31,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13500T&id=5239"
@@ -326,7 +326,7 @@
   {
    "key": "core i5 13600",
    "name": "Intel Core i5 13600",
-   "gaming": 62.6,
+   "gaming": 61.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13600&id=5159"
@@ -340,12 +340,12 @@
   {
    "key": "core i5 13600k",
    "name": "Intel Core i5 13600K",
-   "gaming": 65.2,
+   "gaming": 64,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13600K&id=5008"
    },
-   "work": 51.9,
+   "work": 51.8,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13600K&id=5008"
@@ -354,12 +354,12 @@
   {
    "key": "core i5 13600kf",
    "name": "Intel Core i5 13600KF",
-   "gaming": 65.2,
+   "gaming": 63.9,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13600KF&id=5059"
    },
-   "work": 51.7,
+   "work": 51.6,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-13600KF&id=5059"
@@ -368,7 +368,7 @@
   {
    "key": "core i5 14400",
    "name": "Intel Core i5 14400",
-   "gaming": 56.5,
+   "gaming": 55.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14400&id=5868"
@@ -382,12 +382,12 @@
   {
    "key": "core i5 14400f",
    "name": "Intel Core i5 14400F",
-   "gaming": 56.3,
+   "gaming": 55.2,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14400F&id=5837"
    },
-   "work": 35.2,
+   "work": 35.1,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14400F&id=5837"
@@ -396,12 +396,12 @@
   {
    "key": "core i5 14500",
    "name": "Intel Core i5 14500",
-   "gaming": 61.2,
+   "gaming": 59.9,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14500&id=5835"
    },
-   "work": 42.2,
+   "work": 42.1,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14500&id=5835"
@@ -410,7 +410,7 @@
   {
    "key": "core i5 14500t",
    "name": "Intel Core i5 14500T",
-   "gaming": 55.5,
+   "gaming": 54.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14500T&id=5889"
@@ -424,7 +424,7 @@
   {
    "key": "core i5 14600k",
    "name": "Intel Core i5 14600K",
-   "gaming": 67.7,
+   "gaming": 66.3,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14600K&id=5720"
@@ -438,7 +438,7 @@
   {
    "key": "core i5 14600kf",
    "name": "Intel Core i5 14600KF",
-   "gaming": 67.5,
+   "gaming": 66.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i5-14600KF&id=5722"
@@ -452,7 +452,7 @@
   {
    "key": "core i7 12700",
    "name": "Intel Core i7 12700",
-   "gaming": 59.8,
+   "gaming": 58.6,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-12700&id=4669"
@@ -466,7 +466,7 @@
   {
    "key": "core i7 12700f",
    "name": "Intel Core i7 12700F",
-   "gaming": 60,
+   "gaming": 58.8,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-12700F&id=4692"
@@ -480,7 +480,7 @@
   {
    "key": "core i7 12700k",
    "name": "Intel Core i7 12700K",
-   "gaming": 63.5,
+   "gaming": 62.2,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-12700K&id=4609"
@@ -494,7 +494,7 @@
   {
    "key": "core i7 12700kf",
    "name": "Intel Core i7 12700KF",
-   "gaming": 63.2,
+   "gaming": 61.9,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-12700KF&id=4608"
@@ -508,7 +508,7 @@
   {
    "key": "core i7 13700",
    "name": "Intel Core i7 13700",
-   "gaming": 65,
+   "gaming": 63.7,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-13700&id=4992"
@@ -522,7 +522,7 @@
   {
    "key": "core i7 13700f",
    "name": "Intel Core i7 13700F",
-   "gaming": 65.3,
+   "gaming": 64.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-13700F&id=5163"
@@ -536,7 +536,7 @@
   {
    "key": "core i7 13700k",
    "name": "Intel Core i7 13700K",
-   "gaming": 68.6,
+   "gaming": 67.3,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-13700K&id=5060"
@@ -550,7 +550,7 @@
   {
    "key": "core i7 13700kf",
    "name": "Intel Core i7 13700KF",
-   "gaming": 68.7,
+   "gaming": 67.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-13700KF&id=5061"
@@ -564,7 +564,7 @@
   {
    "key": "core i7 13700t",
    "name": "Intel Core i7-13700T",
-   "gaming": 58.3,
+   "gaming": 57.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-13700T&id=5223"
@@ -578,7 +578,7 @@
   {
    "key": "core i7 14700",
    "name": "Intel Core i7 14700",
-   "gaming": 67.2,
+   "gaming": 65.8,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-14700&id=5852"
@@ -592,7 +592,7 @@
   {
    "key": "core i7 14700f",
    "name": "Intel Core i7 14700F",
-   "gaming": 67.6,
+   "gaming": 66.2,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-14700F&id=5834"
@@ -606,7 +606,7 @@
   {
    "key": "core i7 14700k",
    "name": "Intel Core i7 14700K",
-   "gaming": 70.7,
+   "gaming": 69.3,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-14700K&id=5719"
@@ -620,7 +620,7 @@
   {
    "key": "core i7 14700kf",
    "name": "Intel Core i7 14700KF",
-   "gaming": 70.9,
+   "gaming": 69.5,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i7-14700KF&id=5723"
@@ -634,7 +634,7 @@
   {
    "key": "core i9 12900",
    "name": "Intel Core i9 12900",
-   "gaming": 63.4,
+   "gaming": 62.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-12900&id=4729"
@@ -648,12 +648,12 @@
   {
    "key": "core i9 12900f",
    "name": "Intel Core i9 12900F",
-   "gaming": 63.7,
+   "gaming": 62.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-12900F&id=4694"
    },
-   "work": 49.5,
+   "work": 49.4,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-12900F&id=4694"
@@ -662,7 +662,7 @@
   {
    "key": "core i9 12900k",
    "name": "Intel Core i9 12900K",
-   "gaming": 65.5,
+   "gaming": 64.2,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-12900K&id=4597"
@@ -676,7 +676,7 @@
   {
    "key": "core i9 12900kf",
    "name": "Intel Core i9 12900KF",
-   "gaming": 65.3,
+   "gaming": 64,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-12900KF&id=4611"
@@ -690,7 +690,7 @@
   {
    "key": "core i9 12900ks",
    "name": "Intel Core i9 12900KS",
-   "gaming": 68.6,
+   "gaming": 67.2,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-12900KS&id=4813"
@@ -704,12 +704,12 @@
   {
    "key": "core i9 13900",
    "name": "Intel Core i9 13900",
-   "gaming": 67.7,
+   "gaming": 66.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900&id=5176"
    },
-   "work": 61.6,
+   "work": 61.5,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900&id=5176"
@@ -718,7 +718,7 @@
   {
    "key": "core i9 13900f",
    "name": "Intel Core i9-13900F",
-   "gaming": 69.6,
+   "gaming": 68.2,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900F&id=5143"
@@ -732,12 +732,12 @@
   {
    "key": "core i9 13900k",
    "name": "Intel Core i9 13900K",
-   "gaming": 72.9,
+   "gaming": 71.5,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900K&id=5022"
    },
-   "work": 80.4,
+   "work": 80.3,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900K&id=5022"
@@ -746,7 +746,7 @@
   {
    "key": "core i9 13900kf",
    "name": "Intel Core i9 13900KF",
-   "gaming": 72.7,
+   "gaming": 71.3,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900KF&id=5055"
@@ -760,7 +760,7 @@
   {
    "key": "core i9 13900ks",
    "name": "Intel Core i9 13900KS",
-   "gaming": 74.9,
+   "gaming": 73.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900KS&id=5160"
@@ -774,12 +774,12 @@
   {
    "key": "core i9 13900t",
    "name": "Intel Core i9 13900T",
-   "gaming": 66.2,
+   "gaming": 64.9,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900T&id=5154"
    },
-   "work": 59.4,
+   "work": 59.3,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-13900T&id=5154"
@@ -788,12 +788,12 @@
   {
    "key": "core i9 14900",
    "name": "Intel Core i9 14900",
-   "gaming": 68.5,
+   "gaming": 67,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-14900&id=5886"
    },
-   "work": 61.5,
+   "work": 61.4,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-14900&id=5886"
@@ -802,7 +802,7 @@
   {
    "key": "core i9 14900f",
    "name": "Intel Core i9 14900F",
-   "gaming": 71.5,
+   "gaming": 70.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-14900F&id=5833"
@@ -816,12 +816,12 @@
   {
    "key": "core i9 14900k",
    "name": "Intel Core i9-14900K",
-   "gaming": 74.4,
+   "gaming": 73,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-14900K&id=5717"
    },
-   "work": 80.6,
+   "work": 80.5,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-14900K&id=5717"
@@ -830,7 +830,7 @@
   {
    "key": "core i9 14900kf",
    "name": "Intel Core i9-14900KF",
-   "gaming": 74.4,
+   "gaming": 73,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-14900KF&id=5684"
@@ -844,7 +844,7 @@
   {
    "key": "core i9 14900ks",
    "name": "Intel Core i9-14900KS",
-   "gaming": 76.3,
+   "gaming": 74.8,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+i9-14900KS&id=5957"
@@ -858,7 +858,7 @@
   {
    "key": "core ultra 5 225",
    "name": "Intel Core Ultra 5 225",
-   "gaming": 67.2,
+   "gaming": 65.9,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+225&id=6469"
@@ -872,7 +872,7 @@
   {
    "key": "core ultra 5 225f",
    "name": "Intel Core Ultra 5 225F",
-   "gaming": 67.2,
+   "gaming": 65.9,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+225F&id=6457"
@@ -886,7 +886,7 @@
   {
    "key": "core ultra 5 235",
    "name": "Intel Core Ultra 5 235",
-   "gaming": 69.4,
+   "gaming": 68,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+235&id=6526"
@@ -900,7 +900,7 @@
   {
    "key": "core ultra 5 245k",
    "name": "Intel Core Ultra 5 245K",
-   "gaming": 74.8,
+   "gaming": 73.3,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+245K&id=6324"
@@ -914,7 +914,7 @@
   {
    "key": "core ultra 5 245kf",
    "name": "Intel Core Ultra 5 245KF",
-   "gaming": 74.9,
+   "gaming": 73.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+245KF&id=6336"
@@ -928,7 +928,7 @@
   {
    "key": "core ultra 5 250k",
    "name": "Intel Core Ultra 5 250K Plus",
-   "gaming": 75.5,
+   "gaming": 74.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+250K+Plus&id=7221"
@@ -942,12 +942,12 @@
   {
    "key": "core ultra 5 250kf",
    "name": "Intel Core Ultra 5 250KF Plus",
-   "gaming": 75.9,
+   "gaming": 74.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+250KF+Plus&id=7246"
    },
-   "work": 70.7,
+   "work": 70.6,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+5+250KF+Plus&id=7246"
@@ -956,7 +956,7 @@
   {
    "key": "core ultra 7 265",
    "name": "Intel Core Ultra 7 265",
-   "gaming": 73.1,
+   "gaming": 71.7,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+7+265&id=6423"
@@ -970,7 +970,7 @@
   {
    "key": "core ultra 7 265f",
    "name": "Intel Core Ultra 7 265F",
-   "gaming": 75.5,
+   "gaming": 74,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+7+265F&id=6558"
@@ -984,7 +984,7 @@
   {
    "key": "core ultra 7 265k",
    "name": "Intel Core Ultra 7 265K",
-   "gaming": 78.2,
+   "gaming": 76.7,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+7+265K&id=6326"
@@ -998,7 +998,7 @@
   {
    "key": "core ultra 7 265kf",
    "name": "Intel Core Ultra 7 265KF",
-   "gaming": 78.2,
+   "gaming": 76.6,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+7+265KF&id=6338"
@@ -1012,12 +1012,12 @@
   {
    "key": "core ultra 7 270k",
    "name": "Intel Core Ultra 7 270K Plus",
-   "gaming": 80.5,
+   "gaming": 78.9,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+7+270K+Plus&id=7114"
    },
-   "work": 94.9,
+   "work": 94.8,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+7+270K+Plus&id=7114"
@@ -1026,7 +1026,7 @@
   {
    "key": "core ultra 9 285",
    "name": "Intel Core Ultra 9 285",
-   "gaming": 77.8,
+   "gaming": 76.3,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+9+285&id=6443"
@@ -1040,7 +1040,7 @@
   {
    "key": "core ultra 9 285k",
    "name": "Intel Core Ultra 9 285K",
-   "gaming": 80.8,
+   "gaming": 79.2,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Core+Ultra+9+285K&id=6296"
@@ -1054,7 +1054,7 @@
   {
    "key": "pentium gold g7400",
    "name": "Intel Pentium Gold G7400",
-   "gaming": 36.3,
+   "gaming": 35.6,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Pentium+Gold+G7400&id=4732"
@@ -1068,7 +1068,7 @@
   {
    "key": "ryzen 3 3100",
    "name": "AMD Ryzen 3 3100",
-   "gaming": 34.1,
+   "gaming": 33.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+3+3100&id=3715"
@@ -1082,12 +1082,12 @@
   {
    "key": "ryzen 3 3200g",
    "name": "AMD Ryzen 3 3200G",
-   "gaming": 28.5,
+   "gaming": 27.9,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+3+3200G&id=3497"
    },
-   "work": 9.7,
+   "work": 9.6,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+3+3200G&id=3497"
@@ -1096,7 +1096,7 @@
   {
    "key": "ryzen 3 3300x",
    "name": "AMD Ryzen 3 3300X",
-   "gaming": 37.7,
+   "gaming": 36.9,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+3+3300X&id=3716"
@@ -1110,7 +1110,7 @@
   {
    "key": "ryzen 3 4100",
    "name": "AMD Ryzen 3 4100",
-   "gaming": 35.2,
+   "gaming": 34.5,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+3+4100&id=4832"
@@ -1124,7 +1124,7 @@
   {
    "key": "ryzen 5 3400g",
    "name": "AMD Ryzen 5 3400G",
-   "gaming": 31.4,
+   "gaming": 30.8,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3400G&id=3498"
@@ -1138,7 +1138,7 @@
   {
    "key": "ryzen 5 3500",
    "name": "AMD Ryzen 5 3500",
-   "gaming": 35.8,
+   "gaming": 35,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3500&id=3588"
@@ -1152,7 +1152,7 @@
   {
    "key": "ryzen 5 3500x",
    "name": "AMD Ryzen 5 3500X",
-   "gaming": 36.1,
+   "gaming": 35.3,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3500X&id=3592"
@@ -1166,7 +1166,7 @@
   {
    "key": "ryzen 5 3600",
    "name": "AMD Ryzen 5 3600",
-   "gaming": 38.9,
+   "gaming": 38.2,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3600&id=3481"
@@ -1180,7 +1180,7 @@
   {
    "key": "ryzen 5 3600x",
    "name": "AMD Ryzen 5 3600X",
-   "gaming": 40.2,
+   "gaming": 39.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3600X&id=3494"
@@ -1194,7 +1194,7 @@
   {
    "key": "ryzen 5 3600xt",
    "name": "AMD Ryzen 5 3600XT 3.8 GHz 6-Core AM4",
-   "gaming": 41.6,
+   "gaming": 40.8,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+3600XT&id=3781"
@@ -1208,7 +1208,7 @@
   {
    "key": "ryzen 5 4500",
    "name": "AMD Ryzen 5 4500",
-   "gaming": 38.5,
+   "gaming": 37.7,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+4500&id=4816"
@@ -1222,7 +1222,7 @@
   {
    "key": "ryzen 5 4600g",
    "name": "AMD Ryzen 5 4600G",
-   "gaming": 39.2,
+   "gaming": 38.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+4600G&id=3807"
@@ -1236,7 +1236,7 @@
   {
    "key": "ryzen 5 5500",
    "name": "AMD Ryzen 5 5500",
-   "gaming": 45.8,
+   "gaming": 44.9,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5500&id=4807"
@@ -1250,7 +1250,7 @@
   {
    "key": "ryzen 5 5500gt",
    "name": "AMD Ryzen 5 5500GT",
-   "gaming": 45.9,
+   "gaming": 45,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5500GT&id=5894"
@@ -1264,7 +1264,7 @@
   {
    "key": "ryzen 5 5600",
    "name": "AMD Ryzen 5 5600",
-   "gaming": 49.1,
+   "gaming": 48.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600&id=4811"
@@ -1278,7 +1278,7 @@
   {
    "key": "ryzen 5 5600g",
    "name": "AMD Ryzen 5 5600G",
-   "gaming": 47.3,
+   "gaming": 46.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600G&id=4325"
@@ -1292,7 +1292,7 @@
   {
    "key": "ryzen 5 5600gt",
    "name": "AMD Ryzen 5 5600GT",
-   "gaming": 49.4,
+   "gaming": 48.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600GT&id=5885"
@@ -1306,7 +1306,7 @@
   {
    "key": "ryzen 5 5600t",
    "name": "AMD Ryzen 5 5600T",
-   "gaming": 50,
+   "gaming": 49,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600T&id=6355"
@@ -1320,7 +1320,7 @@
   {
    "key": "ryzen 5 5600x",
    "name": "AMD Ryzen 5 5600X",
-   "gaming": 50.6,
+   "gaming": 49.6,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600X&id=3859"
@@ -1334,7 +1334,7 @@
   {
    "key": "ryzen 5 5600x3d",
    "name": "AMD Ryzen 5 5600X3D",
-   "gaming": 64.7,
+   "gaming": 63.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2 × 1.33 for the X3D cache",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600X3D&id=5573"
@@ -1348,7 +1348,7 @@
   {
    "key": "ryzen 5 5600xt",
    "name": "AMD Ryzen 5 5600XT",
-   "gaming": 52,
+   "gaming": 51,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+5600XT&id=6387"
@@ -1362,7 +1362,7 @@
   {
    "key": "ryzen 5 7500f",
    "name": "AMD Ryzen 5 7500F",
-   "gaming": 58.2,
+   "gaming": 57.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+7500F&id=5648"
@@ -1376,7 +1376,7 @@
   {
    "key": "ryzen 5 7500x3d",
    "name": "AMD Ryzen 5 7500X3D",
-   "gaming": 71.4,
+   "gaming": 70,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2 × 1.33 for the X3D cache",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+7500X3D&id=7041"
@@ -1390,12 +1390,12 @@
   {
    "key": "ryzen 5 7600",
    "name": "AMD Ryzen 5 7600",
-   "gaming": 59.5,
+   "gaming": 58.3,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+7600&id=5172"
    },
-   "work": 37.4,
+   "work": 37.3,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+7600&id=5172"
@@ -1404,7 +1404,7 @@
   {
    "key": "ryzen 5 7600x",
    "name": "AMD Ryzen 5 7600X",
-   "gaming": 62.7,
+   "gaming": 61.5,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+7600X&id=5033"
@@ -1418,7 +1418,7 @@
   {
    "key": "ryzen 5 7600x3d",
    "name": "AMD Ryzen 5 7600X3D",
-   "gaming": 73.6,
+   "gaming": 72.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2 × 1.33 for the X3D cache",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+7600X3D&id=6249"
@@ -1432,7 +1432,7 @@
   {
    "key": "ryzen 5 8400f",
    "name": "AMD Ryzen 5 8400F",
-   "gaming": 55.6,
+   "gaming": 54.5,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+8400F&id=6056"
@@ -1446,7 +1446,7 @@
   {
    "key": "ryzen 5 8500g",
    "name": "AMD Ryzen 5 8500G",
-   "gaming": 56.4,
+   "gaming": 55.3,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+8500G&id=5841"
@@ -1460,7 +1460,7 @@
   {
    "key": "ryzen 5 8600g",
    "name": "AMD Ryzen 5 8600G",
-   "gaming": 58.3,
+   "gaming": 57.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+8600G&id=5842"
@@ -1474,7 +1474,7 @@
   {
    "key": "ryzen 5 9600",
    "name": "AMD Ryzen 5 9600",
-   "gaming": 66.2,
+   "gaming": 64.9,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+9600&id=6590"
@@ -1488,7 +1488,7 @@
   {
    "key": "ryzen 5 9600x",
    "name": "AMD Ryzen 5 9600X",
-   "gaming": 68.9,
+   "gaming": 67.5,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+9600X&id=6199"
@@ -1502,7 +1502,7 @@
   {
    "key": "ryzen 5 pro 7645",
    "name": "AMD Ryzen 5 PRO 7645",
-   "gaming": 60.3,
+   "gaming": 59.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+5+PRO+7645&id=5503"
@@ -1516,7 +1516,7 @@
   {
    "key": "ryzen 7 3700x",
    "name": "AMD Ryzen 7 3700X",
-   "gaming": 42.1,
+   "gaming": 41.2,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+3700X&id=3485"
@@ -1530,7 +1530,7 @@
   {
    "key": "ryzen 7 3800x",
    "name": "AMD Ryzen 7 3800X",
-   "gaming": 43,
+   "gaming": 42.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+3800X&id=3499"
@@ -1544,7 +1544,7 @@
   {
    "key": "ryzen 7 3800xt",
    "name": "AMD Ryzen 7 3800XT",
-   "gaming": 44.3,
+   "gaming": 43.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+3800XT&id=3797"
@@ -1558,7 +1558,7 @@
   {
    "key": "ryzen 7 5700",
    "name": "AMD Ryzen 7 5700",
-   "gaming": 50.8,
+   "gaming": 49.8,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5700&id=4968"
@@ -1572,7 +1572,7 @@
   {
    "key": "ryzen 7 5700g",
    "name": "AMD Ryzen 7 5700G",
-   "gaming": 50.6,
+   "gaming": 49.6,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5700G&id=4323"
@@ -1586,7 +1586,7 @@
   {
    "key": "ryzen 7 5700x",
    "name": "AMD Ryzen 7 5700X",
-   "gaming": 52.9,
+   "gaming": 51.8,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5700X&id=4814"
@@ -1600,7 +1600,7 @@
   {
    "key": "ryzen 7 5700x3d",
    "name": "AMD Ryzen 7 5700X3D",
-   "gaming": 62.7,
+   "gaming": 61.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2 × 1.33 for the X3D cache",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5700X3D&id=5884"
@@ -1614,7 +1614,7 @@
   {
    "key": "ryzen 7 5800x",
    "name": "AMD Ryzen 7 5800X",
-   "gaming": 54.1,
+   "gaming": 53,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5800X&id=3869"
@@ -1628,7 +1628,7 @@
   {
    "key": "ryzen 7 5800x3d",
    "name": "AMD Ryzen 7 5800X3D 3.4 GHz 8-Core AM4",
-   "gaming": 68.3,
+   "gaming": 67,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2 × 1.33 for the X3D cache",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5800X3D&id=4823"
@@ -1642,7 +1642,7 @@
   {
    "key": "ryzen 7 5800xt",
    "name": "AMD Ryzen 7 5800XT",
-   "gaming": 55.3,
+   "gaming": 54.2,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+5800XT&id=6307"
@@ -1656,7 +1656,7 @@
   {
    "key": "ryzen 7 7700",
    "name": "AMD Ryzen 7 7700",
-   "gaming": 64.2,
+   "gaming": 63,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+7700&id=5169"
@@ -1670,7 +1670,7 @@
   {
    "key": "ryzen 7 7700x",
    "name": "AMD Ryzen 7 7700X",
-   "gaming": 66.3,
+   "gaming": 64.9,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+7700X&id=5036"
@@ -1684,7 +1684,7 @@
   {
    "key": "ryzen 7 7700x3d",
    "name": "AMD Ryzen 7 7700X3D",
-   "gaming": 74.9,
+   "gaming": 73.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2 × 1.33 for the X3D cache",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+7700X3D&id=7425"
@@ -1698,7 +1698,7 @@
   {
    "key": "ryzen 7 7800x3d",
    "name": "AMD Ryzen 7 7800X3D",
-   "gaming": 79.4,
+   "gaming": 77.8,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2 × 1.33 for the X3D cache",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+7800X3D&id=5299"
@@ -1712,7 +1712,7 @@
   {
    "key": "ryzen 7 8700f",
    "name": "AMD Ryzen 7 8700F",
-   "gaming": 60.7,
+   "gaming": 59.5,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+8700F&id=6104"
@@ -1726,7 +1726,7 @@
   {
    "key": "ryzen 7 8700g",
    "name": "AMD Ryzen 7 8700G",
-   "gaming": 61.5,
+   "gaming": 60.3,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+8700G&id=5836"
@@ -1740,7 +1740,7 @@
   {
    "key": "ryzen 7 9700x",
    "name": "AMD Ryzen 7 9700X",
-   "gaming": 72.7,
+   "gaming": 71.3,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+9700X&id=6205"
@@ -1754,7 +1754,7 @@
   {
    "key": "ryzen 7 9800x3d",
    "name": "AMD Ryzen 7 9800X3D",
-   "gaming": 93.3,
+   "gaming": 91.5,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2 × 1.33 for the X3D cache",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+9800X3D&id=6344"
@@ -1768,7 +1768,7 @@
   {
    "key": "ryzen 7 9850x3d",
    "name": "AMD Ryzen 7 9850X3D",
-   "gaming": 99.4,
+   "gaming": 97.4,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2 × 1.33 for the X3D cache",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+9850X3D&id=7074"
@@ -1782,7 +1782,7 @@
   {
    "key": "ryzen 7 pro 4750g",
    "name": "AMD Ryzen 7 PRO 4750G",
-   "gaming": 41.9,
+   "gaming": 41.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+PRO+4750G&id=3789"
@@ -1796,7 +1796,7 @@
   {
    "key": "ryzen 7 pro 7745",
    "name": "AMD Ryzen 7 PRO 7745",
-   "gaming": 65.3,
+   "gaming": 64,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+7+PRO+7745&id=5504"
@@ -1810,7 +1810,7 @@
   {
    "key": "ryzen 9 3900x",
    "name": "AMD Ryzen 9 3900X",
-   "gaming": 42.9,
+   "gaming": 42,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+3900X&id=3493"
@@ -1824,12 +1824,12 @@
   {
    "key": "ryzen 9 3900xt",
    "name": "AMD Ryzen 9 3900XT",
-   "gaming": 43.5,
+   "gaming": 42.7,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+3900XT&id=3778"
    },
-   "work": 45,
+   "work": 44.9,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+3900XT&id=3778"
@@ -1838,7 +1838,7 @@
   {
    "key": "ryzen 9 3950x",
    "name": "AMD Ryzen 9 3950X",
-   "gaming": 42.9,
+   "gaming": 42,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+3950X&id=3598"
@@ -1852,7 +1852,7 @@
   {
    "key": "ryzen 9 5900x",
    "name": "AMD Ryzen 9 5900X",
-   "gaming": 55,
+   "gaming": 53.9,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+5900X&id=3870"
@@ -1866,7 +1866,7 @@
   {
    "key": "ryzen 9 5900xt",
    "name": "AMD Ryzen 9 5900XT",
-   "gaming": 55.2,
+   "gaming": 54.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+5900XT&id=6187"
@@ -1880,12 +1880,12 @@
   {
    "key": "ryzen 9 5950x",
    "name": "AMD Ryzen 9 5950X",
-   "gaming": 55.2,
+   "gaming": 54.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+5950X&id=3862"
    },
-   "work": 62.7,
+   "work": 62.6,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+5950X&id=3862"
@@ -1894,7 +1894,7 @@
   {
    "key": "ryzen 9 7900",
    "name": "AMD Ryzen 9 7900",
-   "gaming": 65.4,
+   "gaming": 64.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+7900&id=5167"
@@ -1908,7 +1908,7 @@
   {
    "key": "ryzen 9 7900x",
    "name": "AMD Ryzen 9 7900X",
-   "gaming": 67.1,
+   "gaming": 65.7,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+7900X&id=5027"
@@ -1922,7 +1922,7 @@
   {
    "key": "ryzen 9 7900x3d",
    "name": "AMD Ryzen 9 7900X3D",
-   "gaming": 86.9,
+   "gaming": 85.2,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2 × 1.33 for the X3D cache",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+7900X3D&id=5240"
@@ -1936,12 +1936,12 @@
   {
    "key": "ryzen 9 7950x",
    "name": "AMD Ryzen 9 7950X",
-   "gaming": 67.5,
+   "gaming": 66.1,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+7950X&id=5031"
    },
-   "work": 86.1,
+   "work": 86,
    "workFrom": {
     "name": "PassMark CPU Mark",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+7950X&id=5031"
@@ -1950,7 +1950,7 @@
   {
    "key": "ryzen 9 7950x3d",
    "name": "AMD Ryzen 9 7950X3D",
-   "gaming": 87.5,
+   "gaming": 85.8,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2 × 1.33 for the X3D cache",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+7950X3D&id=5234"
@@ -1964,7 +1964,7 @@
   {
    "key": "ryzen 9 9900x",
    "name": "AMD Ryzen 9 9900X",
-   "gaming": 74.2,
+   "gaming": 72.7,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+9900X&id=6171"
@@ -1978,7 +1978,7 @@
   {
    "key": "ryzen 9 9900x3d",
    "name": "AMD Ryzen 9 9900X3D",
-   "gaming": 97.7,
+   "gaming": 95.8,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2 × 1.33 for the X3D cache",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+9900X3D&id=6548"
@@ -1992,7 +1992,7 @@
   {
    "key": "ryzen 9 9950x",
    "name": "AMD Ryzen 9 9950X",
-   "gaming": 75,
+   "gaming": 73.5,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+9950X&id=6211"
@@ -2006,7 +2006,7 @@
   {
    "key": "ryzen 9 9950x3d",
    "name": "AMD Ryzen 9 9950X3D",
-   "gaming": 100,
+   "gaming": 98,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2 × 1.33 for the X3D cache",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+9950X3D&id=6549"
@@ -2020,9 +2020,9 @@
   {
    "key": "ryzen 9 9950x3d2",
    "name": "AMD Ryzen 9 9950X3D2",
-   "gaming": 98.7,
+   "gaming": 100,
    "gamingFrom": {
-    "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2 × 1.33 for the X3D cache",
+    "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2 × 1.33 for the X3D cache, as the 9950X3D × 1.02 for the second cache",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+9950X3D2&id=7115"
    },
    "work": 100,
@@ -2034,7 +2034,7 @@
   {
    "key": "ryzen 9 pro 7945",
    "name": "AMD Ryzen 9 PRO 7945",
-   "gaming": 66.3,
+   "gaming": 65,
    "gamingFrom": {
     "name": "PassMark single-thread × (CPU Mark ÷ single-thread, at most 8.5)^0.2",
     "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+PRO+7945&id=5505"
@@ -2116,7 +2116,7 @@
   {
    "key": "arc b570",
    "name": "Arc B570",
-   "gaming": 36.6,
+   "gaming": 36.7,
    "gamingFrom": {
     "name": "PassMark G3D Mark",
     "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Intel+Arc+B570&id=5652"
@@ -2213,7 +2213,7 @@
     "name": "PassMark G3D Mark",
     "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+3070+Ti&id=4413"
    },
-   "work": 14.5,
+   "work": 15.9,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2227,7 +2227,7 @@
     "name": "PassMark G3D Mark",
     "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+3080+12GB&id=4601"
    },
-   "work": 25,
+   "work": 24.1,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2241,7 +2241,7 @@
     "name": "PassMark G3D Mark",
     "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+3080+Ti&id=4409"
    },
-   "work": 27.3,
+   "work": 28.4,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2353,7 +2353,7 @@
     "name": "PassMark G3D Mark",
     "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+4070+Ti&id=4699"
    },
-   "work": 38.6,
+   "work": 38.5,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2381,7 +2381,7 @@
     "name": "PassMark G3D Mark",
     "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+4080&id=4622"
    },
-   "work": 46.7,
+   "work": 49.9,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2395,7 +2395,7 @@
     "name": "PassMark G3D Mark",
     "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+4080+SUPER&id=4984"
    },
-   "work": 52.1,
+   "work": 51.7,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2423,7 +2423,7 @@
     "name": "PassMark G3D Mark",
     "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+5050&id=6668"
    },
-   "work": 15,
+   "work": 15.2,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2437,7 +2437,7 @@
     "name": "PassMark G3D Mark",
     "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+5060&id=5602"
    },
-   "work": 19.6,
+   "work": 18.6,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2451,7 +2451,7 @@
     "name": "PassMark G3D Mark",
     "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+5060+Ti+16GB&id=6160"
    },
-   "work": 24.1,
+   "work": 24,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2460,12 +2460,12 @@
   {
    "key": "rtx 5060 ti|8",
    "name": "GeForce RTX 5060 Ti 8 GB",
-   "gaming": 55.6,
+   "gaming": 55.5,
    "gamingFrom": {
     "name": "PassMark G3D Mark",
     "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+5060+Ti+8GB&id=6441"
    },
-   "work": 24.1,
+   "work": 24,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2507,7 +2507,7 @@
     "name": "PassMark G3D Mark",
     "url": "https://www.videocardbenchmark.net/gpu.php?gpu=GeForce+RTX+5080&id=5721"
    },
-   "work": 51.4,
+   "work": 51.7,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2647,7 +2647,7 @@
     "name": "PassMark G3D Mark",
     "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+6800&id=4314"
    },
-   "work": 11,
+   "work": 10.8,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2675,7 +2675,7 @@
     "name": "PassMark G3D Mark",
     "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+6900+XT&id=4322"
    },
-   "work": 14.7,
+   "work": 14.8,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2821,7 +2821,7 @@
   {
    "key": "rx 9060 xt|8",
    "name": "Radeon RX 9060 XT 8 GB",
-   "gaming": 58.4,
+   "gaming": 58.5,
    "gamingFrom": {
     "name": "PassMark G3D Mark × 1.157 for RX 9000",
     "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+9060+XT+8GB&id=6575"
@@ -2840,7 +2840,7 @@
     "name": "PassMark G3D Mark × 1.157 for RX 9000",
     "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+9070&id=5958"
    },
-   "work": 14.7,
+   "work": 14.6,
    "workFrom": {
     "name": "Blender Open Data",
     "url": "https://opendata.blender.org/"
@@ -2849,7 +2849,7 @@
   {
    "key": "rx 9070 gre",
    "name": "Radeon RX 9070 GRE",
-   "gaming": 68.9,
+   "gaming": 69,
    "gamingFrom": {
     "name": "PassMark G3D Mark × 1.157 for RX 9000",
     "url": "https://www.videocardbenchmark.net/gpu.php?gpu=Radeon+RX+9070+GRE&id=6421"

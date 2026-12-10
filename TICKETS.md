@@ -29,7 +29,9 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
-- [x] T-330 The Trends Chart Index sits right beside the charts: index, gap and charts are one centred block, the back arrow just left of the index and the next arrow just right of the charts (also keeps the back arrow on screen on narrow windows). A chart now measures its width before it first shows, so a newly shown chart never flashes at the default size. Not yet published. (10 Dec)
+- [x] T-332 Owner: the Ryzen 9 9950X3D2 ranks above the 9950X3D. PassMark had its single thread lower (lower boost), so an X3D2 now games as its X3D twin × 1.02 (reviews: level to 4% ahead at 1080p); bench.json rebuilt with `--no-tpu`, the X3D2 is now the 100 reference and the rest read about 2% lower. Not yet published. (10 Dec)
+- [x] T-331 Site published to GitHub Pages with T-330 (Chart Index beside the charts): 10,655 products, 153 data files, from a clean worktree of fe6d124 (PassMark edits by another session still in progress); the live stylesheet has the new Trends layout. (10 Dec)
+- [x] T-330 The Trends Chart Index sits right beside the charts: index, gap and charts are one centred block, the back arrow just left of the index and the next arrow just right of the charts (also keeps the back arrow on screen on narrow windows). A chart now measures its width before it first shows, so a newly shown chart never flashes at the default size. (10 Dec)
 - [x] T-329 Site published to GitHub Pages with T-321 to T-328 (Trends: All region, quieter FAQs, fixed-size cards, aligned card header, Chart Index by most parts with one highlight, as tall as the charts, back arrow at its left): 10,655 products, 153 data files, deployed from a clean worktree of 67d56c4 as another session had PassMark edits in progress; the live script has the All FAQ line and the live stylesheet the new Trends rules. (10 Dec)
 - [x] T-325 Each Trends Chart Index lists its groups by most parts in the region shown; groups with none come last. (10 Dec)
 - [x] T-326 The Chart Index marks only the top-left chart's group; choosing a group puts its chart top left. (10 Dec)

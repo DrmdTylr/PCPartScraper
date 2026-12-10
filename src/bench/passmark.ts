@@ -153,6 +153,12 @@ export function g3dLookup(rows: PassmarkRow[]): (key: string) => PassmarkRow | u
   return (k) => g3d.get(k) ?? g3d.get(k.split('|')[0]!)
 }
 
+/**
+ * How much more an X3D2 (the cache on both halves) games than its X3D twin: reviews in April 2026 had the 9950X3D2
+ * level to 4% ahead at 1080p (TechPowerUp on par, Gamers Nexus 0–6% by game, TechSpot 4%), so 2% (T-332).
+ */
+const DUAL_CACHE = 1.02
+
 export function passmarkBench(o: {
   single: PassmarkRow[]; multi: PassmarkRow[]; g3d: PassmarkRow[]; x3d: number
   /** CPU gaming blend: weight and cap (fitBlend). */
@@ -171,6 +177,13 @@ export function passmarkBench(o: {
     const m = multi.get(k)
     return m ? [[k, blend(r.score, m.score, o.w, o.cap) * (isX3d(k) ? o.x3d : 1)] as const] : []
   }))
+  // An X3D2 has the cache on both halves, so it games at least as well as its twin; PassMark's single thread has it a
+  // little lower (a lower boost clock), so it takes its twin's score raised by DUAL_CACHE instead (T-332).
+  const twinOf = (k: string) => (/x3d2$/.test(k) && gamingRaw.has(k.slice(0, -1)) ? k.slice(0, -1) : null)
+  for (const k of gamingRaw.keys()) {
+    const twin = twinOf(k)
+    if (twin) gamingRaw.set(k, Math.max(gamingRaw.get(k)!, gamingRaw.get(twin)! * DUAL_CACHE))
+  }
   const cpuGaming = scaled(gamingRaw, o.cpuChips.map((c) => c.key))
   const cpuWork = scaled(new Map([...multi].map(([k, r]) => [k, r.score])), o.cpuChips.map((c) => c.key))
   const cpu: ChipScore[] = o.cpuChips.map(({ key, name }) => {
@@ -178,7 +191,7 @@ export function passmarkBench(o: {
     return {
       key, name,
       gaming: s && m ? cpuGaming(key) : null,
-      gamingFrom: s && m ? source(`PassMark single-thread × (CPU Mark ÷ single-thread, at most ${o.cap})^${o.w}${isX3d(key) ? ` × ${o.x3d} for the X3D cache` : ''}`, s.url) : null,
+      gamingFrom: s && m ? source(`PassMark single-thread × (CPU Mark ÷ single-thread, at most ${o.cap})^${o.w}${isX3d(key) ? ` × ${o.x3d} for the X3D cache` : ''}${twinOf(key) ? `, as the ${name.replace(/^AMD Ryzen \d /, '').replace(/2$/, '')} × ${DUAL_CACHE} for the second cache` : ''}`, s.url) : null,
       work: m ? cpuWork(key) : null,
       workFrom: m ? source('PassMark CPU Mark', m.url) : null,
     }
