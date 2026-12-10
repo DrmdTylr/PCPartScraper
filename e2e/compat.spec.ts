@@ -49,6 +49,8 @@ test('Build opens the builder result on the New Build page; saved, its parts all
   await expect(section.locator('.checks li.fail')).toHaveCount(0)
 
   await page.goto(`${ACCOUNTS_SITE}#/c/case`)
+  // A card's Build is behind More options (T-388).
+  await page.getByRole('button', { name: 'More options: Fractal Design Shelter 2' }).click()
   await page.getByRole('button', { name: 'Add to build: Fractal Design Shelter 2' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Add to build' }).click()
   await expect(page).toHaveURL(/#\/b\/\d+$/)

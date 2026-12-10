@@ -8,11 +8,11 @@ import { PriceChart, type Series } from '../components/PriceChart.tsx'
 import { Title } from '../components/Title.tsx'
 import { TrackButton } from '../components/Track.tsx'
 import { BuildButton } from '../components/BuildButton.tsx'
-import { withPart, lastComparison } from '../compare.ts'
+import { CompareButton } from '../components/CompareButton.tsx'
 import { useNow } from '../hooks.ts'
 import { useAsync } from '../data/useAsync.ts'
 import { COLUMNS, SPECS } from '../filters/defs.ts'
-import { CATEGORY_NAMES, compareLink, partLink } from '../route.ts'
+import { CATEGORY_NAMES, partLink } from '../route.ts'
 import { priceOf, toRows } from '../rows.ts'
 import { generalSpecs, productInfo, specText } from '../specs.tsx'
 
@@ -155,13 +155,4 @@ export function Part({ data, reload, category, id }: PageProps & { category: Cat
       </div>
     </div>
   )
-}
-
-/** Compare (T-349): opens the Compare page with this part added to the last comparison of its kind, while it has room. */
-function CompareButton({ category, id, name }: { category: Category; id: string; name: string }) {
-  const { comparison, added } = withPart(lastComparison(), category, id)
-  const there = comparison.ids.includes(id)
-  // Compared: already in the comparison; Compare (full): four others are, so it opens without this one.
-  const label = there ? (added ? 'Compare' : 'Compared') : 'Compare (full)'
-  return <a className="button track-button compare-button" href={compareLink(comparison.category, comparison.ids)} aria-label={`${label}: ${name}`}>{label}</a>
 }

@@ -11,6 +11,8 @@ import { backToTitle, Title } from '../components/Title.tsx'
 import { useAsync } from '../data/useAsync.ts'
 import { TrackButton, WatchButton } from '../components/Track.tsx'
 import { BuildButton, setChoosing, useChoosing } from '../components/BuildButton.tsx'
+import { CardMenu } from '../components/CardMenu.tsx'
+import { CompareButton } from '../components/CompareButton.tsx'
 import { slotName, slotPhrase } from '../builds.ts'
 import { buildLink } from '../route.ts'
 import { describeQuery } from '../lists.ts'
@@ -166,6 +168,7 @@ function byFamily(rows: Row[]): { row: Row; versions: number }[] {
 
 function PartCard({ row, versions, category, data, now, unit, names, fit, compare }: Pick<PageProps, 'data'> & { row: Row; versions: number; category: Category; now: number; unit?: string; names: Record<string, string>; fit?: Fit; compare?: ComparePick }) {
   const { product: p, best } = row
+  const choosing = useChoosing()
   const last = p.offers.reduce((a, b) => (a.lastSeen > b.lastSeen ? a : b))
   const drop = bestDrop(row, '30d')?.pct ?? null
   const image = best?.image ?? p.offers.find((o) => o.image)?.image
@@ -192,7 +195,9 @@ function PartCard({ row, versions, category, data, now, unit, names, fit, compar
         : <a className="card-image" href={link} tabIndex={-1} aria-hidden="true"><ShopPicture src={image} lazy /></a>}
       <div className="card-track">
         {compare ? (taken && <span className="badge">Compared</span>)
-          : <><BuildButton category={category} id={p.id} name={p.name} /><TrackButton category={category} id={p.id} name={p.name} /></>}
+          // While choosing a part for a build, Add to build stays in sight; otherwise Build, Track and Compare sit behind More options (T-388).
+          : choosing?.category === category ? <BuildButton category={category} id={p.id} name={p.name} />
+            : <CardMenu name={p.name}><BuildButton category={category} id={p.id} name={p.name} /><TrackButton category={category} id={p.id} name={p.name} /><CompareButton category={category} id={p.id} name={p.name} /></CardMenu>}
       </div>
       <div className="card-body">
         {compare ? (
