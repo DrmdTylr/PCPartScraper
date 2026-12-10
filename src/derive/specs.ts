@@ -240,6 +240,8 @@ export function inScope(category: Category, title: string, specs: Specs): boolea
       // The owner's generations: GeForce RTX 30 to 50, Radeon RX 6000 to 9000, Intel Arc.
       return /^(GeForce RTX [345]0[5-9]0|Radeon RX [6-9]\d{3}|Arc [AB]\d{3})\b/.test(String(specs.chipset ?? ''))
         && !/riser|water ?block|back ?plate|halterung|bracket|\bcable\b|\bkabel\b|external|\begpu\b/i.test(title)
+        // EK's own lines are cooling parts, and their blocks' titles need not say "water block" ("EK-Quantum Vector² Strix/TUF RTX 4090").
+        && !/\bek-(?:quantum|fc|loop)\b/i.test(title)
         // Makers the owner does not track: SOYO, and Khadas's modules for its mini PC.
         && !/\bsoyo\b|\bkhadas\b/i.test(title)
     case 'psu':

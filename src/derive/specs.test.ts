@@ -58,6 +58,7 @@ for (const [category, title, expected] of [
   ['psu', 'S-Union 240W Power Supply Unit PSU for DELL Optiplex 390', false],
   ['psu', 'GIGABYTE P650G PCIE 5.1 Netzteil, 650W, 80 Plus Silver, kompatibel mit ATX 3.1', true],
   ['gpu', 'SOYO GeForce RTX 3050 GDDR6 6GB Low Profile', false], ['gpu', 'Khadas Mind Graphics GeForce RTX 4060 Ti Desktop GPU 8GB GDDR6', false],
+  ['gpu', 'EK-Quantum Vector² Strix/TUF RTX 4090 D-RGB - Nickel + Plexi (Clear)', false],
   ['ram', 'Corsair 32GB DDR5 6000', true], ['ram', 'Crucial 8GB DDR3', false], ['ram', 'RAM cooler', false],
   ['ram', 'V-Color OC R-DIMM EXPO 768GB (8x96GB) DDR5 5600MHz Octa-Channel Workstation Memory', false],
   ['ram', 'Kingston Server Premier 32GB DDR5 RDIMM ECC Reg', false],
