@@ -11,7 +11,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
-- [ ] T-368 Publish the site once T-367 is committed and the Compare files are clean (owner asked; a watch is waiting for it, up to 2 h from 10 Dec evening).
 
 
 ## Open
@@ -37,7 +36,9 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
-- [x] T-367 Owner: "Specs and prices" is the top row of the comparison table's header, across all columns (T-365's heading above the box is gone); it scrolls away while the part row stays pinned. Column widths now come from a colgroup (label column 170 px, 110 px on a phone), as a one-cell first row would otherwise set them. Not yet published. (10 Dec)
+- [x] T-369 Owner: the comparison's top header row is column headers: Specs, then each part's name (two lines at most, the full name on hover), blank over empty slots, in place of T-367's single Specs and prices cell. That row stays pinned at the top of the table; the pictures, prices and Add more row below scrolls away with the rows. Not yet published. (10 Dec)
+- [x] T-368 Site published to GitHub Pages with T-367 (Specs and prices as the comparison table's top header row): 10,809 products, 153 data files; the live page serves script index-D-Pk8XIG.js. (10 Dec)
+- [x] T-367 Owner: "Specs and prices" is the top row of the comparison table's header, across all columns (T-365's heading above the box is gone); it scrolls away while the part row stays pinned. Column widths now come from a colgroup (label column 170 px, 110 px on a phone), as a one-cell first row would otherwise set them. Published with T-368. (10 Dec)
 - [x] T-366 Site published to GitHub Pages: 10,809 products (with T-362's Aquatuning GPU prices), 153 data files; the live page serves script index-CL6Rtkgs.js. It was built from the working tree and so also carries another session's uncommitted Compare tweaks (drawn + and ✕ icons, a "Specs and prices" heading over the table, no underline on Add more's hover); they typecheck and the Compare tests pass. (10 Dec)
 - [x] T-365 Owner's screenshots: Compare's Add more gets no underline on hover; the + in its circle and the ✕ of the remove button are drawn icons, centred in their circles; a centred "Specs and prices" heading (h2, as This Build on Build) sits above the comparison, which it names. 81 e2e pass. Published with T-366. (10 Dec)
 - [x] T-364 A real price change that trips the whole-run check ("N of M prices moved over 10%") stores itself one run later without `--accept`. A rejected run holds its moved prices (not the odd ×0.6/×1.8 ones, which keep their own path); a moved price that comes back within 2% counts as confirmed and no longer counts as moved. The VAT-shift check stays strict, and the log line says how many were held. 4 new tests; 763 pass. (10 Dec)

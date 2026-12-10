@@ -143,21 +143,24 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
       {error && <Notice title="The parts could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
       {!value && !error && <Notice title="Loading" />}
       {value && (
-        <section ref={box} className="compare panel" aria-labelledby="compare-heading">
+        <section ref={box} className="compare panel" aria-label={`Compared ${CATEGORY_NAMES[category]}`}>
           <div className="table-scroll">
             <table className="compare-table">
               {/* Widths set here: with a fixed layout the first row (the one-cell heading row) would otherwise set them. */}
               <colgroup><col className="compare-label-col" />{slots.map((_, i) => <col key={i} />)}</colgroup>
               <thead>
-                {/* The table's own heading row across every column (T-367); it scrolls away, the part row below stays pinned. */}
-                <tr className="compare-caption"><th id="compare-heading" scope="colgroup" colSpan={COMPARE_MAX + 1}>Specs and prices</th></tr>
-                <tr>
-                  <th scope="col"><span className="sr">Spec</span></th>
+                {/* Column headers (T-369): Specs, then each part's name; pinned while the pictures row below scrolls away. */}
+                <tr className="compare-heads">
+                  <th scope="col">Specs</th>
+                  {slots.map((r, i) => <th key={r?.id ?? `empty-${i}`} scope="col">{r && <span className="compare-head-name" title={r.product.name}>{r.product.name}</span>}</th>)}
+                </tr>
+                <tr className="compare-parts">
+                  <td />
                   {slots.map((r, i) => (
-                    <th key={r?.id ?? `empty-${i}`} scope="col" className="compare-part">
+                    <td key={r?.id ?? `empty-${i}`} className="compare-part">
                       {r ? <PartColumn row={r} category={category} onRemove={() => go(ids.filter((id) => id !== r.id))} />
                         : i === chosen.length ? <AddPart data={data} reload={reload} category={category} taken={ids} onAdd={(id) => go([...ids, id])} /> : null}
-                    </th>
+                    </td>
                   ))}
                 </tr>
               </thead>

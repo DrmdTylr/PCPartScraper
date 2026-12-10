@@ -470,7 +470,7 @@ test('benchmarks: the GPU price axis is not capped at €1,000, the CPU one is (
   await expect(ticks.last()).toHaveText('€1,000')
 })
 
-test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353, T-355, T-357, T-360, T-361)', async ({ page }) => {
+test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353, T-355, T-357, T-360, T-361, T-369)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await open(page, '#/compare')
   await expect(page.getByRole('heading', { name: 'Compare', level: 1 })).toBeVisible()
@@ -507,10 +507,10 @@ test('compare: choose a kind, then up to four parts side by side in sections, ad
   for (const label of ['Overall', 'Gaming', 'Work', 'Gaming points per €100']) await expect(page.getByRole('row', { name: new RegExp(`^${label} \\d`) }).locator('.compare-meter')).toHaveCount(2)
   await expect(page.getByRole('row', { name: /^Boost clock/ })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Open in new tab' }).first()).toHaveAttribute('target', '_blank')
-  // Specs and prices is the table's top header row, not a heading above it (T-367).
-  await expect(page.locator('.compare-table thead tr').first()).toHaveText('Specs and prices')
-  await expect(page.getByRole('heading', { name: 'Specs and prices' })).toHaveCount(0)
-  await expect(page.getByRole('region', { name: 'Specs and prices' })).toBeVisible()
+  // Column headers (T-369): Specs, then each part's name, blank over empty slots.
+  const names = await page.locator('.compare-name').allTextContents()
+  expect((await page.locator('.compare-heads th').allTextContents()).slice(0, 3)).toEqual(['Specs', ...names])
+  await expect(page.getByRole('columnheader', { name: names[0]! })).toBeVisible()
   // The better value has a grey fill (T-360): the higher Overall, the lower price.
   await expect(page.getByRole('row', { name: /^Overall \d/ }).locator('td.best')).toHaveCount(1)
   await expect(page.getByRole('row', { name: /^Price €/ }).locator('td.best')).toHaveCount(1)
@@ -519,7 +519,9 @@ test('compare: choose a kind, then up to four parts side by side in sections, ad
   const scroller = page.locator('.compare > .table-scroll')
   expect(await scroller.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
   await scroller.evaluate((el) => { el.scrollTop = 600 })
-  await expect(page.locator('.compare-name').first()).toBeInViewport()
+  // The headers stay pinned at the top of the table; the pictures row has scrolled away.
+  const pinned = (await page.locator('.compare-heads th').first().boundingBox())!
+  expect(Math.abs(pinned.y - (await scroller.boundingBox())!.y)).toBeLessThan(3)
   await expect(page.locator('.compare').getByRole('switch')).toHaveCount(0)
   await page.screenshot({ path: 'test-results/shots/compare.png', fullPage: true })
   const first = (await page.locator('.compare-name').first().textContent())!

@@ -1046,7 +1046,10 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
    underline on hover, where thead buttons otherwise gain one. */
 .compare-table .compare-add:hover, .compare-table .compare-add:hover > span { text-decoration: none; }
 /* T-367: Specs and prices is the table's top header row, not a heading above it; only the part row stays pinned. */
-.compare-table thead tr.compare-caption th { position: static; padding: var(--sp3) var(--sp4); border-right: 0; border-bottom: 1px solid var(--line); text-align: center; font-size: var(--f18); font-weight: 700; color: var(--ink); }
+/* T-369: column headers (Specs, then each part's name) pinned on top; the pictures row under them scrolls away. */
+.compare-table thead .compare-parts td { position: static; vertical-align: top; padding: var(--sp2) var(--sp4); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--panel); }
+.compare-table thead .compare-parts td:last-child { border-right: 0; }
+.compare-table thead .compare-heads th { padding: var(--sp2) var(--sp4); border-bottom: 1px solid var(--line); background: var(--raised); font-size: var(--f13); font-weight: 700; color: var(--ink); text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .part-best .compare-button { margin-left: 0; }
 @media (max-width: 600px) { .compare-table { min-width: 640px; } }
 /* Compare's parts pop-up (T-355): a card adds its part on a click anywhere; one already compared is quieter. */
@@ -1072,3 +1075,4 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .compare-table td.best { background: var(--raised); font-weight: 750; }
 .compare-label-col { width: 170px; }
 @media (max-width: 600px) { .compare-label-col { width: 110px; } }
+.compare-head-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
