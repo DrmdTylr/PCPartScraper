@@ -189,8 +189,10 @@ function PartCard({ row, versions, category, data, now, unit, names, fit }: Pick
         </a>
         <div className="card-price">
           {best ? <><Price cents={row.price} /><span className="small muted">at {names[`shop:${best.shop}`]}</span></>
-            : isStale(last, now) ? <><Price cents={priceOf(last, data.manifest)} stale /> <StaleNote at={last.lastSeen} /></>
-              : <span className="muted">{last.inStock === false ? 'Out of stock' : 'No price'}</span>}
+            // A product no shop has in stock reads Out of stock, even when the shop has since dropped it (T-337).
+            : last.inStock === false ? <span className="muted">Out of stock</span>
+              : isStale(last, now) ? <><Price cents={priceOf(last, data.manifest)} stale /> <StaleNote at={last.lastSeen} /></>
+                : <span className="muted">No price</span>}
         </div>
         <div className="row small card-flags">{drop !== null && <span className="fall num">Down {drop}%</span>}{row.low && <span className="badge">Lowest tracked</span>}</div>
         {fit?.status === 'pass' && <div className="small fit-note pass">✓ Fits the build</div>}

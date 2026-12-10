@@ -140,23 +140,30 @@ export function openStore(path: string) {
     }
   }
 
+  const listed = (shop: string, category: Category, gone: 0 | 1): StoredListing[] => {
+    const rows = db.prepare(`${CURRENT} WHERE l.shop = ? AND l.category = ? AND l.gone = ? ORDER BY l.sku`)
+      .all(shop, category, gone) as Record<string, string | number | null>[]
+    return rows.map((r) => ({
+      shop: r.shop as string, sku: r.sku as string, category: r.category as Category,
+      title: r.title as string, url: r.url as string, price: r.price as number | null,
+      currency: r.currency as Currency, inStock: fromBit(r.in_stock),
+      lastSeen: r.last_seen as string,
+      ...(r.image ? { image: r.image as string } : {}),
+      ...(r.found_mpn ? { mpn: r.found_mpn as string } : {}), ...(r.found_ean ? { ean: r.found_ean as string } : {}),
+      ...(r.found_specs && r.found_specs !== '{}' ? { specs: JSON.parse(r.found_specs as string) as Record<string, string> } : {}),
+    }))
+  }
   return {
     commitRun,
     recordFailure(f: { shop: string; category: Category; at: string; status: string }): void {
       addRun.run(f.shop, f.category, f.at, 0, 0, f.status)
     },
     current(shop: string, category: Category): StoredListing[] {
-      const rows = db.prepare(`${CURRENT} WHERE l.shop = ? AND l.category = ? AND l.gone = 0 ORDER BY l.sku`)
-        .all(shop, category) as Record<string, string | number | null>[]
-      return rows.map((r) => ({
-        shop: r.shop as string, sku: r.sku as string, category: r.category as Category,
-        title: r.title as string, url: r.url as string, price: r.price as number | null,
-        currency: r.currency as Currency, inStock: fromBit(r.in_stock),
-        lastSeen: r.last_seen as string,
-        ...(r.image ? { image: r.image as string } : {}),
-        ...(r.found_mpn ? { mpn: r.found_mpn as string } : {}), ...(r.found_ean ? { ean: r.found_ean as string } : {}),
-        ...(r.found_specs && r.found_specs !== '{}' ? { specs: JSON.parse(r.found_specs as string) as Record<string, string> } : {}),
-      }))
+      return listed(shop, category, 0)
+    },
+    /** Listings the shop no longer shows (T-337): the site keeps them, out of stock at their last price. */
+    retired(shop: string, category: Category): StoredListing[] {
+      return listed(shop, category, 1).map((l) => ({ ...l, inStock: false }))
     },
     history(shop: string, sku: string): HistoryPoint[] {
       const rows = db.prepare('SELECT at, price, in_stock FROM price WHERE shop = ? AND sku = ? ORDER BY rowid')

@@ -45,6 +45,15 @@ test('missing from 3 complete runs is gone', () => {
   assert.equal(db.history('s', 'a').length, 1)
 })
 
+test('a retired listing is still read by retired(), out of stock at its last price (T-337)', () => {
+  const db = openStore(':memory:')
+  db.commitRun(run(1, [item('a', 100), item('b', 100)]))
+  for (const n of [2, 3, 4]) db.commitRun(run(n, [item('b', 100)]))
+  const gone = db.retired('s', 'cpu')
+  assert.deepEqual(gone.map((l) => [l.sku, l.price, l.inStock]), [['a', 100, false]])
+  assert.deepEqual(db.retired('s', 'gpu'), [])
+})
+
 test('incomplete runs never remove', () => {
   const db = openStore(':memory:')
   db.commitRun(run(1, [item('a', 100), item('b', 100)]))

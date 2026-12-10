@@ -16,6 +16,7 @@ import { decrypt, importKey, newCode } from '../shared/crypto.ts'
 import { CATEGORIES } from '../shared/types.ts'
 import { backup, restore } from './backup.ts'
 import { makeBundle, type Manifest } from './bundle.ts'
+import { keepRetired } from './retired.ts'
 import { addLine, deployArgs, guardShrink } from './safety.ts'
 import { checkSite, published, pushSite } from './site.ts'
 
@@ -52,9 +53,12 @@ export async function deploy({ dryRun, replace }: { dryRun: boolean; replace: bo
     if (!replace) guardShrink(store.priceRows(), await publishedRows(key), replace)
     const parts = loadCatalog()
     const match = createMatcher(parts, JSON.parse(readFileSync(join(root, 'src/match/overrides.json'), 'utf8')))
-    const listings = shops.flatMap((s) => CATEGORIES.flatMap((c) => store.current(s.id, c))
-      .filter((l) => !(s.capture && isTooOld(l, now.getTime()))))
-    const products = buildProducts(listings, match, parts, (l) => store.history(l.shop, l.sku))
+    const fresh = (s: (typeof shops)[number]) => (l: { lastSeen: string }) => !(s.capture && isTooOld(l, now.getTime()))
+    const listings = shops.flatMap((s) => CATEGORIES.flatMap((c) => store.current(s.id, c)).filter(fresh(s)))
+    // Sold-out products stay (T-337): listings the shop no longer shows are published too, out of stock.
+    const gone = shops.flatMap((s) => CATEGORIES.flatMap((c) => store.retired(s.id, c)).filter(fresh(s)))
+    const products = keepRetired(buildProducts([...listings, ...gone], match, parts, (l) => store.history(l.shop, l.sku)),
+      new Set(gone.map((l) => `${l.shop}|${l.sku}`)))
     if (products.length < 100) throw new Error(`only ${products.length} products: not publishing`)
     const ids = new Set(shops.map((s) => s.id))
     const runs = [...new Map(store.runs().filter((r) => ids.has(r.shop)).map((r): [string, RunRow] => [`${r.shop}|${r.category}`, { ...r }])).values()]
