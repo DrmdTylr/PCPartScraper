@@ -15,6 +15,10 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
+##### Tests
+
+- [ ] T-347 `e2e/review.spec.ts` "a retry after a failed first unlock is remembered" failed once in a full `npx playwright test` run on 10 Dec (78 of 79 passed) but passed 3 of 3 times alone. Find what makes it flaky in the full run and fix it.
+
 ##### Build page
 
 
@@ -33,6 +37,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-346 Owner: the pop-up's Overall rankings bar chart no longer pins the chosen chip's tip or greys the rest; the chosen bar is just highlighted (pink outline, tinted column), and hovering still shows tips. Overall vs. price keeps its pinned tip and greying. Not yet published. (10 Dec)
 - [x] T-345 Site published to GitHub Pages with T-343 (page charts drawn like the pop-up's, chosen chip's tip pinned, rest greyed) and T-344 (no €1,000 cap for GPUs): 10,823 products, 153 data files; the live page serves script index-Bv62jwm5.js with the new tip. (10 Dec)
 - [x] T-344 Owner: the GPU tab's Overall vs. price (page and pop-up) has no €1,000 cap: its axis runs from €0 in round steps to just past the dearest card, with no Over €1,000 strip. CPUs keep the cap. (10 Dec)
 - [x] T-343 Owner's third screenshot: the Benchmarks page's Overall and Performance per euro charts are now drawn like the pop-up's (makers' colours, best-value frontier, €0 to €1,000 with dearer chips at the right edge, every priced chip, drawn at their shown size). In the pop-up the chosen chip's tip shows by itself (beside the point near the top, so it never covers it), the rest of each chart greys until hovered, and Overall vs. price names only the chosen chip, on the side away from its tip. The tip has the maker's logo, name, price and Overall, and gaming points per €100. T-339's name placer is gone. (10 Dec)

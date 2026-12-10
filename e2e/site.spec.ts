@@ -417,6 +417,10 @@ test('benchmarks: hovering a bar or dot shows the chip, clicking opens its previ
   const value = dialog.locator('.fill-box').nth(1)
   await expect(value.locator('.bench-tip')).toContainText(name)
   await expect(value.locator('svg.dimmed')).toHaveCount(1)
+  // The rankings just highlight the chosen bar: no tip of their own, nothing greyed (T-346).
+  const ranks = dialog.locator('.fill-box').first()
+  await expect(ranks.locator('.bench-tip')).toHaveCount(0)
+  await expect(ranks.locator('svg.dimmed')).toHaveCount(0)
   await expect(value.locator('text.tag')).toHaveText([name.replace(/^AMD Ryzen \d /, '')])
   await page.screenshot({ path: 'test-results/shots/benchmarks-preview-top.png' })
   // Only what the owner's screenshot shows, on one screen (T-338).

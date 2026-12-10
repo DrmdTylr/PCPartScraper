@@ -188,7 +188,7 @@ function useBox() {
 
 /**
  * The top chips' Overall as columns in their makers' colours, the reference at 100. The page and the preview draw it the
- * same (T-343); in the preview the chosen chip is outlined with its tip showing and the rest greyed.
+ * same (T-343); in the preview the chosen chip is just highlighted, outlined in a tinted column (T-346).
  */
 function OverallChart({ rows, onPick, selected }: { rows: RankedRow[]; onPick: Pick; selected?: string }) {
   const [at, setAt] = useState<Hover>(null)
@@ -198,11 +198,9 @@ function OverallChart({ rows, onPick, selected }: { rows: RankedRow[]; onPick: P
   const top = Math.max(100, ...rows.map((r) => r.overall!))
   const step = (W - M.left - M.right) / rows.length
   const y = (v: number) => M.top + (1 - v / top) * (H - M.top - M.bottom)
-  const i = rows.findIndex((r) => r.key === selected)
-  const pinned: Hover = i < 0 ? null : { row: rows[i]!, x: M.left + (i + 0.5) * step, y: y(rows[i]!.overall!) }
   return (
     <div ref={box} className="chart-box fill-box">
-      <svg viewBox={`0 0 ${W} ${H}`} role="group" className={pinned ? 'dimmed' : undefined} aria-label={`Overall: ${rows.map((r) => `${r.name} ${r.overall}`).join(', ')}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`Overall: ${rows.map((r) => `${r.name} ${r.overall}`).join(', ')}`}>
         {[0, 25, 50, 75, 100].map((t) => <g key={t}><line className="grid" x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} /><text x={M.left - 6} y={y(t) + 4} textAnchor="end">{t}</text></g>)}
         {rows.map((r, i) => {
           const x = M.left + i * step
@@ -218,7 +216,7 @@ function OverallChart({ rows, onPick, selected }: { rows: RankedRow[]; onPick: P
           )
         })}
       </svg>
-      <ChipTip at={at ?? pinned} W={W} H={H} />
+      <ChipTip at={at} W={W} H={H} />
     </div>
   )
 }
