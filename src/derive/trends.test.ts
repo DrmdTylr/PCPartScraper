@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import type { Offer } from './prices.ts'
 import type { Product } from './products.ts'
-import { groupOf, priceAt, priceOn, trendFile, trendGroups } from './trends.ts'
+import { groupOf, mergeTrends, priceAt, priceOn, trendFile, trendGroups } from './trends.ts'
 
 const DAY = 86_400_000
 const NOW = Date.parse('2026-12-10T12:00:00Z')
@@ -70,3 +70,22 @@ test('a year at most: older days are left out', () => {
   assert.equal(f.days, 365)
   assert.deepEqual(f.series['gpu-arc-b580']!.parts[0]!.steps, [[0, 30000]])
 })
+
+test('All merges the regions in euro: each part at its cheapest region, pounds at the last day rate (T-321)', () => {
+  const uk = { start: '2026-12-08', days: 3, through: '2026-12-10T12:00:00.000Z', series: { g: { avg: [], low: [], high: [], parts: [
+    { id: 'a', name: 'A', steps: [[0, 10000]] as [number, number | null][] },
+    { id: 'b', name: 'B', steps: [[1, 20000]] as [number, number | null][] },
+  ] } } }
+  const de = { start: '2026-12-09', days: 2, through: '2026-12-10T12:00:00.000Z', series: { g: { avg: [], low: [], high: [], parts: [
+    { id: 'a', name: 'A', steps: [[0, 11000], [1, 13000]] as [number, number | null][] },
+  ] } } }
+  const all = mergeTrends({ uk, de }, { '2026-12-10': 1.2 })
+  assert.equal(all.start, '2026-12-08')
+  assert.equal(all.days, 3)
+  // A: £100 = €120 on day 0, then €110 in Germany beats it, then €120 again; B from day 1 at £200 = €240.
+  assert.deepEqual(all.series.g!.parts.map((p) => [p.id, p.steps]), [['a', [[0, 12000], [1, 11000], [2, 12000]]], ['b', [[0, null], [1, 24000]]]])
+  assert.deepEqual(all.series.g!.low, [12000, 11000, 12000])
+  assert.deepEqual(all.series.g!.high, [12000, 24000, 24000])
+  assert.deepEqual(all.series.g!.avg, [12000, 17500, 18000])
+})
+

@@ -1,7 +1,7 @@
 // Trends (T-233 to T-235): 12 months of regional prices for groups of comparable parts, a section per part type.
 // Each section is a full page, scrolled one at a time like Home (T-260).
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { priceOn, REGIONS, TREND_CATEGORIES, type Region, type TrendCategory, type TrendFile, type TrendGroup, type TrendSeries } from '../../derive/trends.ts'
+import { mergeTrends, priceOn, REGIONS, TREND_CATEGORIES, type Region, type TrendCategory, type TrendFile, type TrendGroup, type TrendSeries } from '../../derive/trends.ts'
 import type { PageProps } from '../App.tsx'
 import { formatMoney, Notice, Segmented } from '../components/bits.tsx'
 import { PageArrows, usePaging } from '../components/More.tsx'
@@ -14,6 +14,10 @@ import { categoryLink } from '../route.ts'
 const PAGE = 4
 const DAY = 86_400_000
 
+/** A region, or all three merged in euro (T-321). */
+type Choice = Region | 'all'
+const CHOICES: [Choice, string][] = [['all', 'All'], ...(Object.keys(REGIONS) as Region[]).map((r): [Choice, string] => [r, REGIONS[r].name])]
+
 /** Each section's names, and the card line that leads to it. Card lines and FAQs are drafts for the owner to OK (T-233). */
 const SECTIONS: Record<TrendCategory, { card: string; title: string; line: string; note: string }> = {
   cpu: { card: 'CPU Price Trends', title: 'CPU Trends', line: 'Processors grouped by series and socket, such as Ryzen 7 9000 on AM5.', note: 'How each processor series has moved, socket by socket.' },
@@ -25,13 +29,13 @@ const SECTIONS: Record<TrendCategory, { card: string; title: string; line: strin
 const FAQS: [string, string][] = [
   ['What do the price trend charts show?', 'Each chart tracks 12 months of regional price history for a group of comparable PC parts. The line shows the daily average, the shaded band shows the daily low and high, and the marks show individual part prices used in the calculation.'],
   ["Which price counts for a part on a day?", "The cheapest in-stock price any shop in the region had for it at the end of the day. A part that was out of stock everywhere in the region that day is left out of that day's figures."],
-  ['Why are UK charts in pounds?', 'Each region is shown in the currency its shops charge, so exchange rates do not move the lines. Germany and Ireland are in euro.'],
+  ['Why are UK charts in pounds?', "Each region is shown in the currency its shops charge, so exchange rates do not move the lines. Germany and Ireland are in euro. All takes each part at its cheapest in any region, in euro, with pounds at today's rate."],
   ['Why does a chart start part way through the year?', 'Prices have been recorded since 1 December 2026, so the charts fill in as the year goes on.'],
   ['What does View Products show?', 'The parts page with the filters that make up the group, so you can see every part in it and its prices today.'],
 ]
 
 export function Trends({ data, reload }: PageProps) {
-  const [region, setRegion] = useState<Region>('uk')
+  const [region, setRegion] = useState<Choice>('uk')
   const groups = useAsync(() => data.trendGroups(), [data], reload, data.manifest.buildId)
   const by = useMemo(() => Object.fromEntries(TREND_CATEGORIES.map((c) => [c, (groups.value ?? []).filter((g) => g.category === c)])) as Record<TrendCategory, TrendGroup[]>, [groups.value])
   const jump = (c: TrendCategory) => {
@@ -47,7 +51,7 @@ export function Trends({ data, reload }: PageProps) {
             <Title>Trends</Title>
             <p className="muted">How prices for groups of comparable parts have moved over the last 12 months, region by region.</p>
           </div>
-          <Segmented label="Region" value={region} onChange={setRegion} options={(Object.keys(REGIONS) as Region[]).map((r) => [r, REGIONS[r].name] as const)} />
+          <Segmented label="Region" value={region} onChange={setRegion} options={CHOICES} />
         </div>
         <ul className="trend-cards">
           {TREND_CATEGORIES.map((c) => (
@@ -77,8 +81,14 @@ export function Trends({ data, reload }: PageProps) {
   )
 }
 
-function TrendSection({ data, reload, category, groups, region }: Pick<PageProps, 'data' | 'reload'> & { category: TrendCategory; groups: TrendGroup[]; region: Region }) {
-  const file = useAsync(() => data.trends(region, category), [data, region, category], reload, data.manifest.buildId)
+function TrendSection({ data, reload, category, groups, region }: Pick<PageProps, 'data' | 'reload'> & { category: TrendCategory; groups: TrendGroup[]; region: Choice }) {
+  const file = useAsync(async () => {
+    if (region !== 'all') return data.trends(region, category)
+    const regions = Object.keys(REGIONS) as Region[]
+    const files = await Promise.all(regions.map((r) => data.trends(r, category).catch(() => undefined)))
+    if (files.every((f) => !f)) return data.trends('uk', category)
+    return mergeTrends(Object.fromEntries(regions.map((r, i) => [r, files[i]])), data.manifest.rates)
+  }, [data, region, category], reload, data.manifest.buildId)
   const paging = usePaging(groups.length, PAGE)
   const [expanded, setExpanded] = useState<string | null>(null)
   const shown = groups.slice(paging.from, paging.to)
@@ -135,7 +145,7 @@ function yTicks(high: number): number[] {
  * One group's chart, as in the owner's reference picture (07 Dec): the daily average as a line, the daily low to high
  * as a shaded band, each part's price as a small mark, over a 12-month axis by month and a money axis from 0.
  */
-function TrendChart({ group, file, region, wide, onExpand }: { group: TrendGroup; file: TrendFile | null; region: Region; wide: boolean; onExpand: () => void }) {
+function TrendChart({ group, file, region, wide, onExpand }: { group: TrendGroup; file: TrendFile | null; region: Choice; wide: boolean; onExpand: () => void }) {
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(480)
   useEffect(() => {
@@ -144,7 +154,7 @@ function TrendChart({ group, file, region, wide, onExpand }: { group: TrendGroup
     watch.observe(box.current)
     return () => watch.disconnect()
   }, [])
-  const { currency, name: regionName } = REGIONS[region]
+  const { currency, name: regionName } = region === 'all' ? { currency: 'EUR' as const, name: 'any region' } : REGIONS[region]
   const series: TrendSeries | undefined = file?.series[group.id]
   // The board's 575 by 276 chart; an expanded chart a little flatter.
   const height = Math.round(width * (wide ? 0.4 : 276 / 575))
@@ -159,12 +169,13 @@ function TrendChart({ group, file, region, wide, onExpand }: { group: TrendGroup
           {wide ? 'Collapse chart' : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>}
         </button>
       </div>
-      <div className="chart-box" ref={box}>
-        {!file ? <p className="small muted">Loading</p> : !series ? <p className="small muted trend-empty">No prices in {regionName} for this group yet.</p> : (
+      {/* The same size with or without prices, so a card never grows or shrinks (T-323). */}
+      <div className="chart-box" ref={box} style={{ height }}>
+        {!file ? <p className="small muted trend-empty">Loading</p> : !series ? <p className="small muted trend-empty">No prices in {regionName} for this group yet.</p> : (
           <Plot series={series} file={file} width={width} height={height} M={M} money={money} name={group.name} />
         )}
       </div>
-      {file && <p className="small muted">History through {THROUGH.format(new Date(file.through))} UTC{series ? ` · ${series.parts.length} ${series.parts.length === 1 ? 'part' : 'parts'}` : ''}</p>}
+      <p className="small muted trend-chart-foot">{file ? `History through ${THROUGH.format(new Date(file.through))} UTC${series ? ` · ${series.parts.length} ${series.parts.length === 1 ? 'part' : 'parts'}` : ''}` : ' '}</p>
     </article>
   )
 }

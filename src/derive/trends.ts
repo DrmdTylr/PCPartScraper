@@ -1,10 +1,11 @@
 // Price trends (T-232): for every group of comparable parts, a year of daily figures per region, published for the
 // Trends page. A part's price on a day is the cheapest in-stock price its region's shops had at the end of that day.
+import { toEur } from '../shared/euro.ts'
 import type { Category } from '../shared/types.ts'
 import type { Offer } from './prices.ts'
 import type { Product } from './products.ts'
 
-/** The regions a chart is drawn for (owner, T-239: no all-shops figure); UK in pounds, Germany and Ireland in euro. */
+/** The regions a chart is drawn for; UK in pounds, Germany and Ireland in euro. "All" (T-321) merges them in euro. */
 export const REGIONS = {
   uk: { country: 'GB', currency: 'GBP', name: 'UK' },
   de: { country: 'DE', currency: 'EUR', name: 'Germany' },
@@ -106,17 +107,59 @@ export function trendFile(products: Product[], category: TrendCategory, region: 
     }
     if (prices.every((v) => v === null)) continue
     const s = (series[g.id] ??= { avg: [], low: [], high: [], parts: [] })
-    s.parts.push({ id: p.id, name: p.name, steps: prices.flatMap((v, d): [number, number | null][] => (d === 0 || v !== prices[d - 1] ? [[d, v]] : [])) })
+    s.parts.push({ id: p.id, name: p.name, steps: stepsOf(prices) })
   }
-  for (const s of Object.values(series)) {
-    for (let d = 0; d < days; d++) {
-      const values = s.parts.map((part) => priceOn(part.steps, d)).filter((v): v is number => v !== null)
-      s.avg.push(values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null)
-      s.low.push(values.length ? Math.min(...values) : null)
-      s.high.push(values.length ? Math.max(...values) : null)
+  for (const s of Object.values(series)) daily(s, days)
+  return { start: dayOf(startDay), days, through: new Date(now).toISOString(), series }
+}
+
+/** A part's daily prices as its price changes. */
+const stepsOf = (prices: (number | null)[]) => prices.flatMap((v, d): [number, number | null][] => (d === 0 || v !== prices[d - 1] ? [[d, v]] : []))
+
+/** A group's daily average, low and high, from its parts. */
+function daily(s: TrendSeries, days: number) {
+  for (let d = 0; d < days; d++) {
+    const values = s.parts.map((part) => priceOn(part.steps, d)).filter((v): v is number => v !== null)
+    s.avg.push(values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null)
+    s.low.push(values.length ? Math.min(...values) : null)
+    s.high.push(values.length ? Math.max(...values) : null)
+  }
+}
+
+/**
+ * Every region as one, in euro (T-321): a part's price on a day is its cheapest in any region, pounds converted at
+ * the rate on the files' last day, so exchange rates do not move the line.
+ */
+export function mergeTrends(files: Partial<Record<Region, TrendFile>>, rates: Record<string, number>): TrendFile {
+  const present = (Object.keys(files) as Region[]).filter((r) => files[r]).map((r) => ({ region: r, file: files[r]! }))
+  const start = Math.min(...present.map(({ file }) => Date.parse(file.start)))
+  const through = present.map(({ file }) => file.through).sort().at(-1)!
+  const days = Math.max(...present.map(({ file }) => Math.round((Date.parse(file.start) - start) / DAY) + file.days))
+  const parts = new Map<string, Map<string, { name: string; prices: (number | null)[] }>>()
+  for (const { region, file } of present) {
+    const offset = Math.round((Date.parse(file.start) - start) / DAY)
+    for (const [id, s] of Object.entries(file.series)) {
+      const group = parts.get(id) ?? parts.set(id, new Map()).get(id)!
+      for (const p of s.parts) {
+        const entry = group.get(p.id) ?? group.set(p.id, { name: p.name, prices: Array<number | null>(days).fill(null) }).get(p.id)!
+        for (let d = 0; d < file.days; d++) {
+          const v = priceOn(p.steps, d)
+          const euro = v === null ? null : toEur(v, REGIONS[region].currency, through, rates)
+          const cur = entry.prices[d + offset]!
+          if (euro !== null && (cur === null || euro < cur)) entry.prices[d + offset] = euro
+        }
+      }
     }
   }
-  return { start: dayOf(startDay), days, through: new Date(now).toISOString(), series }
+  const series: Record<string, TrendSeries> = {}
+  for (const [id, group] of parts) {
+    const s: TrendSeries = { avg: [], low: [], high: [], parts: [] }
+    for (const [pid, { name, prices }] of group) if (prices.some((v) => v !== null)) s.parts.push({ id: pid, name, steps: stepsOf(prices) })
+    if (!s.parts.length) continue
+    daily(s, days)
+    series[id] = s
+  }
+  return { start: dayOf(start), days, through, series }
 }
 
 /** A part's price on a day, from its price changes. */
