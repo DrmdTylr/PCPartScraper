@@ -155,8 +155,17 @@ export function openStore(path: string) {
   }
   return {
     commitRun,
-    recordFailure(f: { shop: string; category: Category; at: string; status: string }): void {
-      addRun.run(f.shop, f.category, f.at, 0, 0, f.status)
+    /** hold: prices of a rejected run, for the next run to confirm (T-364). */
+    recordFailure(f: { shop: string; category: Category; at: string; status: string; hold?: Listing[] }): void {
+      db.exec('BEGIN IMMEDIATE')
+      try {
+        for (const l of f.hold ?? []) if (l.price !== null) addPending.run(l.shop, l.sku, f.at, l.price)
+        addRun.run(f.shop, f.category, f.at, 0, 0, f.status)
+        db.exec('COMMIT')
+      } catch (e) {
+        db.exec('ROLLBACK')
+        throw e
+      }
     },
     current(shop: string, category: Category): StoredListing[] {
       return listed(shop, category, 0)

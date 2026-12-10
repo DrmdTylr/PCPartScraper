@@ -40,6 +40,32 @@ test('mass price movement rejects', () => {
   assert.equal(check({ previous, listings: many(100, (i) => (i < 25 ? 8000 : 10000)) }).reject, null)
 })
 
+test('a run rejected for mass movement holds the moved prices', () => {
+  const previous = many(100, () => 10000)
+  const r = check({ previous, listings: many(100, (i) => (i < 30 ? 8500 : 10000)) })
+  assert.match(r.reject ?? '', /moved/)
+  assert.deepEqual(r.hold.map((l) => l.sku), many(30, () => 0).map((l) => l.sku))
+})
+
+test('moved prices confirmed by the held ones within 2% no longer count as moved (T-364)', () => {
+  const previous = many(100, () => 10000)
+  const listings = many(100, (i) => (i < 30 ? 8500 : 10000))
+  const pending = new Map(listings.slice(0, 30).map((l) => [l.sku, 8600]))
+  const r = check({ previous, listings, pending })
+  assert.equal(r.reject, null)
+  assert.equal(r.accept.length, 100)
+  // Too far from what was held: still moved.
+  const off = new Map(listings.slice(0, 30).map((l) => [l.sku, 9000]))
+  assert.match(check({ previous, listings, pending: off }).reject ?? '', /moved/)
+})
+
+test('a VAT-like shift rejects even when held prices confirm it', () => {
+  const previous = many(6, () => 10000)
+  const listings = many(6, () => 11900)
+  const pending = new Map(listings.map((l) => [l.sku, 11900]))
+  assert.match(check({ previous, listings, pending }).reject ?? '', /VAT/)
+})
+
 for (const vat of [1.19, 1.2, 1.21, 1.23]) {
   test(`a whole-shop shift of ${vat} rejects even with few listings`, () => {
     const previous = many(6, () => 10000)
@@ -64,4 +90,12 @@ test('a held price repeated within 2% is accepted, otherwise held again', () => 
 
 test('duplicate skus in one run are collapsed', () => {
   assert.equal(check({ listings: [item('a', 100), item('a', 100)] }).accept.length, 1)
+})
+
+test('a rejected run does not hold odd single prices', () => {
+  const previous = many(100, () => 10000)
+  const r = check({ previous, listings: many(100, (i) => (i === 0 ? 100 : i < 30 ? 8500 : 10000)) })
+  assert.match(r.reject ?? '', /moved/)
+  assert.equal(r.hold.length, 29)
+  assert.ok(!r.hold.some((l) => l.sku === 'p0'))
 })

@@ -141,3 +141,11 @@ test('rejected runs are recorded but change nothing', () => {
   assert.deepEqual(db.recentCounts('s', 'cpu', 5), [1])
   assert.equal(db.runs().at(-1)?.status, 'refused')
 })
+
+test('a rejected run can hold prices for the next run to confirm (T-364)', () => {
+  const db = openStore(':memory:')
+  db.commitRun(run(1, [item('a', 100)]))
+  db.recordFailure({ shop: 's', category: 'cpu', at: '2026-12-01T01:00:00Z', status: 'rejected', hold: [item('a', 85)] })
+  assert.equal(db.pendingOf('s').get('a'), 85)
+  assert.equal(db.current('s', 'cpu')[0]?.price, 100)
+})

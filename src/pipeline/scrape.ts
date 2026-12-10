@@ -42,8 +42,8 @@ export function storeCrawl(shop: Shop, category: Category, result: Crawl, o: Sto
   })
   if (checked.reject) {
     const status = `rejected: ${checked.reject}`
-    o.store.recordFailure({ shop: shop.id, category, at: o.now(), status })
-    o.log(`${shop.id} ${category}: NOT STORED, ${status}`)
+    o.store.recordFailure({ shop: shop.id, category, at: o.now(), status, hold: checked.hold })
+    o.log(`${shop.id} ${category}: NOT STORED, ${status}${checked.hold.length ? `; ${checked.hold.length} held for the next run to confirm` : ''}`)
     return false
   }
   o.store.commitRun({

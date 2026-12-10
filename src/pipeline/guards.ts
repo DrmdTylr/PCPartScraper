@@ -13,6 +13,7 @@ type Input = {
   /** A person has checked the run: skip the whole-run price checks. */
   accept?: boolean
 }
+/** On reject, hold has the moved prices, for the next run to confirm. */
 type Result = { accept: Listing[]; hold: Listing[]; complete: boolean; short: boolean; reject: string | null }
 
 function median(values: number[]): number {
@@ -21,8 +22,11 @@ function median(values: number[]): number {
   return s.length % 2 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2
 }
 
+/** A single price change too big to store on one run's word. */
+const odd = (r: number): boolean => r < 0.6 || r > 1.8
+
 export function checkRun(input: Input): Result {
-  const reject = (reason: string): Result => ({ accept: [], hold: [], complete: false, short: false, reject: reason })
+  const reject = (reason: string, hold: Listing[] = []): Result => ({ accept: [], hold, complete: false, short: false, reject: reason })
   const listings = [...new Map(input.listings.map((l) => [l.sku, l])).values()]
   if (!listings.length) return reject('no listings found')
   if (input.invalid / (input.listings.length + input.invalid) > 0.05) return reject(`${input.invalid} invalid rows`)
@@ -31,6 +35,11 @@ export function checkRun(input: Input): Result {
     const old = input.previous.get(l.sku)
     return old && l.price ? l.price / old : null
   }
+  /** A held price that the shop shows again, within 2%. */
+  const confirmed = (l: Listing): boolean => {
+    const held = input.pending.get(l.sku)
+    return !!held && !!l.price && Math.abs(l.price - held) * 50 <= held
+  }
   const ratios = listings.map(ratio).filter((r) => r !== null)
   if (ratios.length >= 5 && !input.accept) {
     const mid = median(ratios)
@@ -38,17 +47,22 @@ export function checkRun(input: Input): Result {
     if (vat) return reject(`prices shifted by a VAT-like ${vat}`)
   }
   if (ratios.length >= 20 && !input.accept) {
-    const moved = ratios.filter((r) => Math.abs(r - 1) > 0.1).length
-    if (moved / ratios.length > 0.25) return reject(`${moved} of ${ratios.length} prices moved over 10%`)
+    // A real change (a sale ending) shows the same price again next run; a misread rarely does (T-364).
+    const moved = listings.filter((l) => {
+      const r = ratio(l)
+      return r !== null && Math.abs(r - 1) > 0.1
+    })
+    const unconfirmed = moved.filter((l) => !confirmed(l)).length
+    // Odd single prices are not held here: they are held one by one once a run is stored.
+    const plausible = moved.filter((l) => !odd(ratio(l)!))
+    if (unconfirmed / ratios.length > 0.25) return reject(`${unconfirmed} of ${ratios.length} prices moved over 10%`, plausible)
   }
 
   const accept: Listing[] = []
   const hold: Listing[] = []
   for (const l of listings) {
     const r = ratio(l)
-    const held = input.pending.get(l.sku)
-    const confirmed = held && l.price && Math.abs(l.price - held) * 50 <= held
-    if (r !== null && (r < 0.6 || r > 1.8) && !confirmed) hold.push(l)
+    if (r !== null && odd(r) && !confirmed(l)) hold.push(l)
     else accept.push(l)
   }
   const short = input.counts.length > 0 && listings.length < 0.7 * median(input.counts)
