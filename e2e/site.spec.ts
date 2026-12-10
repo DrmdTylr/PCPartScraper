@@ -258,7 +258,7 @@ test('the menu opens from the left, leads to a category and closes', async ({ pa
   await expect(nav).toBeHidden()
 })
 
-test('a swipe from left to right opens the menu; a short one or one on a scrolled table does not (T-401)', async ({ page }) => {
+test('a swipe from left to right opens the menu and one back closes it; a short one or one on a scrolled table does not (T-401, T-402)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await open(page, '#/benchmarks')
   const swipe = (selector: string, dx: number) => page.evaluate(([selector, dx]) => {
@@ -279,6 +279,13 @@ test('a swipe from left to right opens the menu; a short one or one on a scrolle
   await expect(nav).toBeHidden()
   await swipe('h1', 150)
   await expect(nav).toBeVisible()
+  // A swipe from right to left closes it again (T-402); a short one, or one the other way, does not.
+  await swipe('.menu-drawer nav a', -30)
+  await expect(nav).toBeVisible()
+  await swipe('.menu-drawer nav a', 100)
+  await expect(nav).toBeVisible()
+  await swipe('.menu-drawer nav a', -120)
+  await expect(nav).toBeHidden()
 })
 
 test('the header stays at the top when the page scrolls', async ({ page }) => {

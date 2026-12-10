@@ -25,9 +25,9 @@ const closeOnBackdrop = (ref: RefObject<HTMLDialogElement | null>) => (e: MouseE
 }
 
 /**
- * A swipe from left to right opens the menu (T-401): one finger, mostly sideways, at least 60px, within 600ms. It is
- * left alone when a window is already open, or when it starts on a slider, a chart, or a box that can still scroll
- * back to the left, such as a wide table.
+ * A swipe from left to right opens the menu (T-401), and one from right to left closes it again (T-402): one finger,
+ * mostly sideways, at least 60px, within 600ms. Opening is left alone when another window is open, or when the swipe
+ * starts on a field, a slider, a chart, or a box that can still scroll back to the left, such as a wide table.
  */
 function useSwipeOpen(menu: RefObject<HTMLDialogElement | null>) {
   useEffect(() => {
@@ -35,7 +35,9 @@ function useSwipeOpen(menu: RefObject<HTMLDialogElement | null>) {
     const down = (e: TouchEvent) => {
       start = null
       const t = e.touches[0]
-      if (e.touches.length !== 1 || !t || document.querySelector('dialog[open]')) return
+      if (e.touches.length !== 1 || !t) return
+      if (menu.current?.open) return void (start = { x: t.clientX, y: t.clientY, at: performance.now() })
+      if (document.querySelector('dialog[open]')) return
       for (let el = e.target as Element | null; el && el !== document.body; el = el.parentElement) {
         if (el.matches('input, textarea, select, .chart-box, .slider')) return
         if (el.scrollLeft > 0 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return
@@ -46,8 +48,11 @@ function useSwipeOpen(menu: RefObject<HTMLDialogElement | null>) {
       const t = e.changedTouches[0]
       if (!start || !t) return
       const dx = t.clientX - start.x, dy = Math.abs(t.clientY - start.y)
-      if (dx >= 60 && dy < dx / 2 && performance.now() - start.at < 600 && !document.querySelector('dialog[open]')) menu.current?.showModal()
+      const swiped = Math.abs(dx) >= 60 && dy < Math.abs(dx) / 2 && performance.now() - start.at < 600
       start = null
+      if (!swiped || !menu.current) return
+      if (menu.current.open) { if (dx < 0) menu.current.close() }
+      else if (dx > 0 && !document.querySelector('dialog[open]')) menu.current.showModal()
     }
     addEventListener('touchstart', down, { passive: true })
     addEventListener('touchend', up, { passive: true })
