@@ -407,6 +407,23 @@ test('template builds: the scheduled run keeps one featured build per budget in 
   assert.equal((await t.admin('templates', { templates: [{ budget: 50000, name: 'x', items: [{ category: 'nope', partId: 'ryzen-5-7600', label: 'x' }] }] })).status, 400)
 })
 
+test('template builds: the owner script sets a budget build\'s picture, and it stays through the next run (T-317)', async () => {
+  const t = setup()
+  const template = { budget: 50000, name: '€500 gaming PC', items: [{ category: 'cpu', partId: 'ryzen-5-7600', label: 'x', quantity: 1, shop: null }] }
+  const put = (budget: number, raw: Uint8Array<ArrayBuffer>, token = ADMIN) => t.call('PUT', `/admin/templates/${budget}/image`, { token, origin: null, raw })
+  await t.login('owner')
+  const a = await t.login('alice')
+  assert.equal((await put(50000, JPEG)).status, 404)
+  await t.admin('templates', { templates: [template] })
+  assert.equal((await put(50000, JPEG, 'wrong')).status, 401)
+  assert.equal((await put(50000, new TextEncoder().encode('<svg>'))).status, 400)
+  assert.equal((await put(50000, JPEG)).status, 200)
+  await t.admin('templates', { templates: [template] })
+  const [b] = (await t.call('GET', '/shared-builds', { token: a })).json.builds
+  assert.ok(b.image)
+  assert.deepEqual((await t.call('GET', `/builds/${b.id}/image`, { token: a })).bytes, JPEG)
+})
+
 test('notifications: part and build alerts each on or off with their own %; the admin list carries them (T-198)', async () => {
   const t = setup()
   const sam = await t.login('sam')

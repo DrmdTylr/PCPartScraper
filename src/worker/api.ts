@@ -304,6 +304,13 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
         return { ...a, lists: await listsOf(db, a.id), builds: await buildsOf(db, a.id), alerts }
       })) }
     }
+    // A budget's featured build gets its picture (T-317); the next run keeps it, as the build stays the same.
+    const templateImage = path.match(/^\/admin\/templates\/(\d{1,9})\/image$/)
+    if (templateImage && method === 'PUT') {
+      const row = await db.prepare('SELECT build_id FROM build_template WHERE budget = ?').bind(Number(templateImage[1])).first<{ build_id: number }>()
+      if (!row) throw new Problem(404, 'No template build has that budget')
+      return { image: await savePicture(db, req, row.build_id, now) }
+    }
     const b = await body(req)
     if (path === '/admin/templates' && method === 'POST') return { builds: await saveTemplates(db, env, b.templates, now) }
     const name = username(b.username)
@@ -478,15 +485,7 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
       await db.prepare('DELETE FROM build_image WHERE build_id = ?').bind(id).run()
       return { image: null }
     }
-    if (Number(req.headers.get('content-length') ?? 0) > MAX_IMAGE_BYTES) throw new Problem(413, 'That picture is too big')
-    const bytes = new Uint8Array(await req.arrayBuffer())
-    if (bytes.length > MAX_IMAGE_BYTES) throw new Problem(413, 'That picture is too big')
-    // The site always sends a JPEG it made itself; anything else is refused, so nothing but a picture is ever served.
-    if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) throw new Problem(400, 'Send the picture as a JPEG')
-    const at = new Date(now).toISOString()
-    await db.prepare(`INSERT INTO build_image (build_id, data, updated_at) VALUES (?, ?, ?)
-      ON CONFLICT (build_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`).bind(id, bytes.buffer, at).run()
-    return { image: at }
+    return { image: await savePicture(db, req, id, now) }
   }
   const voteMatch = path.match(/^\/builds\/(\d{1,12})\/vote$/)
   if (voteMatch && (method === 'POST' || method === 'DELETE')) {
@@ -592,6 +591,19 @@ async function route(req: Request, env: Env, deps: Required<Deps>): Promise<unkn
     }
   }
   throw new Problem(404, 'Not found')
+}
+
+/** Stores the request's JPEG as the build's picture; returns when it was set. */
+async function savePicture(db: D1, req: Request, id: number, now: number): Promise<string> {
+  if (Number(req.headers.get('content-length') ?? 0) > MAX_IMAGE_BYTES) throw new Problem(413, 'That picture is too big')
+  const bytes = new Uint8Array(await req.arrayBuffer())
+  if (bytes.length > MAX_IMAGE_BYTES) throw new Problem(413, 'That picture is too big')
+  // The site always sends a JPEG it made itself; anything else is refused, so nothing but a picture is ever served.
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) throw new Problem(400, 'Send the picture as a JPEG')
+  const at = new Date(now).toISOString()
+  await db.prepare(`INSERT INTO build_image (build_id, data, updated_at) VALUES (?, ?, ?)
+    ON CONFLICT (build_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`).bind(id, bytes.buffer, at).run()
+  return at
 }
 
 /**

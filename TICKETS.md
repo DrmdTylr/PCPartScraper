@@ -11,6 +11,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
+- [ ] T-317 Each featured build in All Builds shows the owner's picture for its budget (€700 to €3,000). Done in code: `npm run accounts -- picture <euro> <file.jpg>` sets it through a new admin route, and the next run keeps it (tests pass). Left: deploy the Worker (`npx wrangler@4 deploy -c src/worker/wrangler.toml`), then upload the six JPEGs.
 
 
 ## Open
