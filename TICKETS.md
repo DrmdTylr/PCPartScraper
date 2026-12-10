@@ -29,6 +29,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-321 Site published to GitHub Pages with T-320 (Benchmarks' first page text a step smaller): 10,655 products, 153 data files; the new stylesheet index-CBRjg03i.css is on gh-pages. (10 Dec)
 - [x] T-320 Benchmarks' first page (title, intro line, CPU / GPU switch, chart headings and chart labels) sits a step smaller for a quieter look; Rankings unchanged. (10 Dec)
 - [x] T-319 Site published to GitHub Pages with T-318 (the AI Builder's Build opens the New Build page): 10,655 products, 153 data files; the live page serves the new script, which has the #/b/ai route. (10 Dec)
 
