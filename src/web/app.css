@@ -1015,7 +1015,14 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .fit-note.fail { color: var(--rise); }
 
 /* Compare (T-349, T-351): the parts' columns, then rows in sections under grey uppercase headings. */
-.compare-title { justify-content: space-between; align-items: baseline; }
+.compare-title { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: var(--sp3); margin-bottom: var(--sp4); }
+.compare-title h1 { grid-column: 2; text-align: center; margin: 0; }
+.compare-title .round-arrow { grid-column: 1; grid-row: 1; }
+/* The first page (T-361): title and cards centred in the window, as Home's sections are. */
+.compare-start { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--sp6); }
+.compare-start h1 { margin: 0; text-align: center; }
+.compare-start .compare-kinds { width: 100%; }
+.compare-start .home-links { justify-content: center; }
 .compare { gap: 0; padding: 0; overflow: hidden; }
 .compare-table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
 .compare-table th, .compare-table td { padding: var(--sp2) var(--sp4); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; white-space: pre-line; }

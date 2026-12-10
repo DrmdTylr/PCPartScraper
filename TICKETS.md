@@ -33,6 +33,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-361 Owner's screenshots: Compare's first page centres its title and the cards in the window's room between header and footer, as Home's sections sit. A comparison's title ("Compare CPU coolers") is centred, with a round back button on its left (as the Trends arrows, pointing back) to the first page, in place of Compare other parts. Not yet published. (10 Dec)
 - [x] T-360 Owner's screenshot: on Compare the better value in a row has a grey fill and is bold (highest, or lowest for price, TDP, CL and noise; benchmark scores; specs like socket or colour are not ranked; ties all marked; nothing when under two values or all equal). The page is one window high: the comparison takes the room left above the footer, its table scrolls inside with the part columns pinned on top, and the page itself does not scroll. Not yet published. (10 Dec)
 - [x] T-359 Owner: Compare's "Compare other parts" looks like a button (the site's button style; still a link underneath, as it goes to another page); each header cell of the comparison (the part columns) has a border. Not yet published. (10 Dec)
 - [x] T-358 Site published to GitHub Pages with T-357 (Compare's benchmark scores on top, with bars): 10,804 products, 153 data files; the live page serves script index-BRY9-Wzb.js with the bars. (10 Dec)

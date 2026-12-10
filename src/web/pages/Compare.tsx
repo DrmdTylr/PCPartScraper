@@ -1,7 +1,7 @@
 // Compare (T-349, T-351): first the kind of part, as Home's part cards; then up to four parts of that kind side by side,
 // laid out like a shop's compare table: picture, name, price, then Product, Product information, General specifications
 // and Performance rows, with benchmark scores on top for CPUs and GPUs (T-357). The parts are in the link; the last comparison is kept in the browser for part pages' Compare.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { benchFor } from '../../bench/bench.ts'
 import type { Category } from '../../shared/types.ts'
@@ -72,27 +72,16 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
   }, [value, category, rows])
 
   // One window high (T-360): the comparison takes the room left below the title, above the footer, and its table scrolls
-  // inside it while the page stays still.
+  // inside it while the page stays still. The first page fills that room and centres its cards in it (T-361).
   const box = useRef<HTMLElement>(null)
-  useLayoutEffect(() => {
-    const el = box.current
-    if (!el) return
-    const fit = () => {
-      const foot = document.querySelector<HTMLElement>('.shell-foot')?.offsetHeight ?? 0
-      const main = el.closest('main')
-      const pad = main ? parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0
-      const top = el.getBoundingClientRect().top + scrollY
-      el.style.maxHeight = `${Math.max(320, innerHeight - top - foot - pad)}px`
-    }
-    fit()
-    addEventListener('resize', fit)
-    return () => removeEventListener('resize', fit)
-  }, [value, category])
+  const start = useRef<HTMLDivElement>(null)
+  useWindowFit(box, 'maxHeight', [value, category])
+  useWindowFit(start, 'minHeight', [category])
 
   // The first step: which kind of part to compare.
   if (!category) {
     return (
-      <div className="stack compare-page">
+      <div ref={start} className="compare-page compare-start">
         <Title>Compare</Title>
         <section className="home-section home-parts compare-kinds" aria-label="Kind of part to compare">
           <PartCards manifest={manifest} href={(c) => compareLink(c)} />
@@ -145,9 +134,11 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
 
   return (
     <div className="stack compare-page">
-      <div className="row compare-title">
+      <div className="compare-title">
+        <a className="round-arrow" href={compareLink()} aria-label="Back to Compare">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </a>
         <Title>{`Compare ${CATEGORY_NAMES[category]}`}</Title>
-        <a className="button" href={compareLink()}>Compare other parts</a>
       </div>
       {error && <Notice title="The parts could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
       {!value && !error && <Notice title="Loading" />}
@@ -242,4 +233,23 @@ function ComparePicker({ data, reload, category, taken, onAdd, onClose }: Pick<P
     </dialog>,
     document.body,
   )
+}
+
+/** Sets an element's max- or min-height to the window's room below its top, above the footer and the page's padding. */
+function useWindowFit(ref: RefObject<HTMLElement | null>, prop: 'maxHeight' | 'minHeight', deps: unknown[]) {
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const fit = () => {
+      const foot = document.querySelector<HTMLElement>('.shell-foot')?.offsetHeight ?? 0
+      const main = el.closest('main')
+      const pad = main ? parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0
+      const top = el.getBoundingClientRect().top + scrollY
+      el.style[prop] = `${Math.max(320, innerHeight - top - foot - pad)}px`
+    }
+    fit()
+    addEventListener('resize', fit)
+    return () => removeEventListener('resize', fit)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps)
 }

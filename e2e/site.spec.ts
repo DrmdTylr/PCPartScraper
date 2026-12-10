@@ -470,7 +470,7 @@ test('benchmarks: the GPU price axis is not capped at €1,000, the CPU one is (
   await expect(ticks.last()).toHaveText('€1,000')
 })
 
-test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353, T-355, T-357, T-360)', async ({ page }) => {
+test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353, T-355, T-357, T-360, T-361)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await open(page, '#/compare')
   await expect(page.getByRole('heading', { name: 'Compare', level: 1 })).toBeVisible()
@@ -524,8 +524,20 @@ test('compare: choose a kind, then up to four parts side by side in sections, ad
   // Add more is a square.
   const box = (await page.getByRole('button', { name: /Add more/ }).boundingBox())!
   expect(Math.abs(box.width - box.height)).toBeLessThan(2)
-  await page.getByRole('link', { name: 'Compare other parts' }).click()
+  // The title is centred with a back button on its left (T-361).
+  const title = (await page.getByRole('heading', { name: 'Compare CPUs', level: 1 }).boundingBox())!
+  const back = (await page.getByRole('link', { name: 'Back to Compare' }).boundingBox())!
+  expect(Math.abs(title.x + title.width / 2 - 720)).toBeLessThan(30)
+  expect(back.x).toBeLessThan(title.x)
+  await page.getByRole('link', { name: 'Back to Compare' }).click()
   await expect(kinds).toBeVisible()
+  // The first page: title and cards in the middle of the window.
+  const cards = (await kinds.boundingBox())!
+  const head = (await page.getByRole('heading', { name: 'Compare', level: 1 }).boundingBox())!
+  expect(Math.abs(head.x + head.width / 2 - 720)).toBeLessThan(30)
+  expect(head.y).toBeGreaterThan(100)
+  expect(cards.y + cards.height).toBeLessThan(1000)
+  await page.screenshot({ path: 'test-results/shots/compare-start.png' })
   // A part page's Compare starts a comparison of its kind.
   await page.goto('#/p/gpu/gpu-steps')
   await page.getByRole('link', { name: /^Compare: / }).click()
