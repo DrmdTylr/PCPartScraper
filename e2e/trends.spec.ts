@@ -36,7 +36,10 @@ test('Trends: cards lead to their sections, FAQs open, and the region switch pic
 
   // UK charts are in pounds; Germany and Ireland in euro. A group with no shop in the region says so.
   await expect(gpu.locator('.trend-chart text').filter({ hasText: '£' }).first()).toBeVisible()
+  // Groups with no parts in the region come last (T-325).
+  await gpu.getByRole('navigation', { name: 'Chart Index: GPU Trends' }).getByRole('button').last().click()
   await expect(gpu.getByText('No prices in UK for this group yet.').first()).toBeVisible()
+  await gpu.getByRole('navigation', { name: 'Chart Index: GPU Trends' }).getByRole('button').first().click()
   await page.getByRole('button', { name: 'Germany', exact: true }).click()
   await expect(gpu.locator('.trend-chart text').filter({ hasText: '€' }).first()).toBeVisible()
   await expect(gpu.locator('.trend-chart svg[role="img"]').first()).toHaveAttribute('aria-label', /on the last day an average of €/)
@@ -45,9 +48,11 @@ test('Trends: cards lead to their sections, FAQs open, and the region switch pic
   await expect(gpu.locator('.trend-chart svg[role="img"]').first()).toHaveAttribute('aria-label', /on the last day an average of €/)
   await expect(gpu.locator('.trend-chart text').filter({ hasText: '£' })).toHaveCount(0)
   await page.getByRole('button', { name: 'UK', exact: true }).click()
+  const heights = () => charts.evaluateAll((els) => els.map((e) => (e as HTMLElement).offsetHeight))
+  const full = await heights()
+  await gpu.getByRole('navigation', { name: 'Chart Index: GPU Trends' }).getByRole('button').last().click()
   await expect(gpu.getByText('No prices in UK for this group yet.').first()).toBeVisible()
-  const heights = await charts.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)))
-  expect(new Set(heights).size).toBe(1)
+  expect(new Set([...full, ...await heights()]).size).toBe(1)
   await page.getByRole('button', { name: 'Germany', exact: true }).click()
   await page.screenshot({ path: 'test-results/shots/trends-light.png', fullPage: true })
   await page.locator('.shell-head').getByRole('switch', { name: 'Dark mode' }).click()
@@ -64,11 +69,21 @@ test('Trends: the chart index, round arrow, expand and collapse, and View Produc
   const titles = () => gpu.locator('.trend-chart h3').allTextContents()
   const first = await titles()
   expect(first).toEqual((await index.allTextContents()).slice(0, 4))
+  // Most parts first (T-325); only the top-left chart's group is marked (T-326); the index is as tall as the charts (T-327).
+  const parts = (await gpu.locator('.trend-chart-foot').allTextContents()).map((t) => Number(/(\d+) parts?/.exec(t)?.[1] ?? 0))
+  expect(parts).toEqual([...parts].sort((x, y) => y - x))
+  await expect(gpu.locator('.trend-index [aria-pressed="true"]')).toHaveCount(1)
+  await expect(index.first()).toHaveAttribute('aria-pressed', 'true')
+  const box = (sel: string) => gpu.locator(sel).evaluate((e) => { const h = e as HTMLElement; return { x: h.offsetLeft, w: h.offsetWidth, h: h.offsetHeight } })
+  expect(Math.abs((await box('.trend-index')).h - (await box('.trend-row')).h)).toBeLessThan(2)
 
   // The right arrow shows the next 4; then a left arrow goes back, and the first page has no left arrow (T-280).
   await expect(gpu.getByRole('button', { name: /^Show the previous/ })).toHaveCount(0)
   await gpu.getByRole('button', { name: /^Show the next \d+ charts$/ }).click()
   await expect.poll(titles).toEqual((await index.allTextContents()).slice(4, 8))
+  // The back arrow is left of the Chart Index (T-328).
+  const back = await box('.round-arrow.back')
+  expect(back.x + back.w).toBeLessThanOrEqual((await box('.trend-index')).x)
   await gpu.getByRole('button', { name: 'Show the previous 4 charts' }).click()
   await expect.poll(titles).toEqual((await index.allTextContents()).slice(0, 4))
   await expect(gpu.getByRole('button', { name: /^Show the previous/ })).toHaveCount(0)
@@ -90,7 +105,7 @@ test('Trends: the chart index, round arrow, expand and collapse, and View Produc
   await expect(gpu.locator('.trend-chart')).toHaveCount(1)
   await expect(gpu.locator('.trend-grid')).toHaveClass(/wide/)
   await gpu.getByRole('button', { name: 'Collapse chart' }).click()
-  await expect(gpu.locator('.trend-chart')).not.toHaveCount(1)
+  await expect(gpu.locator('.trend-grid')).not.toHaveClass(/wide/)
 
   // View Products is the GPU page filtered to that chip.
   await gpu.locator('.trend-chart', { hasText: last }).getByRole('link', { name: 'View Products →' }).click()

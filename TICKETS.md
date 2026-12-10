@@ -29,6 +29,10 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-325 Each Trends Chart Index lists its groups by most parts in the region shown; groups with none come last. (10 Dec)
+- [x] T-326 The Chart Index marks only the top-left chart's group; choosing a group puts its chart top left. (10 Dec)
+- [x] T-327 The Chart Index is as tall as the charts beside it and scrolls when its groups run longer. (10 Dec)
+- [x] T-328 Trends' back arrow sits left of the Chart Index; the next arrow stays at the right edge. (10 Dec)
 - [x] T-321 Owner (reverses T-239): Trends has an All button beside UK, Germany and Ireland. All charts every region together in euro: each part at its cheapest in any region that day, pounds at today's rate; the FAQ on pounds says so. (10 Dec)
 - [x] T-322 Trends FAQs are smaller and muted, so they sit quietly under the cards. (10 Dec)
 - [x] T-323 A Trends chart card keeps one size whether it has prices, none, or is loading. (10 Dec)

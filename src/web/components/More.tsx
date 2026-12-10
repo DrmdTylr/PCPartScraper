@@ -12,6 +12,8 @@ export function usePaging(count: number, size: number) {
     prev: () => setStart(Math.max(0, from - size)),
     /** Brings thing i into view, at the front unless it is already shown. */
     show: (i: number) => { if (i < from || i >= from + size) setStart(Math.min(i, Math.max(0, count - size))) },
+    /** Starts the page at thing i, even when that leaves the page short. */
+    first: (i: number) => setStart(Math.max(0, Math.min(i, count - 1))),
   }
 }
 

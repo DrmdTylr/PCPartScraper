@@ -89,10 +89,15 @@ function TrendSection({ data, reload, category, groups, region }: Pick<PageProps
     if (files.every((f) => !f)) return data.trends('uk', category)
     return mergeTrends(Object.fromEntries(regions.map((r, i) => [r, files[i]])), data.manifest.rates)
   }, [data, region, category], reload, data.manifest.buildId)
-  const paging = usePaging(groups.length, PAGE)
+  // Most parts first in the region shown (T-325); name order breaks ties and stands while the figures load.
+  const sorted = useMemo(() => {
+    const parts = (g: TrendGroup) => file.value?.series[g.id]?.parts.length ?? 0
+    return file.value ? [...groups].sort((a, b) => parts(b) - parts(a)) : groups
+  }, [groups, file.value])
+  const paging = usePaging(sorted.length, PAGE)
   const [expanded, setExpanded] = useState<string | null>(null)
-  const shown = groups.slice(paging.from, paging.to)
-  const big = expanded ? groups.find((g) => g.id === expanded) : undefined
+  const shown = sorted.slice(paging.from, paging.to)
+  const big = expanded ? sorted.find((g) => g.id === expanded) : undefined
   const chart = (g: TrendGroup, wide: boolean) => (
     <TrendChart key={g.id} group={g} file={file.value} region={region} wide={wide}
       onExpand={() => setExpanded(wide ? null : g.id)} />
@@ -110,11 +115,12 @@ function TrendSection({ data, reload, category, groups, region }: Pick<PageProps
           <nav className="trend-index" aria-label={`Chart Index: ${SECTIONS[category].title}`}>
             <h3>Chart Index</h3>
             <ul>
-              {groups.map((g, i) => {
-                const on = big ? big.id === g.id : i >= paging.from && i < paging.to
+              {sorted.map((g, i) => {
+                // Only the top-left chart's group is marked; choosing one puts it top left (T-326).
+                const on = big ? big.id === g.id : i === paging.from
                 return (
                   <li key={g.id}>
-                    <button type="button" aria-pressed={on} onClick={() => { paging.show(i); if (big) setExpanded(g.id) }}>{g.name}</button>
+                    <button type="button" aria-pressed={on} onClick={() => { paging.first(i); if (big) setExpanded(g.id) }}>{g.name}</button>
                   </li>
                 )
               })}
@@ -122,7 +128,7 @@ function TrendSection({ data, reload, category, groups, region }: Pick<PageProps
           </nav>
           <div className="hub-row trend-row">
             {big ? <div className="trend-grid wide">{chart(big, true)}</div> : <div className="trend-grid">{shown.map((g) => chart(g, false))}</div>}
-            {!big && <PageArrows paging={paging} size={PAGE} count={groups.length} what="charts" />}
+            {!big && <PageArrows paging={paging} size={PAGE} count={sorted.length} what="charts" />}
           </div>
         </div>
       )}
