@@ -15,10 +15,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
-##### Tests
-
-- [ ] T-347 `e2e/review.spec.ts` "a retry after a failed first unlock is remembered" failed once in a full `npx playwright test` run on 10 Dec (78 of 79 passed) but passed 3 of 3 times alone. Find what makes it flaky in the full run and fix it.
-
 ##### Build page
 
 
@@ -37,6 +33,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-347 The flaky end-to-end test was not the unlock retry: its title has "failed" in it, so a grep for "failed" matched its progress line. The test that failed is site.spec's "the header stays at the top when the page scrolls": its single mouse-wheel scroll could come before the GPU parts were drawn, on a page too short to scroll (scrollY stayed 0). It now waits for the parts first. 20 of 20 alone and 3 full runs of 79 all pass. (10 Dec)
 - [x] T-348 Site published to GitHub Pages with T-346 (Overall rankings just highlight the chosen bar): 10,823 products, 153 data files; the live page serves the new script index-gGOGswNz.js. (10 Dec)
 - [x] T-346 Owner: the pop-up's Overall rankings bar chart no longer pins the chosen chip's tip or greys the rest; the chosen bar is just highlighted (pink outline, tinted column), and hovering still shows tips. Overall vs. price keeps its pinned tip and greying. (10 Dec)
 - [x] T-345 Site published to GitHub Pages with T-343 (page charts drawn like the pop-up's, chosen chip's tip pinned, rest greyed) and T-344 (no €1,000 cap for GPUs): 10,823 products, 153 data files; the live page serves script index-Bv62jwm5.js with the new tip. (10 Dec)

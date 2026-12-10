@@ -254,6 +254,9 @@ test('the menu opens from the left, leads to a category and closes', async ({ pa
 
 test('the header stays at the top when the page scrolls', async ({ page }) => {
   await open(page, '#/c/gpu')
+  // One wheel turn before the parts are drawn scrolls a page too short to move (T-347): wait for them first.
+  await expect(page.getByText('125 of 125 parts')).toBeVisible()
+  await expect(page.locator('.cards .card').first()).toBeVisible()
   await page.mouse.wheel(0, 2000)
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(500)
   expect((await page.locator('.shell-head').boundingBox())?.y).toBe(0)
