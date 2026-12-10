@@ -1,7 +1,7 @@
 // Compare (T-349, T-351): first the kind of part, as Home's part cards; then up to four parts of that kind side by side,
 // laid out like a shop's compare table: picture, name, price, then Product, Product information, General specifications
 // and Performance rows, with benchmark scores on top for CPUs and GPUs (T-357). The parts are in the link; the last comparison is kept in the browser for part pages' Compare.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { benchFor } from '../../bench/bench.ts'
 import type { Category } from '../../shared/types.ts'
@@ -150,7 +150,7 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
       {value && (
         <section className="compare panel" aria-label={`Compared ${CATEGORY_NAMES[category]}`}>
           <div className="table-scroll">
-            <table className="compare-table">
+            <table className="compare-table" style={{ '--parts': slots.length } as CSSProperties}>
               {/* Widths set here: with a fixed layout the first row (the one-cell heading row) would otherwise set them. */}
               <colgroup><col className="compare-label-col" />{slots.map((_, i) => <col key={i} />)}</colgroup>
               <thead>

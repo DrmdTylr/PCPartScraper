@@ -1131,3 +1131,47 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .compare-fold svg { transition: transform 0.15s ease; }
 .compare-fold[aria-expanded='false'] svg { transform: rotate(-90deg); }
 @media (prefers-reduced-motion: reduce) { .compare-fold svg { transition: none; } }
+
+/* Phones (T-399). Full pages are as long as what they hold, at least one window: nothing is drawn smaller to fit or
+   scrolls inside its page. Card grids follow Home's Parts: two cards a row, the picture on top, a last card on its own
+   in the middle. */
+@media (max-width: 860px) {
+  html:has(.fullpage) { scroll-snap-type: none; }
+  .fullpage { grid-template-columns: minmax(0, 1fr); }
+  .fullpage > section { height: auto; min-height: calc(100dvh - 57px); overflow: visible; }
+  .fullpage > section:last-child { height: auto; min-height: calc(100dvh - 57px - var(--foot-h, 0px)); }
+  .fullpage > section > * { zoom: 1; }
+
+  /* Home's Price Tracking, Builds and Useful Tools. */
+  .home-section > .home-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp4); }
+  .home-section > .home-links > li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - var(--sp4) / 2); }
+  .home-section .home-links a { gap: var(--sp2); padding: var(--sp3); }
+  .home-section .home-link-name { font-size: var(--f18); }
+  .home-note { font-size: var(--f13); }
+  .home-build-icon { width: 32px; height: 32px; }
+  .home-build-icon svg { width: 18px; height: 18px; }
+
+  /* My Lists, My Builds, a category's parts, All Builds and Trends. */
+  .cards, .cards.hub-cards, .cards.build-cards, .trend-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp3); }
+  .card-body { gap: var(--sp1); padding: var(--sp2) var(--sp3) var(--sp3); }
+  .card-foot { flex-wrap: wrap; }
+  .hub-card .card-foot > .small { flex-basis: 100%; }
+  .card-price .price { font-size: var(--f15); }
+  .trend-card { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--sp2); text-align: center; }
+  .trend-card .card-image { height: 56px; min-height: 0; padding: var(--sp1); }
+  .trend-card-text { justify-items: center; }
+  .trend-card-head { justify-content: center; }
+  .trend-card-head .round-arrow { display: none; }
+
+  /* Benchmarks' rankings: the name keeps a readable width; the table scrolls sideways. */
+  .bench-page > section:has(#bench-rankings) { align-items: stretch; }
+  .bench td:nth-child(3) { min-width: 11em; }
+
+  /* Compare: two parts side by side on a phone; more scroll sideways. */
+  .compare-title h2 { font-size: var(--f24); }
+  .compare-label-col { width: 96px; }
+  .compare-table { min-width: calc(96px + var(--parts, 4) * 130px); }
+  .compare-table th, .compare-table td, .compare-table thead .compare-parts td, .compare-table thead .compare-heads th { padding: var(--sp2) var(--sp3); }
+  .compare-image { width: 80px; height: 80px; }
+  .compare-price { font-size: var(--f18); }
+}
