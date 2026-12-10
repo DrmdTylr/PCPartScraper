@@ -1,7 +1,8 @@
 // Compare (T-349, T-351): first the kind of part, as Home's part cards; then up to four parts of that kind side by side,
 // laid out like a shop's compare table: picture, name, price, then Product, Product information, General specifications
 // and Performance rows. The parts are in the link; the last comparison is kept in the browser for part pages' Compare.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { benchFor } from '../../bench/bench.ts'
 import type { Category } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
@@ -16,6 +17,7 @@ import { useNow } from '../hooks.ts'
 import { CATEGORY_NAMES, COMPARE_MAX, compareLink, partLink } from '../route.ts'
 import { toRows, type Row } from '../rows.ts'
 import { productInfo, specText } from '../specs.tsx'
+import { CategoryPage } from './Category.tsx'
 import type { ReactNode } from 'react'
 
 /** Specs about speed, read under Performance; the rest of a category's specs are General specifications (T-351). */
@@ -118,7 +120,7 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
                   {slots.map((r, i) => (
                     <th key={r?.id ?? `empty-${i}`} scope="col" className="compare-part">
                       {r ? <PartColumn row={r} category={category} onRemove={() => go(ids.filter((id) => id !== r.id))} />
-                        : i === chosen.length ? <AddPart rows={rows} taken={ids} onAdd={(id) => go([...ids, id])} /> : null}
+                        : i === chosen.length ? <AddPart data={data} reload={reload} category={category} taken={ids} onAdd={(id) => go([...ids, id])} /> : null}
                     </th>
                   ))}
                 </tr>
@@ -163,43 +165,35 @@ function PartColumn({ row, category, onRemove }: { row: Row; category: Category;
   )
 }
 
-/** Add more: a square with a + in its middle; it opens a search over the category's parts, and choosing one adds it. */
-function AddPart({ rows, taken, onAdd }: { rows: Row[]; taken: string[]; onAdd: (id: string) => void }) {
+/** Add more: a square with a + in its middle; it opens the kind's parts page in a pop-up (T-353), as a build's part picker does. */
+function AddPart({ data, reload, category, taken, onAdd }: Pick<PageProps, 'data' | 'reload'> & { category: Category; taken: string[]; onAdd: (id: string) => void }) {
   const [open, setOpen] = useState(false)
-  const [q, setQ] = useState('')
-  const found = useMemo(() => {
-    const words = q.toLowerCase().split(/\s+/).filter(Boolean)
-    if (!words.length) return []
-    return rows.filter((r) => !taken.includes(r.id) && words.every((w) => r.search.includes(w)))
-      .sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity)).slice(0, 8)
-  }, [rows, taken, q])
-  if (!open) {
-    return (
-      <button type="button" className="compare-add" onClick={() => setOpen(true)}>
+  return (
+    <>
+      <button type="button" className="compare-add" aria-haspopup="dialog" onClick={() => setOpen(true)}>
         <span className="compare-plus" aria-hidden="true">+</span>
         <span>Add more</span>
       </button>
-    )
-  }
-  return (
-    <div className="compare-find">
-      <label className="sr" htmlFor="compare-q">Find a part to compare</label>
-      <input id="compare-q" type="search" placeholder="Search by name" autoFocus value={q} onChange={(e) => setQ(e.target.value)}
-        onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false) }} />
-      {q.trim() && !found.length && <p className="small muted">No parts match.</p>}
-      {found.length > 0 && (
-        <ul className="compare-found">
-          {found.map((r) => (
-            <li key={r.id}>
-              <button type="button" onClick={() => onAdd(r.id)}>
-                <span>{r.product.name}</span>
-                <span className="small muted">{r.price === null ? 'No price' : formatEuro(r.price)}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <button type="button" className="plain small" onClick={() => setOpen(false)}>Cancel</button>
-    </div>
+      {open && <ComparePicker data={data} reload={reload} category={category} taken={taken} onAdd={(id) => { setOpen(false); onAdd(id) }} onClose={() => setOpen(false)} />}
+    </>
+  )
+}
+
+/** The parts page in a pop-up over the comparison; Back, Escape or a click beside it closes it. */
+function ComparePicker({ data, reload, category, taken, onAdd, onClose }: Pick<PageProps, 'data' | 'reload'> & { category: Category; taken: string[]; onAdd: (id: string) => void; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const dialog = ref.current!
+    if (!dialog.open) dialog.showModal()
+    document.getElementById('picker-title')?.focus({ preventScroll: true })
+    return () => dialog.close()
+  }, [])
+  return createPortal(
+    <dialog ref={ref} className="part-dialog" aria-labelledby="picker-title"
+      onCancel={(e) => { e.preventDefault(); onClose() }} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      <div className="part-dialog-head"><button type="button" onClick={onClose}>← Back to the comparison</button></div>
+      <div className="part-dialog-body"><CategoryPage data={data} reload={reload} category={category} query="" compare={{ taken, onAdd }} /></div>
+    </dialog>,
+    document.body,
   )
 }

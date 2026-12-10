@@ -27,12 +27,14 @@ import { fitOf, fitRank, type Fit } from '../fit.ts'
  * address, and parts that fit the build's other parts come first.
  */
 export type Picker = { parts: Parts; bench: Bench | null; many: boolean }
+/** Shown in a pop-up over the Compare page (T-353): each card's button adds that part to the comparison. */
+export type ComparePick = { taken: string[]; onAdd: (id: string) => void }
 
 const PAGE_SIZE = 50
 const COUNTRIES: Record<string, string> = { GB: 'United Kingdom', IE: 'Ireland', DE: 'Germany' }
 const show = (v: unknown, unit?: string) => (v === null || v === undefined ? '' : `${v === true ? 'Yes' : v === false ? 'No' : v}${unit ? ` ${unit}` : ''}`)
 
-export function CategoryPage({ data, reload, category, query: address, picker }: PageProps & { category: Category; query: string; picker?: Picker }) {
+export function CategoryPage({ data, reload, category, query: address, picker, compare }: PageProps & { category: Category; query: string; picker?: Picker; compare?: ComparePick }) {
   const defs = FILTERS[category]
   const { value, error } = useAsync(() => data.category(category), [data, category], reload, data.manifest.buildId)
   const narrow = useMedia('(max-width: 860px)')
@@ -40,7 +42,9 @@ export function CategoryPage({ data, reload, category, query: address, picker }:
   const now = useNow()
   const choosing = useChoosing()
   const [kept, setKept] = useState('')
-  const text = picker ? kept : address
+  // In a pop-up the filters and sort stay in the pop-up, not the address.
+  const popup = !!picker || !!compare
+  const text = popup ? kept : address
 
   const rows = useMemo(() => (value ? toRows(value, data.manifest, now) : []), [value, data, now])
   const query = useMemo(() => {
@@ -69,7 +73,7 @@ export function CategoryPage({ data, reload, category, query: address, picker }:
 
   const go = (q: Query, replace = false) => {
     const s = toQuery(q)
-    if (picker) return setKept(s)
+    if (popup) return setKept(s)
     const hash = `#/c/${category}${s ? `?${s}` : ''}`
     if (!replace) location.hash = hash
     else {
@@ -79,7 +83,7 @@ export function CategoryPage({ data, reload, category, query: address, picker }:
   }
   const turnTo = (n: number) => {
     go({ ...query, page: n })
-    if (picker) document.getElementById('picker-title')?.scrollIntoView()
+    if (popup) document.getElementById('picker-title')?.scrollIntoView()
     else backToTitle()
   }
   const panel = (done?: ReactNode) => (
@@ -94,10 +98,10 @@ export function CategoryPage({ data, reload, category, query: address, picker }:
       ) : panel()}
       <div className="stack">
         <div className="row">
-          {picker ? <h2 id="picker-title" tabIndex={-1}>{CATEGORY_NAMES[category]}</h2> : <Title>{CATEGORY_NAMES[category]}</Title>}
+          {popup ? <h2 id="picker-title" tabIndex={-1}>{CATEGORY_NAMES[category]}</h2> : <Title>{CATEGORY_NAMES[category]}</Title>}
           {value && <span className="muted num" role="status">{cards.length} of {total} parts</span>}
           {narrow && <button type="button" onClick={() => dialog.current?.showModal()}>Filters</button>}
-          {!picker && <WatchButton category={category} query={toQuery({ ...query, page: 1, sort: DEFAULT_SORT })} label={describeQuery(category, query, names)} />}
+          {!popup && <WatchButton category={category} query={toQuery({ ...query, page: 1, sort: DEFAULT_SORT })} label={describeQuery(category, query, names)} />}
           <label className="sort">Sort by <select value={query.sort} onChange={(e) => go({ ...query, page: 1, sort: e.target.value })}>
               <option value="-shops">Most popular</option><option value="price">Lowest price</option><option value="-price">Highest price</option>
               <option value="-drop">Biggest 30 day drop</option><option value="name">Name</option>{unit && <option value="perUnit">{unit}</option>}
@@ -109,7 +113,7 @@ export function CategoryPage({ data, reload, category, query: address, picker }:
             <input id="q" type="search" placeholder="Search by name" value={typed} onChange={(e) => { setTyped(e.target.value); go({ ...query, page: 1, q: e.target.value }, true) }} />
           </form>
         </div>
-        {choosing?.category === category && (
+        {!compare && choosing?.category === category && (
           <div className="notice choosing" role="status">
             <strong>Choosing {slotPhrase(slotName(category))} for {choosing.name}</strong>
             <span>Use Add to build on the part you want.{picker && ' Parts that fit the rest of the build come first.'}</span>
@@ -128,7 +132,7 @@ export function CategoryPage({ data, reload, category, query: address, picker }:
         )}
         {found.length > 0 && (
           <ul className="cards">
-            {cards.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(({ row: r, versions }) => <PartCard key={r.id} row={r} versions={versions} category={category} data={data} now={now} unit={unit} names={names} fit={fits?.get(r.id)} />)}
+            {cards.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(({ row: r, versions }) => <PartCard key={r.id} row={r} versions={versions} category={category} data={data} now={now} unit={unit} names={names} fit={fits?.get(r.id)} compare={compare} />)}
           </ul>
         )}
         {pages > 1 && (
@@ -160,7 +164,7 @@ function byFamily(rows: Row[]): { row: Row; versions: number }[] {
   return out
 }
 
-function PartCard({ row, versions, category, data, now, unit, names, fit }: Pick<PageProps, 'data'> & { row: Row; versions: number; category: Category; now: number; unit?: string; names: Record<string, string>; fit?: Fit }) {
+function PartCard({ row, versions, category, data, now, unit, names, fit, compare }: Pick<PageProps, 'data'> & { row: Row; versions: number; category: Category; now: number; unit?: string; names: Record<string, string>; fit?: Fit; compare?: ComparePick }) {
   const { product: p, best } = row
   const last = p.offers.reduce((a, b) => (a.lastSeen > b.lastSeen ? a : b))
   const drop = bestDrop(row, '30d')?.pct ?? null
@@ -180,7 +184,13 @@ function PartCard({ row, versions, category, data, now, unit, names, fit }: Pick
   return (
     <li className="card">
       <a className="card-image" href={link} tabIndex={-1} aria-hidden="true"><ShopPicture src={image} lazy /></a>
-      <div className="card-track"><BuildButton category={category} id={p.id} name={p.name} /><TrackButton category={category} id={p.id} name={p.name} /></div>
+      <div className="card-track">
+        {compare ? (
+          compare.taken.includes(p.id)
+            ? <button type="button" className="track-button on" disabled aria-label={`In the comparison: ${p.name}`}>Compared</button>
+            : <button type="button" className="track-button" aria-label={`Add to compare: ${p.name}`} onClick={() => compare.onAdd(p.id)}>Add to compare</button>
+        ) : <><BuildButton category={category} id={p.id} name={p.name} /><TrackButton category={category} id={p.id} name={p.name} /></>}
+      </div>
       <div className="card-body">
         <a className="name" href={link}>
           {p.model && p.name.endsWith(` ${p.model}`)

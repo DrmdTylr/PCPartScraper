@@ -470,7 +470,7 @@ test('benchmarks: the GPU price axis is not capped at €1,000, the CPU one is (
   await expect(ticks.last()).toHaveText('€1,000')
 })
 
-test('compare: choose a kind, then up to four parts side by side in sections, added by search or from a part page (T-349, T-351)', async ({ page }) => {
+test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await open(page, '#/compare')
   await expect(page.getByRole('heading', { name: 'Compare', level: 1 })).toBeVisible()
@@ -480,13 +480,21 @@ test('compare: choose a kind, then up to four parts side by side in sections, ad
   await page.screenshot({ path: 'test-results/shots/compare-kinds.png' })
   await kinds.getByRole('link', { name: /^CPU \d/ }).click()
   await expect(page.getByRole('heading', { name: 'Compare CPUs', level: 1 })).toBeVisible()
-  const add = async (words: string) => {
+  // Add more opens the CPUs page in a pop-up (T-353): its search and cards, each with Add to compare.
+  const add = async () => {
     await page.getByRole('button', { name: /Add more/ }).click()
-    await page.getByLabel('Find a part to compare').fill(words)
-    await page.locator('.compare-found button').first().click()
+    const picker = page.getByRole('dialog', { name: 'CPUs' })
+    await expect(picker.getByLabel('Search CPUs')).toBeVisible()
+    await picker.getByLabel('Search CPUs').fill('ryzen')
+    await picker.getByRole('button', { name: /^Add to compare: / }).first().click()
+    await expect(picker).toBeHidden()
   }
-  await add('ryzen')
-  await add('ryzen')
+  await add()
+  await page.getByRole('button', { name: /Add more/ }).click()
+  await expect(page.getByRole('dialog', { name: 'CPUs' }).getByRole('button', { name: /^In the comparison: / })).toHaveCount(1)
+  await page.screenshot({ path: 'test-results/shots/compare-picker.png' })
+  await page.getByRole('button', { name: '← Back to the comparison' }).click()
+  await add()
   await expect(page.locator('.compare-name')).toHaveCount(2)
   await expect(page).toHaveURL(/#\/compare\/cpu\?ids=[a-z0-9-]+,[a-z0-9-]+$/)
   // The rows in the owner's sections; CPUs get their benchmark scores under Performance.
