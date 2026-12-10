@@ -392,7 +392,7 @@ test('benchmarks: the wireframe layout, ranked by Overall (75% gaming, 25% work)
   await expect(page.locator('.bench thead')).toContainText('Processor')
 })
 
-test('benchmarks: hovering a bar or dot shows the chip, clicking opens its preview on one screen, with Compare (T-334, T-338)', async ({ page }) => {
+test('benchmarks: hovering a bar or dot shows the chip, clicking opens its preview on one screen, with Compare (T-334, T-338, T-343)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await open(page, '#/benchmarks')
   const bar = page.locator('.bench-charts .bench-point').first()
@@ -402,6 +402,9 @@ test('benchmarks: hovering a bar or dot shows the chip, clicking opens its previ
   const name = (await tip.locator('strong').textContent())!
   await expect(tip).toContainText('Overall')
   await page.screenshot({ path: 'test-results/shots/benchmarks-hover.png' })
+  // The page's charts are drawn like the pop-up's: makers' colours, every priced chip on Overall vs. price (T-343).
+  await expect(page.locator('.bench-charts .bench-bar.amd').first()).toBeVisible()
+  await expect(page.locator('.bench-charts .trend-line.frontier')).toHaveCount(1)
   await bar.click()
   await expect(page.getByRole('dialog', { name: `${name} benchmark preview` })).toBeVisible()
   const dialog = page.locator('dialog.bench-preview')
@@ -409,6 +412,12 @@ test('benchmarks: hovering a bar or dot shows the chip, clicking opens its previ
   for (const h of ['Overall', 'Performance per euro']) await expect(dialog.getByRole('heading', { name: h, level: 4 })).toBeVisible()
   for (const h of ['Overall rankings', 'Overall vs. price']) await expect(dialog.getByRole('heading', { name: h, level: 2 })).toBeVisible()
   await expect(dialog.locator('.bench-bar.on')).toHaveCount(1)
+  // The chosen chip's tip shows without hovering, the rest is greyed, and only it is named on Overall vs. price (T-343).
+  await page.mouse.move(0, 0)
+  const value = dialog.locator('.fill-box').nth(1)
+  await expect(value.locator('.bench-tip')).toContainText(name)
+  await expect(value.locator('svg.dimmed')).toHaveCount(1)
+  await expect(value.locator('text.tag')).toHaveText([name.replace(/^AMD Ryzen \d /, '')])
   await page.screenshot({ path: 'test-results/shots/benchmarks-preview-top.png' })
   // Only what the owner's screenshot shows, on one screen (T-338).
   await expect(dialog.getByRole('link', { name: 'Open full report' })).toHaveCount(0)

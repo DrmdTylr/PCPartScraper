@@ -65,25 +65,3 @@ export function ranked(rows: ChipRow[]): { rows: RankedRow[]; reference: string 
   return { rows: out, reference: ref.name }
 }
 
-/** A dot's name to place on a chart: where the dot is, and how wide the name is in pixels. */
-export type Label = { key: string; x: number; y: number; width: number }
-/** Where a placed name starts and which side of its dot it reads on. */
-export type Placed = { key: string; x: number; y: number; anchor: 'start' | 'end' }
-
-/**
- * Names for a chart's dots that do not run into each other (T-339): taken in the order given (the most wanted first), each
- * goes right of its dot, or left when the right would leave the chart or overlap, and is left out when both would.
- */
-export function placeLabels(labels: Label[], right: number, height = 12, gap = 8): Placed[] {
-  const boxes: { l: number; r: number; t: number; b: number }[] = []
-  const out: Placed[] = []
-  for (const label of labels) {
-    const t = label.y - height / 2, b = label.y + height / 2
-    const tries: [number, number, Placed['anchor']][] = [[label.x + gap, label.x + gap + label.width, 'start'], [label.x - gap - label.width, label.x - gap, 'end']]
-    const free = tries.find(([l, r]) => r <= right && l >= 0 && !boxes.some((o) => l < o.r && r > o.l && t < o.b && b > o.t))
-    if (!free) continue
-    boxes.push({ l: free[0], r: free[1], t, b })
-    out.push({ key: label.key, x: free[2] === 'start' ? free[0] : free[1], y: label.y, anchor: free[2] })
-  }
-  return out
-}

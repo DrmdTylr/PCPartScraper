@@ -6,7 +6,7 @@ import type { PageProps } from '../App.tsx'
 import { formatEuro, Notice, Price } from '../components/bits.tsx'
 import { Title } from '../components/Title.tsx'
 import { FullPage } from '../components/FullPage.tsx'
-import { chipRows, placeLabels, ranked, type RankedRow } from '../benchmarks.ts'
+import { chipRows, ranked, type RankedRow } from '../benchmarks.ts'
 import { useAsync } from '../data/useAsync.ts'
 import { emptyQuery, toQuery } from '../facets.ts'
 import { useNow } from '../hooks.ts'
@@ -69,7 +69,7 @@ export function Benchmarks({ data, reload, tab }: PageProps & { tab: 'cpu' | 'gp
             </section>
             <section className="panel" aria-labelledby="bench-value">
               <h2 id="bench-value">Performance per euro</h2>
-              <ValueChart rows={top.filter((r) => r.price !== null)} onPick={pick} />
+              <ValueChart rows={chips.filter((r) => r.price !== null && r.overall !== null)} onPick={pick} />
             </section>
           </div>
         )}
@@ -131,146 +131,161 @@ export function Benchmarks({ data, reload, tab }: PageProps & { tab: 'cpu' | 'gp
   )
 }
 
-/** A chart's hover tip: the chip's figures, placed over the point in the SVG's own units. */
+/** A chart's hover tip: the chip's figures, placed over the point in the chart's own pixels. */
 type Hover = { row: RankedRow; x: number; y: number } | null
 type Pick = (row: RankedRow) => void
+
+/** The makers' own logos (as on the filters), shown in the tip. */
+const LOGOS = import.meta.glob<string>('../logos/*.png', { eager: true, import: 'default' })
+const LOGO_FILES: Record<string, string> = { AMD: 'amd', Intel: 'intel', NVIDIA: 'nvidia' }
 
 function ChipTip({ at, W, H }: { at: Hover; W: number; H: number }) {
   if (!at) return <div className="tip off" aria-hidden="true" />
   const { row: r } = at
   const f = at.x / W
-  // Kept inside the chart at the edges: left-aligned near the left, right-aligned near the right.
-  const dx = f < 0.15 ? '0%' : f > 0.85 ? '-100%' : '-50%'
+  // Kept inside the chart: above the point, left- or right-aligned near the edges; near the top, beside the point
+  // instead (right of it, or left in the right part), so it never covers the chip it is about.
+  const beside = at.y < 110
+  const dx = beside ? (f > 0.6 ? 'calc(-100% - 16px)' : '16px') : f < 0.15 ? '0%' : f > 0.85 ? '-100%' : '-50%'
+  const dy = beside ? '-12px' : 'calc(-100% - 14px)'
+  const file = LOGO_FILES[r.brand]
   return (
-    <div className="tip bench-tip" aria-hidden="true" style={{ left: `${f * 100}%`, top: `${(at.y / H) * 100}%`, transform: `translate(${dx}, calc(-100% - 10px))` }}>
-      <strong>{r.name}</strong>
-      <div className="muted">{r.brand}{r.rank !== null && ` · rank ${r.rank}`}</div>
-      <div>Overall <b className="num">{r.overall?.toFixed(1) ?? '–'}</b> · Gaming <span className="num">{r.gaming?.toFixed(1) ?? '–'}</span> · Work <span className="num">{r.work?.toFixed(1) ?? '–'}</span></div>
-      <div>{r.price === null ? 'Not in stock' : <>{formatEuro(r.price)} · <span className="num">{r.perHundred?.toFixed(1) ?? '–'}</span> gaming per €100</>}</div>
-      <div className="small muted">Click for details</div>
+    <div className="tip bench-tip" aria-hidden="true" style={{ left: `${f * 100}%`, top: `${(at.y / H) * 100}%`, transform: `translate(${dx}, ${dy})` }}>
+      <div className="bench-tip-head">
+        {file && <span className="bench-tip-logo"><img className="logo-light" src={LOGOS[`../logos/${file}.png`]} alt="" /><img className="logo-dark" src={LOGOS[`../logos/${file}-dark.png`]} alt="" /></span>}
+        <strong>{r.name}</strong>
+      </div>
+      <div>{r.price === null ? 'Not in stock' : formatEuro(r.price)} · <span className="num">{r.overall?.toFixed(1) ?? '–'}</span> Overall</div>
+      <div><b className="num">{r.perHundred?.toFixed(1) ?? '–'}</b> <b>gaming points per €100</b></div>
     </div>
   )
 }
 
 /** Hover, focus and click on one bar or dot: shows the tip, and Enter or a click opens the chip's preview. */
-const pointProps = (r: RankedRow, x: number, y: number, setAt: (h: Hover) => void, onPick: Pick, label: string) => ({
-  role: 'button', tabIndex: 0, 'aria-label': label, className: 'bench-point',
+const pointProps = (r: RankedRow, x: number, y: number, setAt: (h: Hover) => void, onPick: Pick, label: string, on: boolean) => ({
+  role: 'button', tabIndex: 0, 'aria-label': label, className: on ? 'bench-point on' : 'bench-point',
   onPointerEnter: () => setAt({ row: r, x, y }), onPointerLeave: () => setAt(null),
   onFocus: () => setAt({ row: r, x, y }), onBlur: () => setAt(null),
   onClick: () => { setAt(null); onPick(r) },
   onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setAt(null); onPick(r) } },
 })
 
-/** A box's size in pixels, kept up to date: the preview's charts are drawn at the size they are shown (T-338). */
-function useBox(on: boolean) {
+/** A box's size in pixels, kept up to date: the charts are drawn at the size they are shown (T-338). */
+function useBox() {
   const ref = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
   useLayoutEffect(() => {
     const el = ref.current
-    if (!on || !el) return
+    if (!el) return
     const set = () => setSize({ w: el.clientWidth, h: el.clientHeight })
     set()
     const watch = new ResizeObserver(set)
     watch.observe(el)
     return () => watch.disconnect()
-  }, [on])
+  }, [])
   return [ref, size] as const
 }
 
-/** The top chips' Overall as columns, the reference at 100; in the preview the chosen chip is outlined and the chart fills its box. */
+/**
+ * The top chips' Overall as columns in their makers' colours, the reference at 100. The page and the preview draw it the
+ * same (T-343); in the preview the chosen chip is outlined with its tip showing and the rest greyed.
+ */
 function OverallChart({ rows, onPick, selected }: { rows: RankedRow[]; onPick: Pick; selected?: string }) {
   const [at, setAt] = useState<Hover>(null)
-  const fill = selected !== undefined
-  const [box, size] = useBox(fill)
-  if (fill && !size.w) return <div ref={box} className="chart-box fill-box" />
-  const W = fill ? size.w : 1000, H = fill ? size.h : 220, M = { top: 14, right: 8, bottom: fill ? 44 : 56, left: 40 }
+  const [box, size] = useBox()
+  if (!size.w) return <div ref={box} className="chart-box fill-box" />
+  const W = size.w, H = size.h, M = { top: 14, right: 8, bottom: 44, left: 40 }
   const top = Math.max(100, ...rows.map((r) => r.overall!))
   const step = (W - M.left - M.right) / rows.length
   const y = (v: number) => M.top + (1 - v / top) * (H - M.top - M.bottom)
+  const i = rows.findIndex((r) => r.key === selected)
+  const pinned: Hover = i < 0 ? null : { row: rows[i]!, x: M.left + (i + 0.5) * step, y: y(rows[i]!.overall!) }
   return (
-    <div ref={box} className={fill ? 'chart-box fill-box' : 'chart-box'}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`Overall: ${rows.map((r) => `${r.name} ${r.overall}`).join(', ')}`}>
+    <div ref={box} className="chart-box fill-box">
+      <svg viewBox={`0 0 ${W} ${H}`} role="group" className={pinned ? 'dimmed' : undefined} aria-label={`Overall: ${rows.map((r) => `${r.name} ${r.overall}`).join(', ')}`}>
         {[0, 25, 50, 75, 100].map((t) => <g key={t}><line className="grid" x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} /><text x={M.left - 6} y={y(t) + 4} textAnchor="end">{t}</text></g>)}
         {rows.map((r, i) => {
           const x = M.left + i * step
           const on = r.key === selected
           return (
-            <g key={r.key} {...pointProps(r, x + step / 2, y(r.overall!), setAt, onPick, `${r.name}: Overall ${r.overall}`)}>
+            <g key={r.key} {...pointProps(r, x + step / 2, y(r.overall!), setAt, onPick, `${r.name}: Overall ${r.overall}`, on)}>
               {on && <rect className="bench-chosen" x={x} width={step} y={M.top} height={y(0) - M.top} />}
               <rect className="bench-hit" x={x} width={step} y={M.top} height={y(0) - M.top} />
               <rect className={`bench-bar ${r.brand.toLowerCase()}${on ? ' on' : ''}`} x={x + step * 0.15} width={step * 0.7} y={y(r.overall!)} height={y(0) - y(r.overall!)} rx="2" />
               <text x={x + step / 2} y={y(r.overall!) - 4} textAnchor="middle" className="tag">{r.overall!.toFixed(1)}</text>
-              <text transform={`translate(${x + step / 2} ${H - M.bottom + 12}) rotate(${fill ? 25 : 35})`} className="small-label">{short(r.name)}</text>
+              <text transform={`translate(${x + step / 2} ${H - M.bottom + 12}) rotate(25)`} className="small-label">{short(r.name)}</text>
             </g>
           )
         })}
       </svg>
-      <ChipTip at={at} W={W} H={H} />
+      <ChipTip at={at ?? pinned} W={W} H={H} />
     </div>
   )
 }
 
-/** The preview's price axis ends here (T-338); dearer chips sit in a strip at the right edge (T-339). */
+/** The price axis ends here (T-338); dearer chips sit in a strip at the right edge (T-339). */
 const PRICE_CAP = 100_000
 
 /**
- * Overall against price, cheapest first: how much speed each step up in price buys. In the preview (a chip chosen) the
- * line is the best-value frontier, chips cheaper and faster than the chosen one sit in a green box, the price axis runs
- * €0 to €1,000 with dearer chips at the right edge, only names that fit are shown, and the chart fills its box.
+ * Overall against price for every priced chip, drawn the same on the page and in the preview (T-343): the line is the
+ * best-value frontier, the axis runs €0 to €1,000 with dearer chips at the right edge, and every dot hovers. In the
+ * preview the chosen chip is ringed, named, its tip showing, chips cheaper and faster than it sit in a green box, and
+ * the rest is greyed; no other dot is named.
  */
 function ValueChart({ rows, onPick, selected }: { rows: RankedRow[]; onPick: Pick; selected?: string }) {
   const [at, setAt] = useState<Hover>(null)
-  const preview = selected !== undefined
-  const [box, size] = useBox(preview)
+  const [box, size] = useBox()
   if (rows.length < 2) return <p className="small muted">Not enough of these are in stock to compare.</p>
-  if (preview && !size.w) return <div ref={box} className="chart-box fill-box" />
-  const W = preview ? size.w : 1000, H = preview ? size.h : 220, M = { top: 12, right: preview ? 32 : 16, bottom: 24, left: 40 }
   const list = [...rows].sort((a, b) => a.price! - b.price!)
-  // In the preview the axis runs €0 to €1,000 and dearer chips sit in a strip at the right edge at their own score (T-339).
-  const over = preview && list.some((r) => r.price! > PRICE_CAP)
+  const chosen = list.find((r) => r.key === selected)
+  const legend = (
+    <div className="bench-legend small muted">
+      {chosen && <span><i className="swatch box" /> Lower price, higher score</span>}
+      <span><i className="swatch line" /> Best value frontier</span>
+    </div>
+  )
+  if (!size.w) return <>{legend}<div ref={box} className="chart-box fill-box" /></>
+  const W = size.w, H = size.h, M = { top: 12, right: 32, bottom: 24, left: 40 }
+  const over = list.some((r) => r.price! > PRICE_CAP)
   const EDGE = over ? 70 : 0
-  const most = Math.max(...list.map((r) => r.price!))
-  const lo = preview ? 0 : Math.min(...list.map((r) => r.price!)) * 0.9
-  const hi = preview ? PRICE_CAP : most * 1.05
-  const axis = (p: number) => M.left + ((p - lo) / (hi - lo)) * (W - M.left - M.right - EDGE)
-  const x = (p: number) => (preview && p > PRICE_CAP ? W - M.right - EDGE / 2 : axis(p))
+  const axis = (p: number) => M.left + (p / PRICE_CAP) * (W - M.left - M.right - EDGE)
+  const x = (p: number) => (p > PRICE_CAP ? W - M.right - EDGE / 2 : axis(p))
   const top = Math.max(100, ...list.map((r) => r.overall!))
   const y = (v: number) => M.top + (1 - v / top) * (H - M.top - M.bottom)
   const euro = (c: number) => formatEuro(c).replace(/\.00$/, '')
-  const ticks = preview ? [0, 0.2, 0.4, 0.6, 0.8, 1] : [0, 0.25, 0.5, 0.75, 1]
   // The frontier: each chip that scores more than every cheaper one.
   let best = -1
-  const frontier = preview ? list.filter((r) => r.overall! > best && (best = r.overall!, true)) : list
-  const chosen = list.find((r) => r.key === selected)
-  // Named in the preview: the chosen chip, then the dearer ones at the edge, then the frontier from the top; any name that
-  // would run into one already placed is left out (hover shows every chip).
-  const nameOf = (r: RankedRow) => (r.price! > PRICE_CAP && preview ? `${short(r.name)} ${euro(r.price!)}` : short(r.name))
-  const wanted = preview ? [...new Set([...(chosen ? [chosen] : []), ...list.filter((r) => r.price! > PRICE_CAP), ...[...frontier].reverse()])] : []
-  const names = new Map(placeLabels(wanted.map((r) => ({ key: r.key, x: x(r.price!), y: y(r.overall!), width: nameOf(r).length * 6.4 + 4 })), W).map((l) => [l.key, l]))
+  const frontier = list.filter((r) => r.overall! > best && (best = r.overall!, true))
+  const pinned: Hover = chosen ? { row: chosen, x: x(chosen.price!), y: y(chosen.overall!) } : null
+  // The chosen chip's name sits on the side away from its tip (the tip goes beside points near the top, see ChipTip).
+  const leftName = pinned !== null && pinned.y < 110 ? pinned.x / W <= 0.6 : pinned !== null && pinned.x / W > 0.8
+  const name = pinned ? { x: pinned.x + (leftName ? -10 : 10), y: pinned.y, anchor: leftName ? 'end' as const : 'start' as const } : undefined
   return (
-    <div ref={box} className={preview ? 'chart-box fill-box' : 'chart-box'}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`Overall against price: ${list.map((r) => `${r.name} ${r.overall} at ${euro(r.price!)}`).join(', ')}`}>
-        {chosen && <rect className="bench-better" x={M.left} y={M.top} width={Math.max(0, x(chosen.price!) - M.left)} height={y(chosen.overall!) - M.top} />}
-        {over && <rect className="bench-over" x={W - M.right - EDGE} y={M.top} width={EDGE} height={y(0) - M.top} />}
-        {[0, 25, 50, 75, 100].map((t) => <g key={t}><line className="grid" x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} /><text x={M.left - 6} y={y(t) + 4} textAnchor="end">{t}</text></g>)}
-        {ticks.map((f) => <text key={f} x={axis(lo + (hi - lo) * f)} y={H - 6} textAnchor="middle">{euro(Math.round((lo + (hi - lo) * f) / 100) * 100)}</text>)}
-        {over && <text x={W - M.right - EDGE / 2} y={H - 6} textAnchor="middle">Over €1,000</text>}
-        <path className={preview ? 'trend-line frontier' : 'trend-line'} d={`M${frontier.map((r) => `${x(r.price!).toFixed(1)} ${y(r.overall!).toFixed(1)}`).join('L')}`} />
-        {list.map((r) => {
-          const on = r.key === selected
-          const name = names.get(r.key)
-          return (
-            <g key={r.key} {...pointProps(r, x(r.price!), y(r.overall!), setAt, onPick, `${r.name}: Overall ${r.overall} for ${euro(r.price!)}`)}>
-              <circle className="bench-hit" cx={x(r.price!)} cy={y(r.overall!)} r="10" />
-              {on && <circle className="bench-ring" cx={x(r.price!)} cy={y(r.overall!)} r="8" />}
-              <circle className={preview ? `bench-dot ${r.brand.toLowerCase()}${on ? ' on' : ''}` : 'bench-dot'} cx={x(r.price!)} cy={y(r.overall!)} r="4" />
-              {name && <text x={name.x} y={name.y + 4} textAnchor={name.anchor} className="small-label tag">{nameOf(r)}</text>}
-            </g>
-          )
-        })}
-      </svg>
-      <ChipTip at={at} W={W} H={H} />
-    </div>
+    <>
+      {legend}
+      <div ref={box} className="chart-box fill-box">
+        <svg viewBox={`0 0 ${W} ${H}`} role="group" className={pinned ? 'dimmed' : undefined} aria-label={`Overall against price: ${list.map((r) => `${r.name} ${r.overall} at ${euro(r.price!)}`).join(', ')}`}>
+          {chosen && <rect className="bench-better" x={M.left} y={M.top} width={Math.max(0, x(chosen.price!) - M.left)} height={y(chosen.overall!) - M.top} />}
+          {over && <rect className="bench-over" x={W - M.right - EDGE} y={M.top} width={EDGE} height={y(0) - M.top} />}
+          {[0, 25, 50, 75, 100].map((t) => <g key={t}><line className="grid" x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} /><text x={M.left - 6} y={y(t) + 4} textAnchor="end">{t}</text></g>)}
+          {[0, 0.2, 0.4, 0.6, 0.8, 1].map((f) => <text key={f} x={axis(PRICE_CAP * f)} y={H - 6} textAnchor="middle">{euro(PRICE_CAP * f)}</text>)}
+          {over && <text x={W - M.right - EDGE / 2} y={H - 6} textAnchor="middle">Over €1,000</text>}
+          <path className="trend-line frontier" d={`M${frontier.map((r) => `${x(r.price!).toFixed(1)} ${y(r.overall!).toFixed(1)}`).join('L')}`} />
+          {list.map((r) => {
+            const on = r.key === selected
+            return (
+              <g key={r.key} {...pointProps(r, x(r.price!), y(r.overall!), setAt, onPick, `${r.name}: Overall ${r.overall} for ${euro(r.price!)}`, on)}>
+                <circle className="bench-hit" cx={x(r.price!)} cy={y(r.overall!)} r="10" />
+                {on && <circle className="bench-ring" cx={x(r.price!)} cy={y(r.overall!)} r="8" />}
+                <circle className={`bench-dot ${r.brand.toLowerCase()}${on ? ' on' : ''}`} cx={x(r.price!)} cy={y(r.overall!)} r="4" />
+                {on && name && <text x={name.x} y={name.y + 4} textAnchor={name.anchor} className="small-label tag">{short(r.name)}</text>}
+              </g>
+            )
+          })}
+        </svg>
+        <ChipTip at={at ?? pinned} W={W} H={H} />
+      </div>
+    </>
   )
 }
 
@@ -332,10 +347,6 @@ function BenchPreview({ chip, chips, top, reference, onPick, onClose }: {
         )}
         <section className="panel" aria-labelledby="bench-preview-value">
           <div className="row"><h2 id="bench-preview-value">Overall vs. price</h2><span className="muted small">{priced.length} priced · hover a dot for its name</span></div>
-          <div className="bench-legend small muted">
-            <span><i className="swatch box" /> Lower price, higher score</span>
-            <span><i className="swatch line" /> Best value frontier</span>
-          </div>
           <ValueChart rows={priced} onPick={onPick} selected={chip.key} />
         </section>
       </div>

@@ -24,6 +24,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
+
 ## Waiting on a date
 
 ### 13 Dec
@@ -32,6 +33,9 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-343 Owner's third screenshot: the Benchmarks page's Overall and Performance per euro charts are now drawn like the pop-up's (makers' colours, best-value frontier, €0 to €1,000 with dearer chips at the right edge, every priced chip, drawn at their shown size). In the pop-up the chosen chip's tip shows by itself (beside the point near the top, so it never covers it), the rest of each chart greys until hovered, and Overall vs. price names only the chosen chip, on the side away from its tip. The tip has the maker's logo, name, price and Overall, and gaming points per €100. T-339's name placer is gone. Not yet published. (10 Dec)
+- [x] T-342 Thunderbolt GPU boxes are out of the GPU category: titles naming Thunderbolt or "AI Box"/"AI Gaming Box" (Gigabyte AORUS RTX 5090 and 5060 Ti, at Scan, Overclockers, Alternate, AWD-IT, Amazon UK/DE). "Box Opened" cards stay. 756 tests pass; pushed (2f3b285) and site published (10,823 products); no AI Box left in gh-pages 1273f38a. (10 Dec)
+- [x] T-341 Scan's "EK-Quantum Vector² Strix/TUF RTX 4090 D-RGB" water block (130049, £249.98) no longer shows as an RTX 4090: titles naming EK-Quantum, EK-FC or EK-Loop are out of the GPU category. Test added, 752 pass; pushed (6395564) and site published (10,827 products); the block is gone from gh-pages e1025e59. (10 Dec)
 - [x] T-340 Site published to GitHub Pages with T-337 (sold-out products stay), T-338 (one-screen pop-up, Compare, €1,000 axis) and T-339 (readable names, dearer chips at the edge): 10,828 products, 153 data files; the live page serves script index-B8clSm7u.js with the new pop-up. (10 Dec)
 - [x] T-339 Benchmark pop-up's Overall vs. price: names only for the chosen chip, chips over €1,000 and the best-value frontier, and only where they fit (placeLabels skips one that would overlap; hover names every dot); chips over €1,000 sit in an 'Over €1,000' strip at the right edge at their own score, named with their price. (10 Dec)
 - [x] T-338 Owner's second screenshot: the benchmark pop-up loses Open full report, Back to rankings and the brand line; it fits one screen (score cards on top, the two charts share the rest, drawn at the size shown); a Compare button opens a second pop-up with two chip pickers (the chip and the next one down by default) and Overall, Gaming, Work, gaming per €100 and price side by side with the difference; Overall vs. price runs €0 to €1,000, with the count of dearer chips left out beside the priced count (the chosen chip always shows). Not yet published. (10 Dec)
