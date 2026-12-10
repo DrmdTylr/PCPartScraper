@@ -59,6 +59,8 @@ function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'da
   const names = useMemo(() => new Map(manifest.shops.map((s) => [s.id, s])), [manifest])
   const [problem, setProblem] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  // The part whose key is hovered, lit in the graph (T-314).
+  const [lit, setLit] = useState<number | null>(null)
   const [aboutProblem, setAboutProblem] = useState<string | null>(null)
   const run = (p: Promise<unknown>) => p.then(() => setProblem(null), (e: Error) => setProblem(e.message))
 
@@ -177,11 +179,11 @@ function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'da
           {build.items.length > 0 && histories.error && <Notice title="The price history could not be loaded" error><p>{histories.error}</p></Notice>}
           {build.items.length > 0 && !histories.value && !histories.error && <Notice title="Loading" />}
           {priced.length > 0 && (
-            <ul className="build-key">
-              {priced.map((n, i) => <li key={`${i}-${n}`}><span className="build-key-bar" style={{ background: colour(i) }} aria-hidden="true" /><span className="small">{n}</span></li>)}
+            <ul className="build-key" onPointerLeave={() => setLit(null)}>
+              {priced.map((n, i) => <li key={`${i}-${n}`} className={lit === i ? 'lit' : undefined} onPointerEnter={() => setLit(i)}><span className="build-key-bar" style={{ background: colour(i) }} aria-hidden="true" /><span className="small">{n}</span></li>)}
             </ul>
           )}
-          {histories.value && build.items.length > 0 && <BuildChart days={days} names={priced} legend={false} fill />}
+          {histories.value && build.items.length > 0 && <BuildChart days={days} names={priced} legend={false} fill lit={lit} />}
         </div>
       </section>
     </FullPage>

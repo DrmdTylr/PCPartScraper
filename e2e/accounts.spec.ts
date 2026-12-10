@@ -305,6 +305,12 @@ test('a build: start one, choose parts in a pop-up, pin a shop, two of a part, t
   const a = Number(await cross.getAttribute('x1'))
   await graph.hover({ position: { x: 203, y: 60 } })
   expect(Number(await cross.getAttribute('x1')) - a).toBeCloseTo(3, 0)
+  // Hovering a part's key lights its band and fades the rest (T-314).
+  await page.locator('.build-key li').first().hover()
+  await expect(page.locator('.chart-box path.area.lit').first()).toBeVisible()
+  await expect(page.locator('.chart-box path.area.dim').first()).toBeAttached()
+  await page.mouse.move(0, 0)
+  await expect(page.locator('.chart-box path.band.lit, .chart-box path.band.dim')).toHaveCount(0)
 
   // My Hub has it, at the old My builds address too (T-228).
   await page.goto(`${ACCOUNTS_SITE}#/builds/mine`)

@@ -28,6 +28,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-314 This Build: hovering a part in the price history's key lights its band in the graph (stronger fill, thicker line) and fades the others, with a short fade (none for reduced motion); the key's name goes bold. Build browser test checks it; 77 pass. Not live until the next publish. (10 Dec)
 - [x] T-313 Build graph's hover line follows the pointer smoothly instead of jumping to the middle of each day and staying there; the tip moves with it and still reads the day under the pointer; the arrow keys still step a day at a time. Build browser test checks it; 77 pass. Not live until the next publish. (10 Dec)
 - [x] T-312 My Hub's Create new list pop-up: the part buttons are Home's part cards, smaller (picture, name, parts, Listings), 4 by 2 in a wider window, 2 by 4 on a phone. 3 My Hub browser tests pass. Not live until the next publish. (10 Dec)
 - [x] T-311 Drops page does not scroll on a wide screen (over 860 px): it fills the window, and only the drops table (its header held at the top) and, if long, the filter column scroll inside it; narrow screens scroll as before. 1 new browser test; 77 pass. Not live until the next publish. (10 Dec)

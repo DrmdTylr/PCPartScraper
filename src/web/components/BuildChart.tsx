@@ -12,9 +12,10 @@ export const colour = (i: number) => `var(--s${(i % 8) + 1})`
 
 /**
  * legend: false when the page draws its own key in these colours (This Build, T-303). fill: the chart takes the height its
- * box is given in CSS, so it fits a full page, instead of 260 px.
+ * box is given in CSS, so it fits a full page, instead of 260 px. lit: the part whose band stands out, the others faded,
+ * as when its key is hovered (T-314).
  */
-export function BuildChart({ days, names, legend = true, fill = false }: { days: Day[]; names: string[]; legend?: boolean; fill?: boolean }) {
+export function BuildChart({ days, names, legend = true, fill = false, lit = null }: { days: Day[]; names: string[]; legend?: boolean; fill?: boolean; lit?: number | null }) {
   const [width, setWidth] = useState(720)
   const [tall, setTall] = useState(TALL)
   const HEIGHT = fill ? tall : TALL
@@ -91,6 +92,7 @@ export function BuildChart({ days, names, legend = true, fill = false }: { days:
   // Highest price first; parts with no price that day go last.
   const readings = shown ? names.map((name, i) => ({ name, i, v: shown.parts[i] ?? null })).sort((a, b) => (b.v ?? -Infinity) - (a.v ?? -Infinity)) : []
   const last = priced.at(-1)!
+  const band = (i: number) => (lit === null ? 'band' : i === lit ? 'band lit' : 'band dim')
   return (
     <div className="stack">
       <div className="row">{toggle}</div>
@@ -111,8 +113,8 @@ export function BuildChart({ days, names, legend = true, fill = false }: { days:
           {/* A day without a total is left empty: a gap, not a fall. */}
           {bands.map(({ run, areas }) => (
             <g key={run[0]}>
-              {areas.map((a, i) => <path key={`a${i}`} d={a.area} fill={colour(i)} fillOpacity={0.4} stroke="none" />)}
-              {areas.map((a, i) => <path key={`l${i}`} className="series" d={a.line} stroke={colour(i)} />)}
+              {areas.map((a, i) => <path key={`a${i}`} className={`${band(i)} area`} d={a.area} fill={colour(i)} stroke="none" />)}
+              {areas.map((a, i) => <path key={`l${i}`} className={`series ${band(i)}`} d={a.line} stroke={colour(i)} />)}
             </g>
           ))}
           {cross !== null && <line className="cross" x1={cross} x2={cross} y1={M.top} y2={HEIGHT - M.bottom} />}
