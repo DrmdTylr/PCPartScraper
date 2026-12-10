@@ -629,9 +629,16 @@ a.button:not(.primary) { display: inline-flex; align-items: center; color: var(-
 .trend-section > .stack { justify-items: center; text-align: center; }
 .builder-page > h1, .builder-page > h1 + p, #builder-params { text-align: center; }
 .trend-cards { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp4); }
-.trend-cards .panel { gap: var(--sp2); align-content: start; }
+/* Each card one button (T-373): the part type's picture on the left, then name, line, and groups and products at the foot. */
+.trend-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--sp3); align-items: stretch; width: 100%; height: 100%; box-sizing: border-box; min-height: 0; padding: var(--sp3); border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); text-align: left; }
+.trend-card:hover { border-color: var(--control); }
+.trend-card .card-image { width: 100%; height: 100%; min-height: 72px; box-sizing: border-box; border-radius: var(--radius); }
+.trend-card-text { display: grid; grid-template-rows: auto auto 1fr; gap: var(--sp1); min-width: 0; }
 .trend-card-head { display: flex; align-items: start; justify-content: space-between; gap: var(--sp2); }
 .trend-cards .trend-card-head .round-arrow { width: 32px; height: 32px; }
+.trend-card:hover .round-arrow { background: var(--raised); }
+.trend-card-note { font-size: 0.75rem; }
+.trend-card-counts { align-self: end; font-size: var(--f13); font-weight: 600; }
 /* FAQs sit quietly under the cards (T-322): small, muted, the questions only a little stronger. */
 .faqs { display: grid; gap: var(--sp3); max-width: 80ch; margin: 0; color: var(--muted); }
 .faqs dt { font-size: var(--f13); font-weight: 600; }
@@ -900,10 +907,13 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
   .trends.board .trends-head { flex-direction: column; align-items: center; text-align: center; gap: calc(16 * var(--u)); }
   .trends.board .trends-head h1 { font-size: max(var(--f24), calc(40 * var(--u))); }
   .trends.board .trends-head p { font-size: max(var(--f15), calc(18 * var(--u))); }
-  .trends.board .trend-cards { grid-template-columns: repeat(2, calc(529 * var(--u))); gap: calc(28 * var(--u)) calc(168 * var(--u)); margin-top: calc(30 * var(--u)); }
-  .trends.board .trend-cards .panel { min-height: calc(119 * var(--u)); box-sizing: border-box; padding: calc(16 * var(--u)); gap: calc(8 * var(--u)); }
+  /* T-373: bigger cards with a small even gap, together as wide as the FAQs under them. */
+  .trends.board .trend-cards { grid-template-columns: repeat(2, calc(601 * var(--u))); gap: calc(24 * var(--u)); margin-top: calc(30 * var(--u)); }
+  .trends.board .trend-card { min-height: calc(170 * var(--u)); grid-template-columns: calc(150 * var(--u)) minmax(0, 1fr); padding: calc(16 * var(--u)); gap: calc(20 * var(--u)); }
+  .trends.board .trend-card-text { gap: calc(8 * var(--u)); }
   .trends.board .trend-cards .home-link-name { font-size: max(var(--f18), calc(24 * var(--u))); font-weight: 500; }
-  .trends.board .trend-cards .small { font-size: max(var(--f13), calc(16 * var(--u))); }
+  .trends.board .trend-card-note { font-size: max(12px, calc(14 * var(--u))); }
+  .trends.board .trend-card-counts { font-size: max(var(--f13), calc(16 * var(--u))); }
   .trends.board .trend-card-head .round-arrow { width: max(28px, calc(32 * var(--u))); height: max(28px, calc(32 * var(--u))); }
   .trends.board section[aria-labelledby='trends-faqs'] { width: calc(1226 * var(--u)); margin-top: calc(88 * var(--u)); justify-items: start; gap: calc(12 * var(--u)); }
   .trends.board #trends-faqs { font-size: max(var(--f15), calc(18 * var(--u))); font-weight: 600; }

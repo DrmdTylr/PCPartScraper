@@ -25,7 +25,10 @@ test('Trends: cards lead to their sections, FAQs open, and the region switch pic
   await page.getByText('What do the price trend charts show?').click()
   await expect(page.getByText('The line shows the daily average, the shaded band shows the daily low and high')).toBeVisible()
 
-  await page.getByRole('button', { name: 'Go to GPU Trends' }).click()
+  // The whole card is the button, its foot the groups and products charted (T-373).
+  const card = page.getByRole('button', { name: /GPU Price Trends/ })
+  await expect(card).toContainText(/\d+ groups? · \d+ products?/)
+  await card.click()
   const gpu = page.getByRole('region', { name: 'GPU Trends' })
   await expect(gpu.getByRole('heading', { name: 'GPU Trends' })).toBeFocused()
   await expect(gpu.getByRole('heading', { name: 'Chart Index' })).toBeVisible()

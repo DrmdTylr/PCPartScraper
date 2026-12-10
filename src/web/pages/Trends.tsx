@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { mergeTrends, priceOn, REGIONS, TREND_CATEGORIES, type Region, type TrendCategory, type TrendFile, type TrendGroup, type TrendSeries } from '../../derive/trends.ts'
 import type { PageProps } from '../App.tsx'
-import { formatMoney, Notice, Segmented } from '../components/bits.tsx'
+import { formatMoney, Notice, Segmented, ShopPicture } from '../components/bits.tsx'
 import { PageArrows, usePaging } from '../components/More.tsx'
 import { Title } from '../components/Title.tsx'
 import { FullPage } from '../components/FullPage.tsx'
@@ -55,14 +55,8 @@ export function Trends({ data, reload }: PageProps) {
         </div>
         <ul className="trend-cards">
           {TREND_CATEGORIES.map((c) => (
-            <li key={c} className="panel">
-              <span className="trend-card-head">
-                <span className="home-link-name">{SECTIONS[c].card}</span>
-                <button type="button" className="round-arrow" aria-label={`Go to ${SECTIONS[c].title}`} onClick={() => jump(c)}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-                </button>
-              </span>
-              <span className="small muted">{SECTIONS[c].note}</span>
+            <li key={c}>
+              <TrendCard data={data} reload={reload} category={c} groups={groups.value ? by[c].length : undefined} region={region} onClick={() => jump(c)} />
             </li>
           ))}
         </ul>
@@ -81,14 +75,46 @@ export function Trends({ data, reload }: PageProps) {
   )
 }
 
-function TrendSection({ data, reload, category, groups, region }: Pick<PageProps, 'data' | 'reload'> & { category: TrendCategory; groups: TrendGroup[]; region: Choice }) {
-  const file = useAsync(async () => {
+/** A part type's trend figures in the region chosen; All merges the three regions in euro. */
+function useTrendFile({ data, reload }: Pick<PageProps, 'data' | 'reload'>, region: Choice, category: TrendCategory) {
+  return useAsync(async () => {
     if (region !== 'all') return data.trends(region, category)
     const regions = Object.keys(REGIONS) as Region[]
     const files = await Promise.all(regions.map((r) => data.trends(r, category).catch(() => undefined)))
     if (files.every((f) => !f)) return data.trends('uk', category)
     return mergeTrends(Object.fromEntries(regions.map((r, i) => [r, files[i]])), data.manifest.rates)
   }, [data, region, category], reload, data.manifest.buildId)
+}
+
+/**
+ * A card on the first page: the whole card leads to its section. The part type's picture on the left, then the name,
+ * the line, and the groups and products charted in the region shown.
+ */
+function TrendCard({ data, reload, category, groups, region, onClick }: Pick<PageProps, 'data' | 'reload'> & { category: TrendCategory; groups: number | undefined; region: Choice; onClick: () => void }) {
+  const file = useTrendFile({ data, reload }, region, category)
+  const products = file.value ? new Set(Object.values(file.value.series).flatMap((s) => s.parts.map((p) => p.id))).size : undefined
+  const n = (v: number | undefined, one: string, many: string) => (v === undefined ? '…' : `${count.format(v)} ${v === 1 ? one : many}`)
+  return (
+    <button type="button" className="panel trend-card" onClick={onClick}>
+      <span className="card-image"><ShopPicture src={data.manifest.pictures?.[category]} lazy /></span>
+      <span className="trend-card-text">
+        <span className="trend-card-head">
+          <span className="home-link-name">{SECTIONS[category].card}</span>
+          <span className="round-arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7" /></svg>
+          </span>
+        </span>
+        <span className="trend-card-note muted">{SECTIONS[category].note}</span>
+        <span className="trend-card-counts">{n(groups, 'group', 'groups')} · {n(products, 'product', 'products')}</span>
+      </span>
+    </button>
+  )
+}
+
+const count = new Intl.NumberFormat('en-IE')
+
+function TrendSection({ data, reload, category, groups, region }: Pick<PageProps, 'data' | 'reload'> & { category: TrendCategory; groups: TrendGroup[]; region: Choice }) {
+  const file = useTrendFile({ data, reload }, region, category)
   // Most parts first in the region shown (T-325); name order breaks ties and stands while the figures load.
   const sorted = useMemo(() => {
     const parts = (g: TrendGroup) => file.value?.series[g.id]?.parts.length ?? 0
