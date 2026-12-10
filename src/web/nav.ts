@@ -1,5 +1,5 @@
 import type { Account } from './data/account.ts'
-import { builderLink, buildsLink, hubLink, MENU_NAMES, MENU_PARTS, newBuildLink, trendsLink, type Route } from './route.ts'
+import { builderLink, buildsLink, compareLink, hubLink, MENU_NAMES, MENU_PARTS, newBuildLink, trendsLink, type Route } from './route.ts'
 
 export type NavLink = { href: string; label: string; note: string; on: (r: Route) => boolean }
 export type NavSection = { title: string; links: NavLink[] }
@@ -35,6 +35,7 @@ export function navSections(account: Account | null): NavSection[] {
       links: [
         { href: '#/benchmarks', label: 'Benchmarks', note: 'Gaming and work scores for CPUs and graphics cards, and what each costs today.', on: (r) => r.page === 'benchmarks' },
         { href: trendsLink, label: 'Trends', note: '12 months of prices for groups of comparable parts, by region.', on: (r) => r.page === 'trends' },
+        { href: compareLink(), label: 'Compare', note: 'Up to four parts of one kind side by side: prices, specs and scores.', on: (r) => r.page === 'compare' },
       ],
     },
   ]

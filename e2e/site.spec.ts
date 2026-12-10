@@ -274,7 +274,7 @@ test('the misc page lists misc parts with their shops and reasons', async ({ pag
   await expect(page).toHaveURL(/#\/p\/psu\/psu-misc$/)
 })
 
-for (const hash of ['#/', '#/drops', '#/c/gpu', '#/p/gpu/gpu-steps', '#/p/gpu/gpu-long', '#/status', '#/about', '#/misc']) {
+for (const hash of ['#/', '#/drops', '#/c/gpu', '#/p/gpu/gpu-steps', '#/p/gpu/gpu-long', '#/status', '#/about', '#/misc', '#/compare/gpu?ids=gpu-steps,gpu-long']) {
   test(`no sideways scroll at 360px: ${hash}`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 })
     await open(page, hash)
@@ -468,6 +468,48 @@ test('benchmarks: the GPU price axis is not capped at €1,000, the CPU one is (
   expect(gpu).not.toContain('Over €1,000')
   await page.getByRole('link', { name: 'CPU', exact: true }).click()
   await expect(ticks.last()).toHaveText('€1,000')
+})
+
+test('compare: up to four parts side by side, added by search or from a part page, differences highlighted, link copied (T-349)', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await open(page, '#/compare')
+  await expect(page.getByText('Choose a kind of part to compare')).toBeVisible()
+  await page.getByRole('navigation', { name: 'Kind of part' }).getByRole('link', { name: 'CPU', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Compare (0 of 4)' })).toBeVisible()
+  const add = async (words: string) => {
+    await page.getByRole('button', { name: /Add more/ }).click()
+    await page.getByLabel('Find a part to compare').fill(words)
+    await page.locator('.compare-found button').first().click()
+  }
+  await add('ryzen')
+  await expect(page.getByRole('heading', { name: 'Compare (1 of 4)' })).toBeVisible()
+  await add('ryzen')
+  await expect(page.getByRole('heading', { name: 'Compare (2 of 4)' })).toBeVisible()
+  await expect(page).toHaveURL(/#\/compare\/cpu\?ids=[a-z0-9-]+,[a-z0-9-]+$/)
+  // CPUs get their benchmark scores; every kind gets the part page's spec rows.
+  for (const h of ['Benchmarks', 'General specifications', 'Product information']) await expect(page.getByRole('columnheader', { name: h })).toBeVisible()
+  await expect(page.getByRole('row', { name: /^Overall/ })).toBeVisible()
+  await expect(page.locator('tr.diff')).toHaveCount(0)
+  await page.getByRole('switch', { name: 'Highlight differences' }).click()
+  expect(await page.locator('tr.diff').count()).toBeGreaterThan(0)
+  await page.getByRole('button', { name: 'Copy link' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Link copied' })).toBeAttached()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('#/compare/cpu?ids=')
+  await page.screenshot({ path: 'test-results/shots/compare.png', fullPage: true })
+  const first = (await page.locator('.compare-name').first().textContent())!
+  await page.getByRole('button', { name: `Remove ${first}` }).click()
+  await expect(page.getByRole('heading', { name: 'Compare (1 of 4)' })).toBeVisible()
+  // The menu link returns to the last comparison.
+  await page.goto('#/compare')
+  await expect(page.getByRole('heading', { name: 'Compare (1 of 4)' })).toBeVisible()
+  await page.getByRole('button', { name: 'Clear all' }).click()
+  await expect(page.getByRole('heading', { name: 'Compare (0 of 4)' })).toBeVisible()
+  // A part page's Compare starts a comparison of its kind.
+  await page.goto('#/p/gpu/gpu-steps')
+  await page.getByRole('link', { name: /^Compare: / }).click()
+  await expect(page).toHaveURL(/#\/compare\/gpu\?ids=gpu-steps$/)
+  await expect(page.getByRole('heading', { name: 'Compare (1 of 4)' })).toBeVisible()
 })
 
 test('builder: a budget gives a build within it, with reasons and checks; Keep pins a part (T-176)', async ({ page }) => {

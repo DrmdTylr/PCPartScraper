@@ -68,6 +68,7 @@ function art(l: NavLink): ReactNode {
     case 'Trends': return <LineArt />
     case 'My Lists': return <ListArt />
     case 'Benchmarks': return <BarsArt />
+    case 'Compare': return <CompareArt />
     case 'Create a Build': return <BuildArt pic={createBuildPic} icon={<path d="M12 6v12M6 12h12" />} />
     case 'All Builds': return <BuildArt pic={allBuildsPic} icon={<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>} />
     default: return <BuildArt pic={aiBuilderPic} icon={<><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6" /></>} />
@@ -92,6 +93,22 @@ function BarsArt() {
     <svg viewBox="0 0 366 234" preserveAspectRatio="none">
       {AXES}
       {bars.map(([x, h], i) => <rect key={x} className={i % 2 ? 'home-art-bar' : 'home-art-bar faint'} x={x} y={218 - h} width="36" height={h} />)}
+    </svg>
+  )
+}
+
+/** Compare (T-349): three parts side by side, a row of specs across them, one row highlighted as differing. */
+function CompareArt() {
+  return (
+    <svg viewBox="0 0 366 234" preserveAspectRatio="none">
+      {[0, 1, 2].map((c) => <rect key={c} className="home-art-row" x={1 + c * 121.3} y="1" width="121.3" height="232" />)}
+      {[0, 1, 2, 3].map((r) => (
+        <g key={r}>
+          {r === 2 && <rect className="home-art-row on" x="1" y={58 + r * 42} width="364" height="42" />}
+          {[0, 1, 2].map((c) => <rect key={c} className="home-art-text" x={16 + c * 121.3} y={74 + r * 42} width={[70, 50, 84, 60][(r + c) % 4]} height="10" rx="5" />)}
+        </g>
+      ))}
+      {[0, 1, 2].map((c) => <rect key={c} className="home-art-bar faint" x={30 + c * 121.3} y="14" width="62" height="34" />)}
     </svg>
   )
 }

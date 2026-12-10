@@ -10,6 +10,7 @@ import { forgetKey, forgetSession, loadKey, loadSession, saveKey, saveSession } 
 import { Data, loadManifest, NotFound, WrongCode } from './data/store.ts'
 import { About } from './pages/About.tsx'
 import { Benchmarks } from './pages/Benchmarks.tsx'
+import { Compare } from './pages/Compare.tsx'
 import { Builder } from './pages/Builder.tsx'
 import { Build as BuildPage } from './pages/Build.tsx'
 import { Builds } from './pages/Builds.tsx'
@@ -233,11 +234,12 @@ export function App() {
       {base.page === 'trends' && <Trends key={build} {...props} />}
       {base.page === 'benchmarks' && <Benchmarks key={build + base.tab} {...props} tab={base.tab} />}
       {base.page === 'builder' && <Builder key={build} {...props} />}
+      {base.page === 'compare' && <Compare key={build + (base.category ?? '')} {...props} category={base.category} ids={base.ids} />}
       {base.page === 'build' && <BuildPage key={build + (base.id ?? (base.ai ? 'ai' : 'new'))} {...props} id={base.id} ai={!!base.ai} />}
       {base.page === 'missing' && <div className="stack"><Title>Page not found</Title><Notice title="There is no page at this address"><a href="#/">Go to the home page</a></Notice></div>}
       </Boundary>
       {route.page === 'part' && (
-        <PartDialog back={() => { location.hash = back }} to={base.page === 'category' ? CATEGORY_NAMES[base.category] : base.page === 'drops' ? 'drops' : base.page === 'home' ? 'the home page' : base.page === 'build' ? 'the build' : base.page === 'hub' ? 'My Hub' : 'the page'}>
+        <PartDialog back={() => { location.hash = back }} to={base.page === 'category' ? CATEGORY_NAMES[base.category] : base.page === 'drops' ? 'drops' : base.page === 'home' ? 'the home page' : base.page === 'build' ? 'the build' : base.page === 'hub' ? 'My Hub' : base.page === 'compare' ? 'the comparison' : 'the page'}>
           <Boundary key={build + route.id}><Part key={build + route.id} {...props} category={route.category} id={route.id} /></Boundary>
         </PartDialog>
       )}

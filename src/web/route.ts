@@ -13,6 +13,8 @@ export type Route =
   | { page: 'benchmarks'; tab: 'cpu' | 'gpu' }
   /** The budget builder (T-176). */
   | { page: 'builder' }
+  /** Up to four parts of one category side by side (T-349); the parts are in the link so it can be shared. */
+  | { page: 'compare'; category: Category | null; ids: string[] }
   | { page: 'category'; category: Category; query: string }
   | { page: 'part'; category: Category; id: string }
 
@@ -44,6 +46,11 @@ export function parseRoute(hash: string): Route {
   if (head === 'b' && a && /^\d{1,12}$/.test(a)) return { page: 'build', id: Number(a) }
   if (head === 'benchmarks' && (!a || a === 'gpu') && !b) return { page: 'benchmarks', tab: a === 'gpu' ? 'gpu' : 'cpu' }
   if (head === 'builder' && !a) return { page: 'builder' }
+  if (head === 'compare' && !a) return { page: 'compare', category: null, ids: [] }
+  if (head === 'compare' && category && !b) {
+    const ids = (new URLSearchParams(query).get('ids') ?? '').split(',').filter((id) => /^[a-z0-9-]{4,64}$/.test(id))
+    return { page: 'compare', category, ids: [...new Set(ids)].slice(0, COMPARE_MAX) }
+  }
   if (head === 'c' && category) return { page: 'category', category, query }
   if (head === 'p' && category && b && /^[a-z0-9-]{4,64}$/.test(b)) return { page: 'part', category, id: b }
   return { page: 'missing' }
@@ -64,5 +71,9 @@ export const hubLink = (section?: 'lists' | 'builds') => (section ? `#/hub/${sec
 export const trendsLink = '#/trends'
 export const benchmarksLink = (tab: 'cpu' | 'gpu') => (tab === 'gpu' ? '#/benchmarks/gpu' : '#/benchmarks')
 export const builderLink = '#/builder'
+/** The most parts the Compare page shows side by side (T-349). */
+export const COMPARE_MAX = 4
+export const compareLink = (category?: Category | null, ids: string[] = []) =>
+  !category ? '#/compare' : `#/compare/${category}${ids.length ? `?ids=${ids.join(',')}` : ''}`
 export const partLink = (category: Category, id: string) => `#/p/${category}/${id}`
 export const categoryLink = (category: Category, query: string) => `#/c/${category}${query ? `?${query}` : ''}`

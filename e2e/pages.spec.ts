@@ -58,13 +58,14 @@ test("Home's cards have the board's sizes, in units of the window (T-262)", asyn
   // One board unit: the window's width over 2001, or its height below the header over 1018 if that is smaller.
   const u = Math.min(1600 / 2001, (900 - 57) / 1018)
   const tools = page.locator('.home-tools .home-links a')
-  await expect(tools).toHaveCount(2)
-  const [a, b] = await tools.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()))
+  // Benchmarks, Trends and Compare (T-349), with the Builds cards' gap between them.
+  await expect(tools).toHaveCount(3)
+  const [a, b, c] = await tools.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()))
   expect(a!.width).toBeCloseTo(491 * u, -1)
   expect(a!.height).toBeCloseTo(560 * u, -1)
-  expect(b!.left - a!.right).toBeCloseTo(291 * u, -1)
-  // The pair sits in the middle of the window.
-  expect(Math.abs((a!.left + b!.right) / 2 - 800)).toBeLessThan(10)
+  expect(b!.left - a!.right).toBeCloseTo(95 * u, -1)
+  // The three sit in the middle of the window.
+  expect(Math.abs((a!.left + c!.right) / 2 - 800)).toBeLessThan(10)
   // The Parts cards 340 by 270, a small even gap between them (T-274).
   const parts = await page.locator('.home-parts .home-links a').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()))
   expect(parts[0]!.width).toBeCloseTo(340 * u, -1)

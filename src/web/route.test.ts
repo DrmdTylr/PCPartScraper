@@ -42,3 +42,14 @@ test('My Hub, Trends and a new build (T-226, T-233, T-240); old My lists and My 
   assert.deepEqual(parseRoute('#/b/12'), { page: 'build', id: 12 })
   assert.deepEqual(parseRoute('#/b/ai'), { page: 'build', id: null, ai: true })
 })
+
+test('compare routes keep up to four parts of one category (T-349)', async () => {
+  const { compareLink } = await import('./route.ts')
+  assert.deepEqual(parseRoute('#/compare'), { page: 'compare', category: null, ids: [] })
+  assert.deepEqual(parseRoute('#/compare/cpu?ids=aaaa-1,bbbb-2,aaaa-1'), { page: 'compare', category: 'cpu', ids: ['aaaa-1', 'bbbb-2'] })
+  assert.deepEqual(parseRoute('#/compare/gpu?ids=a1b2-1,a1b2-2,a1b2-3,a1b2-4,a1b2-5'), { page: 'compare', category: 'gpu', ids: ['a1b2-1', 'a1b2-2', 'a1b2-3', 'a1b2-4'] })
+  assert.deepEqual(parseRoute('#/compare/gpu?ids=BAD!,okay-1'), { page: 'compare', category: 'gpu', ids: ['okay-1'] })
+  assert.deepEqual(parseRoute('#/compare/nope'), { page: 'missing' })
+  assert.equal(compareLink('cpu', ['aaaa-1', 'bbbb-2']), '#/compare/cpu?ids=aaaa-1,bbbb-2')
+  assert.equal(compareLink(), '#/compare')
+})

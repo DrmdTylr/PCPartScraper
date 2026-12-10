@@ -8,11 +8,13 @@ import { PriceChart, type Series } from '../components/PriceChart.tsx'
 import { Title } from '../components/Title.tsx'
 import { TrackButton } from '../components/Track.tsx'
 import { BuildButton } from '../components/BuildButton.tsx'
+import { withPart, lastComparison } from '../compare.ts'
 import { useNow } from '../hooks.ts'
 import { useAsync } from '../data/useAsync.ts'
 import { COLUMNS, SPECS } from '../filters/defs.ts'
-import { CATEGORY_NAMES, partLink } from '../route.ts'
+import { CATEGORY_NAMES, compareLink, partLink } from '../route.ts'
 import { priceOf, toRows } from '../rows.ts'
+import { generalSpecs, productInfo, specText } from '../specs.tsx'
 
 const MAX_SERIES = 8
 
@@ -55,21 +57,11 @@ export function Part({ data, reload, category, id }: PageProps & { category: Cat
     || (priceOf(a, manifest) ?? Infinity) - (priceOf(b, manifest) ?? Infinity))
   const low = row.current.find((o) => o.low)?.low
   const image = row.best?.image ?? p.offers.find((o) => o.image)?.image
-  const since = p.offers.map((o) => o.since).sort()[0]
 
-  const shown = (key: string, unit?: string): string | null => {
-    const v = p.specs[key] ?? p.filters[key]?.join(', ') ?? null
-    return v === null || v === undefined || v === '' ? null : v === true ? 'Yes' : v === false ? 'No' : `${v}${unit && typeof v === 'number' ? ` ${unit}` : ''}`
-  }
+  const shown = (key: string, unit?: string) => specText(p, key, unit)
   const facts = COLUMNS[category].map((k) => SPECS[category].find((d) => d.key === k)!).filter(Boolean)
-  const info: [string, string | null][] = [
-    ['Manufacturer', p.brand || null], ['Model', p.model ?? p.modelNumber ?? null],
-    // The maker's variant name; else the version this part is among its family's versions.
-    ['Variant', p.variant ?? p.version ?? null],
-    // One code a line (white-space: pre-line).
-    ['EAN', p.ean?.join('\n') || null], ['UPC', p.upc?.join('\n') || null], ['Category', CATEGORY_NAMES[category]],
-    ['Shops', String(new Set(p.offers.map((o) => o.shop)).size)], ['Tracked since', since ? formatDay(since) : null],
-  ]
+  const info = productInfo(p, category)
+  const since = p.offers.map((o) => o.since).sort()[0]
 
   return (
     <div className="part">
@@ -94,7 +86,7 @@ export function Part({ data, reload, category, id }: PageProps & { category: Cat
         <details className="part-box" open>
           <summary>General specifications</summary>
           <dl className="part-specs">
-            {SPECS[category].filter((d) => d.key !== 'perUnit').map((d) => {
+            {generalSpecs(category).map((d) => {
               const v = shown(d.key, d.unit)
               return <div key={d.key}><dt>{d.label}</dt><dd className={v === null ? 'muted' : 'num'}>{v ?? 'Unknown'}</dd></div>
             })}
@@ -129,6 +121,7 @@ export function Part({ data, reload, category, id }: PageProps & { category: Cat
           {row.best && <ShopLink className="button primary" url={row.best.url} host={shop(row.best.shop)?.host ?? ''}>Open at shop</ShopLink>}
           <TrackButton category={category} id={p.id} name={p.name} />
           <BuildButton category={category} id={p.id} name={p.name} />
+          <CompareButton category={category} id={p.id} name={p.name} />
         </div>
 
         <section className="stack" aria-labelledby="shops">
@@ -162,4 +155,13 @@ export function Part({ data, reload, category, id }: PageProps & { category: Cat
       </div>
     </div>
   )
+}
+
+/** Compare (T-349): opens the Compare page with this part added to the last comparison of its kind, while it has room. */
+function CompareButton({ category, id, name }: { category: Category; id: string; name: string }) {
+  const { comparison, added } = withPart(lastComparison(), category, id)
+  const there = comparison.ids.includes(id)
+  // Compared: already in the comparison; Compare (full): four others are, so it opens without this one.
+  const label = there ? (added ? 'Compare' : 'Compared') : 'Compare (full)'
+  return <a className="button track-button compare-button" href={compareLink(comparison.category, comparison.ids)} aria-label={`${label}: ${name}`}>{label}</a>
 }
