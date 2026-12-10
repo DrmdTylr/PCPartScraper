@@ -260,7 +260,7 @@ tbody tr:hover { background: var(--raised); }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; display: grid; grid-template-rows: 1fr 2fr; min-width: 0; overflow: hidden; }
 .card:hover { border-color: var(--control); }
 .card-image { display: flex; align-items: center; justify-content: center; min-height: 0; padding: var(--sp3); background: #feffff; overflow: hidden; }
-:root[data-theme='dark'] .card-image { background: #e9e9e6; }
+:root[data-theme='dark'] .card-image { background: #feffff; }
 /* Laid over the box, so a large picture cannot make its third taller. */
 .card-image { position: relative; }
 .card-image img { position: absolute; inset: var(--sp3); width: calc(100% - 2 * var(--sp3)); height: calc(100% - 2 * var(--sp3)); object-fit: contain; }
