@@ -36,7 +36,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
-- [x] T-369 Owner: the comparison's top header row is column headers: Specs, then each part's name (two lines at most, the full name on hover), blank over empty slots, in place of T-367's single Specs and prices cell. That row stays pinned at the top of the table; the pictures, prices and Add more row below scrolls away with the rows. Not yet published. (10 Dec)
+- [x] T-370 Site published to GitHub Pages with T-369 (comparison column headers pinned): 10,809 products, 153 data files; the live page serves script index-C4oX1hXU.js. (10 Dec)
+- [x] T-369 Owner: the comparison's top header row is column headers: Specs, then each part's name (two lines at most, the full name on hover), blank over empty slots, in place of T-367's single Specs and prices cell. That row stays pinned at the top of the table; the pictures, prices and Add more row below scrolls away with the rows. (10 Dec)
 - [x] T-368 Site published to GitHub Pages with T-367 (Specs and prices as the comparison table's top header row): 10,809 products, 153 data files; the live page serves script index-D-Pk8XIG.js. (10 Dec)
 - [x] T-367 Owner: "Specs and prices" is the top row of the comparison table's header, across all columns (T-365's heading above the box is gone); it scrolls away while the part row stays pinned. Column widths now come from a colgroup (label column 170 px, 110 px on a phone), as a one-cell first row would otherwise set them. Published with T-368. (10 Dec)
 - [x] T-366 Site published to GitHub Pages: 10,809 products (with T-362's Aquatuning GPU prices), 153 data files; the live page serves script index-CL6Rtkgs.js. It was built from the working tree and so also carries another session's uncommitted Compare tweaks (drawn + and ✕ icons, a "Specs and prices" heading over the table, no underline on Add more's hover); they typecheck and the Compare tests pass. (10 Dec)
