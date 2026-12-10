@@ -22,6 +22,8 @@ import { toRows, type Row } from '../rows.ts'
 /** Cards in one section at a time: 4 to a row, 2 rows (wireframe). */
 const PAGE = 8
 
+const numbers = new Intl.NumberFormat('en-IE')
+
 /** A list card: one watch or one tracked part (T-227, T-238), with what it matches today. */
 export type ListEntry = { item: Item; row: Row | null; matches: Row[] }
 
@@ -54,7 +56,7 @@ export function Hub({ data, reload, section }: PageProps & { section: 'lists' | 
         <Title>{`${account.username}'s Hub`}</Title>
         <p className="muted">Your lists and builds in one place. Scroll down for the parts you track and the PCs you put together, each with today's best price.</p>
       </section>
-      <ListsSection account={account} entries={value ? entries : null} shops={new Map(manifest.shops.map((s) => [s.id, s]))}>
+      <ListsSection account={account} entries={value ? entries : null} manifest={manifest} shops={new Map(manifest.shops.map((s) => [s.id, s]))}>
         {error && <Notice title="The prices could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
       </ListsSection>
       {account.builds !== null && <BuildsSection account={account} builds={builds} rowsBy={value} data={data} />}
@@ -62,7 +64,9 @@ export function Hub({ data, reload, section }: PageProps & { section: 'lists' | 
   )
 }
 
-function ListsSection({ account, entries, shops, children }: { account: Account; entries: ListEntry[] | null; shops: Map<string, { name: string; host: string }>; children: ReactNode }) {
+function ListsSection({ account, entries, manifest, shops, children }: {
+  account: Account; entries: ListEntry[] | null; manifest: PageProps['data']['manifest']; shops: Map<string, { name: string; host: string }>; children: ReactNode
+}) {
   const names = new Map([...shops].map(([id, s]) => [id, s.name]))
   const count = entries?.length ?? 0
   const paging = usePaging(count, PAGE)
@@ -101,7 +105,17 @@ function ListsSection({ account, entries, shops, children }: { account: Account;
           <>
             <p>Choose a part, set the filters you want, then choose <strong>Save as watch</strong>. Every part that matches shows on its card.</p>
             <ul className="hub-parts">
-              {MENU_PARTS.map((c) => <li key={c}><a className="button" href={categoryLink(c, '')}>{MENU_NAMES[c]}</a></li>)}
+              {/* Home's part cards, smaller: the picture, the name, then the counts. */}
+              {MENU_PARTS.map((c) => (
+                <li key={c}>
+                  <a href={categoryLink(c, '')}>
+                    <span className="card-image"><ShopPicture src={manifest.pictures?.[c]} lazy /></span>
+                    <span className="hub-part-name">{MENU_NAMES[c]}</span>
+                    <span className="small muted">{numbers.format(manifest.counts[c] ?? 0)} parts</span>
+                    {manifest.listings && <span className="small muted">{numbers.format(manifest.listings[c])} Listings</span>}
+                  </a>
+                </li>
+              ))}
             </ul>
           </>
         )}</Window>
