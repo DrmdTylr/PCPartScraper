@@ -1094,3 +1094,9 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .compare-name, .compare-col > .small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .compare-price { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
 .compare-meter { display: inline-block; width: 55%; vertical-align: middle; margin: 0 0 0 var(--sp3); }
+/* T-375: EAN and UPC rows list one code a line; a section's heading folds its rows away and back. */
+.compare-table tr.multi td { white-space: pre-line; }
+.compare-fold { display: inline-flex; align-items: center; gap: var(--sp2); width: 100%; min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
+.compare-fold svg { transition: transform 0.15s ease; }
+.compare-fold[aria-expanded='false'] svg { transform: rotate(-90deg); }
+@media (prefers-reduced-motion: reduce) { .compare-fold svg { transition: none; } }

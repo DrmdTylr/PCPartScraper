@@ -33,7 +33,7 @@ const PERFORMANCE: Record<Category, string[]> = {
 }
 
 /** A row; bars, when given, are each value's bar as a share of full (0 to 1); best marks the better values (T-360). */
-type Line = { label: string; values: ReactNode[]; bars?: (number | null)[]; best?: boolean[] }
+type Line = { label: string; values: ReactNode[]; bars?: (number | null)[]; best?: boolean[]; multi?: boolean }
 
 /**
  * Specs where one value is plainly better, and which way (T-360): more is better unless marked low. Others (socket,
@@ -77,6 +77,9 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
   const start = useRef<HTMLDivElement>(null)
   useWindowFit(box, 'maxHeight', [value, category])
   useWindowFit(start, 'minHeight', [category])
+  // Sections the reader has folded away (T-375), by title.
+  const [folded, setFolded] = useState<Set<string>>(() => new Set())
+  const fold = (title: string) => setFolded((was) => { const next = new Set(was); if (!next.delete(title)) next.add(title); return next })
 
   // The first step: which kind of part to compare.
   if (!category) {
@@ -121,7 +124,8 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
     },
     {
       title: 'Product information',
-      lines: productInfo(chosen[0]!.product, category).map(([label], i) => ({ label, values: chosen.map((r) => productInfo(r.product, category)[i]![1]) })),
+      // EAN and UPC list one code a line (T-375); every other row stays one line high.
+      lines: productInfo(chosen[0]!.product, category).map(([label], i) => ({ label, multi: label === 'EAN' || label === 'UPC', values: chosen.map((r) => productInfo(r.product, category)[i]![1]) })),
     },
     { title: 'General specifications', lines: SPECS[category].filter((d) => d.key !== 'perUnit' && !fast.includes(d.key)).map((d) => spec(d.key)!) },
     {
@@ -166,9 +170,17 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
               </thead>
               {sections.map((s) => (
                 <tbody key={s.title}>
-                  <tr className="compare-section"><th scope="colgroup" colSpan={COMPARE_MAX + 1}>{s.title}</th></tr>
-                  {s.lines.map((l) => (
-                    <tr key={l.label}>
+                  <tr className="compare-section">
+                    <th scope="colgroup" colSpan={COMPARE_MAX + 1}>
+                      {/* Each section folds away (T-375). */}
+                      <button type="button" className="compare-fold" aria-expanded={!folded.has(s.title)} onClick={() => fold(s.title)}>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                        {s.title}
+                      </button>
+                    </th>
+                  </tr>
+                  {!folded.has(s.title) && s.lines.map((l) => (
+                    <tr key={l.label} className={l.multi ? 'multi' : undefined}>
                       <th scope="row" title={l.label}>{l.label}</th>
                       {slots.map((r, i) => (
                         <td key={r?.id ?? `empty-${i}`} className={r && l.values[i] === null ? 'muted' : l.best?.[i] ? 'best' : undefined}

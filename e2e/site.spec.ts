@@ -470,7 +470,7 @@ test('benchmarks: the GPU price axis is not capped at €1,000, the CPU one is (
   await expect(ticks.last()).toHaveText('€1,000')
 })
 
-test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353, T-355, T-357, T-360, T-361, T-369, T-371)', async ({ page }) => {
+test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353, T-355, T-357, T-360, T-361, T-369, T-371, T-375)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await open(page, '#/compare')
   await expect(page.getByRole('heading', { name: 'Compare', level: 1 })).toBeVisible()
@@ -508,8 +508,17 @@ test('compare: choose a kind, then up to four parts side by side in sections, ad
   await expect(page.getByRole('row', { name: /^Boost clock/ })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Open in new tab' }).first()).toHaveAttribute('target', '_blank')
   // Every row one line high (T-371): no row in the table body, nor the header row, is taller than one line.
-  const heights = await page.locator('.compare-table tbody tr, .compare-heads').evaluateAll((rows) => rows.map((r) => r.getBoundingClientRect().height))
+  const heights = await page.locator('.compare-table tbody tr:not(.multi), .compare-heads').evaluateAll((rows) => rows.map((r) => r.getBoundingClientRect().height))
   expect(Math.max(...heights)).toBeLessThan(48)
+  // A section heading folds its rows away and back (T-375).
+  const fold = page.getByRole('button', { name: 'Product information' })
+  await expect(fold).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByRole('row', { name: /^Manufacturer/ })).toBeVisible()
+  await fold.click()
+  await expect(fold).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByRole('row', { name: /^Manufacturer/ })).toHaveCount(0)
+  await fold.click()
+  await expect(page.getByRole('row', { name: /^Manufacturer/ })).toBeVisible()
   // Column headers (T-369): Specs, then each part's name, blank over empty slots.
   const names = await page.locator('.compare-name').allTextContents()
   expect((await page.locator('.compare-heads th').allTextContents()).slice(0, 3)).toEqual(['Specs', ...names])
@@ -552,6 +561,10 @@ test('compare: choose a kind, then up to four parts side by side in sections, ad
   await page.getByRole('link', { name: /^Compare: / }).click()
   await expect(page).toHaveURL(/#\/compare\/gpu\?ids=gpu-steps$/)
   await expect(page.locator('.compare-name')).toHaveCount(1)
+  // EAN and UPC list one code a line (T-375): this card has two UPCs.
+  const upc = page.getByRole('row', { name: /^UPC/ })
+  await expect(upc).toContainText('810152850206')
+  expect((await upc.boundingBox())!.height).toBeGreaterThan(48)
 })
 
 test('builder: a budget gives a build within it, with reasons and checks; Keep pins a part (T-176)', async ({ page }) => {
