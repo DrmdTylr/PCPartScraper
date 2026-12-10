@@ -1042,7 +1042,11 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .compare-save { color: var(--s5); font-weight: 700; }
 .compare-add { display: grid; place-content: center; justify-items: center; gap: var(--sp2); width: min(100%, 180px); aspect-ratio: 1; margin: var(--sp2) auto 0; padding: 0; border: 1px dashed var(--control); border-radius: 8px; background: none; color: var(--link); text-decoration: none; }
 .compare-add > span:last-child { text-decoration: underline; }
-.compare-plus { display: grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 26px; line-height: 1; text-decoration: none; }
+.compare-plus { display: grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid currentColor; border-radius: 50%; }
+/* The + and ✕ are drawn (as the back arrow is), so they sit in the middle of their circles; Add more drops its
+   underline on hover, where thead buttons otherwise gain one. */
+.compare-table .compare-add:hover, .compare-table .compare-add:hover > span { text-decoration: none; }
+.compare-heading { margin: 0; text-align: center; }
 .part-best .compare-button { margin-left: 0; }
 @media (max-width: 600px) { .compare-table { min-width: 640px; } .compare-table thead th:first-child, .compare-table tbody th { width: 110px; } }
 /* Compare's parts pop-up (T-355): a card adds its part on a click anywhere; one already compared is quieter. */
