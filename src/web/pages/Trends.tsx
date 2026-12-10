@@ -1,6 +1,6 @@
 // Trends (T-233 to T-235): 12 months of regional prices for groups of comparable parts, a section per part type.
 // Each section is a full page, scrolled one at a time like Home (T-260).
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { mergeTrends, priceOn, REGIONS, TREND_CATEGORIES, type Region, type TrendCategory, type TrendFile, type TrendGroup, type TrendSeries } from '../../derive/trends.ts'
 import type { PageProps } from '../App.tsx'
 import { formatMoney, Notice, Segmented } from '../components/bits.tsx'
@@ -154,6 +154,8 @@ function yTicks(high: number): number[] {
 function TrendChart({ group, file, region, wide, onExpand }: { group: TrendGroup; file: TrendFile | null; region: Choice; wide: boolean; onExpand: () => void }) {
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(480)
+  // Measured before the first paint, so a chart that comes into view never shows at the default size first.
+  useLayoutEffect(() => { if (box.current) setWidth(Math.max(260, parseFloat(getComputedStyle(box.current).width))) }, [])
   useEffect(() => {
     if (!box.current) return
     const watch = new ResizeObserver(([e]) => e && setWidth(Math.max(260, e.contentRect.width)))

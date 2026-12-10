@@ -29,6 +29,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-330 The Trends Chart Index sits right beside the charts: index, gap and charts are one centred block, the back arrow just left of the index and the next arrow just right of the charts (also keeps the back arrow on screen on narrow windows). A chart now measures its width before it first shows, so a newly shown chart never flashes at the default size. Not yet published. (10 Dec)
+- [x] T-329 Site published to GitHub Pages with T-321 to T-328 (Trends: All region, quieter FAQs, fixed-size cards, aligned card header, Chart Index by most parts with one highlight, as tall as the charts, back arrow at its left): 10,655 products, 153 data files, deployed from a clean worktree of 67d56c4 as another session had PassMark edits in progress; the live script has the All FAQ line and the live stylesheet the new Trends rules. (10 Dec)
 - [x] T-325 Each Trends Chart Index lists its groups by most parts in the region shown; groups with none come last. (10 Dec)
 - [x] T-326 The Chart Index marks only the top-left chart's group; choosing a group puts its chart top left. (10 Dec)
 - [x] T-327 The Chart Index is as tall as the charts beside it and scrolls when its groups run longer. (10 Dec)
