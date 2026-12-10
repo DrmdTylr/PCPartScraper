@@ -1,13 +1,13 @@
 // Compare (T-349, T-351): first the kind of part, as Home's part cards; then up to four parts of that kind side by side,
 // laid out like a shop's compare table: picture, name, price, then Product, Product information, General specifications
 // and Performance rows, with benchmark scores on top for CPUs and GPUs (T-357). The parts are in the link; the last comparison is kept in the browser for part pages' Compare.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { benchFor } from '../../bench/bench.ts'
 import type { Category } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
 import { chipRows, ranked, type RankedRow } from '../benchmarks.ts'
-import { keepComparison } from '../compare.ts'
+import { bestOf, keepComparison } from '../compare.ts'
 import { formatEuro, Notice, Price, ShopLink, ShopPicture } from '../components/bits.tsx'
 import { PartCards } from '../components/PartCards.tsx'
 import { Title } from '../components/Title.tsx'
@@ -32,8 +32,24 @@ const PERFORMANCE: Record<Category, string[]> = {
   case: [],
 }
 
-/** A row; bars, when given, are each value's bar as a share of full (0 to 1). */
-type Line = { label: string; values: ReactNode[]; bars?: (number | null)[] }
+/** A row; bars, when given, are each value's bar as a share of full (0 to 1); best marks the better values (T-360). */
+type Line = { label: string; values: ReactNode[]; bars?: (number | null)[]; best?: boolean[] }
+
+/**
+ * Specs where one value is plainly better, and which way (T-360): more is better unless marked low. Others (socket,
+ * colour, size) are not ranked.
+ */
+const BETTER: Record<Category, Record<string, 'high' | 'low'>> = {
+  cpu: { cores: 'high', threads: 'high', baseClock: 'high', boostClock: 'high', l2: 'high', l3: 'high', tdp: 'low' },
+  gpu: { vram: 'high', bus: 'high', baseClock: 'high', boostClock: 'high', tdp: 'low' },
+  ram: { capacity: 'high', speed: 'high', cl: 'low' },
+  storage: { capacity: 'high', rpm: 'high' },
+  psu: { wattage: 'high' },
+  cooler: { noise: 'low', maxNoise: 'low' },
+  motherboard: { memoryMax: 'high', memorySlots: 'high', m2: 'high', sata: 'high', fanHeaders: 'high', usbHeaders: 'high' },
+  case: { gpuLength: 'high', coolerHeight: 'high', psuLength: 'high', bays35: 'high', bays25: 'high' },
+}
+const num = (v: unknown) => (typeof v === 'number' ? v : null)
 
 export function Compare({ data, reload, category, ids }: PageProps & { category: Category | null; ids: string[] }) {
   const { manifest } = data
@@ -55,6 +71,24 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
     return (row: Row): RankedRow | null => byKey.get(benchFor(value.bench!, row.product)?.key ?? '') ?? null
   }, [value, category, rows])
 
+  // One window high (T-360): the comparison takes the room left below the title, above the footer, and its table scrolls
+  // inside it while the page stays still.
+  const box = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    const fit = () => {
+      const foot = document.querySelector<HTMLElement>('.shell-foot')?.offsetHeight ?? 0
+      const main = el.closest('main')
+      const pad = main ? parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0
+      const top = el.getBoundingClientRect().top + scrollY
+      el.style.maxHeight = `${Math.max(320, innerHeight - top - foot - pad)}px`
+    }
+    fit()
+    addEventListener('resize', fit)
+    return () => removeEventListener('resize', fit)
+  }, [value, category])
+
   // The first step: which kind of part to compare.
   if (!category) {
     return (
@@ -72,7 +106,8 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
   const shop = (id: string) => manifest.shops.find((s) => s.id === id)
   const spec = (key: string): Line | null => {
     const d = SPECS[category].find((x) => x.key === key)
-    return d ? { label: d.label, values: chosen.map((r) => specText(r.product, d.key, d.unit)) } : null
+    const way = BETTER[category][key]
+    return d ? { label: d.label, values: chosen.map((r) => specText(r.product, d.key, d.unit)), best: way && bestOf(chosen.map((r) => num(r.product.specs[key])), way) } : null
   }
   const fast = PERFORMANCE[category]
   // The scores in their own section at the top (T-357), each with a bar: the indexed scores out of 100 (the reference
@@ -80,14 +115,14 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
   const benchLines: Line[] = scores ? ([['Overall', 'overall'], ['Gaming', 'gaming'], ['Work', 'work'], ['Gaming points per €100', 'perHundred']] as const).map(([label, k]) => {
     const raw = chosen.map((r) => scores(r)?.[k] ?? null)
     const full = k === 'perHundred' ? Math.max(0, ...raw.map((v) => v ?? 0)) || 1 : 100
-    return { label, values: raw.map((v) => v?.toFixed(1) ?? null), bars: raw.map((v) => (v === null ? null : Math.min(1, v / full))) }
+    return { label, values: raw.map((v) => v?.toFixed(1) ?? null), bars: raw.map((v) => (v === null ? null : Math.min(1, v / full))), best: bestOf(raw, 'high') }
   }) : []
   const sections: { title: string; lines: Line[] }[] = chosen.length ? [
     { title: 'Benchmarks', lines: benchLines },
     {
       title: 'Product',
       lines: [
-        { label: 'Price', values: chosen.map((r) => (r.price === null ? null : formatEuro(r.price))) },
+        { label: 'Price', values: chosen.map((r) => (r.price === null ? null : formatEuro(r.price))), best: bestOf(chosen.map((r) => r.price), 'low') },
         { label: 'Shop', values: chosen.map((r) => (r.best ? shop(r.best.shop)?.name ?? r.best.shop : null)) },
         {
           label: 'Product page',
@@ -117,7 +152,7 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
       {error && <Notice title="The parts could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
       {!value && !error && <Notice title="Loading" />}
       {value && (
-        <section className="compare panel" aria-label={`Compared ${CATEGORY_NAMES[category]}`}>
+        <section ref={box} className="compare panel" aria-label={`Compared ${CATEGORY_NAMES[category]}`}>
           <div className="table-scroll">
             <table className="compare-table">
               <thead>
@@ -138,7 +173,7 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
                     <tr key={l.label}>
                       <th scope="row">{l.label}</th>
                       {slots.map((r, i) => (
-                        <td key={r?.id ?? `empty-${i}`} className={r && l.values[i] === null ? 'muted' : undefined}>
+                        <td key={r?.id ?? `empty-${i}`} className={r && l.values[i] === null ? 'muted' : l.best?.[i] ? 'best' : undefined}>
                           {r ? l.values[i] ?? 'Unknown' : ''}
                           {r && l.bars?.[i] != null && <span className="compare-meter" aria-hidden="true"><span style={{ width: `${l.bars[i]! * 100}%` }} /></span>}
                         </td>

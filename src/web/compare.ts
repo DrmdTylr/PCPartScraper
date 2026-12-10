@@ -28,3 +28,14 @@ export function withPart(last: Comparison | null, category: Category, id: string
   return { comparison: { category, ids: [...last.ids, id] }, added: true }
 }
 
+
+/**
+ * Which values in a row are the best (T-360): the highest, or the lowest where less is better (price, power, latency).
+ * Every value equal to the best is marked; nothing is when fewer than two parts have a value or they are all the same.
+ */
+export function bestOf(values: (number | null)[], better: 'high' | 'low'): boolean[] {
+  const known = values.filter((v): v is number => v !== null)
+  if (known.length < 2 || known.every((v) => v === known[0])) return values.map(() => false)
+  const best = better === 'high' ? Math.max(...known) : Math.min(...known)
+  return values.map((v) => v === best)
+}

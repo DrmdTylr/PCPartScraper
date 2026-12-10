@@ -470,7 +470,7 @@ test('benchmarks: the GPU price axis is not capped at €1,000, the CPU one is (
   await expect(ticks.last()).toHaveText('€1,000')
 })
 
-test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353, T-355, T-357)', async ({ page }) => {
+test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353, T-355, T-357, T-360)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await open(page, '#/compare')
   await expect(page.getByRole('heading', { name: 'Compare', level: 1 })).toBeVisible()
@@ -507,6 +507,15 @@ test('compare: choose a kind, then up to four parts side by side in sections, ad
   for (const label of ['Overall', 'Gaming', 'Work', 'Gaming points per €100']) await expect(page.getByRole('row', { name: new RegExp(`^${label} \\d`) }).locator('.compare-meter')).toHaveCount(2)
   await expect(page.getByRole('row', { name: /^Boost clock/ })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Open in new tab' }).first()).toHaveAttribute('target', '_blank')
+  // The better value has a grey fill (T-360): the higher Overall, the lower price.
+  await expect(page.getByRole('row', { name: /^Overall \d/ }).locator('td.best')).toHaveCount(1)
+  await expect(page.getByRole('row', { name: /^Price €/ }).locator('td.best')).toHaveCount(1)
+  // One window high: the page does not scroll, the table does, with the part columns pinned on top.
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1)).toBe(true)
+  const scroller = page.locator('.compare > .table-scroll')
+  expect(await scroller.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
+  await scroller.evaluate((el) => { el.scrollTop = 600 })
+  await expect(page.locator('.compare-name').first()).toBeInViewport()
   await expect(page.locator('.compare').getByRole('switch')).toHaveCount(0)
   await page.screenshot({ path: 'test-results/shots/compare.png', fullPage: true })
   const first = (await page.locator('.compare-name').first().textContent())!

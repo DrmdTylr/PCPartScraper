@@ -1017,7 +1017,7 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 /* Compare (T-349, T-351): the parts' columns, then rows in sections under grey uppercase headings. */
 .compare-title { justify-content: space-between; align-items: baseline; }
 .compare { gap: 0; padding: 0; overflow: hidden; }
-.compare-table { width: 100%; min-width: 760px; border-collapse: collapse; table-layout: fixed; }
+.compare-table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
 .compare-table th, .compare-table td { padding: var(--sp2) var(--sp4); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; white-space: pre-line; }
 .compare-table thead th:first-child, .compare-table tbody th { width: 170px; }
 .compare-table tbody th { font-weight: 500; color: var(--muted); }
@@ -1049,5 +1049,13 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 /* Compare's benchmark scores (T-357): a bar under each value. */
 .compare-meter { display: block; max-width: 220px; height: 8px; margin-top: var(--sp1); border-radius: 4px; background: var(--raised); overflow: hidden; }
 .compare-meter > span { display: block; height: 100%; border-radius: 4px; background: var(--action); }
-/* T-359: each header cell of the comparison (the part columns) in its own border. */
-.compare-table thead th { border: 1px solid var(--line); }
+/* T-359: each header cell of the comparison (the part columns) in its own border; separate borders, so the pinned
+   header (T-360) keeps them as the table scrolls under it. */
+.compare-table thead th { border-right: 1px solid var(--line); }
+.compare-table thead th:last-child { border-right: 0; }
+/* T-360: the comparison is one window high and its table scrolls inside it, the part columns pinned on top; the better
+   value in a row has a grey fill and is bold. */
+.compare { display: flex; flex-direction: column; min-height: 0; }
+.compare > .table-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.compare-table thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); }
+.compare-table td.best { background: var(--raised); font-weight: 750; }
