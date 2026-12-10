@@ -470,7 +470,7 @@ test('benchmarks: the GPU price axis is not capped at €1,000, the CPU one is (
   await expect(ticks.last()).toHaveText('€1,000')
 })
 
-test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353, T-355)', async ({ page }) => {
+test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353, T-355, T-357)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await open(page, '#/compare')
   await expect(page.getByRole('heading', { name: 'Compare', level: 1 })).toBeVisible()
@@ -502,8 +502,9 @@ test('compare: choose a kind, then up to four parts side by side in sections, ad
   await expect(page).toHaveURL(/#\/compare\/cpu\?ids=[a-z0-9-]+,[a-z0-9-]+$/)
   // The rows in the owner's sections; CPUs get their benchmark scores under Performance.
   const sections = await page.locator('.compare-section th').allTextContents()
-  expect(sections).toEqual(['Product', 'Product information', 'General specifications', 'Performance'])
-  await expect(page.getByRole('row', { name: /^Overall/ })).toBeVisible()
+  expect(sections).toEqual(['Benchmarks', 'Product', 'Product information', 'General specifications', 'Performance'])
+  // The scores on top in their own section, each value with a bar (T-357).
+  for (const label of ['Overall', 'Gaming', 'Work', 'Gaming points per €100']) await expect(page.getByRole('row', { name: new RegExp(`^${label} \\d`) }).locator('.compare-meter')).toHaveCount(2)
   await expect(page.getByRole('row', { name: /^Boost clock/ })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Open in new tab' }).first()).toHaveAttribute('target', '_blank')
   await expect(page.locator('.compare').getByRole('switch')).toHaveCount(0)

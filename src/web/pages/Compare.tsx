@@ -1,6 +1,6 @@
 // Compare (T-349, T-351): first the kind of part, as Home's part cards; then up to four parts of that kind side by side,
 // laid out like a shop's compare table: picture, name, price, then Product, Product information, General specifications
-// and Performance rows. The parts are in the link; the last comparison is kept in the browser for part pages' Compare.
+// and Performance rows, with benchmark scores on top for CPUs and GPUs (T-357). The parts are in the link; the last comparison is kept in the browser for part pages' Compare.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { benchFor } from '../../bench/bench.ts'
@@ -32,7 +32,8 @@ const PERFORMANCE: Record<Category, string[]> = {
   case: [],
 }
 
-type Line = { label: string; values: ReactNode[] }
+/** A row; bars, when given, are each value's bar as a share of full (0 to 1). */
+type Line = { label: string; values: ReactNode[]; bars?: (number | null)[] }
 
 export function Compare({ data, reload, category, ids }: PageProps & { category: Category | null; ids: string[] }) {
   const { manifest } = data
@@ -74,7 +75,15 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
     return d ? { label: d.label, values: chosen.map((r) => specText(r.product, d.key, d.unit)) } : null
   }
   const fast = PERFORMANCE[category]
+  // The scores in their own section at the top (T-357), each with a bar: the indexed scores out of 100 (the reference
+  // chip), gaming per €100 against the best of the parts compared.
+  const benchLines: Line[] = scores ? ([['Overall', 'overall'], ['Gaming', 'gaming'], ['Work', 'work'], ['Gaming points per €100', 'perHundred']] as const).map(([label, k]) => {
+    const raw = chosen.map((r) => scores(r)?.[k] ?? null)
+    const full = k === 'perHundred' ? Math.max(0, ...raw.map((v) => v ?? 0)) || 1 : 100
+    return { label, values: raw.map((v) => v?.toFixed(1) ?? null), bars: raw.map((v) => (v === null ? null : Math.min(1, v / full))) }
+  }) : []
   const sections: { title: string; lines: Line[] }[] = chosen.length ? [
+    { title: 'Benchmarks', lines: benchLines },
     {
       title: 'Product',
       lines: [
@@ -94,9 +103,6 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
     {
       title: 'Performance',
       lines: [
-        ...(scores ? ([['Overall', 'overall'], ['Gaming', 'gaming'], ['Work', 'work'], ['Gaming points per €100', 'perHundred']] as const).map(([label, k]) => ({
-          label, values: chosen.map((r) => scores(r)?.[k]?.toFixed(1) ?? null),
-        })) : []),
         ...fast.map(spec).filter((l): l is Line => !!l),
       ],
     },
@@ -131,7 +137,12 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
                   {s.lines.map((l) => (
                     <tr key={l.label}>
                       <th scope="row">{l.label}</th>
-                      {slots.map((r, i) => <td key={r?.id ?? `empty-${i}`} className={r && l.values[i] === null ? 'muted' : undefined}>{r ? l.values[i] ?? 'Unknown' : ''}</td>)}
+                      {slots.map((r, i) => (
+                        <td key={r?.id ?? `empty-${i}`} className={r && l.values[i] === null ? 'muted' : undefined}>
+                          {r ? l.values[i] ?? 'Unknown' : ''}
+                          {r && l.bars?.[i] != null && <span className="compare-meter" aria-hidden="true"><span style={{ width: `${l.bars[i]! * 100}%` }} /></span>}
+                        </td>
+                      ))}
                     </tr>
                   ))}
                 </tbody>

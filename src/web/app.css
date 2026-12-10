@@ -1046,3 +1046,6 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 /* The name looks as on any card; it is a button so the keyboard can add the part. */
 .card button.card-add { display: block; width: 100%; min-height: 2.6em; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
 .card button.card-add:disabled { cursor: default; text-decoration: none; }
+/* Compare's benchmark scores (T-357): a bar under each value. */
+.compare-meter { display: block; max-width: 220px; height: 8px; margin-top: var(--sp1); border-radius: 4px; background: var(--raised); overflow: hidden; }
+.compare-meter > span { display: block; height: 100%; border-radius: 4px; background: var(--action); }

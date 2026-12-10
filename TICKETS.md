@@ -33,6 +33,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-357 Owner: on Compare, Overall, Gaming, Work and gaming points per €100 have their own Benchmarks section at the top (CPUs and GPUs), each value with a bar: the scores out of 100 (the reference chip's score), gaming per €100 against the best of the parts compared. Performance keeps the clocks, cores and the like. Not yet published. (10 Dec)
 - [x] T-356 Site published to GitHub Pages with T-355 (a click on a card in Compare's parts pop-up adds it): 10,804 products, 153 data files; the live page serves script index-BHaB8kts.js with the change. (10 Dec)
 - [x] T-355 Owner: in Compare's parts pop-up there is no Add to compare button; a click anywhere on a card adds that part (its name is a button for the keyboard; the picture is no longer a link to the part page). A part already compared shows a faded card with a Compared badge and does nothing. (10 Dec)
 - [x] T-354 Site published to GitHub Pages with T-353 (Compare's Add more opens the parts page in a pop-up): 10,804 products, 153 data files; the live page serves script index-CCi0iOjg.js with the pop-up. (10 Dec)
