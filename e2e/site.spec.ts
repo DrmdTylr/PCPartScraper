@@ -117,7 +117,7 @@ test('filters: choose, share, go back, clear', async ({ page }) => {
   await filters.getByRole('button', { name: 'Zotac', exact: true }).click()
   await expect(page).toHaveURL(/brand=Zotac/)
   await expect(page.getByText('42 of 125 parts')).toBeVisible()
-  await filters.getByLabel('Lowest price').fill('500')
+  await filters.getByRole('slider', { name: 'Lowest price' }).fill('500')
   await expect(page.getByText('42 of 125 parts')).toBeHidden()
   const url = page.url()
   const count = await page.getByText(/of 125 parts/).textContent()
@@ -128,6 +128,27 @@ test('filters: choose, share, go back, clear', async ({ page }) => {
   await expect(page.getByText('125 of 125 parts')).toBeVisible()
   await page.goBack()
   await expect(page.getByText(count!)).toBeVisible()
+})
+
+test('a value typed under a slider applies on Enter, stays inside the track, and Escape drops it (T-397)', async ({ page }) => {
+  await open(page, '#/c/gpu')
+  const filters = page.getByRole('region', { name: 'Filters' })
+  const low = filters.getByRole('textbox', { name: /^Lowest price,/ })
+  const high = filters.getByRole('textbox', { name: /^Highest price,/ })
+  await low.fill('500')
+  await low.press('Enter')
+  await expect(page).toHaveURL(/price=500-/)
+  await expect(low).toHaveValue('500.00')
+  await expect(filters.getByRole('slider', { name: 'Lowest price' })).toHaveAttribute('aria-valuetext', '€500.00')
+  // Escape leaves the limit as it was.
+  await high.fill('600')
+  await high.press('Escape')
+  await expect(page).toHaveURL(/price=500-/)
+  await expect(page).not.toHaveURL(/price=500-600/)
+  // A highest limit below the lowest is held at the lowest.
+  await high.fill('100')
+  await high.press('Enter')
+  await expect(page).toHaveURL(/price=500-500/)
 })
 
 test('filters: nothing found, and nonsense in a link', async ({ page }) => {

@@ -27,7 +27,7 @@ test('prices that go stale after publishing lose their drops and badges', async 
 
 test('a price range from a link is kept as it is, moves with the keyboard and clears', async ({ page }) => {
   await open(page, '#/c/gpu?price=400-600')
-  const low = filters(page).getByLabel('Lowest price')
+  const low = filters(page).getByRole('slider', { name: 'Lowest price' })
   await expect(page.getByText('125 of 125 parts')).toBeHidden()
   await page.waitForTimeout(400)
   await expect(page).toHaveURL(/price=400-600/)
@@ -113,10 +113,10 @@ test('every page has one main heading', async ({ page }) => {
 
 test('a slider moved back to both ends filters nothing', async ({ page }) => {
   await open(page, '#/c/ram?perUnit=2-5')
-  const low = filters(page).getByLabel('Lowest price per gb')
+  const low = filters(page).getByRole('slider', { name: 'Lowest price per gb' })
   await expect(low).not.toHaveValue('0')
   await low.fill('0')
-  await filters(page).getByLabel('Highest price per gb').fill('1000')
+  await filters(page).getByRole('slider', { name: 'Highest price per gb' }).fill('1000')
   await expect(page).not.toHaveURL(/perUnit/)
   await expect(low).toBeVisible()
 })
