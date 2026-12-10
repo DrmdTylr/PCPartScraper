@@ -29,6 +29,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-320 Benchmarks' first page (title, intro line, CPU / GPU switch, chart headings and chart labels) sits a step smaller for a quieter look; Rankings unchanged. (10 Dec)
 - [x] T-319 Site published to GitHub Pages with T-318 (the AI Builder's Build opens the New Build page): 10,655 products, 153 data files; the live page serves the new script, which has the #/b/ai route. (10 Dec)
 
 - [x] T-318 AI Builder's Build opens the build on the New Build page (`#/b/ai`), filled in and not saved yet: its name (AI Build: €N use), parts, compatibility and wattage. Quantity, shop and × change it in the tab; Save As or choosing another part saves it with its parts. Logged out, the result still shows on the builder page (builds need an account). Create a Build and Start New stay empty. e2e: compat, site, hub and pages specs pass (16), 744 unit tests. (10 Dec)
