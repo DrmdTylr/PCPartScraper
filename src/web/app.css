@@ -435,11 +435,14 @@ input[type='email'], input[type='url'] {
 .card-track { display: flex; gap: var(--sp1); }
 .card-track .build-button { background: var(--panel); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
 /* More options on a card (T-388): a round button; open, it spins half a turn into a cross and Build, Track and
-   Compare slide out to its left. The Build and Track windows live inside the items, so only the buttons are hidden. */
-.card-menu { display: flex; align-items: center; gap: var(--sp1); }
-.card-menu-items { display: flex; gap: var(--sp1); }
-.card-menu-items > :not(dialog) { transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s; }
-.card-menu:not(.open) .card-menu-items > :not(dialog) { opacity: 0; visibility: hidden; transform: translateX(8px); }
+   Compare drop down under it in a stack, one after another (T-395). The Build and Track windows live inside the items,
+   so only the buttons are hidden. */
+.card-menu { display: flex; flex-direction: column-reverse; align-items: flex-end; gap: var(--sp1); }
+.card-menu-items { display: grid; justify-items: stretch; gap: var(--sp1); }
+.card-menu-items > :not(dialog) { justify-content: center; text-align: center; transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s; }
+.card-menu-items > :not(dialog):nth-child(n+2) { transition-delay: 0.04s; }
+.card-menu-items > :not(dialog):nth-child(n+3) { transition-delay: 0.08s; }
+.card-menu:not(.open) .card-menu-items > :not(dialog) { opacity: 0; visibility: hidden; transform: translateY(-8px); transition-delay: 0s; }
 .card-menu-toggle {
   width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%; flex: none;
   display: grid; place-items: center; background: var(--panel); color: var(--ink);
