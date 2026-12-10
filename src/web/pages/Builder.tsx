@@ -8,13 +8,13 @@ import type { Bench } from '../../bench/bench.ts'
 import { BuildFacts } from '../components/BuildFacts.tsx'
 import { compatSummary, estimatedWattage, type Parts } from '../compat.ts'
 import { formatEuro, Notice, Price, Segmented, ShopLink, ShopPicture } from '../components/bits.tsx'
-import { Window } from '../components/Track.tsx'
 import { Checks } from '../components/Checks.tsx'
 import { Title } from '../components/Title.tsx'
 import { API, euroToCents, useAccount } from '../data/account.ts'
 import { useAsync } from '../data/useAsync.ts'
+import { draftOf, setDraft } from '../draft.ts'
 import { useNow } from '../hooks.ts'
-import { buildLink, partLink } from '../route.ts'
+import { aiBuildLink, partLink } from '../route.ts'
 import { toRows, type Row } from '../rows.ts'
 
 const COUNTRIES: Record<string, string> = { IE: 'Ireland', DE: 'Germany', GB: 'UK' }
@@ -61,7 +61,15 @@ export function Builder({ data, reload }: PageProps) {
     }))
     setProblem(null)
     setShown(0)
-    setAsked({ ...form, budget: cents, owned: ids, keep: {} })
+    const input = { ...form, budget: cents, owned: ids, keep: {} }
+    // With builds, the build opens on the New Build page, filled in and not saved yet (T-318); the parts you have stay out.
+    const best = account?.builds && rowsBy && loaded.value?.bench ? runBuilder(input, rowsBy, loaded.value.bench, manifest, now).best : null
+    if (best) {
+      setDraft(draftOf(buildName(input), best.picks.filter((p) => !p.owned).map((p) => ({ category: p.category, partId: p.row.id, label: p.row.product.name, quantity: p.quantity, shop: null }))))
+      location.hash = aiBuildLink
+      return
+    }
+    setAsked(input)
   }
   const keep = (category: Category, id: string) => {
     if (!asked) return
@@ -159,7 +167,7 @@ export function Builder({ data, reload }: PageProps) {
       {out?.problem && <Notice title="No build found"><p>{out.problem}.</p></Notice>}
       {result && asked && (
         <Result result={result} asked={asked} shops={shops} onKeep={keep} bench={loaded.value?.bench ?? null} loginToSave={!account && !!API}
-          save={account?.builds ? (name: string) => saveBuild(account.act, name, result) : null} onStartNew={() => { setAsked(null); scrollTo(0, 0) }} />
+          onStartNew={() => { setAsked(null); scrollTo(0, 0) }} />
       )}
       {results.length > 1 && (
         <section className="stack" aria-labelledby="builder-alternatives">
@@ -188,26 +196,20 @@ function OwnedPicker({ id, label, rows, value, onChange }: { id: string; label: 
   )
 }
 
-async function saveBuild(act: (path: string, method: string, body?: unknown) => Promise<unknown>, name: string, result: BuildResult): Promise<void> {
-  const { id } = await act('/builds', 'POST', { name }) as { id: number }
-  for (const p of result.picks) {
-    if (!p.owned) await act(`/builds/${id}/items`, 'POST', { category: p.category, partId: p.row.id, label: p.row.product.name, quantity: p.quantity, shop: null })
-  }
-  location.hash = buildLink(id)
-}
+/** The build's name, such as "AI Build: €1,200 gaming". */
+const buildName = (asked: BuilderInput) => `AI Build: ${formatEuro(asked.budget).replace(/\.00$/, '')} ${asked.use === 'both' ? 'gaming and work' : asked.use}`
 
-/** The builder's build, laid out as the build page (T-240, T-246: "with info filled in from builder script"). */
-function Result({ result, asked, shops, onKeep, bench, loginToSave, save, onStartNew }: {
+/** The builder's build, laid out as the build page, for a reader without builds (T-240, T-246); with them it opens on the New Build page (T-318). */
+function Result({ result, asked, shops, onKeep, bench, loginToSave, onStartNew }: {
   result: BuildResult; asked: BuilderInput; shops: Map<string, { name: string; host: string }>; onKeep: (c: Category, id: string) => void
-  bench: Bench | null; loginToSave: boolean; save: ((name: string) => Promise<void>) | null; onStartNew: () => void
+  bench: Bench | null; loginToSave: boolean; onStartNew: () => void
 }) {
-  const [saving, setSaving] = useState(false)
   const order = SLOTS.map((s) => s.category)
   const picks = [...result.picks].sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category))
   const parts: Parts = {}
   for (const p of picks) (parts[p.category] ??= []).push(p.row.product)
   const watts = estimatedWattage(parts, bench)
-  const title = `AI Build: ${formatEuro(asked.budget).replace(/\.00$/, '')} ${asked.use === 'both' ? 'gaming and work' : asked.use}`
+  const title = buildName(asked)
   return (
     <>
       <section className="stack" aria-labelledby="builder-build">
@@ -215,7 +217,6 @@ function Result({ result, asked, shops, onKeep, bench, loginToSave, save, onStar
         <div className="build-bar">
           <h2 id="builder-build">{title}</h2>
           <div className="row">
-            {save && <button type="button" className="primary" aria-haspopup="dialog" onClick={() => setSaving(true)}>Save As</button>}
             <button type="button" onClick={onStartNew}>Start New</button>
           </div>
         </div>
@@ -277,27 +278,6 @@ function Result({ result, asked, shops, onKeep, bench, loginToSave, save, onStar
         <h2 id="builder-checks">Compatibility</h2>
         <Checks checks={result.checks} shops={shops} />
       </section>
-      {saving && save && <SaveBuild title={title} save={save} onClose={() => setSaving(false)} />}
     </>
-  )
-}
-
-/** Save As for the builder's build: a name, then the build page. */
-function SaveBuild({ title, save, onClose }: { title: string; save: (name: string) => Promise<void>; onClose: () => void }) {
-  const [name, setName] = useState(title.slice(0, 60))
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  return (
-    <Window title="Save new parts list as" onClose={onClose}>{(close) => (
-      <form className="track-form" onSubmit={(e) => { e.preventDefault(); setBusy(true); save(name.trim()).catch((x: Error) => { setError(x.message); setBusy(false) }) }}>
-        <label htmlFor="builder-save-name">Name</label>
-        <input id="builder-save-name" type="text" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="My Custom Build" autoFocus />
-        {error && <p className="track-error" role="alert">{error}</p>}
-        <div className="row">
-          <button type="button" onClick={close}>Cancel</button>
-          <button className="primary" type="submit" disabled={busy}>Save</button>
-        </div>
-      </form>
-    )}</Window>
   )
 }

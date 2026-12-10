@@ -18,6 +18,7 @@ import { Checks } from '../components/Checks.tsx'
 import { BuildFacts } from '../components/BuildFacts.tsx'
 import { checkBuild, compatSummary, estimatedWattage, type Check, type CheckId, type Parts } from '../compat.ts'
 import { useAsync } from '../data/useAsync.ts'
+import { draftAccount, saveDraft, useDraft, type Draft } from '../draft.ts'
 import { useNow } from '../hooks.ts'
 import { buildLink, buildsLink, newBuildLink, partLink } from '../route.ts'
 import { toRows, type Row } from '../rows.ts'
@@ -25,13 +26,16 @@ import { toRows, type Row } from '../rows.ts'
 /** A build that is not saved yet (T-240): it is made when its first part is chosen, or with Save As. */
 const NEW_BUILD: BuildData = { id: 0, name: 'New Build', target: null, shared: null, image: null, votes: 0, featured: null, description: null, items: [] }
 
-export function Build({ data, reload, id }: PageProps & { id: number | null }) {
+export function Build({ data, reload, id, ai }: PageProps & { id: number | null; ai: boolean }) {
   const account = useAccount()
-  const build = id === null ? NEW_BUILD : account?.builds?.find((b) => b.id === id) ?? null
+  // At #/b/ai the new build holds the AI Builder's parts (T-318).
+  const stored = useDraft()
+  const draft = id === null && ai ? stored : null
+  const build = id === null ? (draft ? { ...NEW_BUILD, name: draft.name, items: draft.items } : NEW_BUILD) : account?.builds?.find((b) => b.id === id) ?? null
   if (!account) return <div className="stack"><Title>Build</Title><Notice title="Builds need you to be logged in" /></div>
   if (account.builds === null) return <div className="stack"><Title>Build</Title><Notice title="Builds are not available yet"><p>The accounts server has not been updated for builds.</p></Notice></div>
   if (!build) return <Shared data={data} reload={reload} id={id!} account={account} />
-  return <BuildView key={build.id} data={data} reload={reload} build={build} account={account} shared={null} />
+  return <BuildView key={build.id} data={data} reload={reload} build={build} draft={draft} account={account} shared={null} />
 }
 
 /** Someone else's build, found among All Builds; to its owner's account only, an unshared build does not exist. */
@@ -45,7 +49,7 @@ function Shared({ data, reload, id, account }: Pick<PageProps, 'data' | 'reload'
 }
 
 /** Two full pages (T-303): "Choose Your Parts" (T-240), the build's bar, the fit and wattage, a row per part and the total; then This Build. */
-function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'data' | 'reload'> & { build: BuildData; account: Account; shared: SharedBuild | null }) {
+function BuildView({ data, reload, build, draft = null, account, shared }: Pick<PageProps, 'data' | 'reload'> & { build: BuildData; draft?: Draft | null; account: Account; shared: SharedBuild | null }) {
   const now = useNow()
   const { manifest } = data
   const unsaved = build.id === 0
@@ -83,13 +87,23 @@ function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'da
   const watts = useMemo(() => estimatedWattage(parts, bench.value ?? null), [parts, bench.value])
   const below = build.target !== null && build.items.length > 0 && missing === 0 && total <= build.target
 
-  /** Choosing a part for a new build saves the build first, as "New Build". */
+  // The AI Builder's parts on a new build: their changes stay in the tab until the build is saved (T-318).
+  const editor = draft ? draftAccount(account, draft) : account
+
+  /** Choosing a part for a new build saves the build first, as "New Build" (or the AI Builder's name, with its parts). */
   const choose = async (category: Category) => {
     let id = build.id
     let name = build.name
     if (unsaved) {
       try {
         id = ((await account.act('/builds', 'POST', { name, target: null })) as { id: number }).id
+        if (draft) {
+          await saveDraft(account, id, draft)
+          // The saved build opens with the category's pop-up still up.
+          setChoosing({ build: id, name, category })
+          location.hash = buildLink(id)
+          return
+        }
       } catch (e) {
         return setProblem((e as Error).message)
       }
@@ -98,8 +112,8 @@ function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'da
     setPicking(category)
   }
   // The category opens in a pop-up over the build (T-309); adding a part ends the choosing, which closes it.
-  const [picking, setPicking] = useState<Category | null>(null)
   const choosing = useChoosing()
+  const [picking, setPicking] = useState<Category | null>(choosing && choosing.build === build.id && build.id !== 0 ? choosing.category : null)
   useEffect(() => { if (!choosing) setPicking(null) }, [choosing])
   const picker = useMemo((): Picker | null => (picking ? { parts, bench: bench.value ?? null, many: !!SLOTS.find((s) => s.category === picking)?.many } : null),
     [picking, parts, bench.value])
@@ -123,7 +137,9 @@ function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'da
             details={checks.length > 0 ? '#build-checks' : undefined} />
         )}
         </div>
-        {!shared && unsaved && <p className="muted">Choose your parts: the build is saved as "New Build" when you choose the first one, or under your own name with Save As.</p>}
+        {!shared && unsaved && (draft
+          ? <p className="muted">The AI Builder's parts, not saved yet: the build is saved under this name when you choose another part, or under your own name with Save As.</p>
+          : <p className="muted">Choose your parts: the build is saved as "New Build" when you choose the first one, or under your own name with Save As.</p>)}
         {problem && <Notice title="That did not work" error><p>{problem}</p></Notice>}
         {error && <Notice title="The prices could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
         {!value && !error && <Notice title="Loading" />}
@@ -142,7 +158,7 @@ function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'da
                   )
                   if (!here.length) return <tr key={slot.category} className="empty"><th scope="row">{slot.name}</th><td colSpan={4}>{shared ? <span className="muted">None</span> : button(false)}</td></tr>
                   return [
-                    ...here.map((l, i) => <LineRow key={l.item.id} line={l} slot={i === 0 ? slot.name : ''} many={!!slot.many} account={shared ? null : account} shops={names} run={run} />),
+                    ...here.map((l, i) => <LineRow key={l.item.id} line={l} slot={i === 0 ? slot.name : ''} many={!!slot.many} account={shared ? null : editor} shops={names} run={run} />),
                     ...(slot.many && !shared ? [<tr key={`${slot.category}-more`} className="more"><th scope="row"><span className="sr">{slot.name}</span></th><td colSpan={4}>{button(true)}</td></tr>] : []),
                   ]
                 })}
@@ -161,7 +177,7 @@ function BuildView({ data, reload, build, account, shared }: Pick<PageProps, 'da
             </table>
           </div>
         )}
-        {saving && <SaveAs build={build} account={account} onClose={() => setSaving(false)} />}
+        {saving && <SaveAs build={build} draft={draft} account={account} onClose={() => setSaving(false)} />}
         {picking && picker && <PartPicker data={data} reload={reload} category={picking} picker={picker} onClose={() => { setChoosing(null); setPicking(null) }} />}
       </section>
       {/* This Build (T-303), the board's second page: the build's picture, name and sharing at the left, each part's
@@ -250,7 +266,7 @@ function Fit({ lines, checks, shops, loading }: { lines: Line[]; checks: Check[]
 }
 
 /** The "Save As" pop-up (T-242): a new build under the name given, private or in All Builds, with a picture. */
-function SaveAs({ build, account, onClose }: { build: BuildData; account: Account; onClose: () => void }) {
+function SaveAs({ build, draft, account, onClose }: { build: BuildData; draft: Draft | null; account: Account; onClose: () => void }) {
   const [name, setName] = useState('')
   const [hidden, setHidden] = useState(true)
   const [file, setFile] = useState<File | null>(null)
@@ -272,6 +288,7 @@ function SaveAs({ build, account, onClose }: { build: BuildData; account: Accoun
         ? await account.act('/builds', 'POST', { name: name.trim(), target: null })
         : await account.act(`/builds/${build.id}/copy`, 'POST', { name: name.trim() })
       const id = (made as { id: number }).id
+      if (draft) await saveDraft(account, id, draft)
       if (!hidden) await account.act(`/builds/${id}`, 'PATCH', { shared: true })
       if (file) await account.act(`/builds/${id}/image`, 'PUT', await toJpeg(file))
       location.hash = buildLink(id)

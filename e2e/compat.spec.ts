@@ -23,17 +23,27 @@ async function signUp(page: Page): Promise<void> {
   await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible()
 }
 
-test('a saved builder result opens as a build whose parts all fit; a case too small for the board is flagged', async ({ page }) => {
+test('Build opens the builder result on the New Build page; saved, its parts all fit; a case too small for the board is flagged', async ({ page }) => {
   await signUp(page)
   await page.goto(`${ACCOUNTS_SITE}#/builder`)
   await page.getByLabel('Budget').fill('2000')
   await page.getByRole('button', { name: 'Build', exact: true }).click()
+  // T-318: the build opens on the New Build page, filled in and not saved yet; a row can be removed before saving.
+  await expect(page).toHaveURL(/#\/b\/ai$/)
+  await expect(page.getByRole('heading', { name: 'AI Build: €2,000 gaming', level: 1 })).toBeVisible()
+  const rows = page.locator('.build-table tbody tr:not(.empty):not(.more)')
+  const count = await rows.count()
+  expect(count).toBeGreaterThan(5)
+  await page.screenshot({ path: 'test-results/shots/ai-build-new.png' })
+  await page.getByRole('button', { name: /^Remove / }).last().click()
+  await expect(rows).toHaveCount(count - 1)
   await page.getByRole('button', { name: 'Save As' }).click()
   const save = page.getByRole('dialog', { name: 'Save new parts list as' })
-  await expect(save.getByLabel('Name')).toHaveValue('AI Build: €2,000 gaming')
+  await save.getByLabel('Name').fill('AI Build: €2,000 gaming')
   await save.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page).toHaveURL(/#\/b\/\d+$/)
   await expect(page.getByRole('heading', { name: 'AI Build: €2,000 gaming', level: 1 })).toBeVisible()
+  await expect(rows).toHaveCount(count - 1)
   const section = page.locator('section', { has: page.getByRole('heading', { name: 'Compatibility' }) })
   await expect(section.locator('.checks li').first()).toBeVisible()
   await expect(section.locator('.checks li.fail')).toHaveCount(0)

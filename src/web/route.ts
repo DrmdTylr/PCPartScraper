@@ -7,8 +7,8 @@ export type Route =
   | { page: 'builds' }
   /** My Hub (T-226): the reader's lists and builds; section is the one a link asked for (old My lists and My builds links). */
   | { page: 'hub'; section: 'lists' | 'builds' | null }
-  /** A build; id null is a new one, made when its first part is chosen (T-240). */
-  | { page: 'build'; id: number | null }
+  /** A build; id null is a new one, made when its first part is chosen (T-240); ai, the AI Builder's, not saved yet (T-318). */
+  | { page: 'build'; id: number | null; ai?: true }
   /** Chip scores (T-175): CPUs, or graphics cards. */
   | { page: 'benchmarks'; tab: 'cpu' | 'gpu' }
   /** The budget builder (T-176). */
@@ -40,6 +40,7 @@ export function parseRoute(hash: string): Route {
   if (head === 'builds' && a === 'mine' && !b) return { page: 'hub', section: 'builds' }
   if (head === 'builds' && !a) return { page: 'builds' }
   if (head === 'b' && a === 'new' && !b) return { page: 'build', id: null }
+  if (head === 'b' && a === 'ai' && !b) return { page: 'build', id: null, ai: true }
   if (head === 'b' && a && /^\d{1,12}$/.test(a)) return { page: 'build', id: Number(a) }
   if (head === 'benchmarks' && (!a || a === 'gpu') && !b) return { page: 'benchmarks', tab: a === 'gpu' ? 'gpu' : 'cpu' }
   if (head === 'builder' && !a) return { page: 'builder' }
@@ -55,6 +56,8 @@ const subscribe = (f: () => void) => {
 export const useRoute = (): Route => parseRoute(useSyncExternalStore(subscribe, () => location.hash))
 export const buildLink = (id: number) => `#/b/${id}`
 export const newBuildLink = '#/b/new'
+/** The New Build page holding the AI Builder's parts (T-318). */
+export const aiBuildLink = '#/b/ai'
 /** All Builds, or the reader's own: My Builds on My Hub (T-226). */
 export const buildsLink = (mine: boolean) => (mine ? '#/hub/builds' : '#/builds')
 export const hubLink = (section?: 'lists' | 'builds') => (section ? `#/hub/${section}` : '#/hub')

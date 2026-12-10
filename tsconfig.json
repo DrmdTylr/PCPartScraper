@@ -23,6 +23,7 @@
     "src/web/route.ts",
     "src/web/nav.ts",
     "src/web/lists.ts",
-    "src/web/picture.ts"
+    "src/web/picture.ts",
+    "src/web/draft.ts"
   ]
 }

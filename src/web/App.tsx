@@ -233,7 +233,7 @@ export function App() {
       {base.page === 'trends' && <Trends key={build} {...props} />}
       {base.page === 'benchmarks' && <Benchmarks key={build + base.tab} {...props} tab={base.tab} />}
       {base.page === 'builder' && <Builder key={build} {...props} />}
-      {base.page === 'build' && <BuildPage key={build + (base.id ?? 'new')} {...props} id={base.id} />}
+      {base.page === 'build' && <BuildPage key={build + (base.id ?? (base.ai ? 'ai' : 'new'))} {...props} id={base.id} ai={!!base.ai} />}
       {base.page === 'missing' && <div className="stack"><Title>Page not found</Title><Notice title="There is no page at this address"><a href="#/">Go to the home page</a></Notice></div>}
       </Boundary>
       {route.page === 'part' && (

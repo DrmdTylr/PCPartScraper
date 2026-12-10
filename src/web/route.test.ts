@@ -40,4 +40,5 @@ test('My Hub, Trends and a new build (T-226, T-233, T-240); old My lists and My 
   assert.deepEqual(parseRoute('#/trends'), { page: 'trends' })
   assert.deepEqual(parseRoute('#/b/new'), { page: 'build', id: null })
   assert.deepEqual(parseRoute('#/b/12'), { page: 'build', id: 12 })
+  assert.deepEqual(parseRoute('#/b/ai'), { page: 'build', id: null, ai: true })
 })

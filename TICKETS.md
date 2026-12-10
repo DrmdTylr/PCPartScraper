@@ -28,6 +28,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-318 AI Builder's Build opens the build on the New Build page (`#/b/ai`), filled in and not saved yet: its name (AI Build: €N use), parts, compatibility and wattage. Quantity, shop and × change it in the tab; Save As or choosing another part saves it with its parts. Logged out, the result still shows on the builder page (builds need an account). Create a Build and Start New stay empty. e2e: compat, site, hub and pages specs pass (16), 744 unit tests. (10 Dec)
+
 - [x] T-317 Each featured build in All Builds shows the owner's picture for its budget (€700 to €3,000), set with `npm run accounts -- picture <euro> <file.jpg>` through a new admin route; the next run keeps it. Worker deployed and all six pictures uploaded. (10 Dec)
 - [x] T-316 All Builds page has only its own title: the My Builds heading link beside it is gone (My Builds lives in My Hub). (10 Dec)
 - [x] T-315 Site published to GitHub Pages with T-311 (drops page fits the window, only the table scrolls), T-312 (Create new list pop-up as small part cards), T-313 (build graph's hover line follows the pointer) and T-314 (build key hover lights its band): 10,655 products, 153 data files; the live stylesheet has the new rules. (10 Dec)
