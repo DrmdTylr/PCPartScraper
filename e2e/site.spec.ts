@@ -188,6 +188,12 @@ test('graph: ranges, pointer, keyboard and table', async ({ page }) => {
   await expect(graph.locator('.series')).toHaveCount(3)
   await graph.hover({ position: { x: 300, y: 100 } })
   await expect(page.locator('.tip')).toContainText('Elm Hardware')
+  // The tip sits just above the pointer, centred on it (T-389).
+  const g = (await graph.boundingBox())!
+  const tip = (await page.locator('.tip').boundingBox())!
+  expect(tip.y + tip.height).toBeLessThanOrEqual(g.y + 100)
+  expect(tip.y + tip.height).toBeGreaterThan(g.y + 100 - 30)
+  expect(Math.abs(tip.x + tip.width / 2 - (g.x + 300))).toBeLessThan(2)
   await page.mouse.move(0, 0)
   await graph.focus()
   await page.keyboard.press('ArrowLeft')

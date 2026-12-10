@@ -14,6 +14,8 @@ export function PriceChart({ series, now }: { series: Series[]; now: number }) {
   const [table, setTable] = useState(false)
   const [width, setWidth] = useState(720)
   const [at, setAt] = useState<number | null>(null)
+  // The pointer's height in the box, so the tip sits just above it; null from the keyboard.
+  const [atY, setAtY] = useState<number | null>(null)
   const [spoken, setSpoken] = useState('')
   const box = useRef<HTMLDivElement>(null)
 
@@ -72,8 +74,9 @@ export function PriceChart({ series, now }: { series: Series[]; now: number }) {
       if (prev && l.y - prev.y < 15) l.y = prev.y + 15
       return l
     }) : []
-  const pointer = (clientX: number) => {
+  const pointer = (clientX: number, clientY: number) => {
     const r = box.current!.getBoundingClientRect()
+    setAtY(clientY - r.top)
     const t = start + ((clientX - r.left - M.left) / (width - M.left - right)) * (end - start)
     setAt(Math.min(end, Math.max(start, t)))
   }
@@ -86,15 +89,16 @@ export function PriceChart({ series, now }: { series: Series[]; now: number }) {
     e.preventDefault()
     const t = e.key === 'ArrowLeft' ? Math.max(start, base - step) : Math.min(end, base + step)
     setAt(t)
+    setAtY(null)
     // Announced for the keyboard only: the pointer would flood a screen reader.
     setSpoken(`${formatTime(t)}. ${view.map((s) => {
       const v = valueAt(s.segments, t)
       return `${s.name} ${v === null ? 'no price' : formatEuro(v)}`
     }).join(', ')}`)
   }
-  // Highest price first; shops with no price at this moment go last.
+  // Shops with no price at this moment first, then highest price first.
   const readings = at === null ? [] : view.map((s) => ({ s, v: valueAt(s.segments, at) }))
-    .sort((a, b) => (b.v ?? -Infinity) - (a.v ?? -Infinity))
+    .sort((a, b) => (b.v ?? Infinity) - (a.v ?? Infinity))
   const summary = view.map((s) => `${s.name} ${formatEuro(s.segments.at(-1)!.eur)}`).join(', ')
 
   return (
@@ -108,7 +112,7 @@ export function PriceChart({ series, now }: { series: Series[]; now: number }) {
       <div className="chart-box" ref={box}>
         <svg height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} role="img" tabIndex={0}
           aria-label={`Price history in euro. Latest: ${summary}. Use the left and right arrow keys to read prices, or show the table.`}
-          onPointerMove={(e) => pointer(e.clientX)} onPointerDown={(e) => pointer(e.clientX)} onPointerLeave={() => setAt(null)} onKeyDown={key} onBlur={() => setAt(null)}>
+          onPointerMove={(e) => pointer(e.clientX, e.clientY)} onPointerDown={(e) => pointer(e.clientX, e.clientY)} onPointerLeave={() => { setAt(null); setAtY(null) }} onKeyDown={key} onBlur={() => setAt(null)}>
           {ax.ticks.map((t) => (
             <g key={t}><line className="grid" x1={M.left} x2={width - right} y1={y(t)} y2={y(t)} /><text x={M.left - 8} y={y(t) + 4} textAnchor="end">{formatEuro(t).replace(/\.00$/, '')}</text></g>
           ))}
@@ -120,7 +124,14 @@ export function PriceChart({ series, now }: { series: Series[]; now: number }) {
         </svg>
         <div className="sr" role="status">{spoken}</div>
         <div className={at === null ? 'tip off' : 'tip'} aria-hidden="true" ref={(el) => {
-          if (el) el.style.left = `${Math.max(0, Math.min(width - 170, (at === null ? 0 : x(at)) + 12))}px`
+          if (!el) return
+          // Centred just above the pointer (it may rise over the legend); below it when the window has no room above; at the top from the keyboard.
+          const px = at === null ? 0 : x(at)
+          const left = atY === null ? px + 12 : px - el.offsetWidth / 2
+          el.style.left = `${Math.max(0, Math.min(width - el.offsetWidth, left))}px`
+          const above = atY === null ? 0 : atY - el.offsetHeight - 12
+          const room = box.current ? box.current.getBoundingClientRect().top + above >= 0 : true
+          el.style.top = atY === null ? '0px' : `${room ? above : atY + 20}px`
         }}>
           {at !== null && <><strong>{formatTime(at)}</strong>{readings.map(({ s, v }) => <div key={s.id}><span style={{ color: `var(--s${s.slot})` }}>{s.name}</span>:<span className="num">{v === null ? 'no price' : formatEuro(v)}</span></div>)}</>}
         </div>
