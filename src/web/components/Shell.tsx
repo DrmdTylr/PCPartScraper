@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import { useAccount, type Account } from '../data/account.ts'
 import { navSections } from '../nav.ts'
 import { hubLink, type Route } from '../route.ts'
@@ -24,8 +24,40 @@ const closeOnBackdrop = (ref: RefObject<HTMLDialogElement | null>) => (e: MouseE
   if (e.target === ref.current) ref.current?.close()
 }
 
+/**
+ * A swipe from left to right opens the menu (T-401): one finger, mostly sideways, at least 60px, within 600ms. It is
+ * left alone when a window is already open, or when it starts on a slider, a chart, or a box that can still scroll
+ * back to the left, such as a wide table.
+ */
+function useSwipeOpen(menu: RefObject<HTMLDialogElement | null>) {
+  useEffect(() => {
+    let start: { x: number; y: number; at: number } | null = null
+    const down = (e: TouchEvent) => {
+      start = null
+      const t = e.touches[0]
+      if (e.touches.length !== 1 || !t || document.querySelector('dialog[open]')) return
+      for (let el = e.target as Element | null; el && el !== document.body; el = el.parentElement) {
+        if (el.matches('input, textarea, select, .chart-box, .slider')) return
+        if (el.scrollLeft > 0 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return
+      }
+      start = { x: t.clientX, y: t.clientY, at: performance.now() }
+    }
+    const up = (e: TouchEvent) => {
+      const t = e.changedTouches[0]
+      if (!start || !t) return
+      const dx = t.clientX - start.x, dy = Math.abs(t.clientY - start.y)
+      if (dx >= 60 && dy < dx / 2 && performance.now() - start.at < 600 && !document.querySelector('dialog[open]')) menu.current?.showModal()
+      start = null
+    }
+    addEventListener('touchstart', down, { passive: true })
+    addEventListener('touchend', up, { passive: true })
+    return () => { removeEventListener('touchstart', down); removeEventListener('touchend', up) }
+  }, [menu])
+}
+
 export function Shell({ route, theme, onTheme, builtAt, children }: Props) {
   const menu = useRef<HTMLDialogElement>(null)
+  useSwipeOpen(menu)
   const settings = useRef<HTMLDialogElement>(null)
   const current = (on: boolean) => (on ? { 'aria-current': 'page' as const } : {})
   const days = Math.floor((useNow() - Date.parse(builtAt)) / 86_400_000)

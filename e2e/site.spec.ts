@@ -258,6 +258,29 @@ test('the menu opens from the left, leads to a category and closes', async ({ pa
   await expect(nav).toBeHidden()
 })
 
+test('a swipe from left to right opens the menu; a short one or one on a scrolled table does not (T-401)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, '#/benchmarks')
+  const swipe = (selector: string, dx: number) => page.evaluate(([selector, dx]) => {
+    const target = document.querySelector(selector as string)!
+    const box = target.getBoundingClientRect()
+    const x = box.left + 20, y = box.top + Math.min(40, box.height / 2)
+    const touch = (cx: number) => new Touch({ identifier: 1, target, clientX: cx, clientY: y })
+    target.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [touch(x)], changedTouches: [touch(x)] }))
+    target.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [touch(x + (dx as number))] }))
+  }, [selector, dx] as const)
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  await expect(page.locator('.bench tbody tr').first()).toBeVisible()
+  await swipe('h1', 30)
+  await expect(nav).toBeHidden()
+  // A table scrolled sideways scrolls back first.
+  await page.locator('.table-scroll.bench').evaluate((e) => { e.scrollLeft = 80 })
+  await swipe('.table-scroll.bench td', 150)
+  await expect(nav).toBeHidden()
+  await swipe('h1', 150)
+  await expect(nav).toBeVisible()
+})
+
 test('the header stays at the top when the page scrolls', async ({ page }) => {
   await open(page, '#/c/gpu')
   // One wheel turn before the parts are drawn scrolls a page too short to move (T-347): wait for them first.
