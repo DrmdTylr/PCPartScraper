@@ -160,12 +160,15 @@ function Choice({ def, query, counts, names, onChange }: { def: FilterDef } & Pi
 }
 
 const STEPS = 1000
+/** The number alone in the boxes under a slider: thousands marked, cents on money. */
+const MONEY = new Intl.NumberFormat('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const PLAIN = new Intl.NumberFormat('en-IE', { maximumFractionDigits: 2 })
 /**
  * Two handles on one track. Prices spread over three orders of magnitude, so they move on a log scale;
- * a handle at either end means no limit on that side.
+ * a handle at either end means no limit on that side. The boxes under it take a typed limit.
  */
-export function Slider({ label, bounds: [lo, hi], value, log, format, slots, onChange }: {
-  label: string; bounds: [number, number]; value: Range | undefined; log: boolean; format: (n: number) => string; slots?: boolean
+export function Slider({ label, bounds: [lo, hi], value, log, format, money, slots, onChange }: {
+  label: string; bounds: [number, number]; value: Range | undefined; log: boolean; format: (n: number) => string; money?: boolean; slots?: boolean
   onChange: (r: Range | null) => void
 }) {
   const whole = Number.isInteger(lo) && Number.isInteger(hi) && !log
@@ -201,6 +204,8 @@ export function Slider({ label, bounds: [lo, hi], value, log, format, slots, onC
     const text = JSON.stringify(range)
     if (!moved.current || text === sent.current) return
     const timer = setTimeout(() => {
+      // A limit typed since the drag has already been sent.
+      if (!moved.current) return
       sent.current = text
       onChange(range)
     }, 250)
@@ -210,6 +215,32 @@ export function Slider({ label, bounds: [lo, hi], value, log, format, slots, onC
   const move = (i: 0 | 1, p: number) => {
     moved.current = true
     setPos(i ? [pos[0], Math.max(p, pos[0])] : [Math.min(p, pos[1]), pos[1]])
+  }
+  // What a box shows: a typed or linked limit as it is, a dragged one as the track has it.
+  const shown = (i: 0 | 1) => (!moved.current && value?.[i] != null ? value[i] : toValue(pos[i]))
+  const [draft, setDraft] = useState<[string, string] | null>(null)
+  const cancel = useRef(false)
+  const digits = money ? MONEY : PLAIN
+  const text = (i: 0 | 1) => draft?.[i] ?? digits.format(shown(i))
+  // A typed limit is sent as typed, kept inside the track and on its own side of the other handle.
+  const type = (i: 0 | 1) => {
+    const raw = cancel.current ? null : draft?.[i]
+    cancel.current = false
+    setDraft(null)
+    if (raw == null) return
+    const typed = Number(raw.replace(/,/g, '').trim())
+    // Rounded as the box shows it: cents on money, whole numbers where the track has only those.
+    const n = whole ? Math.round(typed) : Math.round(typed * 100) / 100
+    if (raw.trim() === '' || !Number.isFinite(n)) return
+    const other = shown(i ? 0 : 1)
+    const v = Math.min(hi, Math.max(lo, i ? Math.max(n, other) : Math.min(n, other)))
+    const ends: [number | null, number | null] = [pos[0] <= bottom ? null : shown(0), pos[1] >= top ? null : shown(1)]
+    ends[i] = i ? (v >= hi ? null : v) : (v <= lo ? null : v)
+    const range: Range | null = ends[0] == null && ends[1] == null ? null : ends
+    moved.current = false
+    sent.current = JSON.stringify(range)
+    setPos(fromValue(range ?? undefined))
+    onChange(range)
   }
   return (
     <div className="slider-box">
@@ -226,7 +257,18 @@ export function Slider({ label, bounds: [lo, hi], value, log, format, slots, onC
             aria-valuetext={format(toValue(pos[i]))} onChange={(e) => move(i, Number(e.target.value))} />
         ))}
       </div>
-      <div className="slider-values num"><span>{format(toValue(pos[0]))}</span><span>{format(toValue(pos[1]))}</span></div>
+      <div className="slider-values num">
+        {([0, 1] as const).map((i) => (
+          <input key={i} type="text" inputMode="decimal" className="num" aria-label={`${i ? 'Highest' : 'Lowest'} ${label.toLowerCase()}, ${format(shown(i))}`}
+            value={text(i)} onFocus={(e) => e.target.select()}
+            onChange={(e) => setDraft(i ? [draft?.[0] ?? text(0), e.target.value] : [e.target.value, draft?.[1] ?? text(1)])}
+            onBlur={() => type(i)} onKeyDown={(e) => {
+              if (e.key === 'Enter') e.currentTarget.blur()
+              // Escape drops the typing, not the drawer or pop-up the slider sits in.
+              if (e.key === 'Escape') { e.preventDefault(); cancel.current = true; e.currentTarget.blur() }
+            }} />
+        ))}
+      </div>
     </div>
   )
 }
@@ -257,7 +299,7 @@ export function FilterPanel({ defs, query, counts, names, bounds, onChange, onCl
     const b = slots && bounds[key] ? SLOT_BARS : bounds[key]
     if (!b || !(b[1] > b[0])) return null
     return section(key, label, <Slider label={label} bounds={b} value={query.ranges[key]} log={money && b[1] / Math.max(b[0], 1) > 20}
-      format={formatter(unit, money)} slots={slots && b[1] - b[0] <= 24} onChange={setRange(key)} />, help)
+      format={formatter(unit, money)} money={money} slots={slots && b[1] - b[0] <= 24} onChange={setRange(key)} />, help)
   }
   const group = (d: FilterDef) => {
     if (d.kind === 'range') return slider(d.key, d.label, d.unit === '€' ? undefined : d.unit, d.unit === '€', d.help, d.display === 'slots')

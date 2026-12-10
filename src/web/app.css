@@ -216,7 +216,9 @@ main:has(> .category) { max-width: none; }
 .filters .slider input[type='range']::-moz-range-thumb { pointer-events: auto; width: 16px; height: 16px; border-radius: 50%; background: var(--action); border: 0; cursor: grab; }
 .filters .slider input[type='range']:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
 .filters .slider input[type='range']:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); outline-offset: 2px; }
-.filters .slider-values { display: flex; justify-content: space-between; margin-top: var(--sp2); color: var(--muted); font-size: var(--f15); }
+.filters .slider-values { display: flex; justify-content: space-between; gap: var(--sp2); margin-top: var(--sp2); font-size: var(--f13); }
+.filters .slider-values input { width: 11ch; }
+.filters .slider-values input:last-child { text-align: right; }
 
 .filters .range { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp2); margin-top: var(--sp3); }
 .filters .range label { font-size: var(--f13); color: var(--muted); display: grid; gap: 2px; align-content: end; }

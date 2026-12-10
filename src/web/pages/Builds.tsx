@@ -184,7 +184,7 @@ function BuildFilters({ query, counts, bounds, mine, onChange, onClear, done }: 
       </div>
       {done && <div className="row filters-actions">{done}</div>}
       {bounds && bounds[1] > bounds[0] && section('price', 'Price', (
-        <Slider label="Price" bounds={bounds} value={query.price ?? undefined} log={false} format={(n) => formatEuro(Math.round(n * 100))}
+        <Slider label="Price" bounds={bounds} value={query.price ?? undefined} log={false} format={(n) => formatEuro(Math.round(n * 100))} money
           onChange={(price) => onChange({ ...query, price })} />
       ))}
       {!mine && section('published', 'Shared', (
