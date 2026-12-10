@@ -392,7 +392,7 @@ test('benchmarks: the wireframe layout, ranked by Overall (75% gaming, 25% work)
   await expect(page.locator('.bench thead')).toContainText('Processor')
 })
 
-test('benchmarks: hovering a bar or dot shows the chip, clicking opens its preview (T-334)', async ({ page }) => {
+test('benchmarks: hovering a bar or dot shows the chip, clicking opens its preview on one screen, with Compare (T-334, T-338)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await open(page, '#/benchmarks')
   const bar = page.locator('.bench-charts .bench-point').first()
@@ -410,7 +410,21 @@ test('benchmarks: hovering a bar or dot shows the chip, clicking opens its previ
   for (const h of ['Overall rankings', 'Overall vs. price']) await expect(dialog.getByRole('heading', { name: h, level: 2 })).toBeVisible()
   await expect(dialog.locator('.bench-bar.on')).toHaveCount(1)
   await page.screenshot({ path: 'test-results/shots/benchmarks-preview-top.png' })
-  await expect(dialog.getByRole('link', { name: 'Open full report' })).toHaveAttribute('href', /#\/c\/cpu\?/)
+  // Only what the owner's screenshot shows, on one screen (T-338).
+  await expect(dialog.getByRole('link', { name: 'Open full report' })).toHaveCount(0)
+  await expect(dialog.getByRole('button', { name: /Back to rankings/ })).toHaveCount(0)
+  expect(await dialog.locator('.bench-preview-body').evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true)
+  // Compare opens a second pop-up of the chip against the next one down the rankings.
+  await dialog.getByRole('button', { name: /Compare/ }).click()
+  const compare = page.getByRole('dialog', { name: 'Compare' })
+  await expect(compare).toBeVisible()
+  await expect(compare.getByLabel('First chip')).toHaveValue(/.+/)
+  await expect(compare.locator('tbody tr')).toHaveCount(5)
+  await expect(compare.locator('thead')).toContainText(name)
+  await page.screenshot({ path: 'test-results/shots/benchmarks-compare.png' })
+  await page.keyboard.press('Escape')
+  await expect(compare).toBeHidden()
+  await expect(dialog).toBeVisible()
   // A dot in the preview switches it to that chip; a cheap one sits outside the top chips' bars and is added after them.
   const dots = dialog.locator('.chart-box').nth(1).locator('.bench-point')
   await dots.first().click()
@@ -418,7 +432,7 @@ test('benchmarks: hovering a bar or dot shows the chip, clicking opens its previ
   expect(other).not.toBe(name)
   await expect(dialog.locator('.bench-ring')).toHaveCount(1)
   await page.screenshot({ path: 'test-results/shots/benchmarks-preview.png' })
-  await dialog.getByRole('button', { name: '← Back to rankings' }).click()
+  await dialog.getByRole('button', { name: 'Close' }).click()
   await expect(dialog).toBeHidden()
   // From the keyboard too: Enter on a dot opens it, Escape closes it.
   await page.locator('.bench-charts .chart-box').nth(1).locator('.bench-point').first().focus()

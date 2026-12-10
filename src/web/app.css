@@ -764,21 +764,37 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .bench-point:focus-visible .bench-hit { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .bench-point:hover .bench-dot, .bench-point:focus-visible .bench-dot { stroke-width: 3; }
 .bench-tip { min-width: 220px; display: grid; gap: 2px; line-height: 1.35; z-index: 3; white-space: nowrap; }
-.bench-preview .part-dialog-body, .bench-preview-body { display: grid; gap: var(--sp4); padding: 0 var(--sp6) var(--sp6); }
-.bench-preview-head { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto; gap: var(--sp2); align-items: center; padding: var(--sp3) var(--sp6); background: var(--page); }
+.bench-preview[open] { display: flex; flex-direction: column; height: calc(100vh - 48px); overflow: hidden; }
+.bench-preview-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp2); padding: var(--sp2) var(--sp6); background: var(--page); }
 .bench-preview-head h2 { margin: 0; font-size: var(--f15); font-weight: 700; }
 .bench-preview-head button.icon { display: inline-grid; place-items: center; width: 32px; height: 32px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); }
 .bench-preview-head button.icon:hover { color: var(--ink); background: var(--raised); }
-.bench-preview-head .button { grid-column: 2; justify-self: end; font-size: var(--f13); }
-.bench-hero { gap: var(--sp2); padding: var(--sp6); }
-.bench-back { justify-self: start; min-height: 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: var(--f15); }
-.bench-back:hover { color: var(--ink); }
-.bench-brand { margin-top: var(--sp4); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
-.bench-hero h3 { margin: 0 0 var(--sp4); font-size: clamp(1.75rem, 4vw, 2.75rem); font-weight: 700; letter-spacing: -0.02em; outline: none; }
+/* One screen (T-338): the score cards take what they need, the two charts share the rest. */
+.bench-preview-body { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-rows: auto minmax(160px, 1fr) minmax(220px, 1.4fr); gap: var(--sp3); padding: 0 var(--sp6) var(--sp4); }
+.bench-preview .panel { display: flex; flex-direction: column; gap: var(--sp2); padding: var(--sp3) var(--sp4); min-height: 0; }
+.bench-hero.panel { padding: var(--sp4); gap: var(--sp3); }
+.bench-hero-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp3); }
+.bench-hero h3 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 700; letter-spacing: -0.02em; }
 .bench-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--sp3); }
-.bench-stat { border: 1px solid var(--line); border-radius: 8px; padding: var(--sp6); background: var(--page); }
-.bench-stat h4 { margin: 0; font-size: var(--f24); font-weight: 700; }
-.bench-big { margin: var(--sp2) 0; font-size: 3rem; font-weight: 800; line-height: 1.1; }
+.bench-stat { border: 1px solid var(--line); border-radius: 8px; padding: var(--sp3) var(--sp4); background: var(--page); }
+.bench-stat h4 { margin: 0; font-size: var(--f18); font-weight: 700; }
+.bench-big { margin: var(--sp1) 0; font-size: 2.25rem; font-weight: 800; line-height: 1.1; }
+.chart-box.fill-box { flex: 1; min-height: 0; }
+.chart-box.fill-box > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bench-compare { width: min(760px, calc(100% - 48px)); }
+.bench-compare-body { display: grid; gap: var(--sp4); padding: 0 var(--sp6) var(--sp6); }
+.bench-compare-picks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp3); }
+.bench-pick { flex: 1 1 220px; }
+.bench-pick select { width: 100%; }
+.bench-compare-table { width: 100%; border-collapse: collapse; }
+.bench-compare-table th, .bench-compare-table td { padding: var(--sp2) var(--sp3); border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.bench-compare-table .right { text-align: right; }
+.bench-compare-table thead th { font-size: var(--f13); color: var(--muted); font-weight: 600; }
+.bench-meter { display: block; height: 6px; margin-top: var(--sp1); border-radius: 3px; background: var(--raised); overflow: hidden; }
+.bench-meter > span { display: block; height: 100%; margin-left: auto; background: var(--s8); }
+.bench-meter.two > span { background: var(--s1); }
+.bench-diff.up { color: var(--drop); font-weight: 600; }
+.bench-diff.down { color: var(--rise); font-weight: 600; }
 .bench-preview .panel h2 { margin: 0; padding-left: var(--sp2); border-left: 3px solid var(--s5); font-size: var(--f18); }
 .bench-preview .panel > .row { justify-content: space-between; }
 .bench-preview .bench-bar.amd, .bench-preview .bench-dot.amd { fill: var(--s8); stroke: var(--s8); }
