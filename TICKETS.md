@@ -15,6 +15,9 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Open
 
+##### Scraping
+
+
 ##### Build page
 
 
@@ -32,6 +35,11 @@ Read at the start of every prompt and checked again before the reply ends.
 - [ ] T-018 Scan's product-page backfill: about 1,000 unmatched Scan listings still to read at 25 per run (about 10 days; 50 since 05 Dec, T-105). Check match rates around 13 Dec. Do not speed it up with an all-shop `npm run lookup`: a 100-page trial on 03 Dec got HTTP 429 from Alternate.
 
 ## Done
+
+- [x] T-365 Site published to GitHub Pages: 10,809 products (with T-362's Aquatuning GPU prices), 153 data files; the live page serves script index-CL6Rtkgs.js. It was built from the working tree and so also carries another session's uncommitted Compare tweaks (drawn + and ✕ icons, a "Specs and prices" heading over the table, no underline on Add more's hover); they typecheck and the Compare tests pass. (10 Dec)
+- [x] T-365 Owner's screenshots: Compare's Add more gets no underline on hover; the + in its circle and the ✕ of the remove button are drawn icons, centred in their circles; a centred "Specs and prices" heading (h2, as This Build on Build) sits above the comparison, which it names. 81 e2e pass. Not yet published. (10 Dec)
+- [x] T-364 A real price change that trips the whole-run check ("N of M prices moved over 10%") stores itself one run later without `--accept`. A rejected run holds its moved prices (not the odd ×0.6/×1.8 ones, which keep their own path); a moved price that comes back within 2% counts as confirmed and no longer counts as moved. The VAT-shift check stays strict, and the log line says how many were held. 4 new tests; 763 pass. (10 Dec)
+- [x] T-363 Site published to GitHub Pages with T-362 (Aquatuning GPU prices) and T-359–T-361 (Compare changes): 10,809 products, 153 data files; the live page serves script index-BYEEGzAh.js. (10 Dec)
 
 - [x] T-363 Site published to GitHub Pages with T-359 (Compare other parts as a button, bordered part columns), T-360 (better value filled grey; one window high, the table scrolls) and T-361 (centred titles and cards, round back button): 10,804 products, 153 data files; the live page serves script index-BYEEGzAh.js. (10 Dec)
 - [x] T-362 Aquatuning GPU rejected every run since 08 Dec ("9–11 of 23 prices moved over 10%"). The moves were real: Thermal Grizzly WireView adapters went up ×1.18 (a 15% sale ended) and two Inno3D RTX 5090s went down 11%. Owner OK'd it and the run was stored with `--accept`: 28 stored, 0 held. (10 Dec)
