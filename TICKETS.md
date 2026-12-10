@@ -11,6 +11,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
+- [ ] T-374 Owner: on Compare, EAN and UPC show one code a line (rows may be taller there); each section heading is a toggle that shows or hides the rows under it.
 
 
 ## Open
@@ -36,6 +37,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-373 Trends cards: bigger, with a small even gap (together as wide as the FAQs), the part type's picture on the left, the whole card one button to its section, the line in smaller text, and the groups and products charted in the region shown at the foot. (10 Dec)
+- [x] T-374 Site published to GitHub Pages with T-373 (Trends cards): 10,809 products, 153 data files; the live page serves script index-BKTW8nJC.js. (10 Dec)
 - [x] T-372 Site published to GitHub Pages with T-371 (comparison rows one line high): 10,809 products, 153 data files; the live page serves script index-BEi8_QM8.js. (10 Dec)
 - [x] T-371 Owner's screenshot: every row of the comparison table is one line high, the header names and the names under the pictures included; text that does not fit ends in "…" with the full text on hover; lists of codes (EAN, UPC) sit on one line; a score's bar sits beside its number. Gaming points per €100 reads "Gaming per €100" there so it fits. (10 Dec)
 - [x] T-370 Site published to GitHub Pages with T-369 (comparison column headers pinned): 10,809 products, 153 data files; the live page serves script index-C4oX1hXU.js. (10 Dec)
