@@ -804,6 +804,7 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .bench-chosen { fill: var(--s5); fill-opacity: 0.12; }
 .bench-ring { fill: none; stroke: var(--s5); stroke-width: 2.5; }
 .bench-better { fill: var(--drop); fill-opacity: 0.25; }
+.bench-over { fill: var(--raised); fill-opacity: 0.7; }
 .trend-line.frontier { stroke: var(--s5); stroke-width: 2; }
 .bench-legend { display: flex; flex-wrap: wrap; gap: var(--sp4); margin-bottom: var(--sp2); }
 .bench-legend .swatch { display: inline-block; vertical-align: middle; margin-right: var(--sp1); }

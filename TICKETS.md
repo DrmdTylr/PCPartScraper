@@ -11,6 +11,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
+- [ ] T-340 Site published to GitHub Pages with T-337 (sold-out products stay), T-338 (one-screen pop-up, Compare, €1,000 axis) and T-339 (readable names, dearer chips at the edge).
 
 
 ## Open
@@ -21,7 +22,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ##### Benchmarks
 
-- [ ] T-339 **(ask)** Benchmark pop-up's Overall vs. price: with 116 CPUs the dot names overlap into an unreadable block. Suggested: name only the best-value chips and the chosen one, the rest on hover; and mark chips over €1,000 at the right edge instead of leaving them out.
 
 ##### Benchmarks and builder (plan: `docs/superpowers/plans/2026-12-05-benchmarks-and-builder.md`)
 
@@ -33,6 +33,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-339 Benchmark pop-up's Overall vs. price: names only for the chosen chip, chips over €1,000 and the best-value frontier, and only where they fit (placeLabels skips one that would overlap; hover names every dot); chips over €1,000 sit in an 'Over €1,000' strip at the right edge at their own score, named with their price. (10 Dec)
 - [x] T-338 Owner's second screenshot: the benchmark pop-up loses Open full report, Back to rankings and the brand line; it fits one screen (score cards on top, the two charts share the rest, drawn at the size shown); a Compare button opens a second pop-up with two chip pickers (the chip and the next one down by default) and Overall, Gaming, Work, gaming per €100 and price side by side with the difference; Overall vs. price runs €0 to €1,000, with the count of dearer chips left out beside the priced count (the chosen chip always shows). Not yet published. (10 Dec)
 - [x] T-337 Owner: sold-out products stay on the site. Deploy now also publishes listings the shop no longer shows (store.retired), out of stock with a last history point just after they were last seen; a retired offer is dropped when the same shop still lists the product under another number. Category cards say Out of stock before showing an old price. Dry run: 10,828 products (10,499 before). Not yet published. (10 Dec)
 - [x] T-336 Why T-335 published 156 fewer products than T-333: 156 listings last seen on 9 Dec at 12:xx missed three runs in a row and were retired in the 10 Dec 09:28 scrape, between the two publishes. 133 are Alternate RAM kits, all sold out and first seen 1 Dec; Alternate's RAM category went from 1,351 to 1,218 on the 9 Dec 18:07 run. The rest: Alternate storage 8, cases 5, motherboard 1; Scan GPU 4, PSU 1; Overclockers 3; Laptops Direct 1. Each was its product's only offer. Not a code change. 75 more sold-out Alternate RAM listings and 20 storage are now missing too, so the next publishes will drop about 95 more. (10 Dec)

@@ -6,7 +6,7 @@ import type { PageProps } from '../App.tsx'
 import { formatEuro, Notice, Price } from '../components/bits.tsx'
 import { Title } from '../components/Title.tsx'
 import { FullPage } from '../components/FullPage.tsx'
-import { chipRows, ranked, type RankedRow } from '../benchmarks.ts'
+import { chipRows, placeLabels, ranked, type RankedRow } from '../benchmarks.ts'
 import { useAsync } from '../data/useAsync.ts'
 import { emptyQuery, toQuery } from '../facets.ts'
 import { useNow } from '../hooks.ts'
@@ -210,13 +210,13 @@ function OverallChart({ rows, onPick, selected }: { rows: RankedRow[]; onPick: P
   )
 }
 
-/** The preview's price axis ends here (T-338): a few far dearer chips squeezed the rest into a corner. */
+/** The preview's price axis ends here (T-338); dearer chips sit in a strip at the right edge (T-339). */
 const PRICE_CAP = 100_000
 
 /**
  * Overall against price, cheapest first: how much speed each step up in price buys. In the preview (a chip chosen) the
- * line is the best-value frontier, chips cheaper and faster than the chosen one sit in a green box, points are named,
- * the price axis runs €0 to €1,000 and the chart fills its box.
+ * line is the best-value frontier, chips cheaper and faster than the chosen one sit in a green box, the price axis runs
+ * €0 to €1,000 with dearer chips at the right edge, only names that fit are shown, and the chart fills its box.
  */
 function ValueChart({ rows, onPick, selected }: { rows: RankedRow[]; onPick: Pick; selected?: string }) {
   const [at, setAt] = useState<Hover>(null)
@@ -224,14 +224,16 @@ function ValueChart({ rows, onPick, selected }: { rows: RankedRow[]; onPick: Pic
   const [box, size] = useBox(preview)
   if (rows.length < 2) return <p className="small muted">Not enough of these are in stock to compare.</p>
   if (preview && !size.w) return <div ref={box} className="chart-box fill-box" />
-  const W = preview ? size.w : 1000, H = preview ? size.h : 220, M = { top: 12, right: preview ? 90 : 16, bottom: 24, left: 40 }
-  // The chosen chip is always shown, even when it costs more than the cap.
-  const list = [...rows].filter((r) => !preview || r.price! <= PRICE_CAP || r.key === selected).sort((a, b) => a.price! - b.price!)
-  // The price axis spans the chips shown, with a little room either side; in the preview €0 to €1,000.
+  const W = preview ? size.w : 1000, H = preview ? size.h : 220, M = { top: 12, right: preview ? 32 : 16, bottom: 24, left: 40 }
+  const list = [...rows].sort((a, b) => a.price! - b.price!)
+  // In the preview the axis runs €0 to €1,000 and dearer chips sit in a strip at the right edge at their own score (T-339).
+  const over = preview && list.some((r) => r.price! > PRICE_CAP)
+  const EDGE = over ? 70 : 0
   const most = Math.max(...list.map((r) => r.price!))
   const lo = preview ? 0 : Math.min(...list.map((r) => r.price!)) * 0.9
-  const hi = preview ? Math.max(PRICE_CAP, most * 1.05) : most * 1.05
-  const x = (p: number) => M.left + ((p - lo) / (hi - lo)) * (W - M.left - M.right)
+  const hi = preview ? PRICE_CAP : most * 1.05
+  const axis = (p: number) => M.left + ((p - lo) / (hi - lo)) * (W - M.left - M.right - EDGE)
+  const x = (p: number) => (preview && p > PRICE_CAP ? W - M.right - EDGE / 2 : axis(p))
   const top = Math.max(100, ...list.map((r) => r.overall!))
   const y = (v: number) => M.top + (1 - v / top) * (H - M.top - M.bottom)
   const euro = (c: number) => formatEuro(c).replace(/\.00$/, '')
@@ -240,21 +242,29 @@ function ValueChart({ rows, onPick, selected }: { rows: RankedRow[]; onPick: Pic
   let best = -1
   const frontier = preview ? list.filter((r) => r.overall! > best && (best = r.overall!, true)) : list
   const chosen = list.find((r) => r.key === selected)
+  // Named in the preview: the chosen chip, then the dearer ones at the edge, then the frontier from the top; any name that
+  // would run into one already placed is left out (hover shows every chip).
+  const nameOf = (r: RankedRow) => (r.price! > PRICE_CAP && preview ? `${short(r.name)} ${euro(r.price!)}` : short(r.name))
+  const wanted = preview ? [...new Set([...(chosen ? [chosen] : []), ...list.filter((r) => r.price! > PRICE_CAP), ...[...frontier].reverse()])] : []
+  const names = new Map(placeLabels(wanted.map((r) => ({ key: r.key, x: x(r.price!), y: y(r.overall!), width: nameOf(r).length * 6.4 + 4 })), W).map((l) => [l.key, l]))
   return (
     <div ref={box} className={preview ? 'chart-box fill-box' : 'chart-box'}>
       <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`Overall against price: ${list.map((r) => `${r.name} ${r.overall} at ${euro(r.price!)}`).join(', ')}`}>
         {chosen && <rect className="bench-better" x={M.left} y={M.top} width={Math.max(0, x(chosen.price!) - M.left)} height={y(chosen.overall!) - M.top} />}
+        {over && <rect className="bench-over" x={W - M.right - EDGE} y={M.top} width={EDGE} height={y(0) - M.top} />}
         {[0, 25, 50, 75, 100].map((t) => <g key={t}><line className="grid" x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} /><text x={M.left - 6} y={y(t) + 4} textAnchor="end">{t}</text></g>)}
-        {ticks.map((f) => <text key={f} x={x(lo + (hi - lo) * f)} y={H - 6} textAnchor="middle">{euro(Math.round((lo + (hi - lo) * f) / 100) * 100)}</text>)}
+        {ticks.map((f) => <text key={f} x={axis(lo + (hi - lo) * f)} y={H - 6} textAnchor="middle">{euro(Math.round((lo + (hi - lo) * f) / 100) * 100)}</text>)}
+        {over && <text x={W - M.right - EDGE / 2} y={H - 6} textAnchor="middle">Over €1,000</text>}
         <path className={preview ? 'trend-line frontier' : 'trend-line'} d={`M${frontier.map((r) => `${x(r.price!).toFixed(1)} ${y(r.overall!).toFixed(1)}`).join('L')}`} />
         {list.map((r) => {
           const on = r.key === selected
+          const name = names.get(r.key)
           return (
             <g key={r.key} {...pointProps(r, x(r.price!), y(r.overall!), setAt, onPick, `${r.name}: Overall ${r.overall} for ${euro(r.price!)}`)}>
               <circle className="bench-hit" cx={x(r.price!)} cy={y(r.overall!)} r="10" />
               {on && <circle className="bench-ring" cx={x(r.price!)} cy={y(r.overall!)} r="8" />}
               <circle className={preview ? `bench-dot ${r.brand.toLowerCase()}${on ? ' on' : ''}` : 'bench-dot'} cx={x(r.price!)} cy={y(r.overall!)} r="4" />
-              {preview && <text x={x(r.price!) + 9} y={y(r.overall!) + 4} className={on || frontier.includes(r) ? 'small-label tag' : 'small-label'}>{short(r.name)}</text>}
+              {name && <text x={name.x} y={name.y + 4} textAnchor={name.anchor} className="small-label tag">{nameOf(r)}</text>}
             </g>
           )
         })}
@@ -289,7 +299,6 @@ function BenchPreview({ chip, chips, top, reference, onPick, onClose }: {
   // The top chips, and the chosen one after them when it is not among them.
   const bars = top.some((r) => r.key === chip.key) || chip.overall === null ? top : [...top, chip]
   const priced = chips.filter((r) => r.price !== null && r.overall !== null)
-  const over = priced.filter((r) => r.price! > PRICE_CAP && r.key !== chip.key).length
   return (
     <dialog {...modal} className="part-dialog bench-preview" aria-labelledby="bench-preview-title">
       <div className="bench-preview-head">
@@ -322,7 +331,7 @@ function BenchPreview({ chip, chips, top, reference, onPick, onClose }: {
           </section>
         )}
         <section className="panel" aria-labelledby="bench-preview-value">
-          <div className="row"><h2 id="bench-preview-value">Overall vs. price</h2><span className="muted small">{priced.length} priced{over > 0 && `, ${over} over €1,000 not shown`}</span></div>
+          <div className="row"><h2 id="bench-preview-value">Overall vs. price</h2><span className="muted small">{priced.length} priced · hover a dot for its name</span></div>
           <div className="bench-legend small muted">
             <span><i className="swatch box" /> Lower price, higher score</span>
             <span><i className="swatch line" /> Best value frontier</span>

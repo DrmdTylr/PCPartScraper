@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { chipRows } from './benchmarks.ts'
+import { chipRows, placeLabels } from './benchmarks.ts'
 import { toRows } from './rows.ts'
 import type { Bench, ChipScore } from '../bench/bench.ts'
 import type { IndexProduct, Manifest } from '../publish/bundle.ts'
@@ -68,4 +68,14 @@ test("the wireframe's scores: indexed to the top chip, Overall 75% gaming + 25% 
   assert.deepEqual(by.Unscored, [null, null, null, 50])
   // 84.9 points for €500: 17 per €100.
   assert.equal(rows[0]!.perHundred, 17)
+})
+
+test('chart names never overlap: the first wanted wins, the next goes left of its dot or is left out (T-339)', () => {
+  const placed = placeLabels([
+    { key: 'a', x: 100, y: 50, width: 40 },
+    { key: 'b', x: 105, y: 52, width: 40 },
+    { key: 'c', x: 130, y: 51, width: 40 },
+    { key: 'd', x: 480, y: 90, width: 40 },
+  ], 500)
+  assert.deepEqual(placed.map((p) => [p.key, p.anchor]), [['a', 'start'], ['b', 'end'], ['d', 'end']])
 })
