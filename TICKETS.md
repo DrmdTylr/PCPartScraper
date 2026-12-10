@@ -36,6 +36,8 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-380 Owner's screenshots: Compare is two full pages (FullPage, as Home): the first is Home's Parts page with Compare as its heading, same board sizes, the open kind outlined; the second is the comparison, one window high with its table scrolling inside. Scrolling or the page dots move between them; opening a kind lands on the second page; the open kind's card keeps its parts and goes down to them; the round back button points up and goes to the first page. Not yet published. (10 Dec)
+- [x] T-379 Owner's screenshot: on the CPU value chart, "€1,000" and "Over €1,000" overlapped under the right-edge strip. The strip is now 90 wide (was 70) and the €1,000 tick ends at the strip's edge in place of centring on it. (10 Dec)
 - [x] T-376 Site published to GitHub Pages with T-375 (EAN and UPC one code a line; foldable sections on Compare): 10,809 products, 153 data files; the live page serves script index-COSynIoi.js. The build now warns that the main script is over 500 kB. (10 Dec)
 - [x] T-378 Owner: Trends opens on All; on the large screen the FAQs sit closer to the cards (38 in place of 88) and their columns closer together (100 in place of 168). Committed as "T-376: Trends opens on All" (2ccedaf3) before the number clash was seen. (10 Dec)
 - [x] T-377 Site published to GitHub Pages with T-375 (Compare EAN/UPC lines, folding sections) and T-378 (Trends opens on All, FAQs spacing); the same build another session published as T-376: 10,809 products, 153 data files; the live page serves script index-COSynIoi.js. (10 Dec)

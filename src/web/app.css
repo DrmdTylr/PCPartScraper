@@ -884,6 +884,8 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
   .home-section.home-tools { --top: 73; --after: 73; --w: 491; --h: 560; --gap: 95; --pad: 16; --art: 16; }
   .home-section.home-builds { --top: 91; --after: 16; --w: 439; --gap: 95; --pad: 26; --art: 16; --note: 62; }
   .home-section.home-parts { --top: 100; --after: 120; }
+  .fullpage.board > section.compare-kinds > h1 { font-size: max(var(--f24), calc(40 * var(--u))); margin-bottom: calc(var(--after) * var(--u)); }
+  .fullpage.board > section.compare-table-page { padding: calc(24 * var(--u)) calc(40 * var(--u)) calc(24 * var(--u)); justify-items: stretch; }
   .board .home-section > h2 { margin-bottom: calc(var(--after, 38) * var(--u)); }
   .board .home-tiles > .home-links { display: flex; justify-content: center; gap: calc(var(--gap) * var(--u)); }
   .board .home-tiles .home-links li { width: calc(var(--w) * var(--u)); }
@@ -1026,13 +1028,15 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 
 /* Compare (T-349, T-351): the parts' columns, then rows in sections under grey uppercase headings. */
 .compare-title { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: var(--sp3); margin-bottom: var(--sp4); }
-.compare-title h1 { grid-column: 2; text-align: center; margin: 0; }
+.compare-title h2 { grid-column: 2; text-align: center; margin: 0; font-size: var(--f34); }
 .compare-title .round-arrow { grid-column: 1; grid-row: 1; }
-/* The first page (T-361): title and cards centred in the window, as Home's sections are. */
-.compare-start { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--sp6); }
-.compare-start h1 { margin: 0; text-align: center; }
-.compare-start .compare-kinds { width: 100%; }
-.compare-start .home-links { justify-content: center; }
+/* T-380: two full pages. The first is Home's Parts page with Compare as its heading, the open kind outlined; the second
+   fills the window with the comparison, whose table scrolls inside it. */
+.compare-kinds > h1 { margin: 0; font-size: var(--f24); }
+.compare-kinds a[aria-current='page'] { border-color: var(--action); box-shadow: 0 0 0 2px var(--action); }
+.fullpage > section.compare-table-page { display: flex; flex-direction: column; padding: var(--sp6) var(--sp6) var(--sp4); }
+.compare-table-page > .compare { flex: 1 1 auto; min-height: 0; }
+.compare-table-page > .notice { align-self: stretch; }
 .compare { gap: 0; padding: 0; overflow: hidden; }
 .compare-table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
 .compare-table th, .compare-table td { padding: var(--sp2) var(--sp4); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; white-space: pre-line; }

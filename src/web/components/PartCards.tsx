@@ -7,12 +7,12 @@ import { ShopPicture } from './bits.tsx'
 
 const count = new Intl.NumberFormat('en-IE')
 
-export function PartCards({ manifest, href }: { manifest: Manifest; href: (c: Category) => string }) {
+export function PartCards({ manifest, href, current }: { manifest: Manifest; href: (c: Category) => string; current?: Category | null }) {
   return (
     <ul className="home-links">
       {MENU_PARTS.map((c) => (
         <li key={c}>
-          <a href={href(c)}>
+          <a href={href(c)} aria-current={c === current ? 'page' : undefined}>
             <span className="home-part-text">
               <span className="home-link-name">{MENU_NAMES[c].replace('Motherboard', 'Mother­board')}</span>
               <span className="small muted">{count.format(manifest.counts[c] ?? 0)} parts</span>

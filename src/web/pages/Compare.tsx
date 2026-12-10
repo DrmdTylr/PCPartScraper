@@ -1,7 +1,7 @@
 // Compare (T-349, T-351): first the kind of part, as Home's part cards; then up to four parts of that kind side by side,
 // laid out like a shop's compare table: picture, name, price, then Product, Product information, General specifications
 // and Performance rows, with benchmark scores on top for CPUs and GPUs (T-357). The parts are in the link; the last comparison is kept in the browser for part pages' Compare.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { benchFor } from '../../bench/bench.ts'
 import type { Category } from '../../shared/types.ts'
@@ -11,6 +11,7 @@ import { bestOf, keepComparison } from '../compare.ts'
 import { formatEuro, Notice, Price, ShopLink, ShopPicture } from '../components/bits.tsx'
 import { PartCards } from '../components/PartCards.tsx'
 import { Title } from '../components/Title.tsx'
+import { FullPage } from '../components/FullPage.tsx'
 import { useAsync } from '../data/useAsync.ts'
 import { SPECS } from '../filters/defs.ts'
 import { useNow } from '../hooks.ts'
@@ -71,27 +72,25 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
     return (row: Row): RankedRow | null => byKey.get(benchFor(value.bench!, row.product)?.key ?? '') ?? null
   }, [value, category, rows])
 
-  // One window high (T-360): the comparison takes the room left below the title, above the footer, and its table scrolls
-  // inside it while the page stays still. The first page fills that room and centres its cards in it (T-361).
-  const box = useRef<HTMLElement>(null)
-  const start = useRef<HTMLDivElement>(null)
-  useWindowFit(box, 'maxHeight', [value, category])
-  useWindowFit(start, 'minHeight', [category])
+  // Two full pages (T-380): the kinds of part, then the comparison. Opening a kind lands on the comparison.
+  const kindsPage = useRef<HTMLElement>(null)
+  const tablePage = useRef<HTMLElement>(null)
+  // After the heading's own arrival (it scrolls to the top), so this runs last.
+  useEffect(() => { if (category) tablePage.current?.scrollIntoView({ block: 'start' }) }, [category])
   // Sections the reader has folded away (T-375), by title.
   const [folded, setFolded] = useState<Set<string>>(() => new Set())
   const fold = (title: string) => setFolded((was) => { const next = new Set(was); if (!next.delete(title)) next.add(title); return next })
 
-  // The first step: which kind of part to compare.
-  if (!category) {
-    return (
-      <div ref={start} className="compare-page compare-start">
-        <Title>Compare</Title>
-        <section className="home-section home-parts compare-kinds" aria-label="Kind of part to compare">
-          <PartCards manifest={manifest} href={(c) => compareLink(c)} />
-        </section>
-      </div>
-    )
-  }
+  // The first page: which kind of part to compare, laid out and sized as Home's Parts page.
+  const kinds = (
+    <section ref={kindsPage} className="home-section home-parts compare-kinds" aria-label="Kind of part to compare"
+      // The kind already open keeps its parts and goes down to them; another kind starts its own comparison.
+      onClick={(e) => { if ((e.target as Element).closest('a[aria-current]')) { e.preventDefault(); tablePage.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) } }}>
+      <Title>Compare</Title>
+      <PartCards manifest={manifest} href={(c) => (c === category ? compareLink(c, ids) : compareLink(c))} current={category} />
+    </section>
+  )
+  if (!category) return <FullPage className="compare-page board">{kinds}</FullPage>
 
   const go = (next: string[]) => { location.hash = compareLink(category, next) }
   const slots = Array.from({ length: COMPARE_MAX }, (_, i) => chosen[i] ?? null)
@@ -137,17 +136,19 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
   ].filter((s) => s.lines.length) : []
 
   return (
-    <div className="stack compare-page">
+    <FullPage className="compare-page board">
+      {kinds}
+      <section ref={tablePage} className="compare-table-page" aria-labelledby="compare-title">
       <div className="compare-title">
-        <a className="round-arrow" href={compareLink()} aria-label="Back to Compare">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-        </a>
-        <Title>{`Compare ${CATEGORY_NAMES[category]}`}</Title>
+        <button type="button" className="round-arrow" aria-label="Back to Compare" onClick={() => kindsPage.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7" /></svg>
+        </button>
+        <h2 id="compare-title">{`Compare ${CATEGORY_NAMES[category]}`}</h2>
       </div>
       {error && <Notice title="The parts could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
       {!value && !error && <Notice title="Loading" />}
       {value && (
-        <section ref={box} className="compare panel" aria-label={`Compared ${CATEGORY_NAMES[category]}`}>
+        <section className="compare panel" aria-label={`Compared ${CATEGORY_NAMES[category]}`}>
           <div className="table-scroll">
             <table className="compare-table">
               {/* Widths set here: with a fixed layout the first row (the one-cell heading row) would otherwise set them. */}
@@ -197,7 +198,8 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
           </div>
         </section>
       )}
-    </div>
+      </section>
+    </FullPage>
   )
 }
 
@@ -255,21 +257,3 @@ function ComparePicker({ data, reload, category, taken, onAdd, onClose }: Pick<P
   )
 }
 
-/** Sets an element's max- or min-height to the window's room below its top, above the footer and the page's padding. */
-function useWindowFit(ref: RefObject<HTMLElement | null>, prop: 'maxHeight' | 'minHeight', deps: unknown[]) {
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const fit = () => {
-      const foot = document.querySelector<HTMLElement>('.shell-foot')?.offsetHeight ?? 0
-      const main = el.closest('main')
-      const pad = main ? parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0
-      const top = el.getBoundingClientRect().top + scrollY
-      el.style[prop] = `${Math.max(320, innerHeight - top - foot - pad)}px`
-    }
-    fit()
-    addEventListener('resize', fit)
-    return () => removeEventListener('resize', fit)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps)
-}

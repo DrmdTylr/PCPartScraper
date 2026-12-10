@@ -470,7 +470,7 @@ test('benchmarks: the GPU price axis is not capped at €1,000, the CPU one is (
   await expect(ticks.last()).toHaveText('€1,000')
 })
 
-test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353, T-355, T-357, T-360, T-361, T-369, T-371, T-375)', async ({ page }) => {
+test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353, T-355, T-357, T-360, T-361, T-369, T-371, T-375, T-380)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await open(page, '#/compare')
   await expect(page.getByRole('heading', { name: 'Compare', level: 1 })).toBeVisible()
@@ -479,7 +479,9 @@ test('compare: choose a kind, then up to four parts side by side in sections, ad
   await expect(kinds.getByRole('link').first()).toContainText(/parts/)
   await page.screenshot({ path: 'test-results/shots/compare-kinds.png' })
   await kinds.getByRole('link', { name: /^CPU \d/ }).click()
-  await expect(page.getByRole('heading', { name: 'Compare CPUs', level: 1 })).toBeVisible()
+  // Two full pages (T-380): opening a kind lands on the comparison, the second page.
+  await expect(page.getByRole('heading', { name: 'Compare CPUs', level: 2 })).toBeInViewport()
+  await expect(page.getByRole('navigation', { name: 'Pages' }).getByRole('button')).toHaveCount(2)
   // Add more opens the CPUs page in a pop-up (T-353): its search and cards, each with Add to compare.
   const add = async () => {
     await page.getByRole('button', { name: /Add more/ }).click()
@@ -526,8 +528,9 @@ test('compare: choose a kind, then up to four parts side by side in sections, ad
   // The better value has a grey fill (T-360): the higher Overall, the lower price.
   await expect(page.getByRole('row', { name: /^Overall \d/ }).locator('td.best')).toHaveCount(1)
   await expect(page.getByRole('row', { name: /^Price €/ }).locator('td.best')).toHaveCount(1)
-  // One window high: the page does not scroll, the table does, with the part columns pinned on top.
-  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1)).toBe(true)
+  // The comparison page is one window high: the table scrolls inside it, with the part columns pinned on top.
+  const tablePage = (await page.locator('section.compare-table-page').boundingBox())!
+  expect(tablePage.y + tablePage.height).toBeLessThanOrEqual(1001)
   const scroller = page.locator('.compare > .table-scroll')
   expect(await scroller.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
   await scroller.evaluate((el) => { el.scrollTop = 600 })
@@ -542,20 +545,22 @@ test('compare: choose a kind, then up to four parts side by side in sections, ad
   // Add more is a square.
   const box = (await page.getByRole('button', { name: /Add more/ }).boundingBox())!
   expect(Math.abs(box.width - box.height)).toBeLessThan(2)
-  // The title is centred with a back button on its left (T-361).
-  const title = (await page.getByRole('heading', { name: 'Compare CPUs', level: 1 }).boundingBox())!
-  const back = (await page.getByRole('link', { name: 'Back to Compare' }).boundingBox())!
+  // The title is centred with a back button on its left (T-361) that goes up to the first page (T-380).
+  const title = (await page.getByRole('heading', { name: 'Compare CPUs', level: 2 }).boundingBox())!
+  const back = (await page.getByRole('button', { name: 'Back to Compare' }).boundingBox())!
   expect(Math.abs(title.x + title.width / 2 - 720)).toBeLessThan(30)
   expect(back.x).toBeLessThan(title.x)
-  await page.getByRole('link', { name: 'Back to Compare' }).click()
-  await expect(kinds).toBeVisible()
-  // The first page: title and cards in the middle of the window.
-  const cards = (await kinds.boundingBox())!
-  const head = (await page.getByRole('heading', { name: 'Compare', level: 1 }).boundingBox())!
-  expect(Math.abs(head.x + head.width / 2 - 720)).toBeLessThan(30)
-  expect(head.y).toBeGreaterThan(100)
-  expect(cards.y + cards.height).toBeLessThan(1000)
+  await page.getByRole('button', { name: 'Back to Compare' }).click()
+  await expect(page.getByRole('heading', { name: 'Compare', level: 1 })).toBeInViewport()
+  // The first page has Home's Parts sizes: the same card width at this window.
+  const card = (await kinds.getByRole('link').first().boundingBox())!
+  expect(card.width).toBeCloseTo(340 * Math.min(1440 / 2001, (1000 - 57) / 1018), -1)
+  await expect(kinds.getByRole('link', { name: /^CPU \d/ })).toHaveAttribute('aria-current', 'page')
   await page.screenshot({ path: 'test-results/shots/compare-start.png' })
+  // The open kind's card keeps its parts and goes back down to them.
+  await kinds.getByRole('link', { name: /^CPU \d/ }).click()
+  await expect(page.getByRole('heading', { name: 'Compare CPUs', level: 2 })).toBeInViewport()
+  await expect(page.locator('.compare-name')).toHaveCount(1)
   // A part page's Compare starts a comparison of its kind.
   await page.goto('#/p/gpu/gpu-steps')
   await page.getByRole('link', { name: /^Compare: / }).click()
