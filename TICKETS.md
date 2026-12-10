@@ -29,6 +29,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-334 Benchmarks: hovering a bar or dot on the Overall and Performance per euro charts shows the chip's brand, rank, scores, price and gaming per €100; a click (or Enter) opens a benchmark preview pop-up laid out like the owner's screenshot: Overall and Performance per euro cards, Overall rankings with the chip highlighted (added after the top 12 when outside it), and Overall vs. price with the best-value frontier and a green box for cheaper, faster chips. Clicking a chart in the pop-up switches it to that chip. (10 Dec)
 - [x] T-333 Site published to GitHub Pages with T-332 (9950X3D2 ranks above the 9950X3D): 10,655 products, 153 data files, script index-DHyKwS7H.js. (10 Dec)
 - [x] T-332 Owner: the Ryzen 9 9950X3D2 ranks above the 9950X3D. PassMark had its single thread lower (lower boost), so an X3D2 now games as its X3D twin × 1.02 (reviews: level to 4% ahead at 1080p); bench.json rebuilt with `--no-tpu`, the X3D2 is now the 100 reference and the rest read about 2% lower. (10 Dec)
 - [x] T-331 Site published to GitHub Pages with T-330 (Chart Index beside the charts): 10,655 products, 153 data files, from a clean worktree of fe6d124 (PassMark edits by another session still in progress); the live stylesheet has the new Trends layout. (10 Dec)

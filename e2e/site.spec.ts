@@ -392,6 +392,42 @@ test('benchmarks: the wireframe layout, ranked by Overall (75% gaming, 25% work)
   await expect(page.locator('.bench thead')).toContainText('Processor')
 })
 
+test('benchmarks: hovering a bar or dot shows the chip, clicking opens its preview (T-334)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await open(page, '#/benchmarks')
+  const bar = page.locator('.bench-charts .bench-point').first()
+  await bar.hover()
+  const tip = page.locator('.bench-charts .bench-tip').first()
+  await expect(tip).toBeVisible()
+  const name = (await tip.locator('strong').textContent())!
+  await expect(tip).toContainText('Overall')
+  await page.screenshot({ path: 'test-results/shots/benchmarks-hover.png' })
+  await bar.click()
+  await expect(page.getByRole('dialog', { name: `${name} benchmark preview` })).toBeVisible()
+  const dialog = page.locator('dialog.bench-preview')
+  await expect(dialog.getByRole('heading', { name, level: 3 })).toBeVisible()
+  for (const h of ['Overall', 'Performance per euro']) await expect(dialog.getByRole('heading', { name: h, level: 4 })).toBeVisible()
+  for (const h of ['Overall rankings', 'Overall vs. price']) await expect(dialog.getByRole('heading', { name: h, level: 2 })).toBeVisible()
+  await expect(dialog.locator('.bench-bar.on')).toHaveCount(1)
+  await page.screenshot({ path: 'test-results/shots/benchmarks-preview-top.png' })
+  await expect(dialog.getByRole('link', { name: 'Open full report' })).toHaveAttribute('href', /#\/c\/cpu\?/)
+  // A dot in the preview switches it to that chip; a cheap one sits outside the top chips' bars and is added after them.
+  const dots = dialog.locator('.chart-box').nth(1).locator('.bench-point')
+  await dots.first().click()
+  const other = (await dialog.locator('h3').textContent())!
+  expect(other).not.toBe(name)
+  await expect(dialog.locator('.bench-ring')).toHaveCount(1)
+  await page.screenshot({ path: 'test-results/shots/benchmarks-preview.png' })
+  await dialog.getByRole('button', { name: '← Back to rankings' }).click()
+  await expect(dialog).toBeHidden()
+  // From the keyboard too: Enter on a dot opens it, Escape closes it.
+  await page.locator('.bench-charts .chart-box').nth(1).locator('.bench-point').first().focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('dialog.bench-preview')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('dialog.bench-preview')).toBeHidden()
+})
+
 test('builder: a budget gives a build within it, with reasons and checks; Keep pins a part (T-176)', async ({ page }) => {
   await open(page, '#/builder')
   await expect(page.getByRole('heading', { name: 'AI Builder', level: 1 })).toBeVisible()

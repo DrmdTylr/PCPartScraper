@@ -757,6 +757,44 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .bench-charts .chart-box text.small-label { font-size: 10px; }
 .bench-overall { font-weight: 700; }
 .bench th.sortable.right button { text-align: right; }
+/* Chart hover and the chip's benchmark preview (T-334). */
+.bench-point { cursor: pointer; outline: none; }
+.bench-hit { fill: transparent; }
+.bench-point:hover .bench-bar, .bench-point:focus-visible .bench-bar { filter: brightness(1.15); }
+.bench-point:focus-visible .bench-hit { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.bench-point:hover .bench-dot, .bench-point:focus-visible .bench-dot { stroke-width: 3; }
+.bench-tip { min-width: 220px; display: grid; gap: 2px; line-height: 1.35; z-index: 3; white-space: nowrap; }
+.bench-preview .part-dialog-body, .bench-preview-body { display: grid; gap: var(--sp4); padding: 0 var(--sp6) var(--sp6); }
+.bench-preview-head { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto; gap: var(--sp2); align-items: center; padding: var(--sp3) var(--sp6); background: var(--page); }
+.bench-preview-head h2 { margin: 0; font-size: var(--f15); font-weight: 700; }
+.bench-preview-head button.icon { display: inline-grid; place-items: center; width: 32px; height: 32px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); }
+.bench-preview-head button.icon:hover { color: var(--ink); background: var(--raised); }
+.bench-preview-head .button { grid-column: 2; justify-self: end; font-size: var(--f13); }
+.bench-hero { gap: var(--sp2); padding: var(--sp6); }
+.bench-back { justify-self: start; min-height: 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: var(--f15); }
+.bench-back:hover { color: var(--ink); }
+.bench-brand { margin-top: var(--sp4); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.bench-hero h3 { margin: 0 0 var(--sp4); font-size: clamp(1.75rem, 4vw, 2.75rem); font-weight: 700; letter-spacing: -0.02em; outline: none; }
+.bench-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--sp3); }
+.bench-stat { border: 1px solid var(--line); border-radius: 8px; padding: var(--sp6); background: var(--page); }
+.bench-stat h4 { margin: 0; font-size: var(--f24); font-weight: 700; }
+.bench-big { margin: var(--sp2) 0; font-size: 3rem; font-weight: 800; line-height: 1.1; }
+.bench-preview .panel h2 { margin: 0; padding-left: var(--sp2); border-left: 3px solid var(--s5); font-size: var(--f18); }
+.bench-preview .panel > .row { justify-content: space-between; }
+.bench-preview .bench-bar.amd, .bench-preview .bench-dot.amd { fill: var(--s8); stroke: var(--s8); }
+.bench-preview .bench-bar.intel, .bench-preview .bench-dot.intel { fill: var(--s1); stroke: var(--s1); }
+.bench-preview .bench-bar.nvidia, .bench-preview .bench-dot.nvidia { fill: var(--s6); stroke: var(--s6); }
+.bench-preview .bench-bar.on { stroke: var(--s5); stroke-width: 2.5; }
+.bench-chosen { fill: var(--s5); fill-opacity: 0.12; }
+.bench-ring { fill: none; stroke: var(--s5); stroke-width: 2.5; }
+.bench-better { fill: var(--drop); fill-opacity: 0.25; }
+.trend-line.frontier { stroke: var(--s5); stroke-width: 2; }
+.bench-legend { display: flex; flex-wrap: wrap; gap: var(--sp4); margin-bottom: var(--sp2); }
+.bench-legend .swatch { display: inline-block; vertical-align: middle; margin-right: var(--sp1); }
+.bench-legend .swatch.box { width: 12px; height: 12px; background: var(--drop); opacity: 0.6; }
+.bench-legend .swatch.line { width: 16px; height: 2px; background: var(--s5); }
+.bench-preview .chart-box text.small-label { font-size: 11px; }
+
 
 /* Drops (T-249): the filter column at the left; Was in grey, Now and Drop in bold green. */
 .category.drops-page { grid-template-columns: 268px minmax(0, 68vw); }
