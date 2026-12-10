@@ -814,20 +814,9 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .bench-big { margin: var(--sp1) 0; font-size: 2.25rem; font-weight: 800; line-height: 1.1; }
 .chart-box.fill-box { flex: 1; min-height: 0; }
 .chart-box.fill-box > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bench-compare { width: min(760px, calc(100% - 48px)); }
-.bench-compare-body { display: grid; gap: var(--sp4); padding: 0 var(--sp6) var(--sp6); }
-.bench-compare-picks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp3); }
-.bench-pick { flex: 1 1 220px; }
-.bench-pick select { width: 100%; }
-.bench-compare-table { width: 100%; border-collapse: collapse; }
-.bench-compare-table th, .bench-compare-table td { padding: var(--sp2) var(--sp3); border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
-.bench-compare-table .right { text-align: right; }
-.bench-compare-table thead th { font-size: var(--f13); color: var(--muted); font-weight: 600; }
-.bench-meter { display: block; height: 6px; margin-top: var(--sp1); border-radius: 3px; background: var(--raised); overflow: hidden; }
-.bench-meter > span { display: block; height: 100%; margin-left: auto; background: var(--s8); }
-.bench-meter.two > span { background: var(--s1); }
-.bench-diff.up { color: var(--drop); font-weight: 600; }
-.bench-diff.down { color: var(--rise); font-weight: 600; }
+/* The Compare page in a pop-up from the preview (T-404): the dialog at full width, only the close button above. */
+.bench-compare-head { justify-content: flex-end; padding-top: var(--sp3); }
+.bench-compare-body { padding: 0 var(--sp6) var(--sp6); }
 .bench-preview .panel h2 { margin: 0; padding-left: var(--sp2); border-left: 3px solid var(--s5); font-size: var(--f18); }
 .bench-preview .panel > .row { justify-content: space-between; }
 .bench-bar.amd, .bench-dot.amd { fill: var(--s8); stroke: var(--s8); }

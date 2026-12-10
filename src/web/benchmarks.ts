@@ -11,6 +11,8 @@ export type ChipRow = {
   per100: number | null
   /** Parts with this chip, priced or not. */
   listings: number
+  /** The part the preview's Compare adds (T-404): the cheapest in stock, else the first listed; null without one. */
+  partId: string | null
   socket: string | null; vram: number | null
 }
 
@@ -32,6 +34,7 @@ export function chipRows(bench: Bench, tab: 'cpu' | 'gpu', rows: Row[]): ChipRow
       key: c.key, name: c.name, brand: brandOf(tab, c.name), gaming: c.gaming, work: c.work, gamingFrom: c.gamingFrom, workFrom: c.workFrom,
       price, per100: price !== null && c.gaming !== null ? Math.round((c.gaming / (price / 10_000)) * 10) / 10 : null,
       listings: mine.length,
+      partId: (priced[0] ?? mine[0])?.product.id ?? null,
       socket: typeof first?.socket === 'string' ? first.socket : null,
       vram: typeof first?.vram === 'number' ? first.vram : null,
     }

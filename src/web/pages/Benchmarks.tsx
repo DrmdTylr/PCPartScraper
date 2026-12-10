@@ -1,12 +1,15 @@
 // How fast each CPU and graphics card is, next to its price today (T-175). One row per chip; a heading sorts by its column.
 // Two full pages scrolled one at a time like Home (T-260): the charts, one above the other, then the rankings.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type SyntheticEvent } from 'react'
+import { createPortal } from 'react-dom'
 import type { Source } from '../../bench/bench.ts'
 import type { PageProps } from '../App.tsx'
 import { formatEuro, Notice, Price } from '../components/bits.tsx'
 import { Title } from '../components/Title.tsx'
 import { FullPage } from '../components/FullPage.tsx'
 import { chipRows, ranked, type RankedRow } from '../benchmarks.ts'
+import { lastComparison, withPart } from '../compare.ts'
+import { Compare } from './Compare.tsx'
 import { useAsync } from '../data/useAsync.ts'
 import { emptyQuery, toQuery } from '../facets.ts'
 import { useNow } from '../hooks.ts'
@@ -126,7 +129,7 @@ export function Benchmarks({ data, reload, tab }: PageProps & { tab: 'cpu' | 'gp
           </p>
         </section>
       )}
-      {chosen && <BenchPreview chip={chosen} chips={chips} top={top} reference={reference} cap={capFor(tab)} onPick={pick} onClose={() => setOpen(null)} />}
+      {chosen && <BenchPreview data={data} reload={reload} tab={tab} chip={chosen} chips={chips} top={top} reference={reference} cap={capFor(tab)} onPick={pick} onClose={() => setOpen(null)} />}
     </FullPage>
   )
 }
@@ -321,8 +324,8 @@ function useModal(onClose: () => void) {
 }
 
 /** A chip's benchmark preview (T-334, T-338): its scores, where it ranks among the top chips, and its score against price, on one screen. */
-function BenchPreview({ chip, chips, top, reference, cap, onPick, onClose }: {
-  chip: RankedRow; chips: RankedRow[]; top: RankedRow[]; reference: string | null; cap: number | null; onPick: Pick; onClose: () => void
+function BenchPreview({ data, reload, tab, chip, chips, top, reference, cap, onPick, onClose }: {
+  data: PageProps['data']; reload: PageProps['reload']; tab: 'cpu' | 'gpu'; chip: RankedRow; chips: RankedRow[]; top: RankedRow[]; reference: string | null; cap: number | null; onPick: Pick; onClose: () => void
 }) {
   const modal = useModal(onClose)
   const [comparing, setComparing] = useState(false)
@@ -339,7 +342,7 @@ function BenchPreview({ chip, chips, top, reference, cap, onPick, onClose }: {
         <section className="panel bench-hero">
           <div className="bench-hero-head">
             <h3>{chip.name}</h3>
-            <button type="button" onClick={() => setComparing(true)}>⇆ Compare</button>
+            {chip.partId && <button type="button" aria-haspopup="dialog" onClick={() => setComparing(true)}>⇆ Compare</button>}
           </div>
           <div className="bench-stats">
             <div className="bench-stat">
@@ -365,78 +368,29 @@ function BenchPreview({ chip, chips, top, reference, cap, onPick, onClose }: {
           <ValueChart rows={priced} onPick={onPick} selected={chip.key} cap={cap} />
         </section>
       </div>
-      {comparing && <BenchCompare first={chip} chips={chips} onClose={() => setComparing(false)} />}
+      {comparing && chip.partId && <BenchCompare data={data} reload={reload} tab={tab} partId={chip.partId} onClose={() => setComparing(false)} />}
     </dialog>
   )
 }
 
-/** One chip against another (T-338): each score side by side, with how far the second is ahead or behind. */
-function BenchCompare({ first, chips, onClose }: { first: RankedRow; chips: RankedRow[]; onClose: () => void }) {
+/**
+ * The Compare page in a pop-up (T-404): the chip's part added to the last comparison of its kind, as a part's Compare
+ * button does; parts added or removed here change only the pop-up, and the comparison is kept for the Compare page.
+ */
+function BenchCompare({ data, reload, tab, partId, onClose }: { data: PageProps['data']; reload: PageProps['reload']; tab: 'cpu' | 'gpu'; partId: string; onClose: () => void }) {
   const modal = useModal(onClose)
-  const list = useMemo(() => chips.filter((c) => c.overall !== null).sort((a, b) => a.rank! - b.rank!), [chips])
-  // Against the next chip down the rankings by default, or the one above for the last.
-  const [a, setA] = useState(first.key)
-  const [b, setB] = useState(() => {
-    const i = list.findIndex((c) => c.key === first.key)
-    return (list[i + 1] ?? list[i - 1] ?? first).key
-  })
-  const one = list.find((c) => c.key === a) ?? first
-  const two = list.find((c) => c.key === b) ?? first
-  const lines: [string, (r: RankedRow) => number | null, (v: number) => string, boolean][] = [
-    ['Overall', (r) => r.overall, (v) => v.toFixed(1), true],
-    ['Gaming', (r) => r.gaming, (v) => v.toFixed(1), true],
-    ['Work', (r) => r.work, (v) => v.toFixed(1), true],
-    ['Gaming points per €100', (r) => r.perHundred, (v) => v.toFixed(1), true],
-    ['Price now', (r) => r.price, (v) => formatEuro(v), false],
-  ]
-  const pick = (value: string, set: (k: string) => void, label: string) => (
-    <label className="bench-pick">
-      <span className="sr">{label}</span>
-      <select value={value} onChange={(e) => set(e.target.value)}>
-        {list.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
-      </select>
-    </label>
-  )
-  return (
-    <dialog {...modal} className="part-dialog bench-compare" aria-labelledby="bench-compare-title">
-      <div className="bench-preview-head">
-        <h2 id="bench-compare-title">Compare</h2>
+  const [ids, setIds] = useState(() => withPart(lastComparison(), tab, partId).comparison.ids)
+  // On the body, so the preview's own styles stay off the comparison.
+  return createPortal(
+    <dialog {...modal} className="part-dialog bench-compare" aria-labelledby="compare-title">
+      <div className="bench-preview-head bench-compare-head">
         <button type="button" className="icon" aria-label="Close" onClick={onClose}>✕</button>
       </div>
       <div className="bench-compare-body">
-        <div className="bench-compare-picks">
-          {pick(a, setA, 'First chip')}
-          <span className="muted">vs</span>
-          {pick(b, setB, 'Second chip')}
-        </div>
-        <table className="bench-compare-table">
-          <thead><tr><th scope="col"><span className="sr">Score</span></th><th scope="col" className="right">{one.name}</th><th scope="col" className="right">{two.name}</th><th scope="col" className="right">Difference</th></tr></thead>
-          <tbody>
-            {lines.map(([label, get, show, higherIsBetter]) => {
-              const x = get(one), y = get(two)
-              const most = Math.max(x ?? 0, y ?? 0) || 1
-              const diff = x !== null && y !== null && x !== 0 ? ((y - x) / x) * 100 : null
-              const better = diff === null || Math.abs(diff) < 0.05 ? '' : (diff > 0) === higherIsBetter ? 'up' : 'down'
-              const cell = (v: number | null, side: 'one' | 'two') => (
-                <td className="right">
-                  <span className="num">{v === null ? '–' : show(v)}</span>
-                  {v !== null && <span className={`bench-meter ${side}`}><span style={{ width: `${(v / most) * 100}%` }} /></span>}
-                </td>
-              )
-              return (
-                <tr key={label}>
-                  <th scope="row">{label}</th>
-                  {cell(x, 'one')}
-                  {cell(y, 'two')}
-                  <td className={`right num bench-diff ${better}`}>{diff === null ? '–' : `${diff > 0 ? '+' : ''}${diff.toFixed(1)}%`}</td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-        <p className="small muted">Difference is the second chip against the first: green where the second is better (higher scores, lower price).</p>
+        <Compare data={data} reload={reload} category={tab} ids={ids} onIds={setIds} />
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   )
 }
 

@@ -52,7 +52,11 @@ const BETTER: Record<Category, Record<string, 'high' | 'low'>> = {
 }
 const num = (v: unknown) => (typeof v === 'number' ? v : null)
 
-export function Compare({ data, reload, category, ids }: PageProps & { category: Category | null; ids: string[] }) {
+/**
+ * With onIds the page is shown in a pop-up (T-404, a benchmark preview's Compare): only the comparison, and adding or
+ * removing a part calls onIds instead of changing the link.
+ */
+export function Compare({ data, reload, category, ids, onIds }: PageProps & { category: Category | null; ids: string[]; onIds?: (ids: string[]) => void }) {
   const { manifest } = data
   const now = useNow()
   useEffect(() => { if (category) keepComparison({ category, ids }) }, [category, ids])
@@ -76,7 +80,7 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
   const kindsPage = useRef<HTMLElement>(null)
   const tablePage = useRef<HTMLElement>(null)
   // After the heading's own arrival (it scrolls to the top), so this runs last.
-  useEffect(() => { if (category) tablePage.current?.scrollIntoView({ block: 'start' }) }, [category])
+  useEffect(() => { if (category && !onIds) tablePage.current?.scrollIntoView({ block: 'start' }) }, [category, onIds])
   // Sections the reader has folded away (T-375), by title.
   const [folded, setFolded] = useState<Set<string>>(() => new Set())
   const fold = (title: string) => setFolded((was) => { const next = new Set(was); if (!next.delete(title)) next.add(title); return next })
@@ -92,7 +96,7 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
   )
   if (!category) return <FullPage className="compare-page board">{kinds}</FullPage>
 
-  const go = (next: string[]) => { location.hash = compareLink(category, next) }
+  const go = (next: string[]) => { if (onIds) onIds(next); else location.hash = compareLink(category, next) }
   const slots = Array.from({ length: COMPARE_MAX }, (_, i) => chosen[i] ?? null)
   const shop = (id: string) => manifest.shops.find((s) => s.id === id)
   const spec = (key: string): Line | null => {
@@ -135,14 +139,14 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
     },
   ].filter((s) => s.lines.length) : []
 
-  return (
-    <FullPage className="compare-page board">
-      {kinds}
+  const table = (
       <section ref={tablePage} className="compare-table-page" aria-labelledby="compare-title">
       <div className="compare-title">
-        <button type="button" className="round-arrow" aria-label="Back to Compare" onClick={() => kindsPage.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7" /></svg>
-        </button>
+        {!onIds && (
+          <button type="button" className="round-arrow" aria-label="Back to Compare" onClick={() => kindsPage.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7" /></svg>
+          </button>
+        )}
         <h2 id="compare-title">{`Compare ${CATEGORY_NAMES[category]}`}</h2>
       </div>
       {error && <Notice title="The parts could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
@@ -199,6 +203,12 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
         </section>
       )}
       </section>
+  )
+  if (onIds) return table
+  return (
+    <FullPage className="compare-page board">
+      {kinds}
+      {table}
     </FullPage>
   )
 }

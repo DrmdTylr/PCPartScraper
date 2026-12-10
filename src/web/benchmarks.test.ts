@@ -51,7 +51,7 @@ test('CPUs match by model and carry their socket', () => {
 test("the wireframe's scores: indexed to the top chip, Overall 75% gaming + 25% work, ranks by Overall (T-248)", async () => {
   const { ranked } = await import('./benchmarks.ts')
   const chip = (name: string, gaming: number | null, work: number | null, price: number | null = null) => ({
-    key: name, name, brand: 'AMD', gaming, work, gamingFrom: null, workFrom: null, price, per100: null, listings: 1, socket: null, vram: null,
+    key: name, name, brand: 'AMD', gaming, work, gamingFrom: null, workFrom: null, price, per100: null, listings: 1, partId: null, socket: null, vram: null,
   })
   // Raw scores as published (fastest = 100 in each column), in the wireframe's proportions.
   const { rows, reference } = ranked([
