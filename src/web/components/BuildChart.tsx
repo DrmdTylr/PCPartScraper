@@ -19,6 +19,8 @@ export function BuildChart({ days, names, legend = true, fill = false }: { days:
   const [tall, setTall] = useState(TALL)
   const HEIGHT = fill ? tall : TALL
   const [at, setAt] = useState<number | null>(null)
+  // Where the pointer is, so the line follows it rather than jumping from day to day (T-313); null for the keys.
+  const [px, setPx] = useState<number | null>(null)
   const [table, setTable] = useState(false)
   const [spoken, setSpoken] = useState('')
   const box = useRef<HTMLDivElement>(null)
@@ -71,6 +73,7 @@ export function BuildChart({ days, names, legend = true, fill = false }: { days:
   }))
   const pick = (clientX: number) => {
     const r = box.current!.getBoundingClientRect()
+    setPx(Math.min(M.left + plot, Math.max(M.left, clientX - r.left)))
     setAt(Math.min(days.length - 1, Math.max(0, Math.floor((clientX - r.left - M.left) / step))))
   }
   const describe = (d: Day) => `${formatDay(d.at)}: ${d.total === null ? 'a part had no price' : `total ${formatEuro(d.total)}`}`
@@ -80,9 +83,11 @@ export function BuildChart({ days, names, legend = true, fill = false }: { days:
     e.preventDefault()
     const i = Math.min(days.length - 1, Math.max(0, (at ?? days.length - 1) + (e.key === 'ArrowLeft' ? -1 : 1)))
     setAt(i)
+    setPx(null)
     setSpoken(describe(days[i]!))
   }
   const shown = at === null ? null : days[at]!
+  const cross = at === null ? null : px ?? x(at)
   // Highest price first; parts with no price that day go last.
   const readings = shown ? names.map((name, i) => ({ name, i, v: shown.parts[i] ?? null })).sort((a, b) => (b.v ?? -Infinity) - (a.v ?? -Infinity)) : []
   const last = priced.at(-1)!
@@ -110,11 +115,11 @@ export function BuildChart({ days, names, legend = true, fill = false }: { days:
               {areas.map((a, i) => <path key={`l${i}`} className="series" d={a.line} stroke={colour(i)} />)}
             </g>
           ))}
-          {at !== null && <line className="cross" x1={x(at)} x2={x(at)} y1={M.top} y2={HEIGHT - M.bottom} />}
+          {cross !== null && <line className="cross" x1={cross} x2={cross} y1={M.top} y2={HEIGHT - M.bottom} />}
         </svg>
         <div className="sr" role="status">{spoken}</div>
         <div className={shown ? 'tip' : 'tip off'} aria-hidden="true" ref={(el) => {
-          if (el) el.style.left = `${Math.max(0, Math.min(width - 220, (at === null ? 0 : x(at)) + 12))}px`
+          if (el) el.style.left = `${Math.max(0, Math.min(width - 220, (cross ?? 0) + 12))}px`
         }}>
           {shown && <>
             <strong>{formatDay(shown.at)}</strong>

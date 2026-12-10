@@ -297,7 +297,14 @@ test('a build: start one, choose parts in a pop-up, pin a shop, two of a part, t
   // Oak sells in pounds: £95 at the demo rate of 1.2.
   await expect(table).toContainText('€114.00')
   await expect(table.locator('tfoot')).toContainText('Total: €294.00')
-  await expect(page.getByRole('img', { name: /total by day/ })).toBeVisible()
+  const graph = page.getByRole('img', { name: /total by day/ })
+  await expect(graph).toBeVisible()
+  // The hover line follows the pointer, not the middle of the day (T-313).
+  const cross = page.locator('.chart-box .cross')
+  await graph.hover({ position: { x: 200, y: 60 } })
+  const a = Number(await cross.getAttribute('x1'))
+  await graph.hover({ position: { x: 203, y: 60 } })
+  expect(Number(await cross.getAttribute('x1')) - a).toBeCloseTo(3, 0)
 
   // My Hub has it, at the old My builds address too (T-228).
   await page.goto(`${ACCOUNTS_SITE}#/builds/mine`)
