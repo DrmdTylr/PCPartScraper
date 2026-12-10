@@ -748,6 +748,18 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .drops-page .filters-head button.plain { min-height: 0; font-size: var(--f13); line-height: 1.2; }
 .drops-page .filters .section.drops-mine { padding-top: 0; }
 .drops-page .filters .section.drops-mine > label { margin-top: 0; }
+/* The page itself does not scroll (T-311): it fills the window, and only the table (its header held) and, when long,
+   the filter column scroll inside it. Narrow screens stack the two and scroll as usual. */
+@media (min-width: 861px) {
+  #root:has(.drops-page) { height: 100dvh; }
+  #root:has(.drops-page) > main { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; box-sizing: border-box; }
+  .category.drops-page { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .drops-page > .filters { min-height: 0; overflow-y: auto; align-self: start; max-height: 100%; box-sizing: border-box; }
+  .drops-page > .stack { display: flex; flex-direction: column; min-height: 0; }
+  .drops-page > .stack > * { flex: none; }
+  .drops-page > .stack > .table-scroll { flex: 0 1 auto; min-height: 0; overflow: auto; }
+  .drops-page .drops thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); }
+}
 @media (max-width: 860px) {
   .category.drops-page { grid-template-columns: minmax(0, 1fr); }
   .drops-period .segmented { display: flex; }

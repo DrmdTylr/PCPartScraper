@@ -169,3 +169,15 @@ for (const theme of ['light', 'dark'] as const) {
     }
   })
 }
+
+test('Drops: the page fits the window and only the table scrolls, its header held (T-311)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 600 })
+  await open(page, '#/drops')
+  const table = page.locator('.drops-page .table-scroll')
+  await expect(table.locator('tbody tr').first()).toBeVisible()
+  const sizes = await table.evaluate((t) => ({ doc: document.documentElement.scrollHeight, win: innerHeight, inner: t.scrollHeight, box: t.clientHeight }))
+  expect(sizes.doc).toBeLessThanOrEqual(sizes.win)
+  expect(sizes.inner).toBeGreaterThan(sizes.box)
+  const head = await table.evaluate((t) => { const th = t.querySelector('th')!; const before = th.getBoundingClientRect().top; t.scrollTop = 200; return [before, th.getBoundingClientRect().top] })
+  expect(head[1]).toBe(head[0])
+})
