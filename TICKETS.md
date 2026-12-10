@@ -11,7 +11,6 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## In progress
 
-- [ ] T-340 Site published to GitHub Pages with T-337 (sold-out products stay), T-338 (one-screen pop-up, Compare, €1,000 axis) and T-339 (readable names, dearer chips at the edge).
 
 
 ## Open
@@ -33,6 +32,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-340 Site published to GitHub Pages with T-337 (sold-out products stay), T-338 (one-screen pop-up, Compare, €1,000 axis) and T-339 (readable names, dearer chips at the edge): 10,828 products, 153 data files; the live page serves script index-B8clSm7u.js with the new pop-up. (10 Dec)
 - [x] T-339 Benchmark pop-up's Overall vs. price: names only for the chosen chip, chips over €1,000 and the best-value frontier, and only where they fit (placeLabels skips one that would overlap; hover names every dot); chips over €1,000 sit in an 'Over €1,000' strip at the right edge at their own score, named with their price. (10 Dec)
 - [x] T-338 Owner's second screenshot: the benchmark pop-up loses Open full report, Back to rankings and the brand line; it fits one screen (score cards on top, the two charts share the rest, drawn at the size shown); a Compare button opens a second pop-up with two chip pickers (the chip and the next one down by default) and Overall, Gaming, Work, gaming per €100 and price side by side with the difference; Overall vs. price runs €0 to €1,000, with the count of dearer chips left out beside the priced count (the chosen chip always shows). Not yet published. (10 Dec)
 - [x] T-337 Owner: sold-out products stay on the site. Deploy now also publishes listings the shop no longer shows (store.retired), out of stock with a last history point just after they were last seen; a retired offer is dropped when the same shop still lists the product under another number. Category cards say Out of stock before showing an old price. Dry run: 10,828 products (10,499 before). Not yet published. (10 Dec)
