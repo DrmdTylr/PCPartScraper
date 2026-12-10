@@ -242,6 +242,8 @@ export function inScope(category: Category, title: string, specs: Specs): boolea
         && !/riser|water ?block|back ?plate|halterung|bracket|\bcable\b|\bkabel\b|external|\begpu\b/i.test(title)
         // EK's own lines are cooling parts, and their blocks' titles need not say "water block" ("EK-Quantum Vector² Strix/TUF RTX 4090").
         && !/\bek-(?:quantum|fc|loop)\b/i.test(title)
+        // Thunderbolt boxes are external cards too; some titles say only "AI BOX" (Gigabyte AORUS).
+        && !/thunderbolt|\bai (?:gaming )?box\b/i.test(title)
         // Makers the owner does not track: SOYO, and Khadas's modules for its mini PC.
         && !/\bsoyo\b|\bkhadas\b/i.test(title)
     case 'psu':
