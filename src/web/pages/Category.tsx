@@ -10,7 +10,8 @@ import { FilterPanel } from '../components/FilterPanel.tsx'
 import { backToTitle, Title } from '../components/Title.tsx'
 import { useAsync } from '../data/useAsync.ts'
 import { TrackButton, WatchButton } from '../components/Track.tsx'
-import { BuildButton, setChoosing, useChoosing } from '../components/BuildButton.tsx'
+import { add, BuildButton, setChoosing, useChoosing } from '../components/BuildButton.tsx'
+import { useAccount } from '../data/account.ts'
 import { CardMenu } from '../components/CardMenu.tsx'
 import { CompareButton } from '../components/CompareButton.tsx'
 import { slotName, slotPhrase } from '../builds.ts'
@@ -29,8 +30,11 @@ import { fitOf, fitRank, type Fit } from '../fit.ts'
  * address, and parts that fit the build's other parts come first.
  */
 export type Picker = { parts: Parts; bench: Bench | null; many: boolean }
-/** Shown in a pop-up over the Compare page (T-353): each card's button adds that part to the comparison. */
-export type ComparePick = { taken: string[]; onAdd: (id: string) => void }
+/**
+ * Shown in a pop-up over the Compare page (T-353), and while choosing a part for a build (T-390): the whole card adds
+ * that part. Taken parts are already there and read as the badge; action names the adding for screen readers.
+ */
+export type ComparePick = { taken: string[]; onAdd: (id: string, name: string) => void; badge?: string; action?: string; there?: string }
 
 const PAGE_SIZE = 50
 const COUNTRIES: Record<string, string> = { GB: 'United Kingdom', IE: 'Ireland', DE: 'Germany' }
@@ -43,6 +47,16 @@ export function CategoryPage({ data, reload, category, query: address, picker, c
   const dialog = useRef<HTMLDialogElement>(null)
   const now = useNow()
   const choosing = useChoosing()
+  const account = useAccount()
+  const [addError, setAddError] = useState<string | null>(null)
+  // While choosing a part for a build, a card adds itself to it, as in Compare's pop-up (T-390).
+  const there = choosing?.category === category ? account?.builds?.find((b) => b.id === choosing.build) : undefined
+  const pick: ComparePick | undefined = compare ?? (account && choosing?.category === category ? {
+    // Memory and storage take several, so the same kit can be added again.
+    taken: ['ram', 'storage'].includes(category) ? [] : there?.items.filter((i) => i.category === category).map((i) => i.partId) ?? [],
+    onAdd: (id, name) => { setAddError(null); add(account, choosing.build, category, id, name).catch((e: Error) => setAddError(e.message)) },
+    badge: 'In the build', action: 'add to the build', there: 'in the build',
+  } : undefined)
   const [kept, setKept] = useState('')
   // In a pop-up the filters and sort stay in the pop-up, not the address.
   const popup = !!picker || !!compare
@@ -118,13 +132,14 @@ export function CategoryPage({ data, reload, category, query: address, picker, c
         {!compare && choosing?.category === category && (
           <div className="notice choosing" role="status">
             <strong>Choosing {slotPhrase(slotName(category))} for {choosing.name}</strong>
-            <span>Use Add to build on the part you want.{picker && ' Parts that fit the rest of the build come first.'}</span>
+            <span>Click the part you want to add it.{picker && ' Parts that fit the rest of the build come first.'}</span>
             {!picker && (
               <div className="row">
                 <a href={buildLink(choosing.build)}>Back to the build</a>
                 <button type="button" className="plain" onClick={() => setChoosing(null)}>Stop choosing</button>
               </div>
             )}
+            {addError && <p className="track-error" role="alert">{addError}</p>}
           </div>
         )}
         {error && <Notice title="These parts could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
@@ -134,7 +149,7 @@ export function CategoryPage({ data, reload, category, query: address, picker, c
         )}
         {found.length > 0 && (
           <ul className="cards">
-            {cards.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(({ row: r, versions }) => <PartCard key={r.id} row={r} versions={versions} category={category} data={data} now={now} unit={unit} names={names} fit={fits?.get(r.id)} compare={compare} />)}
+            {cards.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(({ row: r, versions }) => <PartCard key={r.id} row={r} versions={versions} category={category} data={data} now={now} unit={unit} names={names} fit={fits?.get(r.id)} compare={pick} />)}
           </ul>
         )}
         {pages > 1 && (
@@ -168,7 +183,6 @@ function byFamily(rows: Row[]): { row: Row; versions: number }[] {
 
 function PartCard({ row, versions, category, data, now, unit, names, fit, compare }: Pick<PageProps, 'data'> & { row: Row; versions: number; category: Category; now: number; unit?: string; names: Record<string, string>; fit?: Fit; compare?: ComparePick }) {
   const { product: p, best } = row
-  const choosing = useChoosing()
   const last = p.offers.reduce((a, b) => (a.lastSeen > b.lastSeen ? a : b))
   const drop = bestDrop(row, '30d')?.pct ?? null
   const image = best?.image ?? p.offers.find((o) => o.image)?.image
@@ -190,19 +204,18 @@ function PartCard({ row, versions, category, data, now, unit, names, fit, compar
     : <strong>{p.name}</strong>
   return (
     // In Compare's pop-up (T-355) the whole card adds the part: its name is the button, the picture is not a link.
-    <li className={taken ? 'card compare-card taken' : compare ? 'card compare-card' : 'card'} onClick={compare && !taken ? () => compare.onAdd(p.id) : undefined}>
+    <li className={taken ? 'card compare-card taken' : compare ? 'card compare-card' : 'card'} onClick={compare && !taken ? () => compare.onAdd(p.id, p.name) : undefined}>
       {compare ? <span className="card-image"><ShopPicture src={image} lazy /></span>
         : <a className="card-image" href={link} tabIndex={-1} aria-hidden="true"><ShopPicture src={image} lazy /></a>}
       <div className="card-track">
-        {compare ? (taken && <span className="badge">Compared</span>)
-          // While choosing a part for a build, Add to build stays in sight; otherwise Build, Track and Compare sit behind More options (T-388).
-          : choosing?.category === category ? <BuildButton category={category} id={p.id} name={p.name} />
-            : <CardMenu name={p.name}><BuildButton category={category} id={p.id} name={p.name} /><TrackButton category={category} id={p.id} name={p.name} /><CompareButton category={category} id={p.id} name={p.name} /></CardMenu>}
+        {compare ? (taken && <span className="badge">{compare.badge ?? 'Compared'}</span>)
+          // Build, Track and Compare sit behind More options (T-388).
+          : <CardMenu name={p.name}><BuildButton category={category} id={p.id} name={p.name} /><TrackButton category={category} id={p.id} name={p.name} /><CompareButton category={category} id={p.id} name={p.name} /></CardMenu>}
       </div>
       <div className="card-body">
         {compare ? (
-          <button type="button" className="name card-add" disabled={taken} aria-label={`${p.name}, ${taken ? 'in the comparison' : 'add to compare'}`}
-            onClick={(e) => { e.stopPropagation(); compare.onAdd(p.id) }}>{title}</button>
+          <button type="button" className="name card-add" disabled={taken} aria-label={`${p.name}, ${taken ? compare.there ?? 'in the comparison' : compare.action ?? 'add to compare'}`}
+            onClick={(e) => { e.stopPropagation(); compare.onAdd(p.id, p.name) }}>{title}</button>
         ) : <a className="name" href={link}>{title}</a>}
         <div className="card-price">
           {best ? <><Price cents={row.price} /><span className="small muted">at {names[`shop:${best.shop}`]}</span></>

@@ -35,7 +35,7 @@ export const useChoosing = (): Choosing | null => useSyncExternalStore((f) => {
 }, read)
 
 /** Adds the part to a build, then opens the build. */
-async function add(account: Account, build: number, category: Category, id: string, name: string): Promise<void> {
+export async function add(account: Account, build: number, category: Category, id: string, name: string): Promise<void> {
   await account.act(`/builds/${build}/items`, 'POST', { category, partId: id, label: name })
   setChoosing(null)
   location.hash = buildLink(build)

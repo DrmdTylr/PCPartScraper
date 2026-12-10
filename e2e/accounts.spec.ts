@@ -262,7 +262,8 @@ test('a build: start one, choose parts in a pop-up, pin a shop, two of a part, t
   await table.getByRole('button', { name: 'Choose a CPU Cooler' }).click()
   const picker = page.getByRole('dialog', { name: 'CPU coolers' })
   await expect(picker.getByText('Choosing a CPU Cooler for New Build')).toBeVisible()
-  await picker.getByRole('button', { name: 'Add to New Build: Noctua Breeze 1' }).click()
+  // While choosing, the whole card adds the part (T-390).
+  await picker.getByRole('button', { name: 'Noctua Breeze 1, add to the build' }).click()
   await expect(picker).toHaveCount(0)
   await expect(table.getByRole('link', { name: 'Noctua Breeze 1' })).toBeVisible()
   await expect(table).toContainText('€85.00')
@@ -276,9 +277,9 @@ test('a build: start one, choose parts in a pop-up, pin a shop, two of a part, t
 
   // Memory takes several: the same kit again is two of it.
   await table.getByRole('button', { name: 'Choose Memory' }).click()
-  await page.getByRole('button', { name: 'Add to Gaming PC: Corsair 16GB DDR5' }).click()
+  await page.getByRole('button', { name: 'Corsair 16GB DDR5, add to the build' }).click()
   await table.getByRole('button', { name: 'Add additional memory' }).click()
-  await page.getByRole('button', { name: 'Add to Gaming PC: Corsair 16GB DDR5' }).click()
+  await page.getByRole('button', { name: 'Corsair 16GB DDR5, add to the build' }).click()
   await expect(table.getByText('2 × €90.00')).toBeVisible()
   await table.getByRole('button', { name: 'One fewer: Corsair 16GB DDR5' }).click()
   await expect(table.getByText('2 × €90.00')).toHaveCount(0)
@@ -339,7 +340,7 @@ test('All Builds: a build shared with a picture shows to another account, who ca
   await page.getByRole('dialog', { name: 'New build' }).getByLabel('Name').fill('Purple build')
   await page.getByRole('dialog', { name: 'New build' }).getByRole('button', { name: 'Start build' }).click()
   await page.locator('.build-table').getByRole('button', { name: 'Choose a CPU Cooler' }).click()
-  await page.getByRole('button', { name: 'Add to Purple build: Noctua Breeze 1' }).click()
+  await page.getByRole('button', { name: 'Noctua Breeze 1, add to the build' }).click()
   await expect(page.locator('.build-table').getByRole('link', { name: 'Noctua Breeze 1' })).toBeVisible()
 
   // A PNG is turned into a JPEG in the browser and sent.
@@ -402,7 +403,7 @@ test('the owner account features a shared build, which then leads All Builds; an
   await page.getByRole('dialog', { name: 'New build' }).getByLabel('Name').fill('Teal build')
   await page.getByRole('dialog', { name: 'New build' }).getByRole('button', { name: 'Start build' }).click()
   await page.locator('.build-table').getByRole('button', { name: 'Choose a CPU Cooler' }).click()
-  await page.getByRole('button', { name: 'Add to Teal build: Noctua Breeze 1' }).click()
+  await page.getByRole('button', { name: 'Noctua Breeze 1, add to the build' }).click()
   await expect(page.locator('.build-table').getByRole('link', { name: 'Noctua Breeze 1' })).toBeVisible()
   // Only the owner account gets the Featured tick.
   await page.getByLabel('Show in All Builds').check()
