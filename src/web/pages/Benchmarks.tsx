@@ -256,7 +256,7 @@ function ValueChart({ rows, onPick, selected, cap }: { rows: RankedRow[]; onPick
   if (!size.w) return <>{legend}<div ref={box} className="chart-box fill-box" /></>
   const W = size.w, H = size.h, M = { top: 12, right: 32, bottom: 24, left: 40 }
   const over = cap !== null && list.some((r) => r.price! > cap)
-  const EDGE = over ? 70 : 0
+  const EDGE = over ? 90 : 0
   // Capped: €0 to the cap, dearer chips at the edge. Uncapped: €0 to a round step past the dearest.
   const ticks = cap !== null ? [0, 0.2, 0.4, 0.6, 0.8, 1].map((f) => cap * f) : priceTicks(Math.max(...list.map((r) => r.price!)))
   const end = ticks.at(-1)!
@@ -280,7 +280,10 @@ function ValueChart({ rows, onPick, selected, cap }: { rows: RankedRow[]; onPick
           {chosen && <rect className="bench-better" x={M.left} y={M.top} width={Math.max(0, x(chosen.price!) - M.left)} height={y(chosen.overall!) - M.top} />}
           {over && <rect className="bench-over" x={W - M.right - EDGE} y={M.top} width={EDGE} height={y(0) - M.top} />}
           {[0, 25, 50, 75, 100].map((t) => <g key={t}><line className="grid" x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} /><text x={M.left - 6} y={y(t) + 4} textAnchor="end">{t}</text></g>)}
-          {ticks.map((t) => <text key={t} x={axis(t)} y={H - 6} textAnchor="middle">{euro(t)}</text>)}
+          {/* With the strip, the last tick ends at the strip's edge so it clears "Over €1,000". */}
+          {ticks.map((t) => (over && t === end
+            ? <text key={t} x={axis(t) - 4} y={H - 6} textAnchor="end">{euro(t)}</text>
+            : <text key={t} x={axis(t)} y={H - 6} textAnchor="middle">{euro(t)}</text>))}
           {over && <text x={W - M.right - EDGE / 2} y={H - 6} textAnchor="middle">Over €1,000</text>}
           <path className="trend-line frontier" d={`M${frontier.map((r) => `${x(r.price!).toFixed(1)} ${y(r.overall!).toFixed(1)}`).join('L')}`} />
           {list.map((r) => {
