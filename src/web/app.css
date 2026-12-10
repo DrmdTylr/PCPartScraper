@@ -1049,3 +1049,5 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 /* Compare's benchmark scores (T-357): a bar under each value. */
 .compare-meter { display: block; max-width: 220px; height: 8px; margin-top: var(--sp1); border-radius: 4px; background: var(--raised); overflow: hidden; }
 .compare-meter > span { display: block; height: 100%; border-radius: 4px; background: var(--action); }
+/* T-359: each header cell of the comparison (the part columns) in its own border. */
+.compare-table thead th { border: 1px solid var(--line); }

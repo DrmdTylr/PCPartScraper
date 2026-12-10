@@ -33,6 +33,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-359 Owner: Compare's "Compare other parts" looks like a button (the site's button style; still a link underneath, as it goes to another page); each header cell of the comparison (the part columns) has a border. Not yet published. (10 Dec)
 - [x] T-358 Site published to GitHub Pages with T-357 (Compare's benchmark scores on top, with bars): 10,804 products, 153 data files; the live page serves script index-BRY9-Wzb.js with the bars. (10 Dec)
 - [x] T-357 Owner: on Compare, Overall, Gaming, Work and gaming points per €100 have their own Benchmarks section at the top (CPUs and GPUs), each value with a bar: the scores out of 100 (the reference chip's score), gaming per €100 against the best of the parts compared. Performance keeps the clocks, cores and the like. (10 Dec)
 - [x] T-356 Site published to GitHub Pages with T-355 (a click on a card in Compare's parts pop-up adds it): 10,804 products, 153 data files; the live page serves script index-BHaB8kts.js with the change. (10 Dec)

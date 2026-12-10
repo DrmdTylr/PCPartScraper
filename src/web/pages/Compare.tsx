@@ -112,7 +112,7 @@ export function Compare({ data, reload, category, ids }: PageProps & { category:
     <div className="stack compare-page">
       <div className="row compare-title">
         <Title>{`Compare ${CATEGORY_NAMES[category]}`}</Title>
-        <a href={compareLink()}>Compare other parts</a>
+        <a className="button" href={compareLink()}>Compare other parts</a>
       </div>
       {error && <Notice title="The parts could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
       {!value && !error && <Notice title="Loading" />}
