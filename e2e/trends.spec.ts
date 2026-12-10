@@ -37,7 +37,11 @@ test('Trends: cards lead to their sections, FAQs open, and the region switch pic
   await expect(charts.first()).toContainText('History through')
   await expect(charts.first()).toContainText(/UTC/)
 
+  // All is shown first (T-376): every region merged, in euro.
+  await expect(gpu.locator('.trend-chart svg[role="img"]').first()).toHaveAttribute('aria-label', /on the last day an average of €/)
+  await expect(gpu.locator('.trend-chart text').filter({ hasText: '£' })).toHaveCount(0)
   // UK charts are in pounds; Germany and Ireland in euro. A group with no shop in the region says so.
+  await page.getByRole('button', { name: 'UK', exact: true }).click()
   await expect(gpu.locator('.trend-chart text').filter({ hasText: '£' }).first()).toBeVisible()
   // Groups with no parts in the region come last (T-325).
   await gpu.getByRole('navigation', { name: 'Chart Index: GPU Trends' }).getByRole('button').last().click()

@@ -35,7 +35,7 @@ const FAQS: [string, string][] = [
 ]
 
 export function Trends({ data, reload }: PageProps) {
-  const [region, setRegion] = useState<Choice>('uk')
+  const [region, setRegion] = useState<Choice>('all')
   const groups = useAsync(() => data.trendGroups(), [data], reload, data.manifest.buildId)
   const by = useMemo(() => Object.fromEntries(TREND_CATEGORIES.map((c) => [c, (groups.value ?? []).filter((g) => g.category === c)])) as Record<TrendCategory, TrendGroup[]>, [groups.value])
   const jump = (c: TrendCategory) => {
