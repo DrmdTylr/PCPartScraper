@@ -28,6 +28,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-316 All Builds page has only its own title: the My Builds heading link beside it is gone (My Builds lives in My Hub). (10 Dec)
 - [x] T-315 Site published to GitHub Pages with T-311 (drops page fits the window, only the table scrolls), T-312 (Create new list pop-up as small part cards), T-313 (build graph's hover line follows the pointer) and T-314 (build key hover lights its band): 10,655 products, 153 data files; the live stylesheet has the new rules. (10 Dec)
 - [x] T-314 This Build: hovering a part in the price history's key lights its band in the graph (stronger fill, thicker line) and fades the others, with a short fade (none for reduced motion); the key's name goes bold. Build browser test checks it; 77 pass. Not live until the next publish. (10 Dec)
 - [x] T-313 Build graph's hover line follows the pointer smoothly instead of jumping to the middle of each day and staying there; the tip moves with it and still reads the day under the pointer; the arrow keys still step a day at a time. Build browser test checks it; 77 pass. Not live until the next publish. (10 Dec)
