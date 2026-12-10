@@ -33,6 +33,7 @@ Read at the start of every prompt and checked again before the reply ends.
 
 ## Done
 
+- [x] T-355 Owner: in Compare's parts pop-up there is no Add to compare button; a click anywhere on a card adds that part (its name is a button for the keyboard; the picture is no longer a link to the part page). A part already compared shows a faded card with a Compared badge and does nothing. Not yet published. (10 Dec)
 - [x] T-354 Site published to GitHub Pages with T-353 (Compare's Add more opens the parts page in a pop-up): 10,804 products, 153 data files; the live page serves script index-CCi0iOjg.js with the pop-up. (10 Dec)
 - [x] T-353 Owner: Compare's Add more opens the kind's parts page in a pop-up, as the build's part picker does (filters, sort and search kept in the pop-up, Back to the comparison, Escape or a click beside it closes it). Each card has Add to compare, or Compared when already in; choosing one adds it and closes the pop-up. The name search under Add more is gone. (10 Dec)
 - [x] T-352 Site published to GitHub Pages with T-351 (Compare starts with the part cards; rows in four sections): 10,804 products (19 fewer than T-350's 10,823, from the data since; not looked into), 153 data files; the live page serves script index-bLNtvjPd.js with the new Compare page. (10 Dec)

@@ -181,22 +181,24 @@ function PartCard({ row, versions, category, data, now, unit, names, fit, compar
   })
   if (unit) specs.push([unit, row.perUnit !== null ? formatEuro(row.perUnit) : null])
   const link = partLink(category, p.id)
+  const taken = !!compare?.taken.includes(p.id)
+  const title = p.model && p.name.endsWith(` ${p.model}`)
+    ? <><strong>{p.name.slice(0, -p.model.length - 1)}</strong> {versions > 1 && p.familyCore ? p.familyCore : p.model}</>
+    : <strong>{p.name}</strong>
   return (
-    <li className="card">
-      <a className="card-image" href={link} tabIndex={-1} aria-hidden="true"><ShopPicture src={image} lazy /></a>
+    // In Compare's pop-up (T-355) the whole card adds the part: its name is the button, the picture is not a link.
+    <li className={taken ? 'card compare-card taken' : compare ? 'card compare-card' : 'card'} onClick={compare && !taken ? () => compare.onAdd(p.id) : undefined}>
+      {compare ? <span className="card-image"><ShopPicture src={image} lazy /></span>
+        : <a className="card-image" href={link} tabIndex={-1} aria-hidden="true"><ShopPicture src={image} lazy /></a>}
       <div className="card-track">
-        {compare ? (
-          compare.taken.includes(p.id)
-            ? <button type="button" className="track-button on" disabled aria-label={`In the comparison: ${p.name}`}>Compared</button>
-            : <button type="button" className="track-button" aria-label={`Add to compare: ${p.name}`} onClick={() => compare.onAdd(p.id)}>Add to compare</button>
-        ) : <><BuildButton category={category} id={p.id} name={p.name} /><TrackButton category={category} id={p.id} name={p.name} /></>}
+        {compare ? (taken && <span className="badge">Compared</span>)
+          : <><BuildButton category={category} id={p.id} name={p.name} /><TrackButton category={category} id={p.id} name={p.name} /></>}
       </div>
       <div className="card-body">
-        <a className="name" href={link}>
-          {p.model && p.name.endsWith(` ${p.model}`)
-            ? <><strong>{p.name.slice(0, -p.model.length - 1)}</strong> {versions > 1 && p.familyCore ? p.familyCore : p.model}</>
-            : <strong>{p.name}</strong>}
-        </a>
+        {compare ? (
+          <button type="button" className="name card-add" disabled={taken} aria-label={`${p.name}, ${taken ? 'in the comparison' : 'add to compare'}`}
+            onClick={(e) => { e.stopPropagation(); compare.onAdd(p.id) }}>{title}</button>
+        ) : <a className="name" href={link}>{title}</a>}
         <div className="card-price">
           {best ? <><Price cents={row.price} /><span className="small muted">at {names[`shop:${best.shop}`]}</span></>
             // A product no shop has in stock reads Out of stock, even when the shop has since dropped it (T-337).

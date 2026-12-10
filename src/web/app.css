@@ -1038,3 +1038,11 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .compare-plus { display: grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 26px; line-height: 1; text-decoration: none; }
 .part-best .compare-button { margin-left: 0; }
 @media (max-width: 600px) { .compare-table { min-width: 640px; } .compare-table thead th:first-child, .compare-table tbody th { width: 110px; } }
+/* Compare's parts pop-up (T-355): a card adds its part on a click anywhere; one already compared is quieter. */
+.compare-card { cursor: pointer; }
+.compare-card:hover { border-color: var(--action); }
+.compare-card.taken { cursor: default; opacity: 0.7; }
+.compare-card.taken:hover { border-color: var(--line); }
+/* The name looks as on any card; it is a button so the keyboard can add the part. */
+.card button.card-add { display: block; width: 100%; min-height: 2.6em; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.card button.card-add:disabled { cursor: default; text-decoration: none; }

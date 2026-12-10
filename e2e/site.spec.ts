@@ -470,7 +470,7 @@ test('benchmarks: the GPU price axis is not capped at €1,000, the CPU one is (
   await expect(ticks.last()).toHaveText('€1,000')
 })
 
-test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353)', async ({ page }) => {
+test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353, T-355)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await open(page, '#/compare')
   await expect(page.getByRole('heading', { name: 'Compare', level: 1 })).toBeVisible()
@@ -486,12 +486,15 @@ test('compare: choose a kind, then up to four parts side by side in sections, ad
     const picker = page.getByRole('dialog', { name: 'CPUs' })
     await expect(picker.getByLabel('Search CPUs')).toBeVisible()
     await picker.getByLabel('Search CPUs').fill('ryzen')
-    await picker.getByRole('button', { name: /^Add to compare: / }).first().click()
+    // A click on the card adds it (T-355): no Add to compare button, no part page.
+    await expect(picker.getByRole('button', { name: /^Add to compare/ })).toHaveCount(0)
+    await picker.locator('.compare-card:not(.taken) .card-price').first().click()
     await expect(picker).toBeHidden()
   }
   await add()
   await page.getByRole('button', { name: /Add more/ }).click()
-  await expect(page.getByRole('dialog', { name: 'CPUs' }).getByRole('button', { name: /^In the comparison: / })).toHaveCount(1)
+  await expect(page.getByRole('dialog', { name: 'CPUs' }).getByRole('button', { name: /, in the comparison$/ })).toBeDisabled()
+  await expect(page.getByRole('dialog', { name: 'CPUs' }).getByText('Compared', { exact: true })).toBeVisible()
   await page.screenshot({ path: 'test-results/shots/compare-picker.png' })
   await page.getByRole('button', { name: '← Back to the comparison' }).click()
   await add()
