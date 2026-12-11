@@ -12,6 +12,7 @@ import { useAsync } from '../data/useAsync.ts'
 import { TrackButton, WatchButton } from '../components/Track.tsx'
 import { add, BuildButton, setChoosing, useChoosing } from '../components/BuildButton.tsx'
 import { useAccount } from '../data/account.ts'
+import { useDraft } from '../draft.ts'
 import { CardMenu } from '../components/CardMenu.tsx'
 import { CompareButton } from '../components/CompareButton.tsx'
 import { slotName, slotPhrase } from '../builds.ts'
@@ -50,7 +51,9 @@ export function CategoryPage({ data, reload, category, query: address, picker, c
   const account = useAccount()
   const [addError, setAddError] = useState<string | null>(null)
   // While choosing a part for a build, a card adds itself to it, as in Compare's pop-up (T-390).
-  const there = choosing?.category === category ? account?.builds?.find((b) => b.id === choosing.build) : undefined
+  // Build 0 is the new build, kept in the tab until Save As (T-407).
+  const draft = useDraft()
+  const there = choosing?.category !== category ? undefined : choosing.build === 0 ? draft ?? undefined : account?.builds?.find((b) => b.id === choosing.build)
   const pick: ComparePick | undefined = compare ?? (account && choosing?.category === category ? {
     // Memory and storage take several, so the same kit can be added again.
     taken: ['ram', 'storage'].includes(category) ? [] : there?.items.filter((i) => i.category === category).map((i) => i.partId) ?? [],

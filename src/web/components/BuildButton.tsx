@@ -3,7 +3,8 @@ import { useId, useState, useSyncExternalStore, type FormEvent } from 'react'
 import type { Category } from '../../shared/types.ts'
 import { slotName, slotPhrase } from '../builds.ts'
 import { useAccount, type Account } from '../data/account.ts'
-import { buildLink } from '../route.ts'
+import { addToDraft } from '../draft.ts'
+import { buildLink, newBuildLink } from '../route.ts'
 import { Window } from './Track.tsx'
 
 /**
@@ -34,18 +35,25 @@ export const useChoosing = (): Choosing | null => useSyncExternalStore((f) => {
   return () => listeners.delete(f)
 }, read)
 
-/** Adds the part to a build, then opens the build. */
+/** Adds the part to a build, then opens the build. Build 0 is the new build not saved yet (T-407): the part joins it in the tab. */
 export async function add(account: Account, build: number, category: Category, id: string, name: string): Promise<void> {
+  if (build === 0) {
+    addToDraft(category, id, name)
+    setChoosing(null)
+    return
+  }
   await account.act(`/builds/${build}/items`, 'POST', { category, partId: id, label: name })
   setChoosing(null)
   location.hash = buildLink(build)
 }
 
-/** Picks a build, or names a new one, and adds the part there. */
+/**
+ * Add to a new build (T-408): New Build opens with the part, not saved until Save As (T-407). Or pick one of the saved
+ * builds and add it there.
+ */
 function AddForm({ account, category, id, name }: { account: Account; category: Category; id: string; name: string }) {
   const builds = account.builds ?? []
-  const [build, setBuild] = useState(String(builds[0]?.id ?? 'new'))
-  const [newName, setNewName] = useState('')
+  const [build, setBuild] = useState(String(builds[0]?.id ?? ''))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const field = useId()
@@ -56,30 +64,39 @@ function AddForm({ account, category, id, name }: { account: Account; category: 
     setBusy(true)
     setError(null)
     try {
-      const target = build === 'new' ? (await account.act('/builds', 'POST', { name: newName.trim() }) as { id: number }).id : Number(build)
-      await add(account, target, category, id, name)
+      await add(account, Number(build), category, id, name)
     } catch (x) {
       setError((x as Error).message)
       setBusy(false)
     }
   }
+  const fresh = () => {
+    addToDraft(category, id, name, true)
+    setChoosing(null)
+    location.hash = newBuildLink
+  }
   return (
-    <form className="track-form" onSubmit={(e) => void submit(e)}>
-      <label htmlFor={`${field}-build`}>Build</label>
-      <select id={`${field}-build`} value={build} onChange={(e) => setBuild(e.target.value)}>
-        {builds.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-        <option value="new">New build…</option>
-      </select>
-      {build === 'new' && <>
-        <label htmlFor={`${field}-name`}>New build's name</label>
-        <input id={`${field}-name`} type="text" required maxLength={60} value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Such as Gaming PC" />
-      </>}
-      {taken && !['ram', 'storage'].includes(category) && (
-        <p className="small muted">This takes the place of the {slotPhrase(slotName(category)).replace(/^an? /, '')} in it now: {taken.label}.</p>
+    <>
+      <div className="track-form">
+        <h3>Start a new build</h3>
+        <p className="small muted">New Build opens with this part. It is saved when you use Save As.</p>
+        <button className="primary" type="button" onClick={fresh}>Add to a new build</button>
+      </div>
+      {builds.length > 0 && (
+        <form className="track-form" onSubmit={(e) => void submit(e)}>
+          <h3>Or add it to a saved build</h3>
+          <label htmlFor={`${field}-build`}>Build</label>
+          <select id={`${field}-build`} value={build} onChange={(e) => setBuild(e.target.value)}>
+            {builds.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+          </select>
+          {taken && !['ram', 'storage'].includes(category) && (
+            <p className="small muted">This takes the place of the {slotPhrase(slotName(category)).replace(/^an? /, '')} in it now: {taken.label}.</p>
+          )}
+          {error && <p className="track-error" role="alert">{error}</p>}
+          <button className="primary" type="submit" disabled={busy}>Add to this build</button>
+        </form>
       )}
-      {error && <p className="track-error" role="alert">{error}</p>}
-      <button className="primary" type="submit" disabled={busy}>Add to build</button>
-    </form>
+    </>
   )
 }
 

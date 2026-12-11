@@ -105,12 +105,13 @@ export function Benchmarks({ data, reload, tab }: PageProps & { tab: 'cpu' | 'gp
                 </thead>
                 <tbody>
                   {found.map((c) => (
-                    <tr key={c.key}>
+                    // A click anywhere on the row opens the chip's benchmark preview (T-413), as a chart's bar or dot does.
+                    <tr key={c.key} className="bench-row" onClick={(e) => { if (!(e.target as Element).closest('a')) pick(c) }}>
                       <td className="right num">{c.rank ?? <span className="small muted">–</span>}</td>
                       <td>{c.brand}</td>
                       <td>
-                        <a className="name" href={categoryLink(tab, toQuery({ ...emptyQuery(), q: c.name }))}>{c.name}</a>
-                        <div className="small muted">{c.listings} {c.listings === 1 ? 'part' : 'parts'} · <Sources from={[c.gamingFrom, c.workFrom]} /></div>
+                        <button type="button" className="name bench-name" aria-haspopup="dialog" onClick={(e) => { e.stopPropagation(); pick(c) }}>{c.name}</button>
+                        <div className="small muted"><a href={categoryLink(tab, toQuery({ ...emptyQuery(), q: c.name }))}>{c.listings} {c.listings === 1 ? 'part' : 'parts'}</a> · <Sources from={[c.gamingFrom, c.workFrom]} /></div>
                       </td>
                       <td className="right"><Score value={c.overall} strong /></td>
                       <td className="right"><Score value={c.gaming} /></td>
@@ -257,7 +258,8 @@ function ValueChart({ rows, onPick, selected, cap }: { rows: RankedRow[]; onPick
     </div>
   )
   if (!size.w) return <>{legend}<div ref={box} className="chart-box fill-box" /></>
-  const W = size.w, H = size.h, M = { top: 12, right: 32, bottom: 24, left: 40 }
+  // Room at the bottom and left for the axis titles (T-412).
+  const W = size.w, H = size.h, M = { top: 12, right: 32, bottom: 42, left: 58 }
   const over = cap !== null && list.some((r) => r.price! > cap)
   const EDGE = over ? 90 : 0
   // Capped: €0 to the cap, dearer chips at the edge. Uncapped: €0 to a round step past the dearest.
@@ -285,9 +287,11 @@ function ValueChart({ rows, onPick, selected, cap }: { rows: RankedRow[]; onPick
           {[0, 25, 50, 75, 100].map((t) => <g key={t}><line className="grid" x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} /><text x={M.left - 6} y={y(t) + 4} textAnchor="end">{t}</text></g>)}
           {/* With the strip, the last tick ends at the strip's edge so it clears "Over €1,000". */}
           {ticks.map((t) => (over && t === end
-            ? <text key={t} x={axis(t) - 4} y={H - 6} textAnchor="end">{euro(t)}</text>
-            : <text key={t} x={axis(t)} y={H - 6} textAnchor="middle">{euro(t)}</text>))}
-          {over && <text x={W - M.right - EDGE / 2} y={H - 6} textAnchor="middle">Over €1,000</text>}
+            ? <text key={t} x={axis(t) - 4} y={H - 24} textAnchor="end">{euro(t)}</text>
+            : <text key={t} x={axis(t)} y={H - 24} textAnchor="middle">{euro(t)}</text>))}
+          {over && <text x={W - M.right - EDGE / 2} y={H - 24} textAnchor="middle">Over €1,000</text>}
+          <text className="axis-title" x={M.left + (W - M.left - M.right) / 2} y={H - 4} textAnchor="middle">Price now (€)</text>
+          <text className="axis-title" transform={`translate(14 ${M.top + (y(0) - M.top) / 2}) rotate(-90)`} textAnchor="middle">Overall score</text>
           <path className="trend-line frontier" d={`M${frontier.map((r) => `${x(r.price!).toFixed(1)} ${y(r.overall!).toFixed(1)}`).join('L')}`} />
           {list.map((r) => {
             const on = r.key === selected

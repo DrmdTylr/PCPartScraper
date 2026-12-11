@@ -18,19 +18,19 @@ import { Checks } from '../components/Checks.tsx'
 import { BuildFacts } from '../components/BuildFacts.tsx'
 import { checkBuild, compatSummary, estimatedWattage, type Check, type CheckId, type Parts } from '../compat.ts'
 import { useAsync } from '../data/useAsync.ts'
-import { draftAccount, saveDraft, useDraft, type Draft } from '../draft.ts'
+import { draftAccount, NEW_NAME, saveDraft, setDraft, useDraft, type Draft } from '../draft.ts'
 import { useNow } from '../hooks.ts'
 import { buildLink, buildsLink, newBuildLink, partLink } from '../route.ts'
 import { toRows, type Row } from '../rows.ts'
 
-/** A build that is not saved yet (T-240): it is made when its first part is chosen, or with Save As. */
-const NEW_BUILD: BuildData = { id: 0, name: 'New Build', target: null, shared: null, image: null, votes: 0, featured: null, description: null, items: [] }
+/** A build that is not saved yet (T-240): it is made only with Save As (T-407). */
+const NEW_BUILD: BuildData = { id: 0, name: NEW_NAME, target: null, shared: null, image: null, votes: 0, featured: null, description: null, items: [] }
 
-export function Build({ data, reload, id, ai }: PageProps & { id: number | null; ai: boolean }) {
+export function Build({ data, reload, id }: PageProps & { id: number | null; ai: boolean }) {
   const account = useAccount()
-  // At #/b/ai the new build holds the AI Builder's parts (T-318).
+  // The new build's parts, the AI Builder's (T-318) or those chosen one by one, stay in the tab until Save As (T-407).
   const stored = useDraft()
-  const draft = id === null && ai ? stored : null
+  const draft = id === null ? stored ?? { name: NEW_NAME, items: [] } : null
   const build = id === null ? (draft ? { ...NEW_BUILD, name: draft.name, items: draft.items } : NEW_BUILD) : account?.builds?.find((b) => b.id === id) ?? null
   if (!account) return <div className="stack"><Title>Build</Title><Notice title="Builds need you to be logged in" /></div>
   if (account.builds === null) return <div className="stack"><Title>Build</Title><Notice title="Builds are not available yet"><p>The accounts server has not been updated for builds.</p></Notice></div>
@@ -90,25 +90,9 @@ function BuildView({ data, reload, build, draft = null, account, shared }: Pick<
   // The AI Builder's parts on a new build: their changes stay in the tab until the build is saved (T-318).
   const editor = draft ? draftAccount(account, draft) : account
 
-  /** Choosing a part for a new build saves the build first, as "New Build" (or the AI Builder's name, with its parts). */
-  const choose = async (category: Category) => {
-    let id = build.id
-    let name = build.name
-    if (unsaved) {
-      try {
-        id = ((await account.act('/builds', 'POST', { name, target: null })) as { id: number }).id
-        if (draft) {
-          await saveDraft(account, id, draft)
-          // The saved build opens with the category's pop-up still up.
-          setChoosing({ build: id, name, category })
-          location.hash = buildLink(id)
-          return
-        }
-      } catch (e) {
-        return setProblem((e as Error).message)
-      }
-    }
-    setChoosing({ build: id, name, category })
+  /** Choosing a part; on a new build (id 0) it joins the build in the tab, which is saved only with Save As (T-407). */
+  const choose = (category: Category) => {
+    setChoosing({ build: build.id, name: build.name, category })
     setPicking(category)
   }
   // The category opens in a pop-up over the build (T-309); adding a part ends the choosing, which closes it.
@@ -128,7 +112,7 @@ function BuildView({ data, reload, build, draft = null, account, shared }: Pick<
             <Title>{build.name}</Title>
             <div className="row">
               <button type="button" className="primary" aria-haspopup="dialog" onClick={() => setSaving(true)}>Save As</button>
-              <a className="button" href={newBuildLink}>Start New</a>
+              <a className="button" href={newBuildLink} onClick={() => setDraft(null)}>Start New</a>
             </div>
           </div>
         )}
@@ -137,9 +121,7 @@ function BuildView({ data, reload, build, draft = null, account, shared }: Pick<
             details={checks.length > 0 ? '#build-checks' : undefined} />
         )}
         </div>
-        {!shared && unsaved && (draft
-          ? <p className="muted">The AI Builder's parts, not saved yet: the build is saved under this name when you choose another part, or under your own name with Save As.</p>
-          : <p className="muted">Choose your parts: the build is saved as "New Build" when you choose the first one, or under your own name with Save As.</p>)}
+        {!shared && unsaved && <p className="muted">Not saved yet. Use Save As to keep this build under a name of your own.</p>}
         {problem && <Notice title="That did not work" error><p>{problem}</p></Notice>}
         {error && <Notice title="The prices could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
         {!value && !error && <Notice title="Loading" />}
@@ -152,7 +134,7 @@ function BuildView({ data, reload, build, draft = null, account, shared }: Pick<
                 {SLOTS.map((slot) => {
                   const here = lines.filter((l) => l.item.category === slot.category)
                   const button = (another: boolean) => (
-                    <button type="button" className={another ? 'plain' : 'primary'} onClick={() => void choose(slot.category)}>
+                    <button type="button" className={another ? 'plain' : 'primary'} onClick={() => choose(slot.category)}>
                       {another ? `Add additional ${slot.name.toLowerCase()}` : `Choose ${slotPhrase(slot.name)}`}
                     </button>
                   )
@@ -322,7 +304,7 @@ function SaveAs({ build, draft, account, onClose }: { build: BuildData; draft: D
 /**
  * This Build's left column (T-303, board): the picture with + to add or change it, the name with Rename, Show in All
  * Builds and what that shares; the Description (T-304). The target, My Builds, Copy and Delete were taken off (T-308):
- * the target is set when a build is made, and My Hub deletes builds. A build not saved yet shows the same, greyed, until its first part saves it.
+ * the target is set when a build is made, and My Hub deletes builds. A build not saved yet shows the same, greyed, until Save As saves it (T-407).
  */
 function AboutBuild({ build, account, onError }: { build: BuildData; account: Account; onError: (e: string | null) => void }) {
   const unsaved = build.id === 0
@@ -387,7 +369,7 @@ function AboutBuild({ build, account, onError }: { build: BuildData; account: Ac
           Show in All Builds
         </label>
         <p className="small muted">{unsaved
-          ? 'Choose a part, or use Save As, to save this build; then you can name it, add a picture and share it.'
+          ? 'Use Save As to save this build. Then you can add a picture and a description, and share it.'
           : 'Everyone with an account can then see this build, its parts, its picture and your username, and vote for it. The target stays yours.'}</p>
         {account.owner && shared && <Feature build={build} account={account} onError={onError} />}
       </div>

@@ -902,6 +902,8 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
   .home-section.home-parts { --top: 100; --after: 120; }
   .fullpage.board > section.compare-kinds > h1 { font-size: max(var(--f24), calc(40 * var(--u))); margin-bottom: calc(var(--after) * var(--u)); }
   .fullpage.board > section.compare-table-page { padding: calc(24 * var(--u)) calc(40 * var(--u)) calc(24 * var(--u)); justify-items: stretch; }
+  /* T-409: the table as wide as the row of part cards on the page above (4 of 340 and 3 gaps of 24). */
+  .fullpage.board > section.compare-table-page > * { box-sizing: border-box; width: min(100%, calc(1432 * var(--u))); align-self: center; }
   .board .home-section > h2 { margin-bottom: calc(var(--after, 38) * var(--u)); }
   .board .home-tiles > .home-links { display: flex; justify-content: center; gap: calc(var(--gap) * var(--u)); }
   .board .home-tiles .home-links li { width: calc(var(--w) * var(--u)); }
@@ -1043,9 +1045,11 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .fit-note.fail { color: var(--rise); }
 
 /* Compare (T-349, T-351): the parts' columns, then rows in sections under grey uppercase headings. */
-.compare-title { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: var(--sp3); margin-bottom: var(--sp4); }
+.compare-title { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--sp3); margin-bottom: var(--sp4); }
 .compare-title h2 { grid-column: 2; text-align: center; margin: 0; font-size: var(--f34); }
-.compare-title .round-arrow { grid-column: 1; grid-row: 1; }
+/* T-410: the way back up, named. */
+.compare-change { grid-column: 1; grid-row: 1; justify-self: start; display: inline-flex; align-items: center; gap: var(--sp2); border-radius: 999px; padding-inline: var(--sp4); background: var(--panel); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
+.compare-change:hover { background: var(--raised); }
 /* T-380: two full pages. The first is Home's Parts page with Compare as its heading, the open kind outlined; the second
    fills the window with the comparison, whose table scrolls inside it. */
 .compare-kinds > h1 { margin: 0; font-size: var(--f24); }
@@ -1091,7 +1095,8 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .card button.card-add { display: block; width: 100%; min-height: 2.6em; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
 .card button.card-add:disabled { cursor: default; text-decoration: none; }
 /* Compare's benchmark scores (T-357): a bar under each value. */
-.compare-meter { display: block; max-width: 220px; height: 8px; margin-top: var(--sp1); border-radius: 4px; background: var(--raised); overflow: hidden; }
+.compare-meter { display: block; max-width: 220px; height: 8px; margin-top: var(--sp1); border-radius: 4px; background: color-mix(in srgb, var(--control) 45%, var(--panel)); overflow: hidden; }
+/* T-414: the empty part is darker than a better cell's shading, so it shows there too. */
 .compare-meter > span { display: block; height: 100%; border-radius: 4px; background: var(--action); }
 /* T-359: each header cell of the comparison (the part columns) in its own border; separate borders, so the pinned
    header (T-360) keeps them as the table scrolls under it. */
@@ -1158,9 +1163,45 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 
   /* Compare: two parts side by side on a phone; more scroll sideways. */
   .compare-title h2 { font-size: var(--f24); }
+  /* The Change part button above the heading, so neither is squeezed. */
+  .compare-title { grid-template-columns: minmax(0, 1fr); }
+  .compare-title h2 { grid-column: 1; }
+  .compare-change { grid-row: auto; }
   .compare-label-col { width: 96px; }
   .compare-table { min-width: calc(96px + var(--parts, 4) * 130px); }
   .compare-table th, .compare-table td, .compare-table thead .compare-parts td, .compare-table thead .compare-heads th { padding: var(--sp2) var(--sp3); }
   .compare-image { width: 80px; height: 80px; }
   .compare-price { font-size: var(--f18); }
 }
+
+/* T-412: the Performance per euro chart's axis titles. */
+.chart-box text.axis-title { fill: var(--muted); font-size: 12px; font-weight: 600; }
+/* T-413: a rankings row opens the chip's preview; its name is the button. */
+.bench .bench-row { cursor: pointer; }
+.bench .bench-row:hover td { background: var(--raised); }
+.bench button.bench-name { min-height: 0; padding: 0; border: 0; background: none; color: var(--link); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.bench button.bench-name:hover { text-decoration: underline; }
+/* T-415: a part you have, named, with Choose or Change beside it. */
+.owned-pick { flex-wrap: nowrap; gap: var(--sp2); min-width: 0; }
+.owned-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* T-420: Settings wider, each setting a box of its own with a clear title, the tabs across the full width. */
+.options.settings { width: min(520px, calc(100% - 32px)); padding: var(--sp6); gap: var(--sp4); }
+.settings .options-head h2 { font-size: var(--f24); }
+.settings .segmented { justify-self: stretch; display: flex; }
+.settings .segmented button { flex: 1 1 0; }
+.settings .setting { padding: var(--sp4); border: 1px solid var(--line); border-radius: 10px; background: var(--page); }
+.settings .webhook-setting { gap: var(--sp3); }
+.settings .setting-title, .settings .webhook-setting > label:first-child { font-size: var(--f15); font-weight: 700; color: var(--ink); }
+.settings .webhook-setting > .row { justify-content: flex-end; }
+.settings .account-who { display: flex; align-items: center; gap: var(--sp3); }
+.settings .account-who > span:last-child { display: grid; }
+.settings .account-avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--action); color: var(--on-action); font-weight: 700; font-size: var(--f18); }
+/* T-419: a Trends chart larger, in a pop-up. */
+.part-dialog.trend-dialog { padding: var(--sp4); }
+.trend-dialog .trend-chart { border: 0; box-shadow: none; }
+/* T-418: the Chart Index's search. */
+.trend-index .trend-find { width: 100%; box-sizing: border-box; margin-bottom: var(--sp2); }
+.trend-index .trend-find input { flex: 1 1 auto; min-width: 0; }
+.settings .pct-setting { line-height: 2.4; }
+.settings .pct-setting input { min-height: 0; height: 30px; padding: 0 var(--sp2); vertical-align: middle; }

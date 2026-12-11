@@ -16,6 +16,7 @@ import { draftOf, setDraft } from '../draft.ts'
 import { useNow } from '../hooks.ts'
 import { aiBuildLink, partLink } from '../route.ts'
 import { toRows, type Row } from '../rows.ts'
+import { PartsDialog } from './Compare.tsx'
 
 const COUNTRIES: Record<string, string> = { IE: 'Ireland', DE: 'Germany', GB: 'UK' }
 /** Already Have, in the wireframe's order: a CPU, motherboard or GPU is named; the others are had or not (T-246). */
@@ -41,7 +42,8 @@ export function Builder({ data, reload }: PageProps) {
 
   const [budget, setBudget] = useState('')
   const [form, setForm] = useState(START)
-  const [owned, setOwned] = useState<Partial<Record<'cpu' | 'gpu' | 'motherboard', string>>>({})
+  // The parts you have, picked from their parts page in a pop-up (T-415).
+  const [owned, setOwned] = useState<Partial<Record<'cpu' | 'gpu' | 'motherboard', { id: string; name: string }>>>({})
   const [asked, setAsked] = useState<BuilderInput | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
   const [shown, setShown] = useState(0)
@@ -54,11 +56,7 @@ export function Builder({ data, reload }: PageProps) {
     e.preventDefault()
     const cents = euroToCents(budget)
     if (cents === 'bad' || cents === null || cents <= 0) return setProblem('Enter the budget in euro, such as 1200.')
-    // An owned part is named as the reader typed it; one the list does not know is left out.
-    const ids = Object.fromEntries(Object.entries(owned).flatMap(([c, name]) => {
-      const row = rowsBy?.[c as Category].find((r) => r.product.name === name)
-      return row ? [[c, row.id]] : []
-    }))
+    const ids = Object.fromEntries(Object.entries(owned).map(([c, p]) => [c, p.id]))
     setProblem(null)
     setShown(0)
     const input = { ...form, budget: cents, owned: ids, keep: {} }
@@ -134,7 +132,8 @@ export function Builder({ data, reload }: PageProps) {
         <legend>Already Have</legend>
         <div className="builder-fields">
           {HAVE.map(([c, name]) => (c === 'cpu' || c === 'gpu' || c === 'motherboard'
-            ? <OwnedPicker key={c} id={`own-${c}`} label={name} rows={rowsBy?.[c] ?? []} value={owned[c] ?? ''} onChange={(v) => setOwned({ ...owned, [c]: v })} />
+            ? <OwnedPicker key={c} data={data} reload={reload} category={c} id={`own-${c}`} label={name} value={owned[c] ?? null}
+                onChange={(v) => { const next = { ...owned }; if (v) next[c] = v; else delete next[c]; setOwned(next) }} />
             : (
               <Fragment key={c}>
                 <label htmlFor={`have-${c}`}>{name}</label>
@@ -144,7 +143,7 @@ export function Builder({ data, reload }: PageProps) {
               </Fragment>
             )))}
         </div>
-        <p className="small muted">A CPU, motherboard or GPU you name counts at €0 and the rest is chosen to fit it; the others are left out.</p>
+        <p className="small muted">A CPU, motherboard or GPU you choose counts at €0 and the rest is chosen to fit it; the others are left out.</p>
       </fieldset>
     </>
   )
@@ -185,13 +184,24 @@ export function Builder({ data, reload }: PageProps) {
   )
 }
 
-function OwnedPicker({ id, label, rows, value, onChange }: { id: string; label: string; rows: Row[]; value: string; onChange: (v: string) => void }) {
-  const names = useMemo(() => [...new Set(rows.map((r) => r.product.name))].sort(), [rows])
+/** A part you have (T-415): its name, or None, and a button opening its parts page in a pop-up, where a card picks it. */
+function OwnedPicker({ data, reload, category, id, label, value, onChange }: Pick<PageProps, 'data' | 'reload'> & {
+  category: 'cpu' | 'gpu' | 'motherboard'; id: string; label: string; value: { id: string; name: string } | null; onChange: (v: { id: string; name: string } | null) => void
+}) {
+  const [open, setOpen] = useState(false)
   return (
     <>
-      <label htmlFor={id}>{label}</label>
-      <input id={id} type="text" list={`${id}-list`} placeholder="None" value={value} onChange={(e) => onChange(e.target.value)} />
-      <datalist id={`${id}-list`}>{names.map((n) => <option key={n} value={n} />)}</datalist>
+      <span id={id}>{label}</span>
+      <div className="row owned-pick" role="group" aria-labelledby={id}>
+        <span className={value ? 'owned-name' : 'owned-name muted'} title={value?.name}>{value?.name ?? 'None'}</span>
+        <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>{value ? 'Change' : 'Choose'}<span className="sr"> {label}</span></button>
+        {value && <button type="button" className="plain" onClick={() => onChange(null)}>Clear<span className="sr"> {label}</span></button>}
+      </div>
+      {open && (
+        <PartsDialog data={data} reload={reload} category={category} back="Back to the AI Builder" onClose={() => setOpen(false)}
+          pick={{ taken: value ? [value.id] : [], badge: 'You have it', action: 'you have it', there: 'you have it',
+            onAdd: (pid, name) => { onChange({ id: pid, name }); setOpen(false) } }} />
+      )}
     </>
   )
 }

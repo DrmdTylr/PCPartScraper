@@ -130,7 +130,10 @@ function AccountSettings({ account }: { account: Account }) {
   return (
     <>
       <div className="setting account-setting">
-        <span>Logged in as <strong>{account.username}</strong></span>
+        <span className="account-who">
+          <span className="account-avatar" aria-hidden="true">{account.username.slice(0, 1).toUpperCase()}</span>
+          <span><span className="small muted">Logged in as </span><strong>{account.username}</strong></span>
+        </span>
         <button type="button" onClick={() => void account.logout()}>Log out</button>
       </div>
       <PasswordSetting account={account} />

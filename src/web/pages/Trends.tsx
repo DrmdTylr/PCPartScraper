@@ -1,6 +1,7 @@
 // Trends (T-233 to T-235): 12 months of regional prices for groups of comparable parts, a section per part type.
 // Each section is a full page, scrolled one at a time like Home (T-260).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { mergeTrends, priceOn, REGIONS, TREND_CATEGORIES, type Region, type TrendCategory, type TrendFile, type TrendGroup, type TrendSeries } from '../../derive/trends.ts'
 import type { PageProps } from '../App.tsx'
 import { formatMoney, Notice, Segmented, ShopPicture } from '../components/bits.tsx'
@@ -26,12 +27,13 @@ const SECTIONS: Record<TrendCategory, { card: string; title: string; line: strin
   storage: { card: 'Storage Price Trends', title: 'Storage Trends', line: 'Drives grouped as NVMe SSDs, SATA SSDs and hard drives, by capacity.', note: 'NVMe, SATA and hard drives, size by size.' },
 }
 
+// In plain words (T-417).
 const FAQS: [string, string][] = [
-  ['What do the price trend charts show?', 'Each chart tracks 12 months of regional price history for a group of comparable PC parts. The line shows the daily average, the shaded band shows the daily low and high, and the marks show individual part prices used in the calculation.'],
-  ["Which price counts for a part on a day?", "The cheapest in-stock price any shop in the region had for it at the end of the day. A part that was out of stock everywhere in the region that day is left out of that day's figures."],
-  ['Why are UK charts in pounds?', "Each region is shown in the currency its shops charge, so exchange rates do not move the lines. Germany and Ireland are in euro. All takes each part at its cheapest in any region, in euro, with pounds at today's rate."],
-  ['Why does a chart start part way through the year?', 'Prices have been recorded since 1 December 2026, so the charts fill in as the year goes on.'],
-  ['What does View Products show?', 'The parts page with the filters that make up the group, so you can see every part in it and its prices today.'],
+  ['What do the charts show?', 'Each chart shows how prices changed over the last 12 months for a group of similar parts. The line is the average price each day. The shaded area runs from the lowest to the highest price that day. The dots are the prices of single parts.'],
+  ['Which price is used for a part each day?', 'Its cheapest in-stock price at any shop in the region at the end of the day. If no shop in the region had it in stock that day, it is left out for that day.'],
+  ['Why are UK prices in pounds?', 'UK shops charge in pounds, so UK charts show pounds and changes in the exchange rate do not move the lines. Germany and Ireland are in euro. All uses the cheapest price for each part in any region, in euro, with pounds changed at today\'s rate.'],
+  ['Why do some charts start part way through the year?', 'We started recording prices on 1 December 2026. The charts fill in as time goes on.'],
+  ['What does View Products do?', 'It opens the parts page with the group\'s filters set, so you can see every part in the group and its price today.'],
 ]
 
 export function Trends({ data, reload }: PageProps) {
@@ -121,13 +123,14 @@ function TrendSection({ data, reload, category, groups, region }: Pick<PageProps
     return file.value ? [...groups].sort((a, b) => parts(b) - parts(a)) : groups
   }, [groups, file.value])
   const paging = usePaging(sorted.length, PAGE)
+  // The chart shown larger in a pop-up (T-419).
   const [expanded, setExpanded] = useState<string | null>(null)
   const shown = sorted.slice(paging.from, paging.to)
   const big = expanded ? sorted.find((g) => g.id === expanded) : undefined
-  const chart = (g: TrendGroup, wide: boolean) => (
-    <TrendChart key={g.id} group={g} file={file.value} region={region} wide={wide}
-      onExpand={() => setExpanded(wide ? null : g.id)} />
-  )
+  // The Chart Index's search (T-418): every word in the group's name.
+  const [find, setFind] = useState('')
+  const words = find.toLowerCase().split(/\s+/).filter(Boolean)
+  const listed = sorted.map((g, i) => ({ g, i })).filter(({ g }) => words.every((w) => g.name.toLowerCase().includes(w)))
   const id = `trends-${category}`
   return (
     <section className="trend-section" aria-labelledby={`${id}-title`}>
@@ -140,25 +143,47 @@ function TrendSection({ data, reload, category, groups, region }: Pick<PageProps
         <div className="trend-body">
           <nav className="trend-index" aria-label={`Chart Index: ${SECTIONS[category].title}`}>
             <h3>Chart Index</h3>
+            <div className="find trend-find">
+              <label className="sr" htmlFor={`${id}-find`}>Search the charts: {SECTIONS[category].title}</label>
+              <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M11 11l3.5 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+              <input id={`${id}-find`} type="search" placeholder="Search" value={find} onChange={(e) => setFind(e.target.value)} />
+            </div>
+            {!listed.length && <p className="small muted">No charts match.</p>}
             <ul>
-              {sorted.map((g, i) => {
+              {listed.map(({ g, i }) => (
                 // Only the top-left chart's group is marked; choosing one puts it top left (T-326).
-                const on = big ? big.id === g.id : i === paging.from
-                return (
-                  <li key={g.id}>
-                    <button type="button" aria-pressed={on} onClick={() => { paging.first(i); if (big) setExpanded(g.id) }}>{g.name}</button>
-                  </li>
-                )
-              })}
+                <li key={g.id}>
+                  <button type="button" aria-pressed={i === paging.from} onClick={() => paging.first(i)}>{g.name}</button>
+                </li>
+              ))}
             </ul>
           </nav>
           <div className="hub-row trend-row">
-            {big ? <div className="trend-grid wide">{chart(big, true)}</div> : <div className="trend-grid">{shown.map((g) => chart(g, false))}</div>}
-            {!big && <PageArrows paging={paging} size={PAGE} count={sorted.length} what="charts" />}
+            <div className="trend-grid">{shown.map((g) => <TrendChart key={g.id} group={g} file={file.value} region={region} wide={false} onExpand={() => setExpanded(g.id)} />)}</div>
+            <PageArrows paging={paging} size={PAGE} count={sorted.length} what="charts" />
           </div>
         </div>
       )}
+      {big && <BigChart group={big} file={file.value} region={region} onClose={() => setExpanded(null)} />}
     </section>
+  )
+}
+
+/** A chart larger, in a pop-up over the page (T-419); Close, Escape or a click beside it closes it. */
+function BigChart({ group, file, region, onClose }: { group: TrendGroup; file: TrendFile | null; region: Choice; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const dialog = ref.current!
+    if (!dialog.open) dialog.showModal()
+    return () => dialog.close()
+  }, [])
+  // On the body, so the full page's fitting to the window does not shrink it.
+  return createPortal(
+    <dialog ref={ref} className="part-dialog trend-dialog" aria-label={`${group.name}, larger`}
+      onCancel={(e) => { e.preventDefault(); onClose() }} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      <TrendChart group={group} file={file} region={region} wide onExpand={onClose} />
+    </dialog>,
+    document.body,
   )
 }
 
@@ -181,7 +206,11 @@ function TrendChart({ group, file, region, wide, onExpand }: { group: TrendGroup
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(480)
   // Measured before the first paint, so a chart that comes into view never shows at the default size first.
-  useLayoutEffect(() => { if (box.current) setWidth(Math.max(260, parseFloat(getComputedStyle(box.current).width))) }, [])
+  // In a pop-up not open yet the width is not known (auto); the watch below sets it once it is.
+  useLayoutEffect(() => {
+    const w = box.current ? parseFloat(getComputedStyle(box.current).width) : NaN
+    if (Number.isFinite(w)) setWidth(Math.max(260, w))
+  }, [])
   useEffect(() => {
     if (!box.current) return
     const watch = new ResizeObserver(([e]) => e && setWidth(Math.max(260, e.contentRect.width)))
@@ -191,7 +220,8 @@ function TrendChart({ group, file, region, wide, onExpand }: { group: TrendGroup
   const { currency, name: regionName } = region === 'all' ? { currency: 'EUR' as const, name: 'any region' } : REGIONS[region]
   const series: TrendSeries | undefined = file?.series[group.id]
   // The board's 575 by 276 chart; an expanded chart a little flatter.
-  const height = Math.round(width * (wide ? 0.4 : 276 / 575))
+  // In the pop-up (T-419) a little flatter, and never taller than the window leaves room for.
+  const height = Math.round(wide ? Math.max(220, Math.min(width * 0.45, innerHeight - 200)) : width * (276 / 575))
   const M = { top: 10, right: 12, bottom: 24, left: 60 }
   const money = (minor: number) => formatMoney(minor, currency).replace(/\.00$/, '')
   return (
@@ -199,8 +229,8 @@ function TrendChart({ group, file, region, wide, onExpand }: { group: TrendGroup
       <div className="trend-chart-head">
         <h3 id={`chart-${group.id}`}>{group.name}</h3>
         <a href={categoryLink(group.category, group.query)}>View Products →</a>
-        <button type="button" className={wide ? undefined : 'icon'} aria-label={wide ? undefined : `Expand chart: ${group.name}`} onClick={onExpand}>
-          {wide ? 'Collapse chart' : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>}
+        <button type="button" className={wide ? undefined : 'icon'} aria-label={wide ? undefined : `Show larger: ${group.name}`} aria-haspopup={wide ? undefined : 'dialog'} onClick={onExpand}>
+          {wide ? 'Close' : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>}
         </button>
       </div>
       {/* The same size with or without prices, so a card never grows or shrinks (T-323). */}

@@ -22,8 +22,8 @@ async function open(page: Page) {
 test('Trends: cards lead to their sections, FAQs open, and the region switch picks the charts (T-233, T-234)', async ({ page }) => {
   await open(page)
   for (const card of ['CPU Price Trends', 'GPU Price Trends', 'Memory Price Trends', 'Storage Price Trends']) await expect(page.getByText(card)).toBeVisible()
-  await page.getByText('What do the price trend charts show?').click()
-  await expect(page.getByText('The line shows the daily average, the shaded band shows the daily low and high')).toBeVisible()
+  await page.getByText('What do the charts show?').click()
+  await expect(page.getByText('The line is the average price each day.')).toBeVisible()
 
   // The whole card is the button, its foot the groups and products charted (T-373).
   const card = page.getByRole('button', { name: /GPU Price Trends/ })
@@ -107,12 +107,21 @@ test('Trends: the chart index, round arrow, expand and collapse, and View Produc
   await expect(gpu.locator('.trend-chart h3', { hasText: last })).toBeVisible()
   await expect(index.last()).toHaveAttribute('aria-pressed', 'true')
 
-  // Expanded, one chart takes the full width; Collapse chart puts the grid back.
-  await gpu.getByRole('button', { name: `Expand chart: ${last}` }).click()
-  await expect(gpu.locator('.trend-chart')).toHaveCount(1)
-  await expect(gpu.locator('.trend-grid')).toHaveClass(/wide/)
-  await gpu.getByRole('button', { name: 'Collapse chart' }).click()
-  await expect(gpu.locator('.trend-grid')).not.toHaveClass(/wide/)
+  // Shown larger, the chart opens in a pop-up wider than it is on the page (T-419); Close shuts it.
+  const small = (await gpu.locator('.trend-chart', { hasText: last }).boundingBox())!
+  await gpu.getByRole('button', { name: `Show larger: ${last}` }).click()
+  const big = page.getByRole('dialog', { name: `${last}, larger` })
+  await expect(big.locator('.trend-chart svg')).toBeVisible()
+  expect((await big.locator('.trend-chart').boundingBox())!.width).toBeGreaterThan(small.width * 1.5)
+  await big.getByRole('button', { name: 'Close' }).click()
+  await expect(big).toHaveCount(0)
+
+  // The index's search keeps only the groups whose name has every word (T-418).
+  await gpu.getByLabel('Search the charts: GPU Trends').fill(last)
+  await expect(index).toHaveCount(1)
+  await expect(index.first()).toHaveText(last)
+  await gpu.getByLabel('Search the charts: GPU Trends').fill('')
+  await expect(index).toHaveCount(count)
 
   // View Products is the GPU page filtered to that chip.
   await gpu.locator('.trend-chart', { hasText: last }).getByRole('link', { name: 'View Products →' }).click()

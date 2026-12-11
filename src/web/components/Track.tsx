@@ -89,7 +89,7 @@ export function TrackButton({ category, id, name }: { category: Category; id: st
       </button>
       {open && (
         <Window title={`Track ${name}`} onClose={() => setOpen(false)}>
-          {() => <>
+          {(close) => <>
             {places.length > 0 && (
               <div className="track-places">
                 <h3>Tracked in</h3>
@@ -104,7 +104,7 @@ export function TrackButton({ category, id, name }: { category: Category; id: st
               </div>
             )}
             <AddForm account={account} label={places.length ? 'Add to another list, or change the target' : 'Add to a list'} targetLabel="Target price"
-              item={{ kind: 'part', category, partId: id, label: name }} done={() => undefined} />
+              item={{ kind: 'part', category, partId: id, label: name }} done={close} />
           </>}
         </Window>
       )}

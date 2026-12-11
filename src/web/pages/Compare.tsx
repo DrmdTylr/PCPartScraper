@@ -18,7 +18,7 @@ import { useNow } from '../hooks.ts'
 import { CATEGORY_NAMES, COMPARE_MAX, compareLink, partLink } from '../route.ts'
 import { toRows, type Row } from '../rows.ts'
 import { productInfo, specText } from '../specs.tsx'
-import { CategoryPage } from './Category.tsx'
+import { CategoryPage, type ComparePick } from './Category.tsx'
 import type { ReactNode } from 'react'
 
 /** Specs about speed, read under Performance; the rest of a category's specs are General specifications (T-351). */
@@ -125,11 +125,6 @@ export function Compare({ data, reload, category, ids, onIds }: PageProps & { ca
         },
       ],
     },
-    {
-      title: 'Product information',
-      // EAN and UPC list one code a line (T-375); every other row stays one line high.
-      lines: productInfo(chosen[0]!.product, category).map(([label], i) => ({ label, multi: label === 'EAN' || label === 'UPC', values: chosen.map((r) => productInfo(r.product, category)[i]![1]) })),
-    },
     { title: 'General specifications', lines: SPECS[category].filter((d) => d.key !== 'perUnit' && !fast.includes(d.key)).map((d) => spec(d.key)!) },
     {
       title: 'Performance',
@@ -137,14 +132,22 @@ export function Compare({ data, reload, category, ids, onIds }: PageProps & { ca
         ...fast.map(spec).filter((l): l is Line => !!l),
       ],
     },
+    // Last (T-411): codes and the like, read least.
+    {
+      title: 'Product information',
+      // EAN and UPC list one code a line (T-375); every other row stays one line high.
+      lines: productInfo(chosen[0]!.product, category).map(([label], i) => ({ label, multi: label === 'EAN' || label === 'UPC', values: chosen.map((r) => productInfo(r.product, category)[i]![1]) })),
+    },
   ].filter((s) => s.lines.length) : []
 
   const table = (
       <section ref={tablePage} className="compare-table-page" aria-labelledby="compare-title">
       <div className="compare-title">
         {!onIds && (
-          <button type="button" className="round-arrow" aria-label="Back to Compare" onClick={() => kindsPage.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+          // Says what it is for (T-410): back up to the kinds of part.
+          <button type="button" className="compare-change" onClick={() => kindsPage.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7" /></svg>
+            Change part
           </button>
         )}
         <h2 id="compare-title">{`Compare ${CATEGORY_NAMES[category]}`}</h2>
@@ -250,6 +253,11 @@ function AddPart({ data, reload, category, taken, onAdd }: Pick<PageProps, 'data
 
 /** The parts page in a pop-up over the comparison; Back, Escape or a click beside it closes it. */
 function ComparePicker({ data, reload, category, taken, onAdd, onClose }: Pick<PageProps, 'data' | 'reload'> & { category: Category; taken: string[]; onAdd: (id: string) => void; onClose: () => void }) {
+  return <PartsDialog data={data} reload={reload} category={category} pick={{ taken, onAdd }} back="Back to the comparison" onClose={onClose} />
+}
+
+/** A kind's parts page in a pop-up where a click on a card picks that part (Compare's Add more, the AI Builder's Already Have, T-415). */
+export function PartsDialog({ data, reload, category, pick, back, onClose }: Pick<PageProps, 'data' | 'reload'> & { category: Category; pick: ComparePick; back: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const dialog = ref.current!
@@ -260,8 +268,8 @@ function ComparePicker({ data, reload, category, taken, onAdd, onClose }: Pick<P
   return createPortal(
     <dialog ref={ref} className="part-dialog" aria-labelledby="picker-title"
       onCancel={(e) => { e.preventDefault(); onClose() }} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
-      <div className="part-dialog-head"><button type="button" onClick={onClose}>← Back to the comparison</button></div>
-      <div className="part-dialog-body"><CategoryPage data={data} reload={reload} category={category} query="" compare={{ taken, onAdd }} /></div>
+      <div className="part-dialog-head"><button type="button" onClick={onClose}>← {back}</button></div>
+      <div className="part-dialog-body"><CategoryPage data={data} reload={reload} category={category} query="" compare={pick} /></div>
     </dialog>,
     document.body,
   )

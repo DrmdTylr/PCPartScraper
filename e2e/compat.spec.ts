@@ -52,7 +52,7 @@ test('Build opens the builder result on the New Build page; saved, its parts all
   // A card's Build is behind More options (T-388).
   await page.getByRole('button', { name: 'More options: Fractal Design Shelter 2' }).click()
   await page.getByRole('button', { name: 'Add to build: Fractal Design Shelter 2' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Add to build' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Add to this build' }).click()
   await expect(page).toHaveURL(/#\/b\/\d+$/)
   await expect(section.locator('.checks li.fail')).toContainText('This case takes Mini-ITX; the board is ATX')
 })

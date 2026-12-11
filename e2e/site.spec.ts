@@ -523,13 +523,20 @@ test('benchmarks: hovering a bar or dot shows the chip, clicking opens its previ
 test('benchmarks: the GPU price axis is not capped at €1,000, the CPU one is (T-344)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await open(page, '#/benchmarks/gpu')
-  const ticks = page.locator('.bench-charts .fill-box').nth(1).locator('svg > text')
+  const ticks = page.locator('.bench-charts .fill-box').nth(1).locator('svg > text:not(.axis-title)')
+  // The axes are named (T-412).
+  await expect(page.locator('.bench-charts .fill-box').nth(1).locator('svg > text.axis-title')).toHaveText(['Price now (€)', 'Overall score'])
   await expect(ticks.first()).toBeVisible()
   const gpu = await ticks.allTextContents()
   expect(gpu.at(-1)).not.toBe('€1,000')
   expect(gpu).not.toContain('Over €1,000')
   await page.getByRole('link', { name: 'CPU', exact: true }).click()
   await expect(ticks.last()).toHaveText('€1,000')
+  // A click on a chip's row in the rankings opens its preview (T-413).
+  const row = page.locator('.bench tbody tr').first()
+  const chip = (await row.locator('.bench-name').textContent())!
+  await row.locator('td').nth(3).click()
+  await expect(page.getByRole('dialog', { name: `${chip} benchmark preview` })).toBeVisible()
 })
 
 test('compare: choose a kind, then up to four parts side by side in sections, added from the parts pop-up or a part page (T-349, T-351, T-353, T-355, T-357, T-360, T-361, T-369, T-371, T-375, T-380)', async ({ page }) => {
@@ -566,7 +573,8 @@ test('compare: choose a kind, then up to four parts side by side in sections, ad
   await expect(page).toHaveURL(/#\/compare\/cpu\?ids=[a-z0-9-]+,[a-z0-9-]+$/)
   // The rows in the owner's sections; CPUs get their benchmark scores under Performance.
   const sections = await page.locator('.compare-section th').allTextContents()
-  expect(sections).toEqual(['Benchmarks', 'Product', 'Product information', 'General specifications', 'Performance'])
+  // Product information last (T-411).
+  expect(sections).toEqual(['Benchmarks', 'Product', 'General specifications', 'Performance', 'Product information'])
   // The scores on top in their own section, each value with a bar (T-357).
   for (const label of ['Overall', 'Gaming', 'Work', 'Gaming per €100']) await expect(page.getByRole('row', { name: new RegExp(`^${label} \\d`) }).locator('.compare-meter')).toHaveCount(2)
   await expect(page.getByRole('row', { name: /^Boost clock/ })).toBeVisible()
@@ -609,10 +617,11 @@ test('compare: choose a kind, then up to four parts side by side in sections, ad
   expect(Math.abs(box.width - box.height)).toBeLessThan(2)
   // The title is centred with a back button on its left (T-361) that goes up to the first page (T-380).
   const title = (await page.getByRole('heading', { name: 'Compare CPUs', level: 2 }).boundingBox())!
-  const back = (await page.getByRole('button', { name: 'Back to Compare' }).boundingBox())!
+  // It reads Change part (T-410).
+  const back = (await page.getByRole('button', { name: 'Change part' }).boundingBox())!
   expect(Math.abs(title.x + title.width / 2 - 720)).toBeLessThan(30)
   expect(back.x).toBeLessThan(title.x)
-  await page.getByRole('button', { name: 'Back to Compare' }).click()
+  await page.getByRole('button', { name: 'Change part' }).click()
   await expect(page.getByRole('heading', { name: 'Compare', level: 1 })).toBeInViewport()
   // The first page has Home's Parts sizes: the same card width at this window.
   const card = (await kinds.getByRole('link').first().boundingBox())!
@@ -646,6 +655,15 @@ test('builder: a budget gives a build within it, with reasons and checks; Keep p
     const field = params.getByRole('group', { name: 'Already Have' }).getByLabel(label, { exact: true })
     await expect(field).toBeVisible()
   }
+  // A CPU you have is picked from the CPU page in a pop-up (T-415); Clear takes it off again.
+  await params.getByRole('button', { name: 'Choose CPU' }).click()
+  const pick = page.getByRole('dialog', { name: 'CPUs' })
+  const chosen = (await pick.locator('.card-add').first().getAttribute('aria-label'))!.replace(/, you have it$/, '')
+  await pick.locator('.card-add').first().click()
+  await expect(pick).toHaveCount(0)
+  await expect(params.locator('.owned-name').first()).toHaveText(chosen)
+  await params.getByRole('button', { name: 'Clear CPU' }).click()
+  await expect(params.locator('.owned-name').first()).toHaveText('None')
   await page.getByLabel('Budget').fill('2000')
   await page.getByRole('button', { name: 'Build', exact: true }).click()
   const table = page.locator('.builder-result')

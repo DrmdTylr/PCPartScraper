@@ -1,5 +1,5 @@
-// The AI Builder's build before it is saved (T-318): the New Build page shows it, and it is saved on Save As or when a
-// part is chosen for it. Kept for the tab only, as the choosing is.
+// A new build before it is saved (T-318, T-407): the New Build page shows it, the AI Builder's parts or those chosen one
+// by one, and it is saved only with Save As. Kept for the tab only, as the choosing is.
 import { useSyncExternalStore } from 'react'
 import type { Account, BuildItem } from './data/account.ts'
 
@@ -26,6 +26,20 @@ export const useDraft = (): Draft | null => useSyncExternalStore((f) => {
   listeners.add(f)
   return () => listeners.delete(f)
 }, read)
+
+/** The name a new build has until Save As names it. */
+export const NEW_NAME = 'New Build'
+
+/**
+ * Adds a part to the new build (T-407), or with fresh to a new build of its own (T-408). A CPU, board, card and so on
+ * takes the place of the one there; memory and storage are added beside it.
+ */
+export function addToDraft(category: string, partId: string, label: string, fresh = false): void {
+  const d = (fresh ? null : read()) ?? { name: NEW_NAME, items: [] }
+  const kept = category === 'ram' || category === 'storage' ? d.items : d.items.filter((i) => i.category !== category)
+  const id = Math.min(0, ...d.items.map((i) => i.id)) - 1
+  setDraft({ ...d, items: [...kept, { id, category, partId, label, quantity: 1, shop: null }] })
+}
 
 /** A draft from the builder's parts; its items get ids below zero, as they are not saved yet. */
 export const draftOf = (name: string, items: Omit<BuildItem, 'id'>[]): Draft => ({ name, items: items.map((i, n) => ({ ...i, id: -1 - n })) })

@@ -95,6 +95,9 @@ test('track a part with a target; it shows as tracked on its card, on My Hub and
   await expect(dialog.getByRole('alert')).toContainText('Enter the target in euro')
   await dialog.getByLabel('Target price').fill('1000')
   await dialog.getByRole('button', { name: 'Save' }).click()
+  // Saved, the pop-up closes (T-406); opened again it lists where the part is tracked.
+  await expect(dialog).toHaveCount(0)
+  await page.getByRole('button', { name: 'Tracked: Palit Vortex 110' }).first().click()
   const places = dialog.locator('.track-places')
   await expect(places.getByText('Next PC')).toBeVisible()
   await expect(places.getByText('target €1,000.00')).toBeVisible()
@@ -258,7 +261,7 @@ test('a build: start one, choose parts in a pop-up, pin a shop, two of a part, t
     await expect(table.getByRole('button', { name: `Choose ${slot}`, exact: true })).toBeVisible()
   }
 
-  // Choosing the first part saves the new build, then adds the part from its category, in a pop-up over the build (T-240, T-309).
+  // The part comes from its category, in a pop-up over the build (T-309); the build is not saved until Save As (T-407).
   await table.getByRole('button', { name: 'Choose a CPU Cooler' }).click()
   const picker = page.getByRole('dialog', { name: 'CPU coolers' })
   await expect(picker.getByText('Choosing a CPU Cooler for New Build')).toBeVisible()
@@ -267,10 +270,15 @@ test('a build: start one, choose parts in a pop-up, pin a shop, two of a part, t
   await expect(picker).toHaveCount(0)
   await expect(table.getByRole('link', { name: 'Noctua Breeze 1' })).toBeVisible()
   await expect(table).toContainText('€85.00')
-  await page.getByRole('button', { name: 'Rename' }).click()
-  await page.getByLabel('Build name').fill('Gaming PC')
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page).toHaveURL(/#\/b\/new$/)
+  await expect(page.getByText('Not saved yet.')).toBeVisible()
+  await page.getByRole('button', { name: 'Save As' }).click()
+  const save = page.getByRole('dialog', { name: 'Save new parts list as' })
+  await save.getByLabel('Name').fill('Gaming PC')
+  await save.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page).toHaveURL(/#\/b\/\d+$/)
   await expect(page.getByRole('heading', { name: 'Gaming PC', level: 1 })).toBeVisible()
+  await expect(table.getByRole('link', { name: 'Noctua Breeze 1' })).toBeVisible()
   // This Build has no target, My Builds, Copy or Delete any more (T-308).
   await expect(page.getByRole('button', { name: 'Set target' })).toHaveCount(0)
   await expect(page.locator('.this-build').getByRole('button', { name: 'Copy' })).toHaveCount(0)
@@ -288,7 +296,9 @@ test('a build: start one, choose parts in a pop-up, pin a shop, two of a part, t
   await page.goto(`${ACCOUNTS_SITE}#/p/case/case-0`)
   await page.getByRole('button', { name: 'Add to build: Fractal Design Shelter 0' }).click()
   const dialog = page.getByRole('dialog', { name: 'Add Fractal Design Shelter 0 to a build' })
-  await dialog.getByRole('button', { name: 'Add to build' }).click()
+  // A new build is offered first (T-408); this one goes to the saved build.
+  await expect(dialog.getByRole('button', { name: 'Add to a new build' })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Add to this build' }).click()
   await expect(table.getByRole('link', { name: 'Fractal Design Shelter 0' })).toBeVisible()
 
   // Pinned to a shop, the part takes that shop's price.

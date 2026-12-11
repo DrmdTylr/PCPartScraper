@@ -16,7 +16,8 @@ import { CATEGORY_NAMES, partLink } from '../route.ts'
 import { priceOf, toRows } from '../rows.ts'
 import { generalSpecs, productInfo, specText } from '../specs.tsx'
 
-const MAX_SERIES = 8
+/** The shop colours, --s1 to --s8. */
+const COLOURS = 8
 
 export function Part({ data, reload, category, id }: PageProps & { category: Category; id: string }) {
   const { manifest } = data
@@ -31,14 +32,18 @@ export function Part({ data, reload, category, id }: PageProps & { category: Cat
 
   const series = useMemo((): Series[] => {
     if (!value?.product) return []
-    // Colour belongs to the shop, so it is the same on every part.
+    // A shop keeps its colour (as on the cards' small charts, its place in the shop list, 8 colours round) unless another
+    // line here has it; then the line takes the first colour still free (T-421: shops past the eighth were left out).
+    const used = new Set<number>()
     return value.product.offers.flatMap((o): Series[] => {
-      const slot = manifest.shops.findIndex((s) => s.id === o.shop) + 1
       const points = value.history.find((h) => h.shop === o.shop && h.sku === o.sku)?.points ?? []
       const list = segments(points, o.currency, manifest.rates, o.lastSeen)
+      if (!list.length) return []
+      const own = (Math.max(0, manifest.shops.findIndex((s) => s.id === o.shop)) % COLOURS) + 1
+      const slot = used.has(own) ? Array.from({ length: COLOURS }, (_, i) => i + 1).find((n) => !used.has(n)) ?? own : own
+      used.add(slot)
       const twice = value.product!.offers.filter((x) => x.shop === o.shop).length > 1
-      return list.length && slot >= 1 && slot <= MAX_SERIES
-        ? [{ id: `${o.shop}:${o.sku}`, name: `${shop(o.shop)?.name ?? o.shop}${twice ? ` ${o.sku.slice(-5)}` : ''}`, slot, segments: list }] : []
+      return [{ id: `${o.shop}:${o.sku}`, name: `${shop(o.shop)?.name ?? o.shop}${twice ? ` ${o.sku.slice(-5)}` : ''}`, slot, segments: list }]
     })
   }, [value, manifest])
 
