@@ -44,7 +44,7 @@ function Shared({ data, reload, id, account }: Pick<PageProps, 'data' | 'reload'
     [id], reload, data.manifest.buildId)
   if (error) return <div className="stack"><Title>Build</Title><Notice title="The build could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice></div>
   if (!value) return <div className="stack"><Title>Build</Title><Notice title="Loading" /></div>
-  if (value === 'none') return <div className="stack"><Title>Build not found</Title><Notice title="There is no such build, or its owner has stopped sharing it"><a href={buildsLink(false)}>Go to All Builds</a></Notice></div>
+  if (value === 'none') return <div className="stack"><Title>Build not found</Title><Notice title="There is no such build, or its owner has stopped sharing it"><div className="row"><a href={newBuildLink}>Create a build</a><a href={buildsLink(false)}>Go to All Builds</a></div></Notice></div>
   return <BuildView data={data} reload={reload} build={value} account={account} shared={value} />
 }
 

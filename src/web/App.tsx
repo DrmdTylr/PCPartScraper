@@ -159,9 +159,12 @@ export function App() {
     return {
       ...me,
       act: async (path, method, body) => {
-        const out = await guard(call(token, path, method, body))
-        await refresh()
-        return out
+        // Reloaded after a refusal too (T-424): a build deleted elsewhere then goes from this tab instead of failing on every click.
+        try {
+          return await guard(call(token, path, method, body))
+        } finally {
+          await refresh().catch(() => undefined)
+        }
       },
       read: (path) => guard(call(token, path)),
       picture: (build, version) => {

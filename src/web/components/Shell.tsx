@@ -6,6 +6,7 @@ import type { Theme } from '../theme.ts'
 import { useNow } from '../hooks.ts'
 import { formatTime, Notice, Segmented } from './bits.tsx'
 import { Notifications } from './Notifications.tsx'
+import { setChoosing, useChoosing } from './BuildButton.tsx'
 
 type Props = {
   route: Route; theme: 'light' | 'dark'; onTheme: (t: Theme) => void
@@ -68,6 +69,12 @@ export function Shell({ route, theme, onTheme, builtAt, children }: Props) {
   const days = Math.floor((useNow() - Date.parse(builtAt)) / 86_400_000)
   const closeMenu = () => menu.current?.close()
   const account = useAccount()
+  // Choosing a part for a saved build that is gone (deleted in another tab, or by the owner) is dropped (T-424);
+  // otherwise every card click would add to it and fail with "No such build". Build 0 is the new build, kept in the tab.
+  const choosing = useChoosing()
+  useEffect(() => {
+    if (choosing && choosing.build !== 0 && account?.builds && !account.builds.some((b) => b.id === choosing.build)) setChoosing(null)
+  }, [choosing, account])
   const [tab, setTab] = useState<'general' | 'notifications'>('general')
   return (
     <>

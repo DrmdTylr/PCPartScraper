@@ -438,3 +438,16 @@ test('the owner account features a shared build, which then leads All Builds; an
   await expect(owner.getByLabel('Show in All Builds')).not.toBeChecked()
   await owner.context().close()
 })
+
+test('a tab choosing a part for a build that is gone drops the choosing; a missing build offers Create a build (T-424)', async ({ page }) => {
+  await login(page)
+  await page.evaluate(() => sessionStorage.setItem('choosing', JSON.stringify({ build: 999999, name: 'New Build', category: 'ram' })))
+  await page.goto(`${ACCOUNTS_SITE}#/c/ram`)
+  await expect(page.getByRole('heading', { name: 'RAM', level: 1 })).toBeVisible()
+  await expect(page.getByText('Choosing Memory for New Build')).toHaveCount(0)
+  expect(await page.evaluate(() => sessionStorage.getItem('choosing'))).toBeNull()
+  await page.goto(`${ACCOUNTS_SITE}#/b/999999`)
+  await expect(page.getByRole('heading', { name: 'Build not found' })).toBeVisible()
+  await page.getByRole('link', { name: 'Create a build' }).click()
+  await expect(page.getByRole('heading', { name: 'New Build', level: 1 })).toBeVisible()
+})
