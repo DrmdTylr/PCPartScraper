@@ -124,24 +124,33 @@ for (const [hash, count] of [['#/', 5], ['#/benchmarks', 2], ['#/trends', 5]] as
   })
 }
 
-test('on a phone the Parts cards show each name whole, the page fits, and the dots clear the cards (T-265)', async ({ page }) => {
+test('on a phone the Parts cards show each name whole, and the full pages are plain sections with no dots (T-265, T-429)', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 })
   await open(page, '#/')
   const parts = page.locator('.home-parts')
   await parts.evaluate((e) => e.scrollIntoView())
-  await expect.poll(() => parts.evaluate((e) => e.scrollHeight <= e.clientHeight + 1)).toBe(true)
   for (const card of await parts.locator('.home-links a').all()) {
     const [name, picture] = await Promise.all([card.locator('.home-link-name').boundingBox(), card.locator('.card-image').boundingBox()])
     expect(name!.y).toBeGreaterThanOrEqual(picture!.y + picture!.height - 1)
     expect(await card.locator('.home-link-name').evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true)
   }
-  // The drawn dot, not its larger tap area.
-  const dot = await page.getByRole('navigation', { name: 'Pages' }).getByRole('button').first().evaluate((e) => {
-    const box = e.getBoundingClientRect(), size = parseFloat(getComputedStyle(e, '::after').width)
-    return box.left + (box.width - size) / 2
-  })
-  const cards = (await parts.locator('.home-links').boundingBox())!
-  expect(dot).toBeGreaterThanOrEqual(cards.x + cards.width)
+  // No full-page script on a phone: no dots, no snapping, and a section is only as tall as what it holds.
+  await expect(page.getByRole('navigation', { name: 'Pages' })).toHaveCount(0)
+  await expect(page.locator('.fullpage')).toHaveCount(0)
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toBe('none')
+  expect(await parts.evaluate((e) => e.scrollHeight <= e.clientHeight + 1 && e.getBoundingClientRect().height < innerHeight * 3)).toBe(true)
+})
+
+test('on a phone the Drops filters open as a drawer (T-429)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await open(page, '#/drops')
+  await expect(page.getByRole('heading', { name: 'Biggest Price Drops', level: 1 })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Filters' })).toBeHidden()
+  await page.getByRole('button', { name: 'Filters', exact: true }).click()
+  const drawer = page.getByRole('dialog', { name: 'Filters' })
+  await expect(drawer.getByRole('checkbox', { name: /GPU/ })).toBeVisible()
+  await drawer.getByRole('button', { name: /^Show \d+ drops$/ }).click()
+  await expect(drawer).toBeHidden()
 })
 
 for (const theme of ['light', 'dark'] as const) {

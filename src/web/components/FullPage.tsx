@@ -1,8 +1,15 @@
 // Full pages (T-264): each section is exactly one window high and a scroll moves a whole page. The window's scrollbar
 // is replaced by one dot per page at the right edge; the current page's dot is filled, and a dot goes to its page.
+// Phones (T-429) get none of it: the sections stack and the page scrolls as any other, so no script runs there.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useMedia } from '../hooks.ts'
 
 export function FullPage({ className, children }: { className: string; children: ReactNode }) {
+  const phone = useMedia('(max-width: 860px)')
+  return phone ? <div className={`stacked ${className}`}>{children}</div> : <Paged className={className}>{children}</Paged>
+}
+
+function Paged({ className, children }: { className: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const [pages, setPages] = useState<HTMLElement[]>([])
   const [at, setAt] = useState(0)

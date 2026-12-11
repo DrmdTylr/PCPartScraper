@@ -68,7 +68,7 @@ function Gallery({ data, reload, mine, account }: Pick<PageProps, 'data' | 'relo
         <dialog ref={drawer} className="drawer" aria-label="Filters">{panel(<button type="button" className="primary" onClick={() => drawer.current?.close()}>Show {found.length} builds</button>)}</dialog>
       ) : panel()}
       <div className="stack">
-        <div className="row gallery-head">
+        <div className="row toolbar gallery-head">
           <div className="build-tabs"><Title>{mine ? 'My Builds' : 'All Builds'}</Title></div>
           {cards && <span className="muted num" role="status">{found.length} of {cards.length} builds</span>}
           {narrow && <button type="button" onClick={() => drawer.current?.showModal()}>Filters</button>}

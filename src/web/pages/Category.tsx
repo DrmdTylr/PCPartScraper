@@ -116,7 +116,7 @@ export function CategoryPage({ data, reload, category, query: address, picker, c
         <dialog ref={dialog} className="drawer" aria-label="Filters">{panel(<button type="button" className="primary" onClick={() => dialog.current?.close()}>Show {cards.length} parts</button>)}</dialog>
       ) : panel()}
       <div className="stack">
-        <div className="row">
+        <div className="row toolbar">
           {popup ? <h2 id="picker-title" tabIndex={-1}>{CATEGORY_NAMES[category]}</h2> : <Title>{CATEGORY_NAMES[category]}</Title>}
           {value && <span className="muted num" role="status">{cards.length} of {total} parts</span>}
           {narrow && <button type="button" onClick={() => dialog.current?.showModal()}>Filters</button>}

@@ -81,8 +81,11 @@ main:has(> .fullpage) { padding-block: 0; }
 .notice { background: var(--panel); border-left: 4px solid var(--action); border-radius: 0 var(--radius) var(--radius) 0; padding: var(--sp4); max-width: 70ch; display: grid; gap: var(--sp2); justify-items: start; }
 .notice.error { border-color: var(--rise); }
 
-.unlock { max-width: 460px; margin: 12vh auto 0; padding: var(--sp6); display: grid; gap: var(--sp4); }
-.unlock form { display: grid; gap: var(--sp3); }
+.unlock { max-width: 460px; margin: 12vh auto 0; padding: var(--sp6); display: grid; gap: var(--sp4); align-content: start; }
+/* Each label sits close over its field, a hint close under it, and a wider gap before the next label (T-429). */
+.unlock form { display: grid; gap: var(--sp1); }
+.unlock form label:not(:first-child) { margin-top: var(--sp3); }
+.unlock form button[type='submit'] { margin-top: var(--sp4); justify-content: center; }
 
 /* Prices */
 .price { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
@@ -431,7 +434,8 @@ input[type='email'], input[type='url'] {
 }
 .settings .setting-title { font-weight: 500; }
 .settings.options { overflow-y: auto; }
-.unlock .segmented { justify-self: start; }
+.unlock .segmented { justify-self: stretch; display: flex; }
+.unlock .segmented button { flex: 1 1 0; }
 
 /* Builds (T-140 to T-143). */
 .card-track { display: flex; gap: var(--sp1); }
@@ -758,16 +762,11 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .home-part-text { display: grid; gap: var(--sp1); justify-items: center; }
 .home-parts .card-image { order: -1; width: 100%; height: 120px; box-sizing: border-box; border-radius: var(--radius); }
 @media (max-width: 860px) {
-  .fullpage > section { padding: var(--sp4) 0; }
   .home-parts .home-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp4); }
   /* T-265: on a phone a card is too narrow for the name beside the picture, so the picture sits above it. */
   .home-parts .home-links a { grid-template-columns: minmax(0, 1fr); gap: var(--sp2); padding: var(--sp3); }
   .home-parts .card-image { height: 56px; padding: var(--sp1); }
   .home-parts .home-link-name { font-size: var(--f18); hyphens: manual; }
-  /* The page dots narrower and in the page's margin, clear of the cards. */
-  .page-dots { right: 2px; }
-  .page-dots button { width: 18px; height: 18px; }
-  .page-dots button::after { width: 8px; height: 8px; }
 }
 @media (max-width: 860px) and (max-height: 700px) { .home-parts .card-image { height: 40px; } }
 
@@ -1126,15 +1125,15 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .compare-fold[aria-expanded='false'] svg { transform: rotate(-90deg); }
 @media (prefers-reduced-motion: reduce) { .compare-fold svg { transition: none; } }
 
-/* Phones (T-399). Full pages are as long as what they hold, at least one window: nothing is drawn smaller to fit or
-   scrolls inside its page. Card grids follow Home's Parts: two cards a row, the picture on top, a last card on its own
-   in the middle. */
+/* Phones (T-399, T-429). Full pages are not full pages here (FullPage renders .stacked): the sections follow one
+   another, each as tall as what it holds, and the page scrolls as any other. Card grids follow Home's Parts: two cards
+   a row, the picture on top, a last card on its own in the middle. */
 @media (max-width: 860px) {
-  html:has(.fullpage) { scroll-snap-type: none; }
-  .fullpage { grid-template-columns: minmax(0, 1fr); }
-  .fullpage > section { height: auto; min-height: calc(100dvh - 57px); overflow: visible; }
-  .fullpage > section:last-child { height: auto; min-height: calc(100dvh - 57px - var(--foot-h, 0px)); }
-  .fullpage > section > * { zoom: 1; }
+  html:has(.stacked) { scroll-padding-top: 57px; }
+  .stacked { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp12); padding-bottom: var(--sp6); }
+  .stacked > section { display: grid; gap: var(--sp4); align-content: start; min-width: 0; }
+  .stacked > section.home-welcome { padding-block: var(--sp12) var(--sp4); }
+  .stacked > section.home-welcome h1 { font-size: var(--f34); }
 
   /* Home's Price Tracking, Builds and Useful Tools. */
   .home-section > .home-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp4); }
@@ -1205,3 +1204,44 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 .trend-index .trend-find input { flex: 1 1 auto; min-width: 0; }
 .settings .pct-setting { line-height: 2.4; }
 .settings .pct-setting input { min-height: 0; height: 30px; padding: 0 var(--sp2); vertical-align: middle; }
+
+/* Phones, forms and toolbars (T-429). Fields take the full width with their label above, so every field on a form
+   starts at one edge; text is 16px in a field so a phone does not zoom in on it; a toolbar is a tidy grid. */
+@media (max-width: 860px) {
+  input[type='text'], input[type='search'], input[type='password'], input[type='number'], input[type='email'], input[type='url'], textarea, select { font-size: 16px; min-height: 40px; }
+  .find { width: 100%; }
+  .find input[type='search'] { font-size: 16px; min-height: 38px; }
+
+  /* Title and count, then Filters beside Save as watch or New build, then Sort by and the search, each a full row. */
+  .row.toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp3); align-items: center; }
+  .row.toolbar > [role='status'] { justify-self: end; text-align: right; }
+  .row.toolbar > button { width: 100%; justify-content: center; }
+  .row.toolbar > .sort, .row.toolbar > .find { order: 1; grid-column: 1 / -1; }
+  .row.toolbar > .sort { display: flex; align-items: center; gap: var(--sp3); margin-left: 0; white-space: nowrap; }
+  .row.toolbar > .sort select { flex: 1 1 auto; min-width: 0; }
+  .drops-head { justify-content: space-between; flex-wrap: nowrap; }
+  .category.gallery { grid-template-columns: minmax(0, 1fr); }
+
+  /* The AI Builder: each label over its field; switches as wide as the fields, their choices sharing it evenly. */
+  .builder-groups { gap: var(--sp6); }
+  .builder-groups .builder-fields { grid-template-columns: minmax(0, 1fr); gap: var(--sp1); }
+  .builder-fields > :nth-child(odd):not(:first-child) { margin-top: var(--sp3); }
+  .builder-fields > :nth-child(odd) { font-weight: 500; }
+  .builder-fields .segmented, .builder-groups .segmented { display: flex; flex-wrap: nowrap; }
+  .builder-fields .segmented button { flex: 1 1 0; min-width: 0; padding-inline: var(--sp1); }
+  .builder-submit .primary { flex: 1; justify-content: center; }
+
+  /* A part's best price, then its actions two to a row, each as wide as the other. */
+  .part-best { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp2); align-items: stretch; }
+  .part-best > div, .part-best > span:not(.sr) { grid-column: 1 / -1; justify-self: start; }
+  .part-best > button, .part-best > .button, .part-best .track-button { width: 100%; min-height: 40px; margin: 0; justify-content: center; }
+
+  /* The build's compatibility rows: the picture at the left, the part's name over what was checked. */
+  .fit-row { grid-template-columns: 48px minmax(0, 1fr); gap: var(--sp1) var(--sp3); padding: var(--sp2) var(--sp3); }
+  .fit-row .fit-image { grid-row: span 2; width: 48px; height: 40px; }
+  .fit-name { font-size: var(--f15); }
+  .build-about { grid-template-columns: 120px minmax(0, 1fr); }
+
+  /* Trends: the charts take the full width under their index. */
+  .trend-row { align-items: stretch; }
+}

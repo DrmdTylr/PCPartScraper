@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { isStale, WINDOWS, type Window } from '../../derive/prices.ts'
 import { CATEGORIES } from '../../shared/types.ts'
 import type { PageProps } from '../App.tsx'
@@ -6,7 +6,7 @@ import { formatDay, formatEuro, formatMoney, formatTime, Notice, Price, Segmente
 import { Section } from '../components/FilterPanel.tsx'
 import { Title } from '../components/Title.tsx'
 import { useAsync } from '../data/useAsync.ts'
-import { useNow } from '../hooks.ts'
+import { useMedia, useNow } from '../hooks.ts'
 import { MENU_NAMES, MENU_PARTS, partLink } from '../route.ts'
 import { priceOf, toRows } from '../rows.ts'
 import { useAccount } from '../data/account.ts'
@@ -70,6 +70,8 @@ export function Drops({ data, reload }: PageProps) {
   const filtered = !!(shop.length || country.length || part.length)
   // Biggest fall first, as the page is named; any heading sorts by its column instead.
   const [sort, setSort] = useState<{ key: Key; up: boolean }>({ key: 'pct', up: false })
+  const narrow = useMedia('(max-width: 860px)')
+  const drawer = useRef<HTMLDialogElement>(null)
   const sorted = useMemo(() => {
     const rows = list.map((r) => {
       const euro = priceOf(r.o, manifest)
@@ -104,12 +106,13 @@ export function Drops({ data, reload }: PageProps) {
     </Section>
   )
   const since = (w: Period) => (w === 'all' ? 'since tracking began' : `in the last ${LABELS[w]}`)
-  return (
-    <div className="category drops-page">
+  // On a phone the filters open in a drawer from a Filters button, as on a category page (T-429).
+  const panel = (done?: ReactNode) => (
       <section className="filters" aria-label="Filters">
         <div className="filters-head"><h2>Filters</h2>
           {(filtered || window !== '7d') && <button type="button" className="plain" onClick={() => { setWindow('7d'); setShop([]); setCountry([]); setPart([]) }}>Clear all</button>}
         </div>
+        {done && <div className="row filters-actions">{done}</div>}
         {account && (
           <div className="section drops-mine">
             <label className="check">
@@ -122,8 +125,17 @@ export function Drops({ data, reload }: PageProps) {
         {pick('country', 'Country', setCountry, COUNTRY_NAMES.filter(([c]) => manifest.shops.some((s) => s.country === c)))}
         {pick('part', 'Part', setPart, MENU_PARTS.map((c) => [c, MENU_NAMES[c]] as [string, string]))}
       </section>
+  )
+  return (
+    <div className="category drops-page">
+      {narrow ? (
+        <dialog ref={drawer} className="drawer" aria-label="Filters">{panel(<button type="button" className="primary" onClick={() => drawer.current?.close()}>Show {list.length} drops</button>)}</dialog>
+      ) : panel()}
       <div className="stack">
-      <Title>Biggest Price Drops</Title>
+      <div className="row drops-head">
+        <Title>Biggest Price Drops</Title>
+        {narrow && <button type="button" onClick={() => drawer.current?.showModal()}>Filters</button>}
+      </div>
       <div className="drops-period"><Segmented label="Period" value={window} options={PERIODS} onChange={setWindow} /></div>
       {error && <Notice title="The drops could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
       {!value && !error && <Notice title="Loading" />}
