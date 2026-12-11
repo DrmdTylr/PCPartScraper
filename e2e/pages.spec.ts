@@ -182,6 +182,17 @@ test('on a phone Trends shows one chart a part type, chosen from its index, with
   await expect(gpu.locator('.trend-chart h3')).toHaveText(name)
 })
 
+test('on a phone a compared part\'s remove button sits above its picture and removes it (T-432)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, '#/compare/gpu?ids=gpu-steps,gpu-long')
+  const remove = page.getByRole('button', { name: /^Remove / }).first()
+  await expect(remove).toBeVisible()
+  const [x, picture] = await Promise.all([remove.boundingBox(), page.locator('.compare-image').first().boundingBox()])
+  expect(x!.y + x!.height).toBeLessThanOrEqual(picture!.y + 1)
+  await remove.click()
+  await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(1)
+})
+
 for (const theme of ['light', 'dark'] as const) {
   test(`screenshots in ${theme}: side menu, Home, AI Builder, Benchmarks and Drops (T-250)`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme })
