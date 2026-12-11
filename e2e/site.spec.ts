@@ -345,6 +345,10 @@ test('filters open as a drawer on a phone and give focus back', async ({ page })
   await open(page, '#/c/gpu')
   await page.getByRole('button', { name: 'Filters', exact: true }).click()
   await page.getByRole('button', { name: 'In stock' }).click()
+  // At the right of the drawer (T-435).
+  const back = (await page.getByRole('button', { name: /^Go back to \d+ parts/ }).boundingBox())!
+  const panel = (await page.getByRole('dialog', { name: 'Filters' }).boundingBox())!
+  expect(panel.x + panel.width - (back.x + back.width)).toBeLessThan(40)
   await page.getByRole('button', { name: /^Go back to \d+ parts/ }).click()
   await expect(page.getByRole('button', { name: 'Filters', exact: true })).toBeFocused()
 })
