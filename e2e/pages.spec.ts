@@ -149,6 +149,10 @@ test('on a phone the Drops filters open as a drawer (T-429)', async ({ page }) =
   await page.getByRole('button', { name: 'Filters', exact: true }).click()
   const drawer = page.getByRole('dialog', { name: 'Filters' })
   await expect(drawer.getByRole('checkbox', { name: /GPU/ })).toBeVisible()
+  // At the right of the drawer (T-434).
+  const back = (await drawer.getByRole('button', { name: /^Go back to \d+ drops$/ }).boundingBox())!
+  const panel = (await drawer.boundingBox())!
+  expect(panel.x + panel.width - (back.x + back.width)).toBeLessThan(40)
   await drawer.getByRole('button', { name: /^Go back to \d+ drops$/ }).click()
   await expect(drawer).toBeHidden()
 })

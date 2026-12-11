@@ -1289,3 +1289,7 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
   .compare-col { padding-top: 0; }
   .compare-remove { position: static; justify-self: end; }
 }
+/* T-434: on a phone the Drops filter drawer's Go back to N drops sits at the right. */
+@media (max-width: 860px) {
+  .drops-page .drawer .filters-actions { justify-content: flex-end; }
+}
