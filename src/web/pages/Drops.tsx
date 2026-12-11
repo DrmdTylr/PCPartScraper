@@ -129,13 +129,15 @@ export function Drops({ data, reload }: PageProps) {
   return (
     <div className="category drops-page">
       {narrow ? (
-        <dialog ref={drawer} className="drawer" aria-label="Filters">{panel(<button type="button" className="primary" onClick={() => drawer.current?.close()}>Show {list.length} drops</button>)}</dialog>
+        <dialog ref={drawer} className="drawer" aria-label="Filters">{panel(<button type="button" className="primary" onClick={() => drawer.current?.close()}>Go back to {list.length} drops</button>)}</dialog>
       ) : panel()}
       <div className="stack">
-      <div className="row drops-head">
-        <Title>Biggest Price Drops</Title>
-        {narrow && <button type="button" onClick={() => drawer.current?.showModal()}>Filters</button>}
-      </div>
+      {narrow ? (
+        <div className="row drops-head">
+          <Title>Biggest Price Drops</Title>
+          <button type="button" onClick={() => drawer.current?.showModal()}>Filters</button>
+        </div>
+      ) : <Title>Biggest Price Drops</Title>}
       <div className="drops-period"><Segmented label="Period" value={window} options={PERIODS} onChange={setWindow} /></div>
       {error && <Notice title="The drops could not be loaded" error><p>{error}</p><button type="button" onClick={reload}>Try again</button></Notice>}
       {!value && !error && <Notice title="Loading" />}

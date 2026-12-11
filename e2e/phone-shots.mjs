@@ -39,4 +39,17 @@ await p.goto(SITE + '#/c/gpu')
 await p.waitForTimeout(1200)
 const filters = p.getByRole('button', { name: /^Filters/ })
 if (await filters.count()) { await filters.first().click(); await p.waitForTimeout(400); await shot('filters', false) }
+// A build with parts, and the benchmark preview as a page (T-431).
+await p.goto(SITE + '#/b/new')
+await p.waitForTimeout(800)
+for (const slot of ['Choose a CPU', 'Choose Memory', 'Choose a Case']) {
+  await p.locator('.build-table').getByRole('button', { name: slot, exact: true }).click()
+  await p.getByRole('button', { name: /, add to the build$/ }).first().click()
+  await p.waitForTimeout(900)
+}
+await shot('build-parts')
+await p.goto(SITE + '#/benchmarks')
+await p.locator('.bench button.bench-name').first().click()
+await p.waitForTimeout(1000)
+await shot('bench-preview')
 await b.close(); process.exit(0)

@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { mergeTrends, priceOn, REGIONS, TREND_CATEGORIES, type Region, type TrendCategory, type TrendFile, type TrendGroup, type TrendSeries } from '../../derive/trends.ts'
 import type { PageProps } from '../App.tsx'
 import { formatMoney, Notice, Segmented, ShopPicture } from '../components/bits.tsx'
+import { useMedia } from '../hooks.ts'
 import { PageArrows, usePaging } from '../components/More.tsx'
 import { Title } from '../components/Title.tsx'
 import { FullPage } from '../components/FullPage.tsx'
@@ -122,7 +123,9 @@ function TrendSection({ data, reload, category, groups, region }: Pick<PageProps
     const parts = (g: TrendGroup) => file.value?.series[g.id]?.parts.length ?? 0
     return file.value ? [...groups].sort((a, b) => parts(b) - parts(a)) : groups
   }, [groups, file.value])
-  const paging = usePaging(sorted.length, PAGE)
+  // On a phone one chart at a time, chosen from the Chart Index; no arrows (T-431).
+  const narrow = useMedia('(max-width: 860px)')
+  const paging = usePaging(sorted.length, narrow ? 1 : PAGE)
   // The chart shown larger in a pop-up (T-419).
   const [expanded, setExpanded] = useState<string | null>(null)
   const shown = sorted.slice(paging.from, paging.to)
@@ -160,7 +163,7 @@ function TrendSection({ data, reload, category, groups, region }: Pick<PageProps
           </nav>
           <div className="hub-row trend-row">
             <div className="trend-grid">{shown.map((g) => <TrendChart key={g.id} group={g} file={file.value} region={region} wide={false} onExpand={() => setExpanded(g.id)} />)}</div>
-            <PageArrows paging={paging} size={PAGE} count={sorted.length} what="charts" />
+            {!narrow && <PageArrows paging={paging} size={PAGE} count={sorted.length} what="charts" />}
           </div>
         </div>
       )}

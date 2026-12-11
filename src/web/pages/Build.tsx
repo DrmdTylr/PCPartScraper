@@ -19,7 +19,7 @@ import { BuildFacts } from '../components/BuildFacts.tsx'
 import { checkBuild, compatSummary, estimatedWattage, type Check, type CheckId, type Parts } from '../compat.ts'
 import { useAsync } from '../data/useAsync.ts'
 import { draftAccount, NEW_NAME, saveDraft, setDraft, useDraft, type Draft } from '../draft.ts'
-import { useNow } from '../hooks.ts'
+import { useMedia, useNow } from '../hooks.ts'
 import { buildLink, buildsLink, newBuildLink, partLink } from '../route.ts'
 import { toRows, type Row } from '../rows.ts'
 
@@ -63,6 +63,8 @@ function BuildView({ data, reload, build, draft = null, account, shared }: Pick<
   const names = useMemo(() => new Map(manifest.shops.map((s) => [s.id, s])), [manifest])
   const [problem, setProblem] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  // A picture chosen with + on a phone before the build is saved goes into Save As (T-431).
+  const [picture, setPicture] = useState<File | null>(null)
   // The part whose key is hovered, lit in the graph (T-314).
   const [lit, setLit] = useState<number | null>(null)
   const [aboutProblem, setAboutProblem] = useState<string | null>(null)
@@ -159,7 +161,7 @@ function BuildView({ data, reload, build, draft = null, account, shared }: Pick<
             </table>
           </div>
         )}
-        {saving && <SaveAs build={build} draft={draft} account={account} onClose={() => setSaving(false)} />}
+        {saving && <SaveAs build={build} draft={draft} account={account} picture={picture} onClose={() => { setSaving(false); setPicture(null) }} />}
         {picking && picker && <PartPicker data={data} reload={reload} category={picking} picker={picker} onClose={() => { setChoosing(null); setPicking(null) }} />}
       </section>
       {/* This Build (T-303), the board's second page: the build's picture, name and sharing at the left, each part's
@@ -168,7 +170,7 @@ function BuildView({ data, reload, build, draft = null, account, shared }: Pick<
         <h2 id="this-build">This Build</h2>
         {aboutProblem && <Notice title="That did not work" error><p>{aboutProblem}</p></Notice>}
         <div className="this-build-top">
-          {shared ? <SharedAbout build={shared} account={account} /> : <AboutBuild build={build} account={account} onError={setAboutProblem} />}
+          {shared ? <SharedAbout build={shared} account={account} /> : <AboutBuild build={build} account={account} onError={setAboutProblem} onPicture={(f) => { setPicture(f); setSaving(true) }} />}
           <Fit lines={lines} checks={checks} shops={names} loading={!value && !error} />
         </div>
         <div className="build-history">
@@ -248,10 +250,10 @@ function Fit({ lines, checks, shops, loading }: { lines: Line[]; checks: Check[]
 }
 
 /** The "Save As" pop-up (T-242): a new build under the name given, private or in All Builds, with a picture. */
-function SaveAs({ build, draft, account, onClose }: { build: BuildData; draft: Draft | null; account: Account; onClose: () => void }) {
+function SaveAs({ build, draft, account, picture = null, onClose }: { build: BuildData; draft: Draft | null; account: Account; picture?: File | null; onClose: () => void }) {
   const [name, setName] = useState('')
   const [hidden, setHidden] = useState(true)
-  const [file, setFile] = useState<File | null>(null)
+  const [file, setFile] = useState<File | null>(picture)
   const [preview, setPreview] = useState<string | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -306,8 +308,10 @@ function SaveAs({ build, draft, account, onClose }: { build: BuildData; draft: D
  * Builds and what that shares; the Description (T-304). The target, My Builds, Copy and Delete were taken off (T-308):
  * the target is set when a build is made, and My Hub deletes builds. A build not saved yet shows the same, greyed, until Save As saves it (T-407).
  */
-function AboutBuild({ build, account, onError }: { build: BuildData; account: Account; onError: (e: string | null) => void }) {
+function AboutBuild({ build, account, onError, onPicture }: { build: BuildData; account: Account; onError: (e: string | null) => void; onPicture: (f: File) => void }) {
   const unsaved = build.id === 0
+  // On a phone + works before the build is saved too: the picture is chosen, then Save As opens with it (T-431).
+  const early = useMedia('(max-width: 860px)') && unsaved
   const src = usePicture(account, build.id, build.image)
   const file = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
@@ -340,8 +344,13 @@ function AboutBuild({ build, account, onError }: { build: BuildData; account: Ac
     <div className="build-about">
       <div className="card-image build-photo">
         {build.image ? <ShopPicture src={src} /> : <span className="small muted">No picture yet</span>}
-        <input ref={file} id="build-picture" className="sr" type="file" accept="image/*" disabled={unsaved} onChange={(e) => send(e.target.files?.[0])} />
-        <button type="button" className="round-arrow build-photo-add" disabled={busy || unsaved} onClick={() => file.current?.click()}
+        <input ref={file} id="build-picture" className="sr" type="file" accept="image/*" disabled={unsaved && !early} onChange={(e) => {
+          const f = e.target.files?.[0]
+          if (!unsaved) return send(f)
+          if (f) onPicture(f)
+          e.target.value = ''
+        }} />
+        <button type="button" className="round-arrow build-photo-add" disabled={busy || (unsaved && !early)} onClick={() => file.current?.click()}
           aria-label={build.image ? 'Change picture' : 'Add a picture'}>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
         </button>
@@ -368,7 +377,9 @@ function AboutBuild({ build, account, onError }: { build: BuildData; account: Ac
           }} />
           Show in All Builds
         </label>
-        <p className="small muted">{unsaved
+        <p className="small muted">{early
+          ? 'Use + to choose a picture, or Save As to save this build. Then you can add a description and share it.'
+          : unsaved
           ? 'Use Save As to save this build. Then you can add a picture and a description, and share it.'
           : 'Everyone with an account can then see this build, its parts, its picture and your username, and vote for it. The target stays yours.'}</p>
         {account.owner && shared && <Feature build={build} account={account} onError={onError} />}

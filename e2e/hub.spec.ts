@@ -192,3 +192,32 @@ test('build page: Choose Your Parts bar, wattage, This Build page, and Save As w
   await expect(page.locator('.build-table').getByRole('link', { name: 'Fractal Design Shelter 0' })).toBeVisible()
   await page.screenshot({ path: 'test-results/shots/build-dark.png', fullPage: true })
 })
+
+test('on a phone the My Lists arrows sit either side of the heading, and + chooses a picture for a new build (T-431)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await person(page, async (call) => {
+    const { id } = await call('/lists', 'POST', { name: 'Cards' })
+    for (let i = 0; i < 10; i++) await call(`/lists/${id}/items`, 'POST', { kind: 'part', category: 'gpu', partId: `gpu-${String(i).padStart(3, '0')}`, label: `Card ${i}`, target: null })
+  })
+  await page.goto(`${ACCOUNTS_SITE}#/hub`)
+  const lists = page.locator('#hub-lists')
+  const heading = await lists.getByRole('heading', { name: 'My Lists' }).boundingBox()
+  const next = lists.getByRole('button', { name: 'Show the next 2 lists' })
+  const arrow = (await next.boundingBox())!
+  // On the heading's line, at its right, above the cards.
+  expect(Math.abs(arrow.y + arrow.height / 2 - (heading!.y + heading!.height / 2))).toBeLessThan(8)
+  expect(arrow.x).toBeGreaterThan(heading!.x + heading!.width - 1)
+  expect(arrow.y).toBeLessThan((await lists.locator('.hub-card').first().boundingBox())!.y)
+  await next.click()
+  await expect(lists.locator('.hub-card')).toHaveCount(2)
+  const back = (await lists.getByRole('button', { name: 'Show the previous 8 lists' }).boundingBox())!
+  expect(back.x + back.width).toBeLessThan(heading!.x + 1)
+
+  // A new build's + is on before Save As: the picture is chosen, then Save As opens holding it.
+  await page.goto(`${ACCOUNTS_SITE}#/b/new`)
+  const chooser = page.waitForEvent('filechooser')
+  await page.getByRole('button', { name: 'Add a picture' }).click()
+  await (await chooser).setFiles({ name: 'pc.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') })
+  const save = page.getByRole('dialog', { name: 'Save new parts list as' })
+  await expect(save.locator('.build-photo img')).toBeVisible()
+})

@@ -1,6 +1,6 @@
 // How fast each CPU and graphics card is, next to its price today (T-175). One row per chip; a heading sorts by its column.
 // Two full pages scrolled one at a time like Home (T-260): the charts, one above the other, then the rankings.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type SyntheticEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type SyntheticEvent } from 'react'
 import { createPortal } from 'react-dom'
 import type { Source } from '../../bench/bench.ts'
 import type { PageProps } from '../App.tsx'
@@ -12,13 +12,14 @@ import { lastComparison, withPart } from '../compare.ts'
 import { Compare } from './Compare.tsx'
 import { useAsync } from '../data/useAsync.ts'
 import { emptyQuery, toQuery } from '../facets.ts'
-import { useNow } from '../hooks.ts'
+import { useMedia, useNow } from '../hooks.ts'
 import { benchmarksLink, categoryLink } from '../route.ts'
 import { toRows } from '../rows.ts'
 
 type Key = 'rank' | 'brand' | 'name' | 'overall' | 'gaming' | 'work' | 'price' | 'perHundred'
-/** The charts show the top chips by Overall among those listed. */
+/** The charts show the top chips by Overall among those listed; fewer on a phone, so each name fits under its bar (T-431). */
 const CHARTED = 12
+const CHARTED_PHONE = 6
 
 export function Benchmarks({ data, reload, tab }: PageProps & { tab: 'cpu' | 'gpu' }) {
   const now = useNow()
@@ -39,12 +40,27 @@ export function Benchmarks({ data, reload, tab }: PageProps & { tab: 'cpu' | 'gp
       return sort.up ? d : -d
     })
   }, [chips, q, sort])
-  const top = useMemo(() => chips.filter((c) => c.rank !== null).sort((a, b) => a.rank! - b.rank!).slice(0, CHARTED), [chips])
+  const narrow = useMedia('(max-width: 860px)')
+  const top = useMemo(() => chips.filter((c) => c.rank !== null).sort((a, b) => a.rank! - b.rank!).slice(0, narrow ? CHARTED_PHONE : CHARTED), [chips, narrow])
   const thing = tab === 'cpu' ? 'CPUs' : 'graphics cards'
   // The chip whose preview is open, by key (T-334).
   const [open, setOpen] = useState<string | null>(null)
   const chosen = open === null ? undefined : chips.find((c) => c.key === open)
   const pick = (r: RankedRow) => setOpen(r.key)
+  // On a phone the preview is a page of its own in place of this one, not a pop-up; the phone's back goes back (T-431).
+  const paged = narrow && chosen !== undefined
+  useEffect(() => {
+    if (!paged) return
+    scrollTo(0, 0)
+    history.pushState({ benchPreview: true }, '')
+    const back = () => setOpen(null)
+    addEventListener('popstate', back)
+    return () => removeEventListener('popstate', back)
+  }, [paged])
+  if (paged) {
+    return <BenchPreview data={data} reload={reload} tab={tab} chip={chosen} chips={chips} top={top} reference={reference} cap={capFor(tab)} narrow
+      onPick={(r) => { setOpen(r.key); scrollTo(0, 0) }} onClose={() => history.back()} />
+  }
 
   return (
     <FullPage className="bench-page board">
@@ -72,7 +88,7 @@ export function Benchmarks({ data, reload, tab }: PageProps & { tab: 'cpu' | 'gp
             </section>
             <section className="panel" aria-labelledby="bench-value">
               <h2 id="bench-value">Performance per euro</h2>
-              <ValueChart rows={chips.filter((r) => r.price !== null && r.overall !== null)} onPick={pick} cap={capFor(tab)} />
+              <ValueChart rows={chips.filter((r) => r.price !== null && r.overall !== null)} onPick={pick} cap={capFor(tab)} narrow={narrow} />
             </section>
           </div>
         )}
@@ -245,7 +261,7 @@ function priceTicks(most: number): number[] {
  * preview the chosen chip is ringed, named, its tip showing, chips cheaper and faster than it sit in a green box, and
  * the rest is greyed; no other dot is named.
  */
-function ValueChart({ rows, onPick, selected, cap }: { rows: RankedRow[]; onPick: Pick; selected?: string; cap: number | null }) {
+function ValueChart({ rows, onPick, selected, cap, narrow = false }: { rows: RankedRow[]; onPick: Pick; selected?: string; cap: number | null; narrow?: boolean }) {
   const [at, setAt] = useState<Hover>(null)
   const [box, size] = useBox()
   if (rows.length < 2) return <p className="small muted">Not enough of these are in stock to compare.</p>
@@ -261,7 +277,8 @@ function ValueChart({ rows, onPick, selected, cap }: { rows: RankedRow[]; onPick
   // Room at the bottom and left for the axis titles (T-412).
   const W = size.w, H = size.h, M = { top: 12, right: 32, bottom: 42, left: 58 }
   const over = cap !== null && list.some((r) => r.price! > cap)
-  const EDGE = over ? 90 : 0
+  // The strip for chips over the cap; narrower on a phone, under a shorter label (T-431).
+  const EDGE = over ? (narrow ? 44 : 90) : 0
   // Capped: €0 to the cap, dearer chips at the edge. Uncapped: €0 to a round step past the dearest.
   const ticks = cap !== null ? [0, 0.2, 0.4, 0.6, 0.8, 1].map((f) => cap * f) : priceTicks(Math.max(...list.map((r) => r.price!)))
   const end = ticks.at(-1)!
@@ -289,7 +306,7 @@ function ValueChart({ rows, onPick, selected, cap }: { rows: RankedRow[]; onPick
           {ticks.map((t) => (over && t === end
             ? <text key={t} x={axis(t) - 4} y={H - 24} textAnchor="end">{euro(t)}</text>
             : <text key={t} x={axis(t)} y={H - 24} textAnchor="middle">{euro(t)}</text>))}
-          {over && <text x={W - M.right - EDGE / 2} y={H - 24} textAnchor="middle">Over €1,000</text>}
+          {over && <text x={W - M.right - EDGE / 2} y={H - 24} textAnchor="middle" className={narrow ? 'small-label' : undefined}>{narrow ? '€1k+' : 'Over €1,000'}</text>}
           <text className="axis-title" x={M.left + (W - M.left - M.right) / 2} y={H - 4} textAnchor="middle">Price now (€)</text>
           <text className="axis-title" transform={`translate(14 ${M.top + (y(0) - M.top) / 2}) rotate(-90)`} textAnchor="middle">Overall score</text>
           <path className="trend-line frontier" d={`M${frontier.map((r) => `${x(r.price!).toFixed(1)} ${y(r.overall!).toFixed(1)}`).join('L')}`} />
@@ -305,7 +322,8 @@ function ValueChart({ rows, onPick, selected, cap }: { rows: RankedRow[]; onPick
             )
           })}
         </svg>
-        <ChipTip at={at ?? pinned} W={W} H={H} />
+        {/* A phone has the chosen chip's figures above the chart, so its tip is not pinned over it (T-431). */}
+        <ChipTip at={narrow ? at : at ?? pinned} W={W} H={H} />
       </div>
     </>
   )
@@ -328,20 +346,17 @@ function useModal(onClose: () => void) {
 }
 
 /** A chip's benchmark preview (T-334, T-338): its scores, where it ranks among the top chips, and its score against price, on one screen. */
-function BenchPreview({ data, reload, tab, chip, chips, top, reference, cap, onPick, onClose }: {
+function BenchPreview({ data, reload, tab, chip, chips, top, reference, cap, onPick, onClose, narrow = false }: {
   data: PageProps['data']; reload: PageProps['reload']; tab: 'cpu' | 'gpu'; chip: RankedRow; chips: RankedRow[]; top: RankedRow[]; reference: string | null; cap: number | null; onPick: Pick; onClose: () => void
+  /** A phone: the preview is a page, not a pop-up. */
+  narrow?: boolean
 }) {
-  const modal = useModal(onClose)
   const [comparing, setComparing] = useState(false)
   // The top chips, and the chosen one after them when it is not among them.
   const bars = top.some((r) => r.key === chip.key) || chip.overall === null ? top : [...top, chip]
   const priced = chips.filter((r) => r.price !== null && r.overall !== null)
-  return (
-    <dialog {...modal} className="part-dialog bench-preview" aria-labelledby="bench-preview-title">
-      <div className="bench-preview-head">
-        <h2 id="bench-preview-title">{chip.name} benchmark preview</h2>
-        <button type="button" className="icon" aria-label="Close" onClick={onClose}>✕</button>
-      </div>
+  const body = (
+    <>
       <div className="bench-preview-body">
         <section className="panel bench-hero">
           <div className="bench-hero-head">
@@ -368,11 +383,34 @@ function BenchPreview({ data, reload, tab, chip, chips, top, reference, cap, onP
           </section>
         )}
         <section className="panel" aria-labelledby="bench-preview-value">
-          <div className="row"><h2 id="bench-preview-value">Overall vs. price</h2><span className="muted small">{priced.length} priced · hover a dot for its name</span></div>
-          <ValueChart rows={priced} onPick={onPick} selected={chip.key} cap={cap} />
+          <div className="row"><h2 id="bench-preview-value">Overall vs. price</h2><span className="muted small">{priced.length} priced · {narrow ? 'tap' : 'hover'} a dot for its name</span></div>
+          <ValueChart rows={priced} onPick={onPick} selected={chip.key} cap={cap} narrow={narrow} />
         </section>
       </div>
       {comparing && chip.partId && <BenchCompare data={data} reload={reload} tab={tab} partId={chip.partId} onClose={() => setComparing(false)} />}
+    </>
+  )
+  if (narrow) {
+    return (
+      <div className="bench-preview bench-preview-page">
+        <button type="button" className="bench-preview-back" onClick={onClose}>← Back to Benchmarks</button>
+        <h1 id="bench-preview-title" className="sr">{chip.name} benchmark preview</h1>
+        {body}
+      </div>
+    )
+  }
+  return <BenchDialog chip={chip} onClose={onClose}>{body}</BenchDialog>
+}
+
+function BenchDialog({ chip, onClose, children }: { chip: RankedRow; onClose: () => void; children: ReactNode }) {
+  const modal = useModal(onClose)
+  return (
+    <dialog {...modal} className="part-dialog bench-preview" aria-labelledby="bench-preview-title">
+      <div className="bench-preview-head">
+        <h2 id="bench-preview-title">{chip.name} benchmark preview</h2>
+        <button type="button" className="icon" aria-label="Close" onClick={onClose}>✕</button>
+      </div>
+      {children}
     </dialog>
   )
 }

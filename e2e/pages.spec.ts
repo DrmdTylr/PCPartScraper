@@ -149,8 +149,37 @@ test('on a phone the Drops filters open as a drawer (T-429)', async ({ page }) =
   await page.getByRole('button', { name: 'Filters', exact: true }).click()
   const drawer = page.getByRole('dialog', { name: 'Filters' })
   await expect(drawer.getByRole('checkbox', { name: /GPU/ })).toBeVisible()
-  await drawer.getByRole('button', { name: /^Show \d+ drops$/ }).click()
+  await drawer.getByRole('button', { name: /^Go back to \d+ drops$/ }).click()
   await expect(drawer).toBeHidden()
+})
+
+test('on a phone Benchmarks charts fewer bars and its preview is a page, back goes back (T-431)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, '#/benchmarks')
+  await expect(page.locator('.bench tbody tr').first()).toBeVisible()
+  expect(await page.locator('.bench-charts .bench-bar').count()).toBeLessThanOrEqual(6)
+  await page.locator('.bench button.bench-name').first().click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('.bench-preview-page')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Overall rankings' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await page.getByRole('button', { name: '← Back to Benchmarks' }).click()
+  await expect(page.locator('.bench-preview-page')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Rankings' })).toBeVisible()
+})
+
+test('on a phone Trends shows one chart a part type, chosen from its index, with no arrows (T-431)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, '#/trends')
+  const gpu = page.locator('.trend-section').filter({ has: page.getByRole('heading', { name: 'GPU Trends' }) })
+  await expect(gpu.locator('.trend-chart')).toHaveCount(1)
+  await expect(gpu.getByRole('button', { name: /^Show the (next|previous)/ })).toHaveCount(0)
+  const index = gpu.getByRole('navigation', { name: /Chart Index/ })
+  const second = index.getByRole('button').nth(1)
+  const name = (await second.textContent())!
+  await second.click()
+  await expect(gpu.locator('.trend-chart')).toHaveCount(1)
+  await expect(gpu.locator('.trend-chart h3')).toHaveText(name)
 })
 
 for (const theme of ['light', 'dark'] as const) {

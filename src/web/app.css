@@ -81,11 +81,8 @@ main:has(> .fullpage) { padding-block: 0; }
 .notice { background: var(--panel); border-left: 4px solid var(--action); border-radius: 0 var(--radius) var(--radius) 0; padding: var(--sp4); max-width: 70ch; display: grid; gap: var(--sp2); justify-items: start; }
 .notice.error { border-color: var(--rise); }
 
-.unlock { max-width: 460px; margin: 12vh auto 0; padding: var(--sp6); display: grid; gap: var(--sp4); align-content: start; }
-/* Each label sits close over its field, a hint close under it, and a wider gap before the next label (T-429). */
-.unlock form { display: grid; gap: var(--sp1); }
-.unlock form label:not(:first-child) { margin-top: var(--sp3); }
-.unlock form button[type='submit'] { margin-top: var(--sp4); justify-content: center; }
+.unlock { max-width: 460px; margin: 12vh auto 0; padding: var(--sp6); display: grid; gap: var(--sp4); }
+.unlock form { display: grid; gap: var(--sp3); }
 
 /* Prices */
 .price { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
@@ -434,8 +431,7 @@ input[type='email'], input[type='url'] {
 }
 .settings .setting-title { font-weight: 500; }
 .settings.options { overflow-y: auto; }
-.unlock .segmented { justify-self: stretch; display: flex; }
-.unlock .segmented button { flex: 1 1 0; }
+.unlock .segmented { justify-self: start; }
 
 /* Builds (T-140 to T-143). */
 .card-track { display: flex; gap: var(--sp1); }
@@ -1210,6 +1206,14 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 @media (max-width: 860px) {
   input[type='text'], input[type='search'], input[type='password'], input[type='number'], input[type='email'], input[type='url'], textarea, select { font-size: 16px; min-height: 40px; }
   .find { width: 100%; }
+
+  /* Log in and sign up: the switch across the width; each label close over its field, a hint close under it. */
+  .unlock { align-content: start; }
+  .unlock .segmented { justify-self: stretch; display: flex; }
+  .unlock .segmented button { flex: 1 1 0; }
+  .unlock form { gap: var(--sp1); }
+  .unlock form label:not(:first-child) { margin-top: var(--sp3); }
+  .unlock form button[type='submit'] { margin-top: var(--sp4); justify-content: center; }
   .find input[type='search'] { font-size: 16px; min-height: 38px; }
 
   /* Title and count, then Filters beside Save as watch or New build, then Sort by and the search, each a full row. */
@@ -1244,4 +1248,38 @@ html:has(.fullpage)::-webkit-scrollbar { display: none; }
 
   /* Trends: the charts take the full width under their index. */
   .trend-row { align-items: stretch; }
+}
+
+/* Phones (T-431). */
+@media (max-width: 860px) {
+  /* My Lists and My Builds: the back and next arrows either side of the heading, at the top of the section. */
+  .hub-title { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: var(--sp2); width: 100%; }
+  .hub-title > h2 { grid-column: 2; grid-row: 1; }
+  .hub-title > .round-arrow { grid-row: 1; width: 40px; height: 40px; }
+  .hub-title > .round-arrow.back { grid-column: 1; }
+  .hub-title > .round-arrow:not(.back) { grid-column: 3; }
+
+  /* A part in a build: its picture and name with the price at the right; under the name its shop, the Buy, shop and
+     remove buttons at the right. */
+  .build-table tbody tr:not(.empty):not(.more) { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .build-table tbody tr:not(.empty):not(.more) > td:nth-of-type(1) { grid-column: 1; }
+  .build-table tbody tr:not(.empty):not(.more) > td:nth-of-type(2) { grid-column: 2; text-align: right; }
+  .build-table tbody tr:not(.empty):not(.more) > td:nth-of-type(3) { grid-column: 1; padding-top: 0; padding-left: calc(var(--sp3) + 72px + var(--sp3)); }
+  .build-table tbody tr:not(.empty):not(.more) > td:nth-of-type(4) { grid-column: 2; padding-top: 0; align-self: center; }
+  .build-table .build-actions { justify-content: flex-end; flex-wrap: nowrap; gap: var(--sp1); }
+
+  /* Benchmarks: a narrower chart box under fewer bars; the preview as a page that scrolls. */
+  .bench-preview-page { display: grid; gap: var(--sp4); }
+  .bench-preview-back { justify-self: start; }
+  .bench-preview-page .bench-preview-body { display: grid; grid-template-rows: none; gap: var(--sp4); padding: 0; overflow: visible; }
+  .bench-preview-page .panel { display: grid; gap: var(--sp2); padding: var(--sp3); }
+  .bench-preview-page .chart-box.fill-box { flex: none; height: 260px; }
+  .bench-preview-page .bench-hero-head { flex-wrap: wrap; }
+  .bench-preview-page .bench-hero h3 { font-size: var(--f24); }
+  .bench-preview-page .bench-stats { grid-template-columns: minmax(0, 1fr); }
+  .bench-preview-page .bench-big { font-size: var(--f34); }
+  .bench-preview-page .panel > .row { justify-content: space-between; }
+}
+@media (max-width: 860px) {
+  .bench-preview-page { min-width: 0; overflow-x: clip; }
 }

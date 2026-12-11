@@ -13,7 +13,7 @@ import { linesOf } from '../builds.ts'
 import { useAccount, type Account, type Build, type Item } from '../data/account.ts'
 import { useAsync } from '../data/useAsync.ts'
 import { cardOf } from '../gallery.ts'
-import { useNow } from '../hooks.ts'
+import { useMedia, useNow } from '../hooks.ts'
 import { watchMatches } from '../lists.ts'
 import { usePicture } from '../picture.ts'
 import { buildLink, categoryLink, MENU_NAMES, MENU_PARTS, newBuildLink, partLink } from '../route.ts'
@@ -70,6 +70,7 @@ function ListsSection({ account, entries, manifest, shops, children }: {
   const names = new Map([...shops].map(([id, s]) => [id, s.name]))
   const count = entries?.length ?? 0
   const paging = usePaging(count, PAGE)
+  const narrow = useMedia('(max-width: 860px)')
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -79,7 +80,8 @@ function ListsSection({ account, entries, manifest, shops, children }: {
     <section className="hub-section" id="hub-lists" aria-labelledby="hub-lists-title">
       {children}
       <div className="hub-head">
-        <h2 id="hub-lists-title">My Lists</h2>
+        {/* On a phone the arrows sit either side of the heading (T-431). */}
+        <HubTitle id="hub-lists-title" title="My Lists" arrows={narrow && <PageArrows paging={paging} size={PAGE} count={count} what="lists" />} />
         <button type="button" className="primary" aria-haspopup="dialog" onClick={() => setCreating(true)}>Create new list</button>
         <Showing paging={paging} count={count} />
       </div>
@@ -97,7 +99,7 @@ function ListsSection({ account, entries, manifest, shops, children }: {
               <ListCard key={e.item.id} entry={e} names={names} onEdit={() => setEditing(e.item.id)} onRemove={() => void remove(e.item)} />
             ))}
           </ul>
-          <PageArrows paging={paging} size={PAGE} count={count} what="lists" />
+          {!narrow && <PageArrows paging={paging} size={PAGE} count={count} what="lists" />}
         </div>
       )}
       {creating && (
@@ -156,6 +158,7 @@ function ListCard({ entry, names, onEdit, onRemove }: { entry: ListEntry; names:
 function BuildsSection({ account, builds, rowsBy, data }: { account: Account; builds: Build[]; rowsBy: Partial<Record<Category, Row[]>> | null; data: PageProps['data'] }) {
   const now = useNow()
   const paging = usePaging(builds.length, PAGE)
+  const narrow = useMedia('(max-width: 860px)')
   const [error, setError] = useState<string | null>(null)
   const cards = useMemo(() => (rowsBy ? builds.map((b) => cardOf(b, linesOf(b, rowsBy, data.manifest, now))) : null), [builds, rowsBy, data.manifest, now])
   const remove = (b: Build) => {
@@ -164,7 +167,7 @@ function BuildsSection({ account, builds, rowsBy, data }: { account: Account; bu
   return (
     <section className="hub-section" id="hub-builds" aria-labelledby="hub-builds-title">
       <div className="hub-head">
-        <h2 id="hub-builds-title">My Builds</h2>
+        <HubTitle id="hub-builds-title" title="My Builds" arrows={narrow && <PageArrows paging={paging} size={PAGE} count={builds.length} what="builds" />} />
         <a className="button primary" href={newBuildLink}>Create new build</a>
         <Showing paging={paging} count={builds.length} />
       </div>
@@ -178,11 +181,17 @@ function BuildsSection({ account, builds, rowsBy, data }: { account: Account; bu
               <BuildCard key={c.build.id} build={c.build} cpu={c.cpu} gpu={c.gpu} total={c.total} missing={c.missing} account={account} onRemove={() => remove(c.build)} />
             ))}
           </ul>
-          <PageArrows paging={paging} size={PAGE} count={builds.length} what="builds" />
+          {!narrow && <PageArrows paging={paging} size={PAGE} count={builds.length} what="builds" />}
         </div>
       )}
     </section>
   )
+}
+
+/** A section's heading; given arrows (phones), they sit at its left and right. */
+function HubTitle({ id, title, arrows }: { id: string; title: string; arrows: ReactNode }) {
+  const heading = <h2 id={id}>{title}</h2>
+  return arrows ? <div className="hub-title">{heading}{arrows}</div> : heading
 }
 
 function BuildCard({ build, cpu, gpu, total, missing, account, onRemove }: {

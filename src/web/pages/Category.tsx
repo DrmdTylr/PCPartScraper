@@ -113,7 +113,7 @@ export function CategoryPage({ data, reload, category, query: address, picker, c
   return (
     <div className="category">
       {narrow ? (
-        <dialog ref={dialog} className="drawer" aria-label="Filters">{panel(<button type="button" className="primary" onClick={() => dialog.current?.close()}>Show {cards.length} parts</button>)}</dialog>
+        <dialog ref={dialog} className="drawer" aria-label="Filters">{panel(<button type="button" className="primary" onClick={() => dialog.current?.close()}>Go back to {cards.length} parts</button>)}</dialog>
       ) : panel()}
       <div className="stack">
         <div className="row toolbar">

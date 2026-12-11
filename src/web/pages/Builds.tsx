@@ -65,7 +65,7 @@ function Gallery({ data, reload, mine, account }: Pick<PageProps, 'data' | 'relo
   return (
     <div className="category gallery">
       {narrow ? (
-        <dialog ref={drawer} className="drawer" aria-label="Filters">{panel(<button type="button" className="primary" onClick={() => drawer.current?.close()}>Show {found.length} builds</button>)}</dialog>
+        <dialog ref={drawer} className="drawer" aria-label="Filters">{panel(<button type="button" className="primary" onClick={() => drawer.current?.close()}>Go back to {found.length} builds</button>)}</dialog>
       ) : panel()}
       <div className="stack">
         <div className="row toolbar gallery-head">
